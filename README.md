@@ -10,10 +10,25 @@ It is meant to answer three questions:
 3. When several providers work on the same game, what keeps the output
    consistent in quality and feel?
 
-**Status:** skeleton. No harness, evals or results yet.
-Read [docs/design.md](docs/design.md) for the plan and its known weak spots.
+**Status:** first version. A harness drives Claude Code, Codex CLI and Gemini
+CLI on your existing subscription plans (no API keys), and three small evals
+are graded by hidden tests. No real agent results recorded yet.
+Read [docs/design.md](docs/design.md) for how it works and its weak spots.
+
+## Quick start
+Needs Python 3.10+ and whichever CLIs you want to test, installed and signed
+in to your plan.
+
+```sh
+python3 -m harness list
+python3 -m harness run gameplay/platformer-jump --runner claude --model <exact-model-id> --trials 5 --run-by <you>
+```
+
+**Run agents only inside a VM, container or separate user account.** They run
+with permission prompts off and can touch anything your account can.
 
 ## Layout
+- `harness/`: run loop, grading and provider runners.
 - `evals/`: one folder per eval. Start from `evals/_template/`.
 - `results/`: one JSON record per run, append-only.
 - `docs/design.md`: how the system works and why.

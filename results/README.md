@@ -1,28 +1,26 @@
 # Results
 
-One JSON file per run: `results/<YYYY-MM-DD>-<eval-id with / as _>-<short-run-id>.json`.
-Append-only. To correct a result, add a new one with `supersedes`.
+Written only by the harness (`python3 -m harness run ...`). One JSON file per
+run: `<date>-<eval-id with / as _>-<runner>-<random>.json`. Append-only. To
+correct a result, add a new one and set `supersedes` to the old file name.
 
-Required fields:
+Fields:
 
-```json
-{
-  "eval_id": "gameplay/example",
-  "eval_version": 1,
-  "subject": "agent | workflow | skill",
-  "setup": "agent or workflow name, plus skills used",
-  "provider": "e.g. anthropic, google, openai",
-  "model": "exact model id",
-  "harness_commit": "git sha of this repo",
-  "date": "YYYY-MM-DD",
-  "trials": 5,
-  "scores": [0.8, 0.6, 1.0, 0.8, 0.0],
-  "cost_usd": 0.0,
-  "tokens": {"input": 0, "output": 0},
-  "wall_time_s": 0,
-  "status": "complete | partial | crashed | abandoned",
-  "run_by": "person or agent name",
-  "notes": "",
-  "supersedes": null
-}
-```
+| Field | Meaning |
+|-------|---------|
+| `eval_id`, `eval_version` | Which eval and version. Different versions are not comparable. |
+| `subject`, `setup` | agent, workflow or skill, plus a label for skills or workflow used. |
+| `runner`, `provider`, `model` | CLI used, its provider and the exact model id. |
+| `billing` | `subscription` for plan runs. |
+| `harness_commit` | Git sha of this repo. A `-dirty` suffix means uncommitted changes; don't commit those results. |
+| `date`, `run_by` | When and by whom. |
+| `trials`, `trials_requested` | Scored trials vs asked for. Lower when a plan limit stopped the run. |
+| `scores`, `mean` | Fraction of tests passed per scored trial, and their mean. |
+| `status` | `complete` or `partial` (a crash, timeout or plan limit happened). |
+| `wall_time_s` | Total run time. |
+| `trial_details` | Per trial: status, tests passed, time and the tail of the agent's output. |
+| `notes`, `supersedes` | Free text; file name of a result this one corrects. |
+
+Trials stopped by a plan limit are kept in `trial_details` but left out of
+`scores`, because they say nothing about the model. Crashes and timeouts
+score 0.

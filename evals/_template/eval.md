@@ -5,13 +5,13 @@
 - category: <e.g. gameplay, engine, tooling, consistency>
 - subject: <agent | workflow | skill>
 - grading: <automated | rubric | human> (list each if mixed)
-- reference solution: <path or "none yet">
+- reference solution: reference/
 
 ## Task
-<The exact prompt given to the agent.>
+See [task.md](task.md). This is the exact prompt.
 
 ## Starting state
-<Repo, commit or files the agent starts from.>
+<What is in start/.>
 
 ## Done means
 <Concrete, checkable conditions.>
