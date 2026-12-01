@@ -1,27 +1,14 @@
 # Platformer jump with coyote time and jump buffering
 
-- id: gameplay/platformer-jump
-- version: 1
-- category: gameplay
-- subject: agent
-- grading: automated (hidden unittest suite, score = fraction passed)
-- reference solution: reference/jump.py
+Grading: hidden integration tests (`tests/jump.rs`), score = fraction passed.
+Metadata: [eval.toml](eval.toml). Prompt: [task.md](task.md).
 
-## Task
-See [task.md](task.md). This is the exact prompt.
+Checks the jump arc, landing, coyote time, jump buffering and variable jump
+height against a numeric spec. Does not check code quality or whether the jump
+feels good.
 
-## Starting state
-`start/jump.py`: constants and an empty `Player` class.
+Why it exists: tests whether an agent follows a written feel spec exactly,
+which is what cross-provider consistency needs. It does not test whether the
+agent can design a good jump.
 
-## Done means
-Jump arc, landing, coyote time, jump buffering and variable jump height all
-behave as the spec in task.md says, within small tolerances.
-
-## Grading
-`tests/test_jump.py`, copied in after the agent finishes. Checks numbers only.
-Does not check code quality or whether the jump feels good.
-
-## Notes
-A first "feel spec as numbers" eval. It tests that an agent follows a written
-tuning spec exactly, which is what cross-provider consistency needs. It does not
-test whether the agent can design a good jump.
+v2: ported from Python to Rust.

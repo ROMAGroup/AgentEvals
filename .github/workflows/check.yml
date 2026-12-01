@@ -1,0 +1,33 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Harness unit tests and grader selftest (all evals)
+        run: python3 -m harness check --all
+      - name: Regressions in committed results
+        run: python3 -m harness report --regressions
+      - name: Results are append-only
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-only --diff-filter=MDR origin/${{ github.base_ref }}...HEAD -- results/ | grep '\.json$' || true)
+          if [ -n "$changed" ]; then
+            echo "Existing result files were modified or deleted:"; echo "$changed"
+            echo "Add a new result with --supersedes instead."; exit 1
+          fi
+      - name: No results from a dirty harness
+        run: |
+          if grep -l '"harness_commit": ".*-dirty"' results/*.json 2>/dev/null; then
+            echo "Result files above were produced with uncommitted harness changes."; exit 1
+          fi

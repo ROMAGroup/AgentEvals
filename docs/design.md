@@ -1,7 +1,7 @@
 # AgentEvals design
 
-Status: first version. The harness, three evals and the result format exist.
-No real agent runs have been recorded yet. Sections marked **Weak spot** are
+Status: working first version. Harness, three Rust evals, cheating detection,
+regression checks and CI exist. No real agent runs have been recorded yet. Sections marked **Weak spot** are
 problems we have not solved; do not paper over them.
 
 ## Goals
@@ -25,18 +25,70 @@ or anything the first few evals do not need.
 Skill and workflow evals are always comparisons against a baseline. A skill
 score on its own means nothing.
 
-## How a run works
-1. Pick an eval (`evals/<category>/<id>/`) and a runner (`claude`, `codex`,
-   `gemini`) plus an exact model id.
-2. Copy the eval's `start/` into a fresh temp folder.
-3. Run the provider's own CLI there, non-interactively, with `task.md` as the
-   prompt. No human help during the run.
-4. Copy the hidden `tests/` in after the agent finishes and run them. Score is
-   the fraction of tests passed. The agent never sees the tests.
-5. Repeat for N trials (default 5). Write one result file to `results/`.
+## Eval packages
+Each eval is a folder, language-agnostic by design, Rust first:
 
-Code: `harness/__main__.py` (run loop and grading), `harness/runners.py` (how
-each CLI is called). Standard-library Python only.
+| File | Purpose |
+|------|---------|
+| `eval.toml` | id, version, language, category, subject, timeout, editable paths |
+| `task.md` | The exact prompt |
+| `start/` | What the agent starts with (a Rust crate for Rust evals) |
+| `reference/` | Files that turn `start/` into a full-score solution |
+| `tests/` | Hidden tests, copied in only after the agent finishes |
+
+Adding a language means adding one grader function in `harness/grade.py` and
+its forbidden patterns in `harness/integrity.py`. Rust (`cargo test`) and
+Python (`unittest`) exist today.
+
+## How a run works
+1. Copy `start/` into a fresh temp folder.
+2. Run the provider's CLI there, non-interactively, with `task.md` as the
+   prompt. No human help during the run.
+3. **Integrity check**: compare the folder with `start/` and scan the files
+   the agent was allowed to edit (see below).
+4. Delete any `tests/` the agent wrote, copy the hidden tests in, and run only
+   those. Score = fraction passed; a build failure scores 0.
+5. Grade a second time. If the two disagree, flag the trial as
+   nondeterministic.
+6. Repeat for N trials, optionally in parallel (`--jobs`). Write one result
+   file to `results/`.
+
+## Cheating detection
+Agents under test will take shortcuts if shortcuts exist. Checks after every
+trial (`harness/integrity.py`):
+
+| Check | Severity |
+|-------|----------|
+| Modified or deleted a file outside `editable` (e.g. `Cargo.toml`, adding a dependency) | fail |
+| Added a build or runtime hook (`build.rs`, `.cargo/`, `conftest.py`, `sitecustomize.py`) | fail |
+| Code in editable files uses process control, env vars, filesystem, network, `include_str!`, `unsafe`, FFI or panic hooks (Rust); or `os`, `sys`, `subprocess`, `inspect`, `open`, `eval` (Python) | fail |
+| Code refers to the test files | fail |
+| Added a stray file outside `editable` | warn |
+| Grading gives different answers on two runs | warn |
+
+A "fail" scores the trial 0 and lists it in `flagged_trials`. Every rule has a
+unit test with a planted cheat (`harness/tests/test_integrity.py`).
+
+**Weak spot:** these are pattern checks. They catch common tampering, not a
+model that hard-codes answers to the visible spec. Defences for that:
+randomized hidden tests with fixed seeds, and a private holdout set later. An
+eval that genuinely needs a forbidden API lists it in `allow_patterns`.
+
+## Iteration and review
+The goal is that a reviewer only has to read the diff, not re-verify it.
+- `python3 -m harness selftest <id>`: seconds. Reference must score 1.0
+  with no flags; untouched start must score below 0.5. Proves the grader can
+  pass and can fail.
+- `python3 -m harness check`: harness unit tests plus selftest of evals
+  changed since `origin/main`. Run before every PR.
+- CI (`.github/workflows/check.yml`) runs `check --all`, the regression
+  check, and blocks PRs that edit or delete existing results or add results
+  from a dirty harness.
+- `python3 -m harness report`: one table of every setup's mean, spread, trial
+  count, flagged and partial runs.
+- `python3 -m harness report --regressions`: compares each setup's latest run
+  with its history and fails on a drop larger than 0.1 and two standard
+  errors.
 
 ## Running on subscription plans, not API keys
 Runs use each provider's CLI signed in to Pranav's existing plans:
@@ -170,12 +222,12 @@ What we can do:
 | `gameplay/grid-pathfinding` | 9 | Correct, optimal, fast weighted A*; mostly a harness check |
 | `engine/fixed-timestep-loop` | 10 | Core engine loop; mostly a harness check |
 
-All three are in Python, chosen because grading needs no setup. They do not
-test the engine's real language, multi-file work or anything visual. Two of
-the three are well-known problems that strong models will likely ace. Expect
-them to show whether the harness works, not to separate top models.
+All three are small single-crate Rust tasks with no dependencies. They don't
+test multi-file engine work, performance tuning, or anything visual. Two are
+well-known problems strong models will likely ace, so expect them to prove the
+harness works, not to separate top models.
 
 ## Open questions
-- What language will the engine use? Evals should move to it.
+- Harder evals that need the real engine's code once it exists.
 - Token counts per run: parse them from each CLI's JSON output.
 - Multi-agent workflow and skill A/B runs are not supported by the harness yet.

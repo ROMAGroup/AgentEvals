@@ -1,0 +1,7 @@
+id = "engine/fixed-timestep-loop"
+version = 2            # bump on any change to task.md, start/, tests/ or reference/
+language = "rust"      # rust | python
+category = "engine"
+subject = "agent"      # agent | workflow | skill
+timeout_s = 1200
+editable = ["src/*"]   # agent may change only these; anything else is checked

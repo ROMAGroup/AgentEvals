@@ -8,9 +8,10 @@ Flags change between CLI versions. If a runner breaks, fix the command here and
 note the CLI version in the PR.
 """
 import os
+import re
 import shutil
+import subprocess
 
-# Env vars that would make a CLI bill an API key instead of the signed-in plan.
 API_KEY_VARS = [
     "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN",
     "OPENAI_API_KEY", "CODEX_API_KEY",
@@ -20,34 +21,28 @@ API_KEY_VARS = [
 RUNNERS = {
     "claude": {
         "provider": "anthropic",
-        "binary": "claude",
-        "cmd": lambda prompt, model: ["claude", "-p", prompt,
-                                      "--output-format", "json",
-                                      "--dangerously-skip-permissions"]
-                                     + (["--model", model] if model else []),
+        "cmd": lambda prompt, model: ["claude", "-p", prompt, "--output-format", "json",
+                                      "--dangerously-skip-permissions", "--model", model],
     },
     "codex": {
         "provider": "openai",
-        "binary": "codex",
         "cmd": lambda prompt, model: ["codex", "exec", "--json", "--full-auto",
-                                      "--skip-git-repo-check"]
-                                     + (["-m", model] if model else []) + [prompt],
+                                      "--skip-git-repo-check", "-m", model, prompt],
     },
     "gemini": {
         "provider": "google",
-        "binary": "gemini",
         "cmd": lambda prompt, model: ["gemini", "-p", prompt, "--yolo",
-                                      "--output-format", "json"]
-                                     + (["-m", model] if model else []),
+                                      "--output-format", "json", "-m", model],
     },
-    # Not agents. Used to check that a grader can pass and can fail.
-    "reference": {"provider": "none", "binary": None, "cmd": None},
-    "empty": {"provider": "none", "binary": None, "cmd": None},
+    # Not agents. Used by selftest to prove a grader can pass and can fail.
+    "reference": {"provider": "none", "cmd": None},  # copies reference/ in
+    "empty": {"provider": "none", "cmd": None},      # leaves start/ untouched
 }
+
+LIMIT_RE = re.compile(r"usage limit|rate limit|quota|429|resource.?exhausted", re.I)
 
 
 def plan_env():
-    """Current environment with API keys removed, so the CLI uses its plan login."""
     env = dict(os.environ)
     for var in API_KEY_VARS:
         env.pop(var, None)
@@ -55,7 +50,23 @@ def plan_env():
 
 
 def check_available(name):
-    binary = RUNNERS[name]["binary"]
-    if binary and shutil.which(binary) is None:
-        raise SystemExit(f"{binary} not found on PATH. Install it and sign in "
-                         f"with your plan first.")
+    cmd = RUNNERS[name]["cmd"]
+    if cmd and shutil.which(cmd("", "")[0]) is None:
+        raise SystemExit(f"{cmd('', '')[0]} not found on PATH. Install it and sign in "
+                         "with your plan first.")
+
+
+def run_agent(runner, prompt, model, workdir, timeout):
+    """Returns (status, output_tail). status: complete|crashed|timeout|rate_limited."""
+    cmd = RUNNERS[runner]["cmd"]
+    if cmd is None:
+        return "complete", ""
+    try:
+        proc = subprocess.run(cmd(prompt, model), cwd=workdir, env=plan_env(), text=True,
+                              capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return "timeout", ""
+    out = (proc.stdout + proc.stderr)[-4000:]
+    if proc.returncode != 0:
+        return ("rate_limited" if LIMIT_RE.search(out) else "crashed"), out
+    return "complete", out

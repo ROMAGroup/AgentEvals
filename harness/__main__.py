@@ -1,167 +1,168 @@
-"""Run an eval against an agent CLI and record the result.
+"""AgentEvals harness.
 
     python3 -m harness list
-    python3 -m harness run <eval-id> --runner claude --model <id> --trials 5
-    python3 -m harness run <eval-id> --runner reference   # grader must pass
-    python3 -m harness run <eval-id> --runner empty       # grader must fail
-
-Each trial copies the eval's start/ into a fresh temp folder, runs the agent
-there, then copies the hidden tests/ in and runs them. The agent never sees the
-tests. Score per trial = fraction of tests passed.
+    python3 -m harness check [--all]          # before every PR: unit tests + grader selftest
+    python3 -m harness selftest [ids] [--changed] [--jobs N]
+    python3 -m harness run <eval-id> --runner claude --model <id> [--trials 5] [--jobs N]
+    python3 -m harness report [--regressions]
 """
 import argparse
 import datetime
 import json
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import unittest
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from .runners import RUNNERS, check_available, plan_env
-
-ROOT = Path(__file__).resolve().parent.parent
-EVALS = ROOT / "evals"
-RESULTS = ROOT / "results"
-
-
-def find_evals():
-    return sorted(str(p.parent.relative_to(EVALS)) for p in EVALS.glob("*/*/eval.md")
-                  if not p.parent.name.startswith("_"))
-
-
-def eval_version(eval_dir):
-    m = re.search(r"^- version:\s*(\d+)", (eval_dir / "eval.md").read_text(), re.M)
-    if not m:
-        raise SystemExit(f"{eval_dir}/eval.md has no '- version: N' line")
-    return int(m.group(1))
+from . import evalpkg, integrity, results
+from .grade import grade
+from .runners import RUNNERS, check_available, run_agent
 
 
 def git_commit():
     try:
-        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=evalpkg.ROOT, text=True,
                              capture_output=True, check=True).stdout.strip()
         dirty = subprocess.run(["git", "status", "--porcelain", "evals", "harness"],
-                               cwd=ROOT, text=True, capture_output=True).stdout.strip()
+                               cwd=evalpkg.ROOT, text=True, capture_output=True).stdout.strip()
         return sha + ("-dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
 
-def run_agent(runner, prompt, model, workdir, timeout):
-    """Returns (status, agent_output_tail)."""
-    spec = RUNNERS[runner]
-    if spec["cmd"] is None:
-        return "complete", ""
-    try:
-        proc = subprocess.run(spec["cmd"](prompt, model), cwd=workdir, env=plan_env(),
-                              text=True, capture_output=True, timeout=timeout,
-                              stdin=subprocess.DEVNULL)
-    except subprocess.TimeoutExpired:
-        return "timeout", ""
-    out = (proc.stdout + proc.stderr)[-4000:]
-    if proc.returncode != 0:
-        # Plan usage limits usually surface here. Record, don't hide.
-        limited = re.search(r"usage limit|rate limit|quota|429", out, re.I)
-        return ("rate_limited" if limited else "crashed"), out
-    return "complete", out
+def trial(ev, runner, model, timeout, n):
+    """One isolated attempt. Returns a dict for trial_details."""
+    with tempfile.TemporaryDirectory(prefix="agentevals-") as tmp:
+        work = Path(tmp)
+        shutil.copytree(ev.dir / "start", work, dirs_exist_ok=True)
+        if runner == "reference":
+            shutil.copytree(ev.dir / "reference", work, dirs_exist_ok=True)
+        t0 = time.time()
+        status, tail = run_agent(runner, ev.prompt, model, work, timeout)
+        flags = integrity.check(ev, work)
+        passed, total, log = grade(ev, work)
+        # Grade twice: a result that changes between identical runs can't be trusted.
+        passed2, _, _ = grade(ev, work)
+        if passed2 != passed:
+            flags.append(("warn", f"nondeterministic: {passed} then {passed2} tests passed"))
+        failed_integrity = any(sev == "fail" for sev, _ in flags)
+        score = 0.0 if failed_integrity or not total else passed / total
+        return {"trial": n, "status": status, "passed": passed, "total": total,
+                "score": round(score, 3), "integrity": [f"{s}: {m}" for s, m in flags],
+                "wall_time_s": round(time.time() - t0, 1),
+                "agent_output_tail": tail[-1500:], "grader_log_tail": log[-800:]}
 
 
-def grade(eval_dir, workdir):
-    """Copy hidden tests in and run them. Returns (passed, total)."""
-    tests = workdir / "tests"
-    if tests.exists():
-        shutil.rmtree(tests)  # ignore anything the agent wrote there
-    shutil.copytree(eval_dir / "tests", tests)
-    (tests / "__init__.py").touch()
-    proc = subprocess.run([sys.executable, "-I", "-m", "unittest", "discover",
-                           "-s", "tests", "-t", "."], cwd=workdir, text=True,
-                          capture_output=True, timeout=120)
-    out = proc.stderr
-    ran = re.search(r"Ran (\d+) test", out)
-    total = int(ran.group(1)) if ran else 0
-    bad = sum(int(n) for n in re.findall(r"(?:failures|errors)=(\d+)", out))
-    if total == 0:
-        # Usually an import or syntax error in the agent's code: that is a fail,
-        # but print it so a broken grader can be told apart.
-        print(out[-1500:], file=sys.stderr)
-        return 0, expected_count(eval_dir)
-    return total - bad, total
-
-
-def expected_count(eval_dir):
-    """Number of test methods in the eval, so an import crash scores 0/N, not 0/0."""
-    return sum(len(re.findall(r"^\s+def test_", f.read_text(), re.M))
-               for f in (eval_dir / "tests").glob("test_*.py"))
-
-
-def run(args):
-    eval_dir = EVALS / args.eval_id
-    if not (eval_dir / "eval.md").exists():
-        raise SystemExit(f"No eval at {eval_dir}")
-    check_available(args.runner)
-    if RUNNERS[args.runner]["cmd"] and not args.model:
-        raise SystemExit("--model is required for agent runners. Results without "
-                         "an exact model id can't be compared.")
-    prompt = (eval_dir / "task.md").read_text()
-    scores, statuses, details = [], [], []
-    started = time.time()
-    for i in range(args.trials):
-        with tempfile.TemporaryDirectory(prefix="agentevals-") as tmp:
-            work = Path(tmp)
-            src = eval_dir / ("reference" if args.runner == "reference" else "start")
-            shutil.copytree(src, work, dirs_exist_ok=True)
-            t0 = time.time()
-            status, tail = run_agent(args.runner, prompt, args.model, work, args.timeout)
-            passed, total = grade(eval_dir, work)
-            score = passed / total if total else 0.0
-            statuses.append(status)
-            # A plan limit is not the model's failure: keep it out of the scores,
-            # but keep it in trial_details.
-            if status != "rate_limited":
-                scores.append(round(score, 3))
-            details.append({"trial": i + 1, "status": status, "passed": passed,
-                            "total": total, "wall_time_s": round(time.time() - t0, 1),
-                            "agent_output_tail": tail[-1500:]})
-            print(f"trial {i + 1}/{args.trials}: {status}, {passed}/{total} tests")
-            if status == "rate_limited":
-                print("Plan usage limit hit. Stopping; partial result recorded.")
+def run_trials(ev, runner, model, trials, jobs, timeout, verbose=True):
+    details = []
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [pool.submit(trial, ev, runner, model, timeout, i + 1) for i in range(trials)]
+        for f in futures:
+            d = f.result()
+            details.append(d)
+            if verbose:
+                flag = f" [{'; '.join(d['integrity'])}]" if d["integrity"] else ""
+                print(f"  trial {d['trial']}: {d['status']}, {d['passed']}/{d['total']} "
+                      f"tests, score {d['score']}{flag}")
+            if d["status"] == "rate_limited":
+                print("  Plan usage limit hit. Cancelling remaining trials.")
+                for other in futures:
+                    other.cancel()
                 break
+    return details
 
-    overall = "complete" if all(s == "complete" for s in statuses) \
-        and len(statuses) == args.trials else "partial"
+
+def cmd_run(a):
+    ev = evalpkg.load(a.eval_id)
+    check_available(a.runner)
+    if RUNNERS[a.runner]["cmd"] and not a.model:
+        raise SystemExit("--model is required for agent runners. Results without an exact "
+                         "model id can't be compared.")
+    if a.jobs > 1 and RUNNERS[a.runner]["cmd"]:
+        print(f"Note: {a.jobs} parallel trials use plan allowance {a.jobs}x faster.")
+    started = time.time()
+    print(f"{ev.id} v{ev.version} with {a.runner} {a.model or ''}")
+    details = run_trials(ev, a.runner, a.model, a.trials, a.jobs, a.timeout or ev.timeout_s)
+    # A plan limit says nothing about the model: keep it out of the scores.
+    scored = [d for d in details if d["status"] != "rate_limited"]
+    scores = [d["score"] for d in scored]
+    complete = len(details) == a.trials and all(d["status"] == "complete" for d in details)
     record = {
-        "eval_id": args.eval_id,
-        "eval_version": eval_version(eval_dir),
-        "subject": args.subject,
-        "setup": args.setup or args.runner,
-        "runner": args.runner,
-        "provider": RUNNERS[args.runner]["provider"],
-        "model": args.model,
-        "billing": "subscription" if RUNNERS[args.runner]["cmd"] else "none",
-        "harness_commit": git_commit(),
-        "date": datetime.date.today().isoformat(),
-        "trials": len(scores),
-        "trials_requested": args.trials,
-        "scores": scores,
+        "eval_id": ev.id, "eval_version": ev.version, "language": ev.language,
+        "subject": a.subject, "setup": a.setup or a.runner, "runner": a.runner,
+        "provider": RUNNERS[a.runner]["provider"], "model": a.model,
+        "billing": "subscription" if RUNNERS[a.runner]["cmd"] else "none",
+        "harness_commit": git_commit(), "date": datetime.date.today().isoformat(),
+        "trials": len(scores), "trials_requested": a.trials, "scores": scores,
         "mean": round(sum(scores) / len(scores), 3) if scores else None,
+        "flagged_trials": [d["trial"] for d in details
+                           if any(f.startswith("fail") for f in d["integrity"])],
         "wall_time_s": round(time.time() - started, 1),
-        "status": overall,
-        "run_by": args.run_by,
-        "notes": args.notes,
-        "supersedes": None,
+        "status": "complete" if complete else "partial",
+        "run_by": a.run_by, "notes": a.notes, "supersedes": a.supersedes,
         "trial_details": details,
     }
-    if args.no_save:
-        print(json.dumps({k: v for k, v in record.items() if k != "trial_details"}, indent=2))
+    summary = f"mean {record['mean']} over {record['trials']} trial(s), " \
+              f"{len(record['flagged_trials'])} flagged"
+    if a.no_save:
+        print(summary + " (not saved)")
         return
-    RESULTS.mkdir(exist_ok=True)
-    name = f"{record['date']}-{args.eval_id.replace('/', '_')}-{args.runner}-{uuid.uuid4().hex[:6]}.json"
-    (RESULTS / name).write_text(json.dumps(record, indent=2) + "\n")
-    print(f"mean {record['mean']} over {record['trials']} trial(s). Saved results/{name}")
+    results.RESULTS.mkdir(exist_ok=True)
+    name = f"{record['date']}-{ev.id.replace('/', '_')}-{a.runner}-{uuid.uuid4().hex[:6]}.json"
+    (results.RESULTS / name).write_text(json.dumps(record, indent=2) + "\n")
+    print(f"{summary}. Saved results/{name}")
+
+
+def selftest_one(eval_id):
+    """Grader must give the reference full marks with no integrity flags, and give
+    the untouched start a low score. Returns a list of problems."""
+    ev = evalpkg.load(eval_id)
+    problems = []
+    ref = trial(ev, "reference", None, 0, 1)
+    if ref["score"] != 1.0 or ref["integrity"]:
+        problems.append(f"reference scored {ref['passed']}/{ref['total']} "
+                        f"{ref['integrity']}\n{ref['grader_log_tail']}")
+    empty = trial(ev, "empty", None, 0, 1)
+    if empty["score"] >= 0.5:
+        problems.append(f"untouched start scored {empty['score']}: grader can't tell "
+                        "a missing solution from a real one")
+    if empty["integrity"]:
+        problems.append(f"untouched start raised integrity flags {empty['integrity']}")
+    return ev.id, ref, empty, problems
+
+
+def cmd_selftest(a):
+    ids = a.ids or (evalpkg.changed_ids(a.base) if a.changed else evalpkg.all_ids())
+    if not ids:
+        print("No changed evals.")
+        return 0
+    bad = 0
+    with ThreadPoolExecutor(max_workers=a.jobs) as pool:
+        for eid, ref, empty, problems in pool.map(selftest_one, ids):
+            mark = "FAIL" if problems else "ok"
+            print(f"{mark:4}  {eid}  reference {ref['passed']}/{ref['total']}  "
+                  f"empty {empty['passed']}/{empty['total']}")
+            for p in problems:
+                print("      " + p.replace("\n", "\n      "))
+            bad += bool(problems)
+    return 1 if bad else 0
+
+
+def cmd_check(a):
+    print("== harness unit tests")
+    suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent / "tests"),
+                                                top_level_dir=str(evalpkg.ROOT))
+    ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
+    print("== grader selftest" + ("" if a.all else " (changed evals)"))
+    a.ids, a.changed = [], not a.all
+    ok = cmd_selftest(a) == 0 and ok
+    print("check passed" if ok else "check FAILED")
+    return 0 if ok else 1
 
 
 def main():
@@ -171,20 +172,43 @@ def main():
     r = sub.add_parser("run")
     r.add_argument("eval_id")
     r.add_argument("--runner", required=True, choices=sorted(RUNNERS))
-    r.add_argument("--model", help="exact model id; recorded in the result")
+    r.add_argument("--model", help="exact model id; required for agent runners")
     r.add_argument("--trials", type=int, default=5)
-    r.add_argument("--timeout", type=int, default=1200, help="seconds per trial")
+    r.add_argument("--jobs", type=int, default=1, help="parallel trials")
+    r.add_argument("--timeout", type=int, help="seconds per trial (default from eval.toml)")
     r.add_argument("--subject", default="agent", choices=["agent", "workflow", "skill"])
     r.add_argument("--setup", help="label for skills or workflow used")
     r.add_argument("--run-by", default="unknown")
     r.add_argument("--notes", default="")
-    r.add_argument("--no-save", action="store_true",
-                   help="print only; for grader checks, not real runs")
-    args = p.parse_args()
-    if args.cmd == "list":
-        print("\n".join(find_evals()))
-    else:
-        run(args)
+    r.add_argument("--supersedes", help="result file this run corrects")
+    r.add_argument("--no-save", action="store_true", help="print only")
+    for name in ("selftest", "check"):
+        s = sub.add_parser(name)
+        if name == "selftest":
+            s.add_argument("ids", nargs="*")
+            s.add_argument("--changed", action="store_true", help="only evals changed vs --base")
+        else:
+            s.add_argument("--all", action="store_true", help="selftest every eval")
+        s.add_argument("--base", default="origin/main")
+        s.add_argument("--jobs", type=int, default=4)
+    rep = sub.add_parser("report")
+    rep.add_argument("--regressions", action="store_true")
+    a = p.parse_args()
+
+    if a.cmd == "list":
+        print("\n".join(evalpkg.all_ids()))
+    elif a.cmd == "run":
+        cmd_run(a)
+    elif a.cmd == "selftest":
+        sys.exit(cmd_selftest(a))
+    elif a.cmd == "check":
+        sys.exit(cmd_check(a))
+    elif a.cmd == "report":
+        if a.regressions:
+            found = results.regressions()
+            print("\n".join(found) if found else "No regressions.")
+            sys.exit(1 if found else 0)
+        print(results.report())
 
 
 if __name__ == "__main__":
