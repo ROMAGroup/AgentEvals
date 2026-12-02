@@ -89,6 +89,12 @@ account. Read `docs/design.md` before changing runners.
   to rescue a score.
 - Say what was not measured. "Not tested" is better than a guess.
 
+## Merging pull requests
+- Always use **Squash and merge**. Never a merge commit or rebase merge.
+- Before merging, review both the branch's changes and the current `main`.
+  Resolve any conflicts or problems first, then re-run the checks.
+- After merging, delete the feature branch.
+
 ## Before you open a PR
 - Keep changes small and in scope.
 - Update `docs/design.md` if you changed how the system works.
