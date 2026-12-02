@@ -1,0 +1,95 @@
+# AgentEvals
+
+Benchmarks how well AI agents, multi-agent workflows and agent skills make
+video games, compares models across providers, and records what it takes to get
+consistent quality and feel when different providers work on the same game.
+
+Org context: read https://github.com/ROMAGroup/About/blob/main/AGENTS.md first.
+Design and reasoning: [docs/design.md](docs/design.md).
+
+This file is the single source of truth for agent instructions in this repo.
+`CLAUDE.md` and `GEMINI.md` only import it. Edit this file, never those two.
+
+## Status
+Working harness that drives Claude Code, Codex CLI and Gemini CLI on
+subscription plans, three Rust evals, cheating detection, regression checks and
+CI. Do not build a framework ahead of need: add the smallest thing the next
+eval requires. Harness is standard-library Python 3.11+; evals are Rust first,
+other languages allowed (Python is supported today).
+
+## Fast loop for agents working here
+1. Make the change.
+2. `python3 -m harness selftest <eval-id>` after touching one eval (seconds).
+3. `python3 -m harness check` before every PR: harness unit tests plus
+   selftest of changed evals. `--all` checks every eval. CI runs `--all`.
+4. Paste the last lines of `check` in the PR. A PR without a passing check is
+   not ready for review.
+Never claim something works without running it. If a check fails, fix the
+cause; never weaken a test, grader or integrity rule to get green.
+
+## Running evals
+```sh
+python3 -m harness list
+python3 -m harness run <eval-id> --runner claude --model <exact-id> --trials 5 --run-by <name>
+python3 -m harness report                 # table of all results
+python3 -m harness report --regressions   # exits 1 on a drop beyond noise
+```
+Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
+`reference` and `empty` for checking graders. Agents run with permission
+prompts off, so only run them inside a VM, container or throwaway user
+account. Read `docs/design.md` before changing runners.
+
+## Layout
+| Path | What goes there |
+|------|-----------------|
+| `harness/` | Run loop, graders, integrity checks, results tools, runners. |
+| `harness/tests/` | Unit tests for the harness, including planted cheats. |
+| `evals/<category>/<id>/` | One eval package. Copy `evals/_template/`. |
+| `results/` | One JSON file per run, written by the harness. Append-only. |
+| `docs/design.md` | How the system works and why. Update it when the design changes. |
+
+## Adding an eval
+1. Copy `evals/_template/` to `evals/<category>/<id>/`. Ids are kebab-case and
+   never reused.
+2. Fill in `eval.toml` (id, version, language, editable paths), `task.md`
+   (the exact prompt) and `eval.md` (what it checks and doesn't). Put the
+   starting crate in `start/`, a working solution in `reference/` (only the
+   files that differ from start), and hidden tests in `tests/`
+   (`tests/*.rs` integration tests for Rust, `tests/test_*.py` for Python).
+   Prefer randomized inputs with a fixed seed so answers can't be hard-coded.
+3. Prefer automated grading (tests, build passes, measured numbers). Use a
+   rubric or human rating only for what code cannot check, and say so.
+4. `python3 -m harness selftest <id>` must pass: reference scores 1.0 with
+   no integrity flags, untouched start scores below 0.5.
+5. Never put real secrets, API keys or private game details in an eval. This
+   repo is public.
+
+## Changing an eval
+- Any change to the prompt, starting state or grader bumps `version` in
+  `eval.toml`. Results from different versions are not comparable.
+- Do not change an eval and add results that benefit from the change in the
+  same PR. Graders change in one PR, new results in a later one.
+
+## Keeping results honest
+- Results are append-only. Never edit or delete a past result. If one is wrong,
+  add a new result that says which one it supersedes and why.
+- Record every run, including failures, crashes and runs you abandoned.
+  Dropping bad runs is the fastest way to make this repo useless.
+- Only the harness writes result files. Never hand-write or hand-edit one.
+- Record the exact model id (`--model`), who ran it (`--run-by`) and any
+  skills or workflow (`--setup`). The harness records the rest.
+- Do not commit results from a run with a `-dirty` harness commit.
+- Never rank models or setups from a single trial. Report the trial count and
+  spread next to every number.
+- If you are an agent being evaluated, you must not edit the eval, its grader
+  or its reference solution during that run.
+- Integrity flags (see `harness/integrity.py`) zero a trial on a "fail".
+  If a flag is a false positive, fix the rule in its own PR with a unit test,
+  then re-run with `--supersedes`. Never edit the result. Never loosen a rule
+  to rescue a score.
+- Say what was not measured. "Not tested" is better than a guess.
+
+## Before you open a PR
+- Keep changes small and in scope.
+- Update `docs/design.md` if you changed how the system works.
+- Note open questions in the PR description instead of guessing.

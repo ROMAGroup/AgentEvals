@@ -1,0 +1,69 @@
+"""Eval packages: a folder with eval.toml, task.md, start/, reference/, tests/."""
+import subprocess
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EVALS = ROOT / "evals"
+REQUIRED = ["id", "version", "language", "category", "subject"]
+
+
+@dataclass
+class Eval:
+    id: str
+    version: int
+    language: str
+    category: str
+    subject: str
+    dir: Path
+    timeout_s: int = 1200
+    editable: list = field(default_factory=lambda: ["src/*"])
+    allow_patterns: list = field(default_factory=list)
+
+    @property
+    def prompt(self):
+        return (self.dir / "task.md").read_text()
+
+
+def load(eval_id):
+    d = EVALS / eval_id
+    meta_path = d / "eval.toml"
+    if not meta_path.exists():
+        raise SystemExit(f"No eval at {d}")
+    meta = tomllib.loads(meta_path.read_text())
+    missing = [k for k in REQUIRED if k not in meta]
+    if missing:
+        raise SystemExit(f"{meta_path}: missing {missing}")
+    if meta["id"] != eval_id:
+        raise SystemExit(f"{meta_path}: id {meta['id']!r} doesn't match folder {eval_id!r}")
+    for sub in ("task.md", "start", "reference", "tests"):
+        if not (d / sub).exists():
+            raise SystemExit(f"{d}: missing {sub}")
+    known = {k: v for k, v in meta.items() if k in Eval.__dataclass_fields__}
+    return Eval(dir=d, **known)
+
+
+def all_ids():
+    return sorted(str(p.parent.relative_to(EVALS)) for p in EVALS.glob("*/*/eval.toml"))
+
+
+def changed_ids(base="origin/main"):
+    """Evals touched since `base`, including uncommitted changes. Harness changes
+    affect every eval, so they return all."""
+    def git(*args):
+        r = subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True)
+        return r.stdout.split() if r.returncode == 0 else None
+    committed = git("diff", "--name-only", f"{base}...HEAD")
+    if committed is None:
+        return all_ids()  # unknown base: be safe
+    files = set(committed) | set(git("diff", "--name-only", "HEAD") or []) \
+        | set(git("ls-files", "--others", "--exclude-standard") or [])
+    if any(f.startswith("harness/") for f in files):
+        return all_ids()
+    ids = set()
+    for f in files:
+        parts = f.split("/")
+        if parts[0] == "evals" and len(parts) > 3 and (EVALS / parts[1] / parts[2] / "eval.toml").exists():
+            ids.add(f"{parts[1]}/{parts[2]}")
+    return sorted(ids)
