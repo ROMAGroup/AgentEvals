@@ -45,7 +45,7 @@ def load(eval_id):
 
 
 def all_ids():
-    return sorted(str(p.parent.relative_to(EVALS)) for p in EVALS.glob("*/*/eval.toml"))
+    return sorted(p.parent.relative_to(EVALS).as_posix() for p in EVALS.glob("*/*/eval.toml"))
 
 
 def changed_ids(base="origin/main"):
