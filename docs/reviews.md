@@ -40,6 +40,12 @@ This is the denominator; a finding whose PR is in no batch fails `check`.
 | `fix`, `issue` | URL of the fix PR or the issue, or `""`. |
 | `summary` | One or two sentences: what breaks, for whom, and the file. |
 
+## Fix PRs
+A fix PR for a finding, in the defect's repo, has the line
+`Review-Finding: <id>` in its body, and the finding's `fix` is that PR's
+URL. A pinned eval or probe for the finding names it with
+`Source: <Repo>#<pr>` (docs/learn.md), so `learn` stops listing it.
+
 ## Rules
 - Only confirmed defects: reproduced by a test that fails before the fix,
   or shown by a concrete failing input. Hunches go in the issue, not here.

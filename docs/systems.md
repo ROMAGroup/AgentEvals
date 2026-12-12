@@ -56,6 +56,8 @@ Windows and macOS; the run records the OS, CPU count and Python version.
 | journal-tamper | security | `sc audit` catches an edited journal entry |
 | object-corruption | security | `sc fsck` catches a flipped byte |
 | paths-and-line-endings | platform | CRLF, spaces, deep paths survive a land |
+| windows-device-names | platform | `COM1`, `nul.txt`, `COM¹`, `LPT³` refused at commit (Source: SourceControl#17) |
+| case-fold-collision | platform | `ς`/`σ`, `ſ`/`s`, case-only pairs refused at commit (Source: SourceControl#10) |
 
 ## Findings
 - 2026-12-12, Linux x86_64: landing slows as the remote collects branches.
