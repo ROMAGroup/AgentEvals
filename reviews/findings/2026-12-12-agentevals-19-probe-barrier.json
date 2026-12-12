@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-19-probe-barrier",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 19,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "Parallel probes used a barrier with no timeout, so one failing worker hung the whole system run (systems/sourcecontrol/probes.py).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/45",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
