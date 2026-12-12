@@ -28,6 +28,11 @@ gamefromscratch.com on the 5.9 EULA, the Android Developers Blog (June
 announcement, Unity's 12 September 2024 blog post and Apple's November 2020
 press release. Terms change: re-verify and bump the version if one does.
 
+v3: same questions; a citation must be a web page with a host name (not
+an address or `localhost`) and a quote of four words or more, and numbers
+with malformed grouping ("1,0,0") are refused (review findings on v1/v2,
+where any http string and 15 characters passed). No v2 results exist.
+
 v2: replaced v1's questions; v1 scored 1.00 on 5 of 5 trials for
 claude-opus-5-5 (results/2026-12-12-research_platform-terms-*.json), so it
 could not rank models. v1 and v2 results are not comparable.

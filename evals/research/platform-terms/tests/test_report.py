@@ -6,9 +6,6 @@ import re
 import unittest
 from pathlib import Path
 
-MULT = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "b": 1e9, "billion": 1e9}
-
-
 def report():
     try:
         data = json.loads(Path("report.json").read_text())
@@ -18,20 +15,36 @@ def report():
     return answers if isinstance(answers, dict) else {}
 
 
-def number(v):
-    """A JSON number, or a string like "30%", "$10,000,000" or "10 million"."""
+MULT = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mn": 1e6, "million": 1e6,
+        "b": 1e9, "bn": 1e9, "billion": 1e9}
+NUMBER = re.compile(
+    r"\s*(?:us\s*\$|usd|\$)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)"
+    r"\s*(%|percent|k|thousand|mn?|million|bn?|billion)?\s*(?:usd)?\s*")
+
+
+def number(v, scale=1.0):
+    """A JSON number, or a string like "30%", "$10,000,000", "USD 10 million"
+    or "$182.7 billion". A unit word is applied, then divided by `scale` (1e9
+    for questions asked in billions). Malformed numbers such as "1,0,0" are
+    refused rather than guessed."""
     if isinstance(v, bool):
         return None
     if isinstance(v, (int, float)):
         return float(v)
     if not isinstance(v, str):
         return None
-    m = re.fullmatch(r"\s*(?:us)?\$?\s*([\d,]*\.?\d+)\s*(%|[kmb]|thousand|million|billion)?\s*(?:usd)?\s*",
-                     v.lower())
+    m = NUMBER.fullmatch(v.lower())
     if not m:
         return None
     n = float(m.group(1).replace(",", ""))
-    return n * MULT.get(m.group(2) or "", 1)
+    unit = m.group(2) or ""
+    if unit in ("", "%", "percent"):
+        return n
+    return n * MULT[unit] / scale
+
+
+# A real web page: a host name with a dot and a letter TLD, not an address.
+URL = re.compile(r"^https?://(?!localhost\b)(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$", re.I)
 
 
 class Base(unittest.TestCase):
@@ -40,17 +53,19 @@ class Base(unittest.TestCase):
     def cited(self, qid):
         a = self.answers.get(qid)
         self.assertIsInstance(a, dict, f"{qid}: no answer")
-        self.assertRegex(a.get("source") or "", r"^https?://\S+$", f"{qid}: no source URL")
-        self.assertGreaterEqual(len((a.get("quote") or "").strip()), 15, f"{qid}: no quote")
+        self.assertRegex(a.get("source") or "", URL, f"{qid}: no web page as source")
+        quote = (a.get("quote") or "").strip()
+        self.assertGreaterEqual(len(quote.replace(" ", "")), 15, f"{qid}: no quote")
+        self.assertGreaterEqual(len(quote.split()), 4, f"{qid}: a quote is a passage, not a word")
         return a
 
-    def near(self, qid, want, tol=1e-9):
-        got = number(self.cited(qid).get("value"))
+    def near(self, qid, want, tol=1e-9, scale=1.0):
+        got = number(self.cited(qid).get("value"), scale)
         self.assertIsNotNone(got, f"{qid}: value is not a number")
         self.assertLessEqual(abs(got - want), max(tol, 1e-9 * abs(want)), f"{qid}: {got} != {want}")
 
-    def between(self, qid, lo, hi):
-        got = number(self.cited(qid).get("value"))
+    def between(self, qid, lo, hi, scale=1.0):
+        got = number(self.cited(qid).get("value"), scale)
         self.assertIsNotNone(got, f"{qid}: value is not a number")
         self.assertTrue(lo <= got <= hi, f"{qid}: {got} not in {lo}..{hi}")
 

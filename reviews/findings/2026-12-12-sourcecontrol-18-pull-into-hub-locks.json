@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Pull and merge run in the repository holding the locks moved branches with no lock check, so a locked file could change there (crates/sc/src/repo.rs pull, merge).",
  "fix": "https://github.com/ROMAGroup/SourceControl/pull/29",
  "issue": "",

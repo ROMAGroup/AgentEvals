@@ -1,0 +1,56 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-12-independent-review-2",
+ "reviewed_on": "2026-12-12",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "prs": [
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 15,
+   "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 16,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Driftlight",
+   "pr": 3,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Driftlight",
+   "pr": 9,
+   "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/Dashboard",
+   "pr": 35,
+   "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/Dashboard",
+   "pr": 36,
+   "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/Dashboard",
+   "pr": 40,
+   "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/Dashboard",
+   "pr": 41,
+   "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+   "author_model": "unknown"
+  }
+ ]
+}

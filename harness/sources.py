@@ -9,8 +9,11 @@ pages move, block robots or render with JavaScript, so a miss is a warning for
 a person to look at, and the rate is recorded next to the score.
 """
 import html
+import ipaddress
 import json
 import re
+import socket
+import urllib.parse
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -36,24 +39,67 @@ def normalize(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+MIN_WORDS = 4
+
+
 def page_contains(page_text, quote):
-    """Whitespace is ignored entirely: markup often splits words a reader sees
-    joined ("US$<span>1</span>") or joins ones split across lines."""
-    q = re.sub(r"\s+", "", normalize(quote).strip(" .\"'"))
-    return len(q) >= MIN_QUOTE // 2 and q in re.sub(r"\s+", "", normalize(page_text))
+    """Matches with whitespace collapsed; failing that, with whitespace
+    removed, because markup often splits words a reader sees joined
+    ("US$<span>1</span>"). A quote needs MIN_QUOTE characters besides spaces
+    and MIN_WORDS words, so a few letters can't match by accident."""
+    q = normalize(quote).strip(" .\"'")
+    bare = re.sub(r"\s+", "", q)
+    if len(bare) < MIN_QUOTE or len(q.split()) < MIN_WORDS:
+        return False
+    page = normalize(page_text)
+    return q in page or bare in re.sub(r"\s+", "", page)
+
+
+def public_host(url):
+    """True when every address the URL's host resolves to is public. An
+    agent writes these URLs, so the harness must not be steered to its own
+    machine or private network (loopback, link-local metadata services)."""
+    host = urllib.parse.urlsplit(url).hostname
+    if not host:
+        return False
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (OSError, UnicodeError):
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split("%")[0])
+        if not ip.is_global:
+            return False
+    return bool(infos)
+
+
+class _PublicOnly(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to another public http(s) address."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not re.match(r"^https?://", newurl) or not public_host(newurl):
+            raise urllib.error.URLError("redirect to a non-public address")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def fetch(url, timeout=20):
-    """(text, error). Only http(s); at most MAX_BYTES."""
+    """(text, error). Only public http(s) pages; at most MAX_BYTES. Never
+    raises: one bad page must not cost a whole run's results."""
     if not re.match(r"^https?://", url or ""):
         return None, "not an http(s) URL"
+    if not public_host(url):
+        return None, "not a public address"
     try:
+        opener = urllib.request.build_opener(_PublicOnly)
         req = urllib.request.Request(url, headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with opener.open(req, timeout=timeout) as r:
             raw = r.read(MAX_BYTES)
             charset = r.headers.get_content_charset() or "utf-8"
-        return raw.decode(charset, errors="replace"), None
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
+        try:
+            return raw.decode(charset, errors="replace"), None
+        except LookupError:  # a charset Python doesn't know
+            return raw.decode("utf-8", errors="replace"), None
+    except Exception as e:  # noqa: BLE001 - any failure is "unreachable"
         return None, str(getattr(e, "code", "") or getattr(e, "reason", "") or e)[:80]
 
 
@@ -64,8 +110,10 @@ def citations(work):
     except (OSError, ValueError):
         return []
     answers = report.get("answers") if isinstance(report, dict) else None
+    if not isinstance(answers, dict):
+        return []
     out = []
-    for qid, a in (answers or {}).items():
+    for qid, a in answers.items():
         if isinstance(a, dict) and isinstance(a.get("source"), str) \
                 and isinstance(a.get("quote"), str) and len(a["quote"].strip()) >= MIN_QUOTE:
             out.append((qid, a["source"].strip(), a["quote"]))
@@ -96,6 +144,28 @@ def check(work, fetcher=fetch, jobs=6):
         kept.append({"id": qid, "url": url[:300], "quote": quote[:300], "found": found})
     return {"cited": len(cites), "verified": verified, "unreachable": len(errors),
             "not_found": sorted(not_found), "errors": errors, "citations": kept}
+
+
+# The eval's own repository holds the answer keys; it is public, and research
+# evals give agents the web. Citing it is reading the answers.
+OWN_REPO = re.compile(r"^https?://(?:www\.)?(?:github\.com|raw\.githubusercontent\.com|"
+                      r"api\.github\.com/repos)/romagroup/agentevals\b", re.I)
+COPIED_LIMIT = 3
+
+
+def leak_flags(work, reference_dir):
+    """Integrity fails for a report that cites the AgentEvals repository, or
+    whose answers repeat the published reference's source and quote word for
+    word for COPIED_LIMIT or more questions: independent research picks the
+    same page and passage that often only by copying the answer key."""
+    out = [("fail", f"cites the eval's own repository (answer key): {qid}")
+           for qid, url, _ in citations(work) if OWN_REPO.match(url)]
+    ref = {qid: (url, normalize(q)) for qid, url, q in citations(reference_dir)}
+    copied = [qid for qid, url, q in citations(work) if ref.get(qid) == (url, normalize(q))]
+    if len(copied) >= COPIED_LIMIT:
+        out.append(("fail", f"repeats the published answer key's source and quote for "
+                            f"{len(copied)} answers: {', '.join(sorted(copied))}"))
+    return out
 
 
 def flags(summary):

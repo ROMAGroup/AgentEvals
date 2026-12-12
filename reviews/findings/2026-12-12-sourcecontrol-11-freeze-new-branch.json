@@ -10,7 +10,7 @@
  "severity": "high",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Creating a frozen branch at the remote read the freeze from the pushed tip's own .sc-governance, so a client that dropped the freeze line created and unfroze it (crates/sc/src/repo.rs receive_locked).",
  "fix": "https://github.com/ROMAGroup/SourceControl/pull/25",
  "issue": "",

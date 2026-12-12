@@ -91,7 +91,8 @@ class TestSources(unittest.TestCase):
     def test_quotes_match_through_markup_quotes_and_case(self):
         self.assertTrue(sources.page_contains(PAGE, "released under the permissive MIT license."))
         self.assertTrue(sources.page_contains(PAGE, "charging 5% over US$1 million"))
-        self.assertTrue(sources.page_contains("it’s “fine”", "IT'S \"FINE\""))
+        self.assertTrue(sources.page_contains("we said it\u2019s \u201cfine\u201d for now",
+                                              "WE SAID IT'S \"FINE\" FOR NOW"))
         self.assertFalse(sources.page_contains(PAGE, "released under the GPL license"))
         self.assertFalse(sources.page_contains(PAGE, "var x"), "script text is not page text")
         self.assertFalse(sources.page_contains(PAGE, "  "))
@@ -153,6 +154,83 @@ class TestUsage(unittest.TestCase):
     def test_anything_else_is_none(self):
         for out in ["", "not json", "[1, 2]", "{}", '{"usage": "x"}']:
             self.assertIsNone(usage_of(out), out)
+
+
+class TestSourceHardening(unittest.TestCase):
+    """Findings from the review of #18, each pinned."""
+
+    def work(self, report):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        (d / "report.json").write_text(json.dumps(report))
+        return d
+
+    def test_short_or_spaced_out_quotes_do_not_match_by_accident(self):
+        self.assertFalse(sources.page_contains("<p>We think the games are fun</p>",
+                                               "t h e g a m e s"))
+        self.assertFalse(sources.page_contains("total revenue 2024 was unknown",
+                                               "revenue    2024"))
+        self.assertTrue(sources.page_contains("total revenue in 2024 was unknown",
+                                              "total revenue in 2024"))
+
+    def test_a_malformed_report_has_no_citations_and_does_not_crash(self):
+        for bad in ({"answers": ["x"]}, {"answers": "x"}, [], 3):
+            self.assertEqual(sources.citations(self.work(bad)), [], bad)
+            self.assertEqual(sources.check(self.work(bad))["cited"], 0)
+
+    def test_private_and_loopback_addresses_are_not_fetched(self):
+        for url in ("http://127.0.0.1/x", "http://169.254.169.254/latest/meta-data",
+                    "http://localhost:8000/", "http://10.0.0.5/", "http://[::1]/"):
+            self.assertEqual(sources.fetch(url), (None, "not a public address"), url)
+
+    def test_fetch_never_raises(self):
+        # An unknown charset used to raise LookupError and lose the whole run.
+        import http.server
+        import threading
+
+        class Bogus(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=bogus-xyz")
+                self.end_headers()
+                self.wfile.write(b"<p>hello there world again</p>")
+
+            def log_message(self, *a):
+                pass
+        srv = http.server.HTTPServer(("127.0.0.1", 0), Bogus)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.shutdown)
+        url = f"http://127.0.0.1:{srv.server_port}/"
+        # Loopback is refused before any request; patch the check to reach
+        # the server and exercise the decode path.
+        real = sources.public_host
+        sources.public_host = lambda u: True
+        try:
+            text, err = sources.fetch(url)
+        finally:
+            sources.public_host = real
+        self.assertIsNone(err)
+        self.assertIn("hello there", text)
+
+    def test_citing_the_answer_key_or_copying_it_fails_integrity(self):
+        ref = evalpkg.load("research/market-sizing").dir / "reference"
+        report = json.loads((ref / "report.json").read_text())
+        copied = sources.leak_flags(self.work(report), ref)
+        self.assertTrue(any(s == "fail" and "answer key" in m for s, m in copied), copied)
+        first = next(iter(report["answers"].values()))
+        first["source"] = \
+            "https://raw.githubusercontent.com/ROMAGroup/AgentEvals/main/evals/x/report.json"
+        own = sources.leak_flags(self.work({"answers": {"a": first}}), ref)
+        self.assertEqual([s for s, _ in own], ["fail"])
+        self.assertIn("own repository", own[0][1])
+
+    def test_independent_research_is_not_flagged(self):
+        ref = evalpkg.load("research/market-sizing").dir / "reference"
+        report = json.loads((ref / "report.json").read_text())
+        for a in list(report["answers"].values())[2:]:
+            a["quote"] = a["quote"] + " (paraphrased differently)"
+        self.assertEqual(sources.leak_flags(self.work(report), ref), [],
+                         "two matching citations are allowed; pages overlap")
 
 
 class TestWebRunners(unittest.TestCase):
