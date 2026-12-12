@@ -1,0 +1,9 @@
+what = "ROMA's version control (ROMAGroup/SourceControl), driven through the `sc` CLI"
+repo = "ROMAGroup/SourceControl"
+build = "cargo build --release -p sc"
+binary = "target/release/sc"
+
+[env]
+SC_PERSON = "probe-person"
+SC_AGENT = "probe-agent"
+SC_MODEL = "none"

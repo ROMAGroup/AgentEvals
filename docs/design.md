@@ -28,8 +28,16 @@ problems we have not solved; do not paper over them.
    how it was caught, so the scoreboard has a defect rate with a real
    denominator instead of only "CI was green".
 
-Non-goals for now: a general-purpose eval framework, or anything the first
-few evals do not need. The Dashboard shows the scoreboard; this repo only
+8. **Test the systems themselves**: system evals ([systems.md](systems.md))
+   drive any ROMA system from outside (SourceControl first) for
+   correctness, speed as data grows, many agents at once, red-team cases
+   and platform behaviour.
+9. **Learn from evidence**: the learning loop ([learn.md](learn.md)) says
+   which PR traits predict trouble, which evals and probes still carry
+   signal, and which real failures have no eval yet. It proposes; changes
+   land by PR with before-and-after numbers.
+
+Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.
 
 ## What gets evaluated

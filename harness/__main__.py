@@ -22,7 +22,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import audit, evalpkg, integrity, prs, results, reviews, sessions
+from . import audit, evalpkg, integrity, learn, prs, results, reviews, sessions, systems
 from .grade import grade
 from .runners import RUNNERS, check_available, run_agent
 
@@ -209,6 +209,19 @@ def main():
     pr.add_argument("--markdown", action="store_true", help="print tables as Markdown")
     de = sub.add_parser("defects", help="defect rate per agent from the review ledger (docs/reviews.md)")
     de.add_argument("--json", action="store_true")
+    sy = sub.add_parser("system", help="test a ROMA system itself, e.g. SourceControl (docs/systems.md)")
+    sy.add_argument("action", choices=["list", "run", "history"])
+    sy.add_argument("system", nargs="?")
+    sy.add_argument("--checkout", help="the system's repo checkout")
+    sy.add_argument("--no-build", action="store_true", help="use the binary already built")
+    sy.add_argument("--probe", action="append", help="run only this probe (repeatable)")
+    sy.add_argument("--record", action="store_true", help="write results/systems/<system>/...")
+    sy.add_argument("--run-by")
+    sy.add_argument("--json", action="store_true")
+    le = sub.add_parser("learn", help="what to add, retire and tune, from evidence (docs/learn.md)")
+    le.add_argument("--board", help="scoreboard JSON from `prs --out`")
+    le.add_argument("--draft", help="write eval drafts for new candidates into this folder")
+    le.add_argument("--json", action="store_true")
     au = sub.add_parser("audit", help="audit a repo's agent setup (docs/audit.md)")
     au.add_argument("repos", nargs="+")
     au.add_argument("--org-root", help="folder with sibling repo checkouts, to follow cross-repo links")
@@ -231,6 +244,14 @@ def main():
         sys.exit(cmd_check(a))
     elif a.cmd == "sessions":
         sys.exit(sessions.cmd_sessions(a))
+    elif a.cmd == "system":
+        if a.action != "list" and not a.system:
+            p.error("system run/history needs a system name")
+        if a.action == "run" and not a.checkout:
+            p.error("system run needs --checkout")
+        sys.exit(systems.cmd_system(a))
+    elif a.cmd == "learn":
+        sys.exit(learn.cmd_learn(a))
     elif a.cmd == "audit":
         sys.exit(audit.cmd_audit(a))
     elif a.cmd == "defects":

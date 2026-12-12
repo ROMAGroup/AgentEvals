@@ -1,8 +1,9 @@
 # AgentEvals
 
-Benchmarks how well AI agents, multi-agent workflows and agent skills make
-video games, compares models across providers, and records what it takes to get
-consistent quality and feel when different providers work on the same game.
+Evaluates ROMA's agents and ROMA's systems. Benchmarks how well AI agents,
+multi-agent workflows and agent skills do studio work (games first), compares
+models across providers, scores real PRs, tests systems such as SourceControl
+directly, and learns from real failures what to test next.
 
 Org context: read https://github.com/ROMAGroup/About/blob/main/AGENTS.md first.
 How to work: https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/AGENTS.md
@@ -39,6 +40,8 @@ python3 -m harness prs --org ROMAGroup    # agent scoreboard from real PRs (docs
 python3 -m harness defects                # defect rate per agent from reviews (docs/reviews.md)
 python3 -m harness audit <repo> --org-root <dir>   # agent-setup audit; --fix, --init (docs/audit.md)
 python3 -m harness sessions <transcripts>          # time and tokens inside sessions (docs/sessions.md)
+python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA system (docs/systems.md)
+python3 -m harness learn --board <scoreboard.json>             # what to add, retire, tune (docs/learn.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -56,6 +59,9 @@ account. Read `docs/design.md` before changing runners.
 | `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
 | `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
 | `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |
+| `systems/<name>/` | System evals: `system.toml` and `probes.py` per ROMA system (docs/systems.md). |
+| `results/systems/` | Recorded system runs. Append-only, written only by `system run --record`. |
+| `harness/learn.py` | Learning loop: predictors, eval and probe signal, eval drafts (docs/learn.md). |
 | `docs/design.md` | How the system works and why. Update it when the design changes. |
 
 ## Adding an eval
