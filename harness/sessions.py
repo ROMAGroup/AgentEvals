@@ -147,10 +147,22 @@ def command_key(cmd):
     return cmd[:300]
 
 
+# Programs whose second word is a subcommand (`git push`) or, for sleep, a
+# duration. Any other second word is an argument: a path, URL or secret.
+SUBCOMMANDS = {"git", "gh", "cargo", "npm", "npx", "pnpm", "yarn", "go", "docker", "kubectl",
+               "pip", "pip3", "uv", "rustup", "make", "python", "python3", "sleep"}
+
+
 def command_label(cmd):
     """A safe short label: the first program and subcommand, no arguments."""
     words = [w for w in re.split(r"[\s;&|]+", cmd.strip()) if w and "=" not in w]
-    return " ".join(words[:2])[:40] or "?"
+    if not words:
+        return "?"
+    prog = words[0].rsplit("/", 1)[-1]
+    if prog in SUBCOMMANDS and len(words) > 1 and re.fullmatch(r"-?[\w.-]+", words[1]) \
+            and "/" not in words[1]:
+        return f"{prog} {words[1]}"[:40]
+    return prog[:40] or "?"
 
 
 def analyze(events):

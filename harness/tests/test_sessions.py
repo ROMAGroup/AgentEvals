@@ -73,6 +73,18 @@ class TestSessions(unittest.TestCase):
         self.assertIn("time by phase", text)
         self.assertNotIn("Exit code", text, "never prints command output")
 
+    def test_labels_never_show_arguments(self):
+        # Labels are printed and kept in --json: the program and its
+        # subcommand only, never a secret, path or URL from the arguments.
+        for cmd, want in [("echo ghp_abc123secret | gh auth login --with-token", "echo"),
+                          ("cat /home/someone/private/notes.md", "cat"),
+                          ("curl https://internal.example.com/api", "curl"),
+                          ("/home/someone/bin/deploy.sh --prod", "deploy.sh"),
+                          ("git push -u origin x", "git push"),
+                          ("cargo test -p a", "cargo test"),
+                          ("sleep 120", "sleep 120")]:
+            self.assertEqual(sessions.command_label(cmd), want, cmd)
+
     def test_a_long_build_is_work_not_waiting(self):
         # A 10-minute build has no events inside it; that gap is the build,
         # not a person, so it stays in active time and its share is <= 100%.
