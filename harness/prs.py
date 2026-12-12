@@ -23,6 +23,10 @@ from concurrent.futures import ThreadPoolExecutor
 from . import reviews
 
 SCHEMA = "roma.agent-scoreboard/1"
+# Game repos' headless playtest summary, read from the CI annotation of a job
+# named `playtest` (Driftlight's INTERFACES.md, version 1).
+PLAYTEST_SCHEMA = "roma.playtest/1"
+PLAYTEST_JOB = "playtest"
 API = "https://api.github.com"
 # A merged PR counts as settled once nothing reverted or fixed it for this long.
 SETTLE_DAYS = 14
@@ -36,6 +40,8 @@ NOT_MEASURED = [
     "Fix-ups that don't name the PR they fix, and bugs found later by other means "
     "unless recorded in the review ledger (docs/reviews.md); `defect_rate` is over "
     "reviewed PRs only.",
+    "Game playtests in private repos (not read), and which playtest warnings a PR "
+    "introduced rather than inherited from main.",
 ]
 
 
@@ -104,6 +110,41 @@ def reported_usage(body):
     if m:
         tokens = int(m.group(1).replace(",", ""))
     return minutes, tokens
+
+
+# ---------- game playtest (read from CI annotations) ----------
+
+def _count(v):
+    return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else None
+
+
+def playtest_of(annotations):
+    """The `roma.playtest/1` summary among one check run's annotations, cut
+    down to the fields the scoreboard keeps, or None. Annotation text comes
+    from the game repo's CI, so anything malformed is ignored, not trusted."""
+    for a in annotations or []:
+        if a.get("title") != PLAYTEST_SCHEMA:
+            continue
+        try:
+            s = json.loads(a.get("message") or "")
+        except ValueError:
+            continue
+        if not isinstance(s, dict) or s.get("schema") != PLAYTEST_SCHEMA \
+                or s.get("result") not in ("pass", "warn", "fail"):
+            continue
+        counts = s.get("failure_counts") if isinstance(s.get("failure_counts"), dict) else {}
+        kinds = s.get("warning_kinds") if isinstance(s.get("warning_kinds"), list) else []
+        return {
+            "result": s["result"],
+            "game": str(s.get("game", ""))[:40],
+            "matches": _count(s.get("matches")),
+            "failures": _count(s.get("failures")),
+            "failure_counts": {str(k)[:20]: v for k, v in list(counts.items())[:10]
+                               if _count(v) is not None},
+            "warnings": _count(s.get("warnings")),
+            "warning_kinds": sorted({str(k)[:30] for k in kinds[:10]}),
+        }
+    return None
 
 
 # ---------- scoring (pure) ----------
@@ -235,6 +276,9 @@ def score_repo(raw, now):
             "reverted_by": reverted_by, "fixups": sorted(fixups),
             "held_up": held_up, "settled": settled,
             "agent_minutes": agent_minutes, "agent_tokens": agent_tokens,
+            # A failing playtest fails its CI job, so `ci` and `held_up`
+            # already count it; this keeps what it found.
+            "playtest": raw.get("playtests", {}).get(n),
         })
     return out
 
@@ -285,6 +329,9 @@ def aggregate(prs, keys=("agent", "model")):
             "with_defects": sum(bool(p.get("defects")) for p in merged),
             "defect_rate": _rate(sum(bool(p.get("defects")) for p in merged),
                                  sum(bool(p.get("reviewed")) for p in merged)),
+            "playtest_prs": sum(p.get("playtest") is not None for p in g),
+            "playtest_failed_merged": sum((p.get("playtest") or {}).get("result") == "fail"
+                                          for p in merged),
         })
     return rows
 
@@ -336,6 +383,14 @@ def table(board):
     lines.append(f"\n{len(board['prs'])} PRs in {len(board['repos'])} repos, last "
                  f"{board['window_days']} days. 'Settled' = merged {board['settle_days']}+ days ago. "
                  "Groups under 10 merged PRs are too small to rank.")
+    played = [p for p in board["prs"] if p.get("playtest")]
+    if played:
+        res = defaultdict(int)
+        for p in played:
+            res[p["playtest"]["result"]] += 1
+        lines.append(f"Game playtest on {len(played)} PRs: " +
+                     ", ".join(f"{res[k]} {k}" for k in ("pass", "warn", "fail") if res[k]) +
+                     f"; {sum(g['playtest_failed_merged'] for g in board['groups'])} merged failing.")
     if board["skipped_repos"]:
         lines.append("Skipped (not public): " + ", ".join(board["skipped_repos"]))
     return "\n".join(lines)
@@ -403,9 +458,26 @@ def collect(gh, org, repos, since):
                         created=f">={since.date().isoformat()}")
         main = gh.pages(f"repos/{full}/commits", sha=meta.get("default_branch", "main"),
                         since=since_s)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            got = pool.map(lambda p: playtest_at(gh, full, (p.get("head") or {}).get("sha")), pulls)
+            playtests = {p["number"]: t for p, t in zip(pulls, got) if t}
         raws.append({"repo": full, "pulls": pulls, "commits": commits, "details": details,
-                     "runs": runs, "main_commits": main})
+                     "runs": runs, "main_commits": main, "playtests": playtests})
     return raws, skipped
+
+
+def playtest_at(gh, full, sha):
+    """The playtest summary from the latest `playtest` job on commit `sha`.
+    One call per PR, plus one when that job left annotations."""
+    if not sha:
+        return None
+    found = gh.get(f"repos/{full}/commits/{sha}/check-runs", check_name=PLAYTEST_JOB)
+    runs = [r for r in found.get("check_runs", [])
+            if (r.get("output") or {}).get("annotations_count")]
+    if not runs:
+        return None
+    latest = max(runs, key=lambda r: r.get("id", 0))
+    return playtest_of(gh.get(f"repos/{full}/check-runs/{latest['id']}/annotations"))
 
 
 def org_repos(gh, org):

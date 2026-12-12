@@ -1,5 +1,7 @@
 """Agent scoreboard scoring, on fake pull requests."""
 import datetime as dt
+import json
+import pathlib
 import unittest
 
 from harness import prs
@@ -30,10 +32,20 @@ def run(sha, conclusion="success", event="pull_request", wf=1, attempt=1, rid=1,
 OPUS = "Do it\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 
-def raw(pulls, commits=None, runs=(), main=()):
+def raw(pulls, commits=None, runs=(), main=(), playtests=None):
     commits = commits or {p["number"]: [commit(p["head"]["sha"], OPUS)] for p in pulls}
     return {"repo": "org/game", "pulls": pulls, "commits": commits, "details": {},
-            "runs": list(runs), "main_commits": list(main)}
+            "runs": list(runs), "main_commits": list(main), "playtests": playtests or {}}
+
+
+# Annotations as GitHub's API returns them for Driftlight's `playtest` job
+# (roma.playtest/1, Driftlight INTERFACES.md).
+FIXTURE = json.loads((pathlib.Path(__file__).parent / "fixtures" /
+                      "playtest_annotations.json").read_text())
+
+
+def note(message, title=prs.PLAYTEST_SCHEMA):
+    return {"title": title, "message": message if isinstance(message, str) else json.dumps(message)}
 
 
 class TestAgentOf(unittest.TestCase):
@@ -149,6 +161,83 @@ class TestUsage(unittest.TestCase):
         board = prs.build("org", [data], 90, NOW)
         g = board["groups"][0]
         self.assertEqual((g["reported_usage"], g["median_agent_minutes"]), (2, 20.0))
+
+
+class TestPlaytest(unittest.TestCase):
+    def test_reads_the_game_ci_annotation(self):
+        t = prs.playtest_of(FIXTURE)
+        self.assertEqual((t["result"], t["game"]), ("warn", "driftlight"))
+        self.assertGreater(t["matches"], 0)
+        self.assertEqual(t["failures"], 0)
+        self.assertIn("physics", t["failure_counts"])
+        self.assertTrue(t["warning_kinds"])
+
+    def test_other_annotations_are_ignored(self):
+        self.assertIsNone(prs.playtest_of([note({"schema": prs.PLAYTEST_SCHEMA, "result": "pass"},
+                                                title="lint")]))
+        self.assertIsNone(prs.playtest_of([]))
+        self.assertIsNone(prs.playtest_of(None))
+
+    def test_malformed_reports_are_not_trusted(self):
+        for bad in ["not json", "[1]", {"schema": "roma.playtest/2", "result": "pass"},
+                    {"schema": prs.PLAYTEST_SCHEMA, "result": "great"}]:
+            self.assertIsNone(prs.playtest_of([note(bad)]), bad)
+        t = prs.playtest_of([note({"schema": prs.PLAYTEST_SCHEMA, "result": "fail",
+                                   "matches": -4, "failures": True, "warning_kinds": "x",
+                                   "failure_counts": {"crash": "lots", "physics": 2}})])
+        self.assertEqual((t["matches"], t["failures"], t["warning_kinds"], t["failure_counts"]),
+                         (None, None, [], {"physics": 2}))
+
+    def test_first_valid_report_wins(self):
+        t = prs.playtest_of([note("broken"), FIXTURE[0],
+                             note({"schema": prs.PLAYTEST_SCHEMA, "result": "fail"})])
+        self.assertEqual(t["result"], "warn")
+
+    def test_scored_and_counted(self):
+        fail = {"result": "fail", "failures": 1}
+        data = raw([pr(1), pr(2), pr(3, merged=None)],
+                   playtests={1: prs.playtest_of(FIXTURE), 2: fail, 3: fail},
+                   runs=[run("h1"), run("h2", "failure", rid=2)])
+        board = prs.build("org", [data], 90, NOW)
+        by_n = {p["number"]: p for p in board["prs"]}
+        self.assertEqual(by_n[1]["playtest"]["result"], "warn")
+        self.assertFalse(by_n[2]["held_up"], "a failing playtest fails CI")
+        g = board["groups"][0]
+        self.assertEqual((g["playtest_prs"], g["playtest_failed_merged"]), (3, 1))
+        self.assertIn("Game playtest on 3 PRs: 1 warn, 2 fail; 1 merged failing.", prs.table(board))
+
+    def test_repos_without_a_playtest(self):
+        p = prs.score_repo(raw([pr(1)]), NOW)[0]
+        self.assertIsNone(p["playtest"])
+        self.assertNotIn("Game playtest", prs.table(prs.build("org", [raw([pr(1)])], 90, NOW)))
+
+
+class FakeGitHub:
+    def __init__(self, routes):
+        self.routes, self.calls = routes, []
+
+    def get(self, path, **params):
+        self.calls.append((path, params))
+        return self.routes[path]
+
+
+class TestPlaytestCollection(unittest.TestCase):
+    def test_latest_annotated_playtest_job_is_read(self):
+        gh = FakeGitHub({
+            "repos/o/g/commits/abc/check-runs": {"check_runs": [
+                {"id": 5, "output": {"annotations_count": 1}},
+                {"id": 9, "output": {"annotations_count": 1}},
+                {"id": 12, "output": {"annotations_count": 0}}]},
+            "repos/o/g/check-runs/9/annotations": FIXTURE})
+        self.assertEqual(prs.playtest_at(gh, "o/g", "abc")["result"], "warn")
+        self.assertEqual(gh.calls[0][1], {"check_name": "playtest"})
+        self.assertEqual(len(gh.calls), 2)
+
+    def test_no_job_costs_one_call(self):
+        gh = FakeGitHub({"repos/o/g/commits/abc/check-runs": {"check_runs": []}})
+        self.assertIsNone(prs.playtest_at(gh, "o/g", "abc"))
+        self.assertEqual(len(gh.calls), 1)
+        self.assertIsNone(prs.playtest_at(gh, "o/g", None))
 
 
 class TestAggregate(unittest.TestCase):

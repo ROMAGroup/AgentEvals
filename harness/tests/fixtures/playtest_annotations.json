@@ -1,0 +1,13 @@
+[
+ {
+  "path": ".github",
+  "start_line": 38,
+  "start_column": null,
+  "end_line": 38,
+  "end_column": null,
+  "annotation_level": "notice",
+  "title": "roma.playtest/1",
+  "message": "{\"schema\":\"roma.playtest/1\",\"game\":\"driftlight\",\"result\":\"warn\",\"matches\":800,\"replays\":3,\"failures\":0,\"failure_counts\":{\"crash\":0,\"desync\":0,\"physics\":0,\"replay\":0},\"warnings\":3,\"warning_kinds\":[\"dominant-move\",\"stalls\",\"unused-move\"]}",
+  "raw_details": ""
+ }
+]
