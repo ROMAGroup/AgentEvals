@@ -244,10 +244,22 @@ class TestWebRunners(unittest.TestCase):
         self.assertNotIn('web_search="live"', cmd("p", "m"))
         self.assertEqual(cmd("p", "m", True)[:2], ["codex", "exec"])
 
-    def test_web_changes_nothing_for_runners_with_search_on_by_default(self):
-        for name in ("claude", "gemini"):
-            cmd = RUNNERS[name]["cmd"]
-            self.assertEqual(cmd("p", "m", True), cmd("p", "m"))
+    def test_gemini_is_unchanged_and_marked_not_isolated(self):
+        cmd = RUNNERS["gemini"]["cmd"]
+        self.assertEqual(cmd("p", "m", True), cmd("p", "m"))
+        self.assertFalse(RUNNERS["gemini"]["isolates_web_evals"])
+        self.assertFalse(RUNNERS["codex"]["isolates_web_evals"])
+
+    def test_claude_research_runs_are_kept_from_the_answer_keys(self):
+        cmd = RUNNERS["claude"]["cmd"]("p", "m", True)
+        self.assertIn("--restricted", cmd, "no shell; file tools stay in the trial folder")
+        self.assertNotIn("--dangerously-skip-permissions", cmd)
+        self.assertNotIn("Bash", cmd[cmd.index("--tools") + 1])
+        for host in ("github.com", "raw.githubusercontent.com", "api.github.com"):
+            self.assertIn(f"WebFetch(domain:{host})", cmd)
+        plain = RUNNERS["claude"]["cmd"]("p", "m")
+        self.assertIn("--dangerously-skip-permissions", plain, "code evals keep the full toolset")
+        self.assertNotIn("--restricted", plain)
 
     def test_verified_rate_counts_only_fetched_pages(self):
         from harness.__main__ import sources_rate

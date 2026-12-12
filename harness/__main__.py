@@ -122,6 +122,9 @@ def cmd_run(a):
     if RUNNERS[a.runner]["cmd"] and not a.model:
         raise SystemExit("--model is required for agent runners. Results without an exact "
                          "model id can't be compared.")
+    if ev.web and RUNNERS[a.runner]["cmd"] and not RUNNERS[a.runner].get("isolates_web_evals"):
+        print(f"Warning: {a.runner} can't be kept from this public repo's answer keys "
+              "during a web eval; the result is recorded as isolated: false.")
     if a.jobs > 1 and RUNNERS[a.runner]["cmd"]:
         print(f"Note: {a.jobs} parallel trials use plan allowance {a.jobs}x faster.")
     started = time.time()
@@ -146,6 +149,9 @@ def cmd_run(a):
         "status": "complete" if complete else "partial",
         "run_by": a.run_by, "notes": a.notes, "supersedes": a.supersedes,
         "web": ev.web,
+        # Whether the agent was kept from the answer keys (runners.py).
+        "isolated": (bool(RUNNERS[a.runner].get("isolates_web_evals"))
+                     if ev.web and RUNNERS[a.runner]["cmd"] else None),
         "sources_verified_rate": sources_rate(details),
         "cost_usd_reported": round(sum(d["usage"]["cost_usd"] for d in details
                                        if (d.get("usage") or {}).get("cost_usd")), 4) or None,
