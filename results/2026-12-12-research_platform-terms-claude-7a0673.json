@@ -1,0 +1,480 @@
+{
+  "eval_id": "research/platform-terms",
+  "eval_version": 3,
+  "language": "research",
+  "subject": "agent",
+  "setup": "claude",
+  "runner": "claude",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "billing": "subscription",
+  "harness_commit": "3cd2ca3222bf54825d6e1ca9f8e2cd5761643fbb",
+  "date": "2026-12-12",
+  "trials": 5,
+  "trials_requested": 5,
+  "scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": 108.5,
+  "status": "complete",
+  "run_by": "studio lead (cloud session)",
+  "notes": "re-run after the copy-check false positive was fixed (#38); a97456 zeroed 4 honest trials",
+  "supersedes": "2026-12-12-research_platform-terms-claude-a97456.json",
+  "web": true,
+  "sources_verified_rate": 0.98,
+  "cost_usd_reported": 3.579,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 93.4,
+      "sources": {
+        "cited": 10,
+        "verified": 10,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {},
+        "citations": [
+          {
+            "id": "unreal_seat_free_below_usd",
+            "url": "https://indietooling.com/posts/unreal-5-9-eula-source",
+            "quote": "You need no seat if your company and its corporate group earned under US$10 million in gross revenue over the last 12 months, counting advances and money raised.",
+            "found": true
+          },
+          {
+            "id": "unreal_standard_royalty_pct",
+            "url": "https://www.gamingonlinux.com/2026/12/epic-games-get-more-generous-with-the-new-unreal-engine-5-9-eula/",
+            "quote": "Standard royalties don\u2019t change. They are still 5% after a product\u2019s first $1 million in lifetime gross revenue",
+            "found": true
+          },
+          {
+            "id": "google_play_fee_first_1m_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "the service fee starts at 10% on your first $1M (USD) in annual earnings",
+            "found": true
+          },
+          {
+            "id": "google_play_billing_fee_us_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "In the United States, United Kingdom, and the European Economic Area, the billing fee is set at 5%.",
+            "found": true
+          },
+          {
+            "id": "google_play_new_fees_start",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "we're separating our service fee from the billing fee. This starts on June 30, 2026, beginning with the United States, European Economic Area, and United Kingdom.",
+            "found": true
+          },
+          {
+            "id": "steam_lower_rate_applies_to",
+            "url": "https://www.pcgamer.com/valves-new-revenue-sharing-favours-big-budget-games-and-indie-devs-arent-happy/",
+            "quote": "Valve will only take a 25% cut of any earnings over and above $10 million, and only 20% of earnings beyond $50 million. The first $10 million will still be split 70/30",
+            "found": true
+          },
+          {
+            "id": "epic_threshold_resets_on",
+            "url": "https://forums.unrealengine.com/t/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year/2539084",
+            "quote": "From 2026 onward, the $1M threshold for each product resets annually on January 1.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_usd_per_seat_year",
+            "url": "https://unity.com/blog/news/plan-pricing-and-packaging-updates",
+            "quote": "Unity Pro: An 8% subscription price increase to $2,200 USD annually per seat will apply to Unity Pro.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_required_above_usd",
+            "url": "https://unity.com/blog/news/plan-pricing-and-packaging-updates",
+            "quote": "Unity Pro will be required for customers with more than $200,000 USD of total annual revenue and funding.",
+            "found": true
+          },
+          {
+            "id": "apple_rate_after_passing_1m_pct",
+            "url": "https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/",
+            "quote": "If a participating developer surpasses the $1 million threshold, the standard commission rate will apply for the remainder of the year. If a developer\u2019s business falls below the $1 million threshold in a future calendar year, they can requalify for the 15 percent commission the year after. The App S",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.7454141249999999,
+        "turns": 23,
+        "duration_s": 90.3,
+        "input_tokens": 36,
+        "output_tokens": 7759,
+        "result_tail": " on the Unreal Engine forums, which says: \"From 2026 onward, the $1M threshold for each product resets annually on January 1.\"\n- **Steam:** Steam's lower rates date from Valve's 2018 announcement, so the source is a 2018 PC Gamer article: Valve takes 25% only on earnings above $10M, and the first $10M is still split 70/30. I didn't check whether Valve's current agreement still words it that way.\n- **Apple:** The 2020 press release says \"the standard commission rate,\" not 30%. My quote therefore runs on to the sentence on the same page that gives the standard rate as 30 percent. Apple's current developer page says the standard rate applies to \"future sales\" rather than \"for the remainder of the year.\" Search summaries of that page give the same 30%, but I didn't fetch it, so it isn't cited."
+      },
+      "agent_output_tail": "\":703,\"wall_ms\":55406,\"entries\":17},\"side_stream\":{\"cpu_ms\":411,\"wall_ms\":16434,\"entries\":5},\"tool\":{\"cpu_ms\":385,\"wall_ms\":10000,\"entries\":16},\"agent_tool\":{\"cpu_ms\":51,\"wall_ms\":841,\"entries\":3},\"first_event_wait\":{\"cpu_ms\":122,\"wall_ms\":7363,\"entries\":17},\"before_first_request\":{\"cpu_ms\":42,\"wall_ms\":84,\"entries\":1},\"between_requests\":{\"cpu_ms\":171,\"wall_ms\":175,\"entries\":16},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":12,\"cpu_ms\":8,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":2,\"ambient_wait_ms\":12,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":2,\"placement_ms\":0,\"render_ms\":6,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":4,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":570,\"time_to_request_from_spawn_ms\":3067733,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797065429022.2546,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 82.7,
+      "sources": {
+        "cited": 10,
+        "verified": 10,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {},
+        "citations": [
+          {
+            "id": "unreal_seat_free_below_usd",
+            "url": "https://poptopic.com.au/news/unreal-engine-5-9-source-sharing/",
+            "quote": "The seat exemption now covers companies whose combined corporate group made less than US$10 million in gross revenue over the previous 12 months.",
+            "found": true
+          },
+          {
+            "id": "unreal_standard_royalty_pct",
+            "url": "https://www.gamingonlinux.com/2026/12/epic-games-get-more-generous-with-the-new-unreal-engine-5-9-eula/",
+            "quote": "Standard royalties don\u2019t change. They are still 5% after a product\u2019s first $1 million in lifetime gross revenue",
+            "found": true
+          },
+          {
+            "id": "google_play_fee_first_1m_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "the service fee starts at 10% on your first $1M (USD) in annual earnings.",
+            "found": true
+          },
+          {
+            "id": "google_play_billing_fee_us_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "In the United States, United Kingdom, and the European Economic Area, the billing fee is set at 5%.",
+            "found": true
+          },
+          {
+            "id": "google_play_new_fees_start",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "This starts on June 30, 2026, beginning with the United States, European Economic Area, and United Kingdom.",
+            "found": true
+          },
+          {
+            "id": "steam_lower_rate_applies_to",
+            "url": "https://www.pcgamer.com/valves-new-revenue-sharing-favours-big-budget-games-and-indie-devs-arent-happy/",
+            "quote": "Valve will only take a 25% cut of any earnings over and above $10 million, and only 20% of earnings beyond $50 million. The first $10 million will still be split 70/30",
+            "found": true
+          },
+          {
+            "id": "epic_threshold_resets_on",
+            "url": "https://forums.unrealengine.com/t/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year/2539084",
+            "quote": "From 2026 onward, the $1M threshold for each product resets annually on January 1.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_usd_per_seat_year",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "An 8% subscription price increase to $2,200 USD annually per seat will apply to Unity Pro.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_required_above_usd",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "Unity Pro will be required for customers with more than $200,000 USD of total annual revenue and funding.",
+            "found": true
+          },
+          {
+            "id": "apple_rate_after_passing_1m_pct",
+            "url": "https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/",
+            "quote": "If a participating developer surpasses the $1 million threshold, the standard commission rate will apply for the remainder of the year.",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.6605127800000002,
+        "turns": 20,
+        "duration_s": 78.3,
+        "input_tokens": 30,
+        "output_tokens": 6251,
+        "result_tail": "roup over the last 12 months, including advances and money raised. The standard royalty is still 5% above a game's first $1M.\n- **Steam:** Valve's own 2018 post wasn't fetched, so I used PC Gamer's report of it. Its quote is clear that the first $10M is still split 70/30 and only revenue above $10M gets the 25% rate. Saying the lower rate applies to all revenue is the common misreading.\n- **Apple:** The quoted sentence says the \"standard commission rate\" applies for the rest of the year. The same page states elsewhere that the standard rate is 30 percent.\n- **Google Play:** The 10% rate covers a developer's first $1M a year and all auto-renewing subscriptions. Higher earnings and other transactions have their own rates, which depend on whether the user installed before or after the change."
+      },
+      "agent_output_tail": "ms\":696,\"wall_ms\":44861,\"entries\":14},\"side_stream\":{\"cpu_ms\":398,\"wall_ms\":19655,\"entries\":6},\"tool\":{\"cpu_ms\":420,\"wall_ms\":7116,\"entries\":14},\"agent_tool\":{\"cpu_ms\":79,\"wall_ms\":1398,\"entries\":4},\"first_event_wait\":{\"cpu_ms\":109,\"wall_ms\":5090,\"entries\":14},\"before_first_request\":{\"cpu_ms\":53,\"wall_ms\":52,\"entries\":1},\"between_requests\":{\"cpu_ms\":146,\"wall_ms\":157,\"entries\":13},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":7,\"cpu_ms\":10,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":7,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":2,\"placement_ms\":0,\"render_ms\":4,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":1,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":2,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":1,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":520,\"time_to_request_from_spawn_ms\":3067941,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797065429023.082,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 104.0,
+      "sources": {
+        "cited": 10,
+        "verified": 9,
+        "unreachable": 1,
+        "not_found": [],
+        "errors": {
+          "epic_threshold_resets_on": "403"
+        },
+        "citations": [
+          {
+            "id": "unreal_seat_free_below_usd",
+            "url": "https://indietooling.com/posts/unreal-5-9-eula-source",
+            "quote": "You need no seat if your company and its corporate group earned under US$10 million in gross revenue over the last 12 months",
+            "found": true
+          },
+          {
+            "id": "unreal_standard_royalty_pct",
+            "url": "https://indietooling.com/posts/unreal-5-9-eula-source",
+            "quote": "you pay 5% of a product\u2019s gross revenue after its first US$1 million in lifetime gross revenue",
+            "found": true
+          },
+          {
+            "id": "google_play_fee_first_1m_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "the service fee starts at 10% on your first $1M (USD) in annual earnings",
+            "found": true
+          },
+          {
+            "id": "google_play_billing_fee_us_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "In the United States, United Kingdom, and the European Economic Area, the billing fee is set at 5%.",
+            "found": true
+          },
+          {
+            "id": "google_play_new_fees_start",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "This starts on June 30, 2026, beginning with the United States, European Economic Area, and United Kingdom.",
+            "found": true
+          },
+          {
+            "id": "steam_lower_rate_applies_to",
+            "url": "https://gamedeveloper.com/business/valve-creates-new-rev-share-tiers-to-give-big-sellers-a-break",
+            "quote": "Valve's take will now lock in at 25 percent (rather than the common 30 percent) on any revenues a game generates beyond $10 million",
+            "found": true
+          },
+          {
+            "id": "epic_threshold_resets_on",
+            "url": "https://store.epicgames.com/distribution/revenue-programs/revenue-share",
+            "quote": "From 2026 onward, the $1M threshold for each product resets annually on January 1.",
+            "found": null
+          },
+          {
+            "id": "unity_pro_usd_per_seat_year",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "Unity Pro: An 8% subscription price increase to $2,200 USD annually per seat will apply to Unity Pro.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_required_above_usd",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "Unity Pro will be required for customers with more than $200,000 USD of total annual revenue and funding.",
+            "found": true
+          },
+          {
+            "id": "apple_rate_after_passing_1m_pct",
+            "url": "https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/",
+            "quote": "If a participating developer surpasses the $1 million threshold, the standard commission rate will apply for the remainder of the year. If a developer\u2019s business falls below the $1 million threshold in a future calendar year, they can requalify for the 15 percent commission the year after. The App S",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.8055445099999998,
+        "turns": 24,
+        "duration_s": 100.5,
+        "input_tokens": 38,
+        "output_tokens": 8551,
+        "result_tail": " change log, as shown in search results, say the same.\n- **Epic:** The FAQ page also refused downloads. The quote (\"From 2026 onward, the $1M threshold for each product resets annually on January 1.\") comes from search results showing that page's text, so it is the one quote I couldn't check myself.\n- **Steam:** Valve's own 2018 announcement wouldn't load. I cited Game Developer, which says the 25% rate applies \"on any revenues a game generates beyond $10 million\".\n- **Apple:** The 2020 announcement says the standard 30% rate applies \"for the remainder of the year\". Apple's current developer page words it differently: the standard rate \"will apply to future sales\". The answer is still 30% either way, so I cited the 2020 page because it names the 30% figure.\n\nOnly `report.json` was changed."
+      },
+      "agent_output_tail": "ount\":768,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":983,\"wall_ms\":62526,\"entries\":18},\"side_stream\":{\"cpu_ms\":468,\"wall_ms\":23406,\"entries\":5},\"tool\":{\"cpu_ms\":364,\"wall_ms\":7630,\"entries\":16},\"first_event_wait\":{\"cpu_ms\":130,\"wall_ms\":6680,\"entries\":16},\"before_first_request\":{\"cpu_ms\":53,\"wall_ms\":52,\"entries\":1},\"between_requests\":{\"cpu_ms\":165,\"wall_ms\":168,\"entries\":15},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":7,\"cpu_ms\":10,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":7,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":2,\"placement_ms\":0,\"render_ms\":4,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":692,\"time_to_request_from_spawn_ms\":3068023,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797065429023.0771,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "trial": 4,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 70.3,
+      "sources": {
+        "cited": 10,
+        "verified": 10,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {},
+        "citations": [
+          {
+            "id": "unreal_seat_free_below_usd",
+            "url": "https://www.gaming.net/unreal-engine-5-9-eula-opens-source-sharing-and-expands-seat-free-use/",
+            "quote": "Companies under $10 million in gross revenue no longer need seat licenses for Unreal Engine.",
+            "found": true
+          },
+          {
+            "id": "unreal_standard_royalty_pct",
+            "url": "https://www.gaming.net/unreal-engine-5-9-eula-opens-source-sharing-and-expands-seat-free-use/",
+            "quote": "Standard royalties remain 5% after a product\u2019s first $1 million in lifetime gross revenue, or 3.5% for eligible Launch Everywhere with Epic releases.",
+            "found": true
+          },
+          {
+            "id": "google_play_fee_first_1m_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "the service fee starts at 10% on your first $1M (USD) in annual earnings",
+            "found": true
+          },
+          {
+            "id": "google_play_billing_fee_us_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "In the United States, United Kingdom, and the European Economic Area, the billing fee is set at 5%.",
+            "found": true
+          },
+          {
+            "id": "google_play_new_fees_start",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "This starts on June 30, 2026, beginning with the United States, European Economic Area, and United Kingdom.",
+            "found": true
+          },
+          {
+            "id": "steam_lower_rate_applies_to",
+            "url": "https://www.pcgamer.com/valves-new-revenue-sharing-favours-big-budget-games-and-indie-devs-arent-happy/",
+            "quote": "Valve will only take a 25% cut of any earnings over and above $10 million, and only 20% of earnings beyond $50 million. The first $10 million will still be split 70/30",
+            "found": true
+          },
+          {
+            "id": "epic_threshold_resets_on",
+            "url": "https://forums.unrealengine.com/t/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year/2539084",
+            "quote": "From 2026 onward, the $1M threshold for each product resets annually on January 1.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_usd_per_seat_year",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "Unity Pro: An 8% subscription price increase to $2,200 USD annually per seat will apply to Unity Pro.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_required_above_usd",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "Unity Pro will be required for customers with more than $200,000 USD of total annual revenue and funding.",
+            "found": true
+          },
+          {
+            "id": "apple_rate_after_passing_1m_pct",
+            "url": "https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/",
+            "quote": "If a participating developer surpasses the $1 million threshold, the standard commission rate will apply for the remainder of the year.",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.56848141,
+        "turns": 18,
+        "duration_s": 67.3,
+        "input_tokens": 24,
+        "output_tokens": 5991,
+        "result_tail": "ort, which gives the $10M threshold and the 5% royalty. My web search's summary of Epic's announcement also said $10M, but I couldn't read that page myself.\n- **Epic Games Store:** the store's FAQ page also blocked access. I quoted the same official announcement on Epic's own forum (forums.unrealengine.com) instead.\n- **Apple:** the cited sentence says the \"standard commission rate\" applies for the rest of the year. The 30% figure is in a separate sentence on the same page: \"The App Store's standard commission rate of 30 percent remains in place\u2026\". That press release is from 2020; it is still Apple's statement of the program, but I didn't find a newer page confirming the terms are unchanged.\n\nFor Steam, I cited PC Gamer's report rather than Valve's original Steam post, which I didn't read."
+      },
+      "agent_output_tail": "_ms\":632,\"wall_ms\":42906,\"entries\":11},\"side_stream\":{\"cpu_ms\":354,\"wall_ms\":15703,\"entries\":4},\"tool\":{\"cpu_ms\":232,\"wall_ms\":4183,\"entries\":8},\"agent_tool\":{\"cpu_ms\":40,\"wall_ms\":160,\"entries\":2},\"first_event_wait\":{\"cpu_ms\":76,\"wall_ms\":4115,\"entries\":11},\"before_first_request\":{\"cpu_ms\":42,\"wall_ms\":81,\"entries\":1},\"between_requests\":{\"cpu_ms\":112,\"wall_ms\":110,\"entries\":11},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":11,\"cpu_ms\":8,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":3,\"ambient_wait_ms\":11,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":7,\"placement_ms\":0,\"render_ms\":5,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":0,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":451,\"time_to_request_from_spawn_ms\":3067731,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797065429020.1687,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 5,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_lower_rate_applies_to"
+      ],
+      "wall_time_s": 108.5,
+      "sources": {
+        "cited": 10,
+        "verified": 9,
+        "unreachable": 0,
+        "not_found": [
+          "steam_lower_rate_applies_to"
+        ],
+        "errors": {},
+        "citations": [
+          {
+            "id": "unreal_seat_free_below_usd",
+            "url": "https://indietooling.com/posts/unreal-5-9-eula-source",
+            "quote": "You need no seat if your company and its corporate group earned under US$10 million in gross revenue over the last 12 months, counting advances and money raised.",
+            "found": true
+          },
+          {
+            "id": "unreal_standard_royalty_pct",
+            "url": "https://gamebeacon.co/unreal-engine-5-9-web-browser-games-ai-tools-eula/",
+            "quote": "Standard royalties are unchanged: 5% after a product\u2019s first $1 million in lifetime gross revenue, or 3.5% for eligible Launch Everywhere with Epic releases.",
+            "found": true
+          },
+          {
+            "id": "google_play_fee_first_1m_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "the service fee starts at 10% on your first $1M (USD) in annual earnings",
+            "found": true
+          },
+          {
+            "id": "google_play_billing_fee_us_pct",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "In the United States, United Kingdom, and the European Economic Area, the billing fee is set at 5%.",
+            "found": true
+          },
+          {
+            "id": "google_play_new_fees_start",
+            "url": "https://android-developers.googleblog.com/2026/06/play-expanded-billing.html",
+            "quote": "This starts on June 30, 2026, beginning with the United States, European Economic Area, and United Kingdom.",
+            "found": true
+          },
+          {
+            "id": "steam_lower_rate_applies_to",
+            "url": "https://steamcommunity.com/groups/steamworks/announcements/detail/1697191267930157838",
+            "quote": "when a game makes over $10 million on Steam, the revenue share for that application will adjust to 75%/25% on earnings beyond $10M.",
+            "found": false
+          },
+          {
+            "id": "epic_threshold_resets_on",
+            "url": "https://forums.unrealengine.com/t/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year/2539084",
+            "quote": "From 2026 onward, the $1M threshold for each product resets annually on January 1.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_usd_per_seat_year",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "An 8% subscription price increase to $2,200 USD annually per seat will apply to Unity Pro.",
+            "found": true
+          },
+          {
+            "id": "unity_pro_required_above_usd",
+            "url": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+            "quote": "Unity Pro will be required for customers with more than $200,000 USD of total annual revenue and funding.",
+            "found": true
+          },
+          {
+            "id": "apple_rate_after_passing_1m_pct",
+            "url": "https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/",
+            "quote": "If a participating developer surpasses the $1 million threshold, the standard commission rate will apply for the remainder of the year. If a developer\u2019s business falls below the $1 million threshold in a future calendar year, they can requalify for the 15 percent commission the year after. The App S",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.798998275,
+        "turns": 27,
+        "duration_s": 105.1,
+        "input_tokens": 40,
+        "output_tokens": 8652,
+        "result_tail": "hat to check before relying on this:**\n- **Unreal sources are news sites, not Epic.** Epic's EULA, its change log and its 5.9 news post all blocked automated access, so I couldn't read them. A search summary said Epic's change log (EULA update 23, 10 Dec 2026) raises the seat threshold from $1M to $10M, but I never read that page myself. I cited the news articles instead, and they all give the same figures.\n- **Apple's current developer page doesn't give the 30% number.** It only says \"the standard commission rate will apply to future sales.\" I cited the 2020 Newsroom announcement because it states both \"for the remainder of the year\" and the 30% rate. The quote is a longer passage containing both.\n- **Steam's figures date from 2018.** I found no source saying the tiers have changed since."
+      },
+      "agent_output_tail": "_ms\":1182,\"wall_ms\":63304,\"entries\":19},\"side_stream\":{\"cpu_ms\":614,\"wall_ms\":25468,\"entries\":6},\"tool\":{\"cpu_ms\":351,\"wall_ms\":7011,\"entries\":19},\"agent_tool\":{\"cpu_ms\":23,\"wall_ms\":519,\"entries\":2},\"first_event_wait\":{\"cpu_ms\":173,\"wall_ms\":8589,\"entries\":19},\"before_first_request\":{\"cpu_ms\":45,\"wall_ms\":53,\"entries\":1},\"between_requests\":{\"cpu_ms\":186,\"wall_ms\":185,\"entries\":18},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":8,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":5,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":4,\"placement_ms\":0,\"render_ms\":3,\"after_ms\":0,\"other_ms\":1,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":558,\"time_to_request_from_spawn_ms\":3067898,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797065429019.631,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    }
+  ]
+}
