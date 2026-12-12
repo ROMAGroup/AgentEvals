@@ -21,7 +21,8 @@ other languages allowed (Python is supported today).
 1. Make the change.
 2. `python3 -m harness selftest <eval-id>` after touching one eval (seconds).
 3. `python3 -m harness check` before every PR: harness unit tests plus
-   selftest of changed evals. `--all` checks every eval. CI runs `--all`.
+   selftest of changed evals. `--all` checks every eval. CI runs the same
+   on a PR and `--all` on `main`.
 4. Paste the last lines of `check` in the PR. A PR without a passing check is
    not ready for review.
 Never claim something works without running it. If a check fails, fix the

@@ -18,7 +18,13 @@ jobs:
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
+      # A PR checks only the evals it changed (a harness or workflow change
+      # counts as all of them), so PR time stays flat as evals are added. main checks all.
+      - name: Harness unit tests and grader selftest (changed evals)
+        if: github.event_name == 'pull_request'
+        run: python3 -m harness check --base "origin/${{ github.base_ref }}"
       - name: Harness unit tests and grader selftest (all evals)
+        if: github.event_name != 'pull_request'
         run: python3 -m harness check --all
       - name: Regressions in committed results
         run: python3 -m harness report --regressions
@@ -35,3 +41,11 @@ jobs:
           if grep -l '"harness_commit": ".*-dirty"' results/*.json 2>/dev/null; then
             echo "Result files above were produced with uncommitted harness changes."; exit 1
           fi
+  budget:
+    # Fails a run that breaks the time budgets (handbook: speed.md).
+    needs: [repo-standard, check]
+    if: ${{ !cancelled() }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ROMAGroup/DevelopmentHandbook/.github/workflows/ci-budget.yml@main
