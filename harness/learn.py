@@ -21,7 +21,7 @@ import statistics
 from collections import defaultdict
 from pathlib import Path
 
-from . import results, reviews, systems
+from . import evalpkg, results, reviews, systems
 from .evalpkg import ROOT
 from .prs import wilson
 
@@ -75,18 +75,19 @@ def predictors(board):
 
 
 def eval_signal(rows=None):
-    """Per eval version: is it still separating anything?"""
+    """The current version of each eval: is it still separating anything?
+    A row is one recorded run (results/*.json) with per-trial `scores`;
+    runs of older versions are not comparable and are left out."""
     rows = results.load_all() if rows is None else rows
-    by = defaultdict(list)
-    for r in rows:
-        by[(r["eval_id"], r["eval_version"])].append(r)
     known = {p.parent.relative_to(EVALS).as_posix() for p in EVALS.glob("*/*/eval.toml")}
     out = []
     for eid in sorted(known):
-        rs = [r for (i, _), v in by.items() if i == eid for r in v]
-        real = [r for r in rs if r["runner"] not in ("reference", "empty")]
-        scores = [r["score"] for r in real]
-        models = {r["model"] for r in real}
+        version = evalpkg.load(eid).version
+        real = [r for r in rows if r["eval_id"] == eid and r["eval_version"] == version
+                and r["runner"] not in ("reference", "empty")]
+        trials = [(r["model"], s) for r in real for s in r.get("scores") or []]
+        scores = [s for _, s in trials]
+        models = {m for m, _ in trials}
         if len(scores) < MIN_TRIALS or len(models) < 2:
             verdict = f"not enough runs ({len(scores)} trials, {len(models)} models)"
         elif min(scores) >= 0.99:
@@ -94,7 +95,7 @@ def eval_signal(rows=None):
         elif max(scores) <= 0.01:
             verdict = "nobody passes: check the task and grader"
         else:
-            means = {m: statistics.mean(r["score"] for r in real if r["model"] == m) for m in models}
+            means = {m: statistics.mean(s for n, s in trials if n == m) for m in models}
             spread = max(means.values()) - min(means.values())
             verdict = ("separates models" if spread >= 0.15 else
                        "models score alike: low signal for comparisons")

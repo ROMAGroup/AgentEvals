@@ -39,9 +39,11 @@ class LearnTest(unittest.TestCase):
         self.assertFalse(learn.is_bad(pr(1)))
 
     def test_eval_signal(self):
+        from harness import evalpkg
+
         def rows(eid, scores_by_model):
-            return [{"eval_id": eid, "eval_version": 1, "runner": "claude", "model": m, "score": s}
-                    for m, ss in scores_by_model.items() for s in ss]
+            return [{"eval_id": eid, "eval_version": evalpkg.load(eid).version, "runner": "claude",
+                     "model": m, "scores": ss} for m, ss in scores_by_model.items()]
         all_ok = rows("gameplay/grid-pathfinding", {"a": [1.0] * 6, "b": [1.0] * 6})
         split = rows("gameplay/platformer-jump", {"a": [1.0] * 6, "b": [0.2] * 6})
         few = rows("engine/fixed-timestep-loop", {"a": [0.5] * 3})
@@ -49,6 +51,27 @@ class LearnTest(unittest.TestCase):
         self.assertTrue(got["gameplay/grid-pathfinding"].startswith("too easy"))
         self.assertEqual(got["gameplay/platformer-jump"], "separates models")
         self.assertTrue(got["engine/fixed-timestep-loop"].startswith("not enough runs"))
+
+    def test_eval_signal_reads_recorded_runs(self):
+        # Result files hold one run each, with per-trial `scores`, not a
+        # `score`: `harness learn` raised KeyError as soon as one existed.
+        # Trials are counted, and only the eval's current version is judged.
+        from harness import evalpkg, results
+        self.assertTrue(all("score" not in r for r in results.load_all()))
+        learn.eval_signal()  # the real results dir must not crash it
+        eid = "gameplay/grid-pathfinding"
+        cur = evalpkg.load(eid).version
+
+        def run(model, scores, version=cur):
+            return {"eval_id": eid, "eval_version": version, "runner": "claude",
+                    "model": model, "scores": scores, "trials": len(scores)}
+        got = {r["eval"]: r for r in learn.eval_signal([run("a", [1.0] * 5), run("b", [1.0] * 5)])}
+        self.assertEqual(got[eid]["trials"], 10)
+        self.assertTrue(got[eid]["verdict"].startswith("too easy"))
+        old = [run("a", [1.0] * 5, cur - 1), run("b", [1.0] * 5, cur - 1)]
+        got = {r["eval"]: r for r in learn.eval_signal(old + [run("a", [0.4, 0.6])])}
+        self.assertTrue(got[eid]["verdict"].startswith("not enough runs"),
+                        "an older version's runs say nothing about the current one")
 
     def test_candidates_from_scoreboard_and_drafts(self):
         board = {"prs": [pr(5, held=False, reverted_by=7), pr(6, fixups=[8]), pr(9),
