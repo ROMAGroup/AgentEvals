@@ -60,8 +60,12 @@ def turn_summary(turns):
     t["turns"] = len(turns)
     t["model_share"] = round(t["api_s"] / t["duration_s"], 3) if t["duration_s"] else None
     t["context_per_call"] = t["input"] // max(1, t["model_calls"])
-    costs = [x["cost_usd"] for x in turns if x["cost_usd"] is not None]
-    t["cost_usd_list"] = round(max(costs), 2) if costs else None   # cumulative in the events
+    # Cumulative within a session's events: the latest of each session, summed.
+    last = {}
+    for x in turns:
+        if x["cost_usd"] is not None:
+            last[x.get("source")] = max(last.get(x.get("source"), 0), x["cost_usd"])
+    t["cost_usd_list"] = round(sum(last.values()), 2) if last else None
     return t
 
 
@@ -89,6 +93,7 @@ def load_turns(path):
             except (json.JSONDecodeError, AttributeError):
                 continue
             if r:
+                r["source"] = str(path)
                 out.append(r)
     return out
 

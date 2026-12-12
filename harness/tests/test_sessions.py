@@ -139,6 +139,25 @@ class TestSessions(unittest.TestCase):
         self.assertEqual((t["turns"], t["model_share"], t["context_per_call"], t["cost_usd_list"]),
                          (1, 0.586, 195_179, 9.19))
 
+    def test_cost_of_several_sessions_is_their_sum(self):
+        # total_cost_usd is cumulative within one session, so the latest per
+        # file counts; two sessions cost both, not the dearer one.
+        def result(cost):
+            return {"result": {"duration_ms": 60_000, "duration_api_ms": 30_000, "num_turns": 3,
+                               "total_cost_usd": cost, "usage": {"output_tokens": 10}}}
+        for name, costs in (("a.jsonl", (1.0, 4.0)), ("b.jsonl", (5.0,))):
+            (Path(self.tmp.name) / name).write_text(
+                "".join(json.dumps(result(c)) + "\n" for c in costs))
+
+        class A:
+            paths, json, top = [self.tmp.name], True, 5
+        import io
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            sessions.cmd_sessions(A)
+        self.assertEqual(json.loads(buf.getvalue())["turns"]["cost_usd_list"], 9.0)
+
     def test_sidechain_skipped_and_merge(self):
         s = Script().call(0, 10, "Read", {"file_path": "a"})
         side = json.loads(json.dumps(s.lines[0]))
