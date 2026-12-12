@@ -26,6 +26,7 @@ set. Nothing is committed: the scoreboard is live data.
 | `reverted_by` | A commit on the default branch whose message says `This reverts commit <merge sha>` or starts `Revert "<title>`. |
 | `fixups` | Later merged PRs, opened within 14 days of the merge, whose title starts with a fix word (fix, repair, hotfix, revert, follow-up) and that name this PR (`#n`) in the title, or in a sentence that also says fix, fail, broke, bug, regress, wrong, crash or revert. |
 | `held_up` | Merged, CI `success` or `none`, not reverted, no fix-ups. Unmerged PRs are not judged. |
+| `agent_minutes`, `agent_tokens` | From `Agent-Time: 42 min` and `Agent-Tokens: 350000` lines in the PR body, if present. Null otherwise. |
 | `settled` | Merged 14+ days ago. Rates over settled PRs are the ones to trust; newer ones can still be reverted. |
 
 Groups are per agent and model (`groups`) and per repo and agent (`by_repo`):
@@ -34,8 +35,8 @@ not green, green-first-try rate, median hours to merge, median lines changed,
 CI minutes in total and per merged PR.
 
 ## What it misses
-- **Token or dollar cost.** PRs don't record it. CI minutes and time to merge
-  stand in for it. Recording usage in the PR would fix this.
+- **Agent time and tokens**, unless the PR reports them (lines above).
+  Until most do, CI minutes and time to merge stand in for cost.
 - **The prompt.** Not on GitHub; `task` is the join key.
 - **Fix-ups that don't name the PR.** Strict by design: a missed fix-up beats
   a false one. Example: SourceControl #16 fixed a clash between #13 and #14

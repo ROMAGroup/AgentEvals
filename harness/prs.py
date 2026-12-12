@@ -27,8 +27,8 @@ SETTLE_DAYS = 14
 FIXUP_DAYS = 14
 FAILED = {"failure", "timed_out", "startup_failure"}
 NOT_MEASURED = [
-    "Token or dollar cost per PR: agents don't record it in the PR. CI minutes "
-    "and time to merge are measured instead.",
+    "Agent time and tokens per PR, unless the PR body has `Agent-Time:` and "
+    "`Agent-Tokens:` lines; `reported_usage` counts the PRs that do.",
     "The prompt itself: GitHub doesn't have it. PRs are grouped by agent and "
     "model; the task thread or session is kept so prompts can be joined later.",
     "Fix-ups that don't name the PR they fix, and bugs found later by other means.",
@@ -82,6 +82,24 @@ def task_of(pr, commit_messages):
         return m.group(1)
     m = re.search(r"claude-session:\s*\S*/(session_[A-Za-z0-9]+)", "\n".join(commit_messages), re.I)
     return m.group(1) if m else ""
+
+
+AGENT_TIME = re.compile(r"^\W*agent-time:\s*(\d+(?:\.\d+)?)\s*(h|hours?|m|min|minutes?)\b", re.I | re.M)
+AGENT_TOKENS = re.compile(r"^\W*agent-tokens:\s*([\d,]+)\b", re.I | re.M)
+
+
+def reported_usage(body):
+    """(minutes, tokens) the agent reported in the PR body, or None each.
+    Lines: `Agent-Time: 42 min` and `Agent-Tokens: 350000` (handbook reporting.md)."""
+    minutes = tokens = None
+    m = AGENT_TIME.search(body or "")
+    if m:
+        minutes = float(m.group(1)) * (60 if m.group(2).lower().startswith("h") else 1)
+        minutes = round(minutes, 1)
+    m = AGENT_TOKENS.search(body or "")
+    if m:
+        tokens = int(m.group(1).replace(",", ""))
+    return minutes, tokens
 
 
 # ---------- scoring (pure) ----------
@@ -193,6 +211,7 @@ def score_repo(raw, now):
                     continue
                 if fixes(other, n):
                     fixups.append(other["number"])
+        agent_minutes, agent_tokens = reported_usage(pr.get("body"))
         settled = bool(merged_at) and (now - merged_at).days >= SETTLE_DAYS
         held_up = None
         if merged_at:
@@ -211,6 +230,7 @@ def score_repo(raw, now):
             "ci_minutes": round(sum(run_minutes(r) for r in pr_runs), 1),
             "reverted_by": reverted_by, "fixups": sorted(fixups),
             "held_up": held_up, "settled": settled,
+            "agent_minutes": agent_minutes, "agent_tokens": agent_tokens,
         })
     return out
 
@@ -254,6 +274,9 @@ def aggregate(prs, keys=("agent", "model")):
                                              for p in merged if p["additions"] is not None]),
             "ci_minutes": round(sum(p["ci_minutes"] for p in g), 1),
             "ci_minutes_per_merged": _rate(sum(p["ci_minutes"] for p in g), len(merged)),
+            "reported_usage": sum(p.get("agent_minutes") is not None for p in g),
+            "median_agent_minutes": _median([p.get("agent_minutes") for p in g]),
+            "median_agent_tokens": _median([p.get("agent_tokens") for p in g]),
         })
     return rows
 
