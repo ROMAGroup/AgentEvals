@@ -157,6 +157,46 @@ class TestAudit(unittest.TestCase):
             self.assertEqual(got, ["placeholder"])
             self.assertIn("cargo test <name>", (r / "AGENTS.md").read_text())
 
+    def test_doc_accuracy(self):
+        agents = GOOD_AGENTS + ("See `src/real.rs`, `src/gone.rs`, `docs/`, route `/v1`, repo "
+                                "`Org/Thing`, format `roma.thing/1`, impeccable's `SKILL.md`, then its `reference/x.md`.\n"
+                                "Read the tool's notes, then its\n`reference/y.md` (its `ref/a.md`\n"
+                                "and `ref/b.md`).\nAlso\n`src/gone2.rs`.\n"
+                                "Run `npm run check` and `npm run missing`, `cargo xtask check`, "
+                                "`python3 -m harness check`.\n")
+        with Repo({"AGENTS.md": agents, "src/real.rs": "", "docs/a.md": "",
+                   "web/package.json": '{"scripts": {"check": "tsc"}}'}) as r:
+            msgs = sorted(f.message for f in audit.audit(r).findings if f.id == "doc-accuracy")
+            names = [m.split("`")[1] for m in msgs]
+            self.assertEqual(names, ["cargo xtask", "npm run missing", "python3 -m harness",
+                                     "src/gone.rs", "src/gone2.rs"])
+
+    def test_ci_parity(self):
+        wf = WF.replace("      - run: cargo test", "      - run: |\n          cargo test\n"
+                        "          cargo deny check && echo done\n      - run: npm audit --omit=dev")
+        with Repo({"AGENTS.md": GOOD_AGENTS, ".github/workflows/ci.yml": wf}) as r:
+            msgs = [f.message for f in audit.audit(r).findings if f.id == "ci-parity"]
+            self.assertEqual(sorted(m.split("`")[1] for m in msgs), ["cargo deny", "npm audit"])
+
+    def test_bare_url_drops_trailing_punctuation(self):
+        got = audit.links("How to work: follow https://github.com/O/R/blob/main/AGENTS.md, then go.")
+        self.assertEqual(got[0][1], "https://github.com/O/R/blob/main/AGENTS.md")
+
+    def test_command_head(self):
+        self.assertEqual(audit.command_head("python3 -m harness check --all"), "python3 -m harness check")
+        self.assertEqual(audit.command_head("npm run build"), "npm run build")
+        self.assertEqual(audit.command_head("RUSTFLAGS=x cargo test -p a"), "cargo test")
+        self.assertIsNone(audit.command_head("echo hi"))
+        self.assertEqual(audit.command_head("./scripts/x.sh a"), "./scripts/x.sh")
+
+    def test_stale_repo_links(self):
+        with Repo({"Org/AGENTS.md": "x", "Game/AGENTS.md": GOOD_AGENTS +
+                   "Org: read https://github.com/Org/Org/blob/main/AGENTS.md first.\n",
+                   "Game/docs/a.md": "See https://github.com/Org/OldPlatform for history.\n"}) as root:
+            msgs = [f.message for f in audit.audit(root / "Game", root).findings if f.id == "stale-repo"]
+            self.assertEqual(len(msgs), 1)
+            self.assertIn("OldPlatform", msgs[0])
+
     def test_no_ci_warns(self):
         with Repo({"AGENTS.md": GOOD_AGENTS}) as r:
             self.assertIn("ci", ids(audit.audit(r)))

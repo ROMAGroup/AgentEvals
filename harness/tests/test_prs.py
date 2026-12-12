@@ -151,6 +151,47 @@ class TestScore(unittest.TestCase):
         self.assertFalse(p["settled"])
 
 
+class TestDepth(unittest.TestCase):
+    def test_wilson_is_wide_when_small(self):
+        lo, hi = prs.wilson(3, 3)
+        self.assertLess(lo, 0.5)
+        self.assertEqual(hi, 1.0)
+        lo, hi = prs.wilson(95, 100)
+        self.assertGreater(lo, 0.88)
+        self.assertIsNone(prs.wilson(0, 0))
+
+    def test_kind_and_size(self):
+        self.assertEqual(prs.change_kind(["README.md", "docs/a.png"]), "docs")
+        self.assertEqual(prs.change_kind([".github/workflows/ci.yml"]), "ci")
+        self.assertEqual(prs.change_kind(["src/a.rs", "README.md"]), "code")
+        self.assertEqual(prs.change_kind(["tests/x.rs", "README.md"]), "docs")
+        self.assertEqual(prs.change_kind([]), "unknown")
+        self.assertEqual([prs.size_bucket(x) for x in (10, 100, 500, 5000, None)],
+                         ["S", "M", "L", "XL", "unknown"])
+
+    def test_rework_red_minutes_and_time_to_green(self):
+        c1 = commit("h1", OPUS) | {"commit": {"message": OPUS, "committer": {"date": "2026-12-01T09:50:00Z"}}}
+        c2 = commit("h2", OPUS) | {"commit": {"message": OPUS, "committer": {"date": "2026-12-01T10:20:00Z"}}}
+        data = raw([pr(1, head="h2")], commits={1: [c1, c2]},
+                   runs=[run("h1", "failure", rid=1, start="2026-12-01T10:00:00Z", end="2026-12-01T10:04:00Z"),
+                         run("h2", rid=2, start="2026-12-01T10:21:00Z", end="2026-12-01T10:25:00Z")])
+        data["files"] = {1: ["src/a.rs"]}
+        p = prs.score_repo(data, NOW)[0]
+        self.assertEqual((p["rework_commits"], p["ci_minutes_red"], p["minutes_to_green"], p["kind"]),
+                         (1, 4.0, 25.0, "code"))
+
+    def test_weekly_and_compare(self):
+        many = [pr(i, created="2026-12-01T10:00:00Z", merged="2026-12-0%dT11:00:00Z" % (1 + i % 7))
+                for i in range(1, 21)]
+        commits = {p["number"]: [commit(p["head"]["sha"], OPUS if p["number"] <= 10 else
+                   "x\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>")] for p in many}
+        board = prs.build("org", [raw(many, commits=commits)], 90, NOW)
+        self.assertEqual(sum(w["merged"] for w in board["weekly"]), 20)
+        self.assertEqual(board["comparisons"][0]["verdict"], "no clear difference")
+        self.assertIn("95% range", prs.table(board))
+        self.assertIn("| agent |", prs.table(board, markdown=True))
+
+
 class TestUsage(unittest.TestCase):
     def test_reported_lines(self):
         self.assertEqual(prs.reported_usage("x\nAgent-Time: 42 min\nAgent-Tokens: 350,000\n"), (42.0, 350000))

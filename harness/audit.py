@@ -88,7 +88,8 @@ def links(text):
     out = []
     for line in text.splitlines():
         for m in LINK.finditer(line):
-            out.append((line, m.group(1) or m.group(2)))
+            # A bare URL ending a clause ("...AGENTS.md, including") keeps no punctuation.
+            out.append((line, m.group(1) or m.group(2).rstrip(".,;:!?")))
     return out
 
 
@@ -201,6 +202,162 @@ def check_links(rep, repo):
     rep.metrics["broken_links"] = len(broken)
     for b in broken[:10]:
         rep.add("broken-link", "warn", f"Broken link: {b}", "Fix or remove the link.")
+
+
+# ---------- do the docs match the repo? ----------
+
+PATHLIKE = re.compile(r"^(?:\.{0,2}/)?[\w.-]+(?:/[\w.-]+)*/?$")
+SKIP_RUN = {"echo", "if", "then", "fi", "else", "cd", "git", "curl", "export", "set", "grep",
+            "test", "[", "for", "do", "done", "exit", "mkdir", "cat", "ls", "rm", "cp", "mv",
+            "sudo", "apt-get", "true", "false", "sleep", "printf", "tee", "while", "case", "esac",
+            "changed=$(git", "chmod", "unzip", "tar", "{", "}", "wait", "local", "read", "shift"}
+
+
+def doc_paths(text):
+    """Backticked things in AGENTS.md that name a file or folder in this repo.
+    Skips routes (`/v1`), `owner/repo` names, and files of another project
+    (a line naming someone else's file: "impeccable's `SKILL.md`")."""
+    out = []
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        prev = lines[i - 1] if i else ""
+        for m in re.finditer(r"`([^`\n]+)`", line):
+            c = m.group(1).strip()
+            if " " in c or not PATHLIKE.match(c) or c.startswith(("-", "http", "/")) or "<" in c:
+                continue
+            if re.match(r"^[A-Z][\w-]*/[A-Z][\w.-]*$", c):
+                continue  # ROMAGroup/Driftlight
+            if re.match(r"^[\w.-]+/v?\d+$", c):
+                continue  # a format id with a version: `roma.playtest/1`
+            # The sentence may start on the line above ("then its\n`ref/x.md`").
+            before = (prev + " " + line[:m.start()]) if prev.strip() else line[:m.start()]
+            if (re.search(r"\b(\w+'s|its)\s*$", before)
+                    or re.search(r"\b\w+'s\b[^`]*`[^`]*`[^`]*$", before)
+                    or re.search(r"\b(\w+'s|its)\s*`[^`]*`\s*(,|and|or)?\s*$", before)):
+                continue
+            if "/" in c or re.search(r"\.(md|rs|py|ts|tsx|mjs|toml|sh|sql)$", c):
+                out.append(c)
+    return out
+
+
+def check_doc_accuracy(rep, repo, org_root):
+    """Paths and commands AGENTS.md names must exist, or agents go looking."""
+    p = repo / "AGENTS.md"
+    if not p.exists():
+        return
+    text = p.read_text(errors="replace")
+    missing = []
+    for c in doc_paths(text):
+        bare = c.rstrip("/")
+        if (repo / bare).exists() or any(repo.glob(f"*/{bare}")) or any(repo.glob(f"**/{bare}")):
+            continue
+        # Names a sibling repo's file, such as `tools/repo_standard.py` in the handbook.
+        if org_root and any((d / bare).exists() for d in org_root.iterdir() if d.is_dir()):
+            continue
+        missing.append(c)
+    scripts = {}
+    for pkg in [repo / "package.json", *repo.glob("*/package.json")]:
+        try:
+            scripts.update(json.loads(pkg.read_text()).get("scripts") or {})
+        except (OSError, json.JSONDecodeError):
+            pass
+    for name in re.findall(r"\bnpm run ([\w:-]+)", text):
+        if name not in scripts:
+            missing.append(f"npm run {name}")
+    if re.search(r"\bcargo xtask\b", text) and not (repo / "xtask").exists():
+        missing.append("cargo xtask")
+    for mod in re.findall(r"python3? -m ([\w.]+)", text):
+        top = mod.split(".")[0]
+        if top in ("unittest", "pytest", "pip", "venv", "http", "json"):
+            continue
+        if not ((repo / top).is_dir() or (repo / f"{top}.py").exists()):
+            missing.append(f"python3 -m {mod}")
+    rep.metrics["doc_missing"] = len(missing)
+    for m in sorted(set(missing))[:10]:
+        rep.add("doc-accuracy", "warn", f"AGENTS.md names `{m}`, which isn't in the repo.",
+                "Fix the name or remove it; a wrong path sends every agent searching.")
+
+
+def run_commands(text):
+    """The commands a workflow's `run:` steps execute, one per && or line."""
+    cmds = []
+    for m in re.finditer(r"^(\s*)(?:- )?run:\s*(\|)?(.*)$", text, re.M):
+        if m.group(2):
+            indent = len(m.group(1))
+            block = []
+            for line in text[m.end():].splitlines()[1:]:
+                if line.strip() and len(line) - len(line.lstrip()) <= indent:
+                    break
+                block.append(line.strip())
+            body = "\n".join(block)
+        else:
+            body = m.group(3)
+        for part in re.split(r"&&|\|\||;|\n", body):
+            part = part.strip()
+            if part and not part.startswith("#"):
+                cmds.append(part)
+    return cmds
+
+
+def command_head(cmd):
+    """The part that names what runs: `cargo clippy`, `npm test`,
+    `python3 -m harness check`, `python3 tools/check.py`."""
+    words = [w for w in cmd.split() if "=" not in w or w.startswith("-")]
+    if not words or words[0] in SKIP_RUN or words[0].startswith(("$", "(", "\"")):
+        return None
+    if words[0] in ("python", "python3") and len(words) > 2 and words[1] == "-m":
+        return " ".join(words[:4] if words[2] == "harness" else words[:3])
+    if words[0] in ("cargo", "npm", "npx", "node", "python", "python3", "make", "go", "pnpm", "yarn"):
+        if len(words) > 1 and words[1] in ("run",) and len(words) > 2:
+            return " ".join(words[:3])
+        return " ".join(words[:2]) if len(words) > 1 else words[0]
+    if "/" in words[0] or words[0].endswith(".sh"):
+        return words[0]
+    return None
+
+
+def check_ci_parity(rep, repo):
+    """What PR CI runs, AGENTS.md should show, so agents run it before pushing
+    and don't learn about failures from red CI."""
+    wf_dir = repo / ".github" / "workflows"
+    agents = repo / "AGENTS.md"
+    if not wf_dir.exists() or not agents.exists():
+        return
+    doc = " ".join(agents.read_text(errors="replace").split())
+    unseen = set()
+    for w in wf_dir.glob("*.y*ml"):
+        text = w.read_text()
+        if not re.search(r"^\s*pull_request\b", text, re.M):
+            continue
+        for c in run_commands(text):
+            h = command_head(c)
+            if h and h not in doc and h.split("/")[-1] not in doc:
+                unseen.add(h)
+    rep.metrics["ci_commands_not_in_agents_md"] = len(unseen)
+    for h in sorted(unseen)[:8]:
+        rep.add("ci-parity", "warn", f"PR CI runs `{h}`, which AGENTS.md never mentions.",
+                "Add it to the build-and-test commands, or say why agents needn't run it.")
+
+
+def check_stale_repo_links(rep, repo, org_root):
+    """Links to sibling repos that aren't there: deleted or renamed repos."""
+    if not org_root:
+        return
+    names = {d.name.lower() for d in org_root.iterdir() if d.is_dir()}
+    owners = set()
+    for f in [repo / "AGENTS.md"]:
+        if f.exists():
+            owners |= {m.group(1).lower() for m in GH_BLOB.finditer(f.read_text(errors="replace"))}
+    stale = set()
+    for f in repo.rglob("*.md"):
+        if any(part in (".git", "node_modules", "target") for part in f.parts):
+            continue
+        for m in re.finditer(r"https://github\.com/([\w.-]+)/([\w.-]+)", f.read_text(errors="replace")):
+            if m.group(1).lower() in owners and m.group(2).lower() not in names:
+                stale.add((m.group(2), str(f.relative_to(repo))))
+    for name, where in sorted(stale)[:8]:
+        rep.add("stale-repo", "warn", f"{where} links to {name}, which isn't in the org checkout "
+                "(deleted, renamed or private?).", "Update or remove the link.")
 
 
 # ---------- agent files and the fast loop ----------
@@ -442,6 +599,9 @@ def audit(repo, org_root=None, check_all_links=True):
         check_links(rep, repo)
     check_hooks(rep, repo)
     check_ci(rep, repo)
+    check_doc_accuracy(rep, repo, org_root)
+    check_ci_parity(rep, repo)
+    check_stale_repo_links(rep, repo, org_root)
     return rep
 
 

@@ -21,7 +21,9 @@ problems we have not solved; do not paper over them.
 5. **Audit agent setups**: the auditor ([audit.md](audit.md)) checks a
    repo's instructions, context size and CI for what slows agents down, and
    fixes or scaffolds it; the scoreboard is its evidence.
-6. **Measure defects**: the review ledger ([reviews.md](reviews.md)) records
+6. **Look inside sessions**: the session analyzer ([sessions.md](sessions.md))
+   splits a session's time and tokens by phase and names likely causes.
+7. **Measure defects**: the review ledger ([reviews.md](reviews.md)) records
    what independent review finds in merged PRs, by agent session, kind and
    how it was caught, so the scoreboard has a defect rate with a real
    denominator instead of only "CI was green".

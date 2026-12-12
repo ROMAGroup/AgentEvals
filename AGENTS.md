@@ -38,6 +38,7 @@ python3 -m harness report --regressions   # exits 1 on a drop beyond noise
 python3 -m harness prs --org ROMAGroup    # agent scoreboard from real PRs (docs/scoreboard.md)
 python3 -m harness defects                # defect rate per agent from reviews (docs/reviews.md)
 python3 -m harness audit <repo> --org-root <dir>   # agent-setup audit; --fix, --init (docs/audit.md)
+python3 -m harness sessions <transcripts>          # time and tokens inside sessions (docs/sessions.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -54,6 +55,7 @@ account. Read `docs/design.md` before changing runners.
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
 | `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
 | `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
+| `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |
 | `docs/design.md` | How the system works and why. Update it when the design changes. |
 
 ## Adding an eval

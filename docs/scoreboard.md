@@ -27,8 +27,16 @@ set. Nothing is committed: the scoreboard is live data.
 | `fixups` | Later merged PRs, opened within 14 days of the merge, whose title starts with a fix word (fix, repair, hotfix, revert, follow-up) and that name this PR (`#n`) in the title, or in a sentence that also says fix, fail, broke, bug, regress, wrong, crash or revert. |
 | `held_up` | Merged, CI `success` or `none`, not reverted, no fix-ups. Unmerged PRs are not judged. |
 | `agent_minutes`, `agent_tokens` | From `Agent-Time: 42 min` and `Agent-Tokens: 350000` lines in the PR body, if present. Null otherwise. |
+| `rework_commits` | Commits pushed 2+ minutes after the PR opened: rework after review or red CI. |
+| `ci_minutes_red`, `minutes_to_green` | CI minutes spent on failed runs; PR opened to its last green run. |
+| `kind`, `size` | docs, ci, tests or code (code if mixed) from the changed paths; S <50, M <300, L <1000, XL lines changed. |
 | `settled` | Merged 14+ days ago. Rates over settled PRs are the ones to trust; newer ones can still be reverted. |
 | `playtest` | For a game repo: the headless playtest's summary on the PR's last commit (`result` pass, warn or fail, matches, failures by kind, warning kinds), read from the `roma.playtest/1` annotation of its CI job named `playtest` (interface version 1, in Driftlight's `INTERFACES.md`). `null` if the repo has none. A failing playtest fails that CI job, so `ci` and `held_up` already count it. |
+
+Every group carries `held_up_ci`, a 95% Wilson range for its held-up rate,
+and `comparisons` calls one model better than another only when their ranges
+don't overlap. Also `by_kind`, `by_size` and `weekly` (merged and held up per
+week and model). `--markdown` prints the tables for a CI summary.
 
 Groups are per agent and model (`groups`) and per repo and agent (`by_repo`):
 counts, held-up rate (all merged and settled only), reverts, fix-ups, merged
