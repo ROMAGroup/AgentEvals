@@ -27,6 +27,10 @@ itself over time, not repos with each other.
 | `hooks`, `permissions` | A hook that builds or tests on every tool call; a settings file allowing every shell command. |
 | `ci`, `ci-timeout`, `ci-concurrency`, `ci-cache` | No PR CI; jobs without a timeout (a hang holds a PR for 6 h); no concurrency group (superseded pushes run to the end); Rust or npm without a cache when CI builds a project in place. |
 
+| `doc-accuracy` | A path, `npm run` script, `cargo xtask` or `python3 -m` module that AGENTS.md names but the repo doesn't have. Skips routes, `owner/repo` names and files of another project ("impeccable's `SKILL.md`"). |
+| `ci-parity` | A command PR CI runs that AGENTS.md never mentions: agents find out from red CI instead of running it first. |
+| `stale-repo` | A link to a sibling repo that isn't in the org checkout: deleted, renamed or private. |
+
 `--fix` creates missing provider stubs and adds `timeout-minutes: 10` and a
 concurrency group (cancelling only superseded PR runs, never `main`) to PR
 workflows. It changes no check, so accuracy can't drop.

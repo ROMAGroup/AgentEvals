@@ -12,6 +12,7 @@ pure and unit-tested with fake data.
 """
 import datetime as dt
 import json
+import math
 import os
 import re
 import statistics
@@ -189,6 +190,19 @@ def score_repo(raw, now):
         red = sum(1 for r in pr_runs if r.get("conclusion") in FAILED)
         ci = ci_state([r for r in pr_runs if r.get("head_sha") == head])
 
+        # Commits pushed after the PR opened: review or CI made the agent rework it.
+        rework = sum(1 for c in commits
+                     if ts((c["commit"].get("committer") or {}).get("date")) and
+                     ts(c["commit"]["committer"]["date"]) > created + dt.timedelta(minutes=2))
+        red_minutes = sum(run_minutes(r) for r in pr_runs if r.get("conclusion") in FAILED)
+        greens = sorted(ts(r["updated_at"]) for r in pr_runs
+                        if r.get("conclusion") == "success" and r.get("head_sha") == head and r.get("updated_at"))
+        minutes_to_green = round((greens[-1] - created).total_seconds() / 60, 1) \
+            if greens and ci == "success" else None
+        files = raw.get("files", {}).get(n)
+        lines = None if detail.get("additions") is None else \
+            detail["additions"] + (detail.get("deletions") or 0)
+
         reverted_by = ""
         merge_sha = pr.get("merge_commit_sha") or ""
         if merged_at:
@@ -231,8 +245,47 @@ def score_repo(raw, now):
             "reverted_by": reverted_by, "fixups": sorted(fixups),
             "held_up": held_up, "settled": settled,
             "agent_minutes": agent_minutes, "agent_tokens": agent_tokens,
+            "rework_commits": rework, "ci_minutes_red": round(red_minutes, 1),
+            "minutes_to_green": minutes_to_green,
+            "kind": change_kind(files) if files is not None else "unknown",
+            "size": size_bucket(lines),
         })
     return out
+
+
+def change_kind(files):
+    """docs, ci, tests or code, from the paths a PR changed. code if mixed."""
+    if not files:
+        return "unknown"
+    def kind(f):
+        low = f.lower()
+        if low.startswith(".github/"):
+            return "ci"
+        if low.endswith((".md", ".txt", ".rst")) or low.startswith("docs/"):
+            return "docs"
+        if "/tests/" in "/" + low or low.startswith("tests/") or "/test_" in "/" + low:
+            return "tests"
+        return "code"
+    kinds = {kind(f) for f in files}
+    return kinds.pop() if len(kinds) == 1 else "code" if "code" in kinds else sorted(kinds)[0]
+
+
+def size_bucket(lines):
+    if lines is None:
+        return "unknown"
+    return "S" if lines < 50 else "M" if lines < 300 else "L" if lines < 1000 else "XL"
+
+
+def wilson(k, n, z=1.96):
+    """95% Wilson score interval for k successes in n. Honest at small n,
+    where k/n alone looks far more certain than it is."""
+    if not n:
+        return None
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [round(max(0.0, c - h), 3), round(min(1.0, c + h), 3)]
 
 
 def _rate(num, den):
@@ -255,8 +308,13 @@ def aggregate(prs, keys=("agent", "model")):
         g = groups[k]
         merged = [p for p in g if p["state"] == "merged"]
         settled = [p for p in merged if p["settled"]]
+        held = sum(bool(p["held_up"]) for p in merged)
         rows.append({
             **dict(zip(keys, k)),
+            "held_up_ci": wilson(held, len(merged)),
+            "rework_rate": _rate(sum(p.get("rework_commits", 0) > 0 for p in merged), len(merged)),
+            "ci_minutes_red": round(sum(p.get("ci_minutes_red", 0) for p in g), 1),
+            "median_minutes_to_green": _median([p.get("minutes_to_green") for p in merged]),
             "prs": len(g), "merged": len(merged),
             "closed_unmerged": sum(p["state"] == "closed" for p in g),
             "open": sum(p["state"] == "open" for p in g),
@@ -281,6 +339,42 @@ def aggregate(prs, keys=("agent", "model")):
     return rows
 
 
+def weekly(prs):
+    """Merged and held-up counts per ISO week and agent, oldest first."""
+    weeks = defaultdict(lambda: [0, 0])
+    for p in prs:
+        if p["state"] != "merged":
+            continue
+        d = ts(p["merged_at"]).date()
+        monday = (d - dt.timedelta(days=d.weekday())).isoformat()
+        w = weeks[(monday, p["agent"], p["model"])]
+        w[0] += 1
+        w[1] += bool(p["held_up"])
+    return [{"week": k[0], "agent": k[1], "model": k[2], "merged": v[0], "held_up": v[1]}
+            for k, v in sorted(weeks.items())]
+
+
+def compare(groups, min_merged=5):
+    """Every pair of agent/model groups with enough merged PRs: is one's held-up
+    rate clearly higher? Only when the 95% intervals don't overlap."""
+    out = []
+    gs = [g for g in groups if g["merged"] >= min_merged and g["agent"] != "human"]
+    for i, a in enumerate(gs):
+        for b in gs[i + 1:]:
+            (alo, ahi), (blo, bhi) = a["held_up_ci"], b["held_up_ci"]
+            if alo > bhi:
+                verdict = "first higher"
+            elif blo > ahi:
+                verdict = "second higher"
+            else:
+                verdict = "no clear difference"
+            out.append({"first": f"{a['agent']} {a['model']}".strip(),
+                        "second": f"{b['agent']} {b['model']}".strip(),
+                        "first_rate": a["held_up_rate"], "second_rate": b["held_up_rate"],
+                        "verdict": verdict})
+    return out
+
+
 def build(org, raws, days, now):
     prs = [p for raw in raws for p in score_repo(raw, now)]
     prs.sort(key=lambda p: p["created_at"], reverse=True)
@@ -293,30 +387,57 @@ def build(org, raws, days, now):
         "settle_days": SETTLE_DAYS,
         "groups": aggregate(prs),
         "by_repo": aggregate(prs, ("repo", "agent")),
+        "by_kind": aggregate(prs, ("kind",)),
+        "by_size": aggregate(prs, ("size",)),
+        "weekly": weekly(prs),
         "prs": prs,
         "not_measured": NOT_MEASURED,
-    }
+    } | {"comparisons": compare(aggregate(prs))}
 
 
-def table(board):
-    rows = [("agent", "model", "prs", "merged", "held up", "settled held up", "reverted",
-             "fixed up", "green 1st try", "median h", "CI min/merged")]
+def _grid(rows, markdown=False):
+    if markdown:
+        head, *body = rows
+        return "\n".join(["| " + " | ".join(map(str, head)) + " |",
+                          "|" + "---|" * len(head)] +
+                         ["| " + " | ".join(map(str, r)) + " |" for r in body])
+    widths = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]))]
+    return "\n".join("  ".join(str(c).ljust(w) for c, w in zip(r, widths)) for r in rows)
+
+
+def table(board, markdown=False):
     pct = lambda v: "-" if v is None else f"{v:.0%}"
+    ci = lambda g: "-" if not g.get("held_up_ci") else \
+        f"{g['held_up_ci'][0]:.0%}-{g['held_up_ci'][1]:.0%}"
+    dash = lambda v, unit="": "-" if v is None else f"{v}{unit}"
+    rows = [("agent", "model", "prs", "merged", "held up", "95% range", "settled", "reverted",
+             "fixed up", "reworked", "green 1st try", "to green", "CI min/merged", "red CI min")]
     for g in board["groups"]:
         rows.append((g["agent"], g["model"] or "-", g["prs"], g["merged"],
-                     f"{g['held_up']} ({pct(g['held_up_rate'])})",
+                     f"{g['held_up']} ({pct(g['held_up_rate'])})", ci(g),
                      f"{pct(g['held_up_rate_settled'])} of {g['settled']}",
-                     g["reverted"], g["fixed_up"], pct(g["green_first_try_rate"]),
-                     g["median_hours_to_merge"] if g["median_hours_to_merge"] is not None else "-",
-                     g["ci_minutes_per_merged"] if g["ci_minutes_per_merged"] is not None else "-"))
-    widths = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]))]
-    lines = ["  ".join(str(c).ljust(w) for c, w in zip(r, widths)) for r in rows]
-    lines.append(f"\n{len(board['prs'])} PRs in {len(board['repos'])} repos, last "
-                 f"{board['window_days']} days. 'Settled' = merged {board['settle_days']}+ days ago. "
-                 "Groups under 10 merged PRs are too small to rank.")
+                     g["reverted"], g["fixed_up"], pct(g.get("rework_rate")),
+                     pct(g["green_first_try_rate"]),
+                     dash(g.get("median_minutes_to_green"), " min"),
+                     dash(g["ci_minutes_per_merged"]), g.get("ci_minutes_red", 0)))
+    out = [_grid(rows, markdown)]
+    for title, key in (("By kind of change", "by_kind"), ("By size (lines changed)", "by_size")):
+        if board.get(key):
+            r = [(key[3:], "merged", "held up", "95% range", "green 1st try")]
+            for g in board[key]:
+                r.append((g[key[3:]], g["merged"], pct(g["held_up_rate"]), ci(g),
+                          pct(g["green_first_try_rate"])))
+            out += ["", title, _grid(r, markdown)]
+    if board.get("comparisons"):
+        out += ["", "Comparisons (held-up rate, 95% ranges must not overlap to call a winner)"]
+        out += [f"- {c['first']} {pct(c['first_rate'])} vs {c['second']} {pct(c['second_rate'])}: "
+                f"{c['verdict']}" for c in board["comparisons"]]
+    out.append(f"\n{len(board['prs'])} PRs in {len(board['repos'])} repos, last "
+               f"{board['window_days']} days. 'Settled' = merged {board['settle_days']}+ days ago. "
+               "Small groups have wide ranges: read the range, not the rate.")
     if board["skipped_repos"]:
-        lines.append("Skipped (not public): " + ", ".join(board["skipped_repos"]))
-    return "\n".join(lines)
+        out.append("Skipped (not public): " + ", ".join(board["skipped_repos"]))
+    return "\n".join(out)
 
 
 # ---------- GitHub (collection) ----------
@@ -375,13 +496,18 @@ def collect(gh, org, repos, since):
                                    [p["number"] for p in pulls])
             got_details = pool.map(lambda n: gh.get(f"repos/{full}/pulls/{n}"),
                                    [p["number"] for p in pulls])
+            got_files = pool.map(lambda n: [f["filename"] for f in
+                                            gh.pages(f"repos/{full}/pulls/{n}/files", limit=3)],
+                                 [p["number"] for p in pulls])
             commits = dict(zip([p["number"] for p in pulls], got_commits))
             details = dict(zip([p["number"] for p in pulls], got_details))
+            files = dict(zip([p["number"] for p in pulls], got_files))
         runs = gh.pages(f"repos/{full}/actions/runs", key="workflow_runs",
                         created=f">={since.date().isoformat()}")
         main = gh.pages(f"repos/{full}/commits", sha=meta.get("default_branch", "main"),
                         since=since_s)
         raws.append({"repo": full, "pulls": pulls, "commits": commits, "details": details,
+                     "files": files,
                      "runs": runs, "main_commits": main})
     return raws, skipped
 
@@ -425,7 +551,7 @@ def cmd_prs(a):
     raws, skipped = collect(gh, a.org, repos, since)
     board = build(a.org, raws, a.days, now)
     board["skipped_repos"] = skipped
-    print(table(board))
+    print(table(board, markdown=a.markdown))
     print(f"({gh.calls} GitHub API calls)")
     if a.out:
         with open(a.out, "w") as f:

@@ -7,6 +7,7 @@
     python3 -m harness report [--regressions]
     python3 -m harness prs --org ROMAGroup [--days 90] [--out f.json] [--upload URL]
     python3 -m harness audit <repo>... [--org-root DIR] [--fix] [--init] [--json]
+    python3 -m harness sessions <transcript.jsonl or dir>... [--json]
 """
 import argparse
 import datetime
@@ -21,7 +22,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import audit, evalpkg, integrity, prs, results
+from . import audit, evalpkg, integrity, prs, results, sessions
 from .grade import grade
 from .runners import RUNNERS, check_available, run_agent
 
@@ -201,12 +202,17 @@ def main():
     pr.add_argument("--days", type=int, default=90)
     pr.add_argument("--out", help="write the scoreboard JSON here")
     pr.add_argument("--upload", help="Dashboard origin to send it to (GitHub Actions only)")
+    pr.add_argument("--markdown", action="store_true", help="print tables as Markdown")
     au = sub.add_parser("audit", help="audit a repo's agent setup (docs/audit.md)")
     au.add_argument("repos", nargs="+")
     au.add_argument("--org-root", help="folder with sibling repo checkouts, to follow cross-repo links")
     au.add_argument("--fix", action="store_true", help="apply safe mechanical fixes")
     au.add_argument("--init", action="store_true", help="create a starting setup; never overwrites")
     au.add_argument("--json", action="store_true")
+    se = sub.add_parser("sessions", help="where agent sessions spent time and tokens (docs/sessions.md)")
+    se.add_argument("paths", nargs="+", help="transcript .jsonl files or folders of them")
+    se.add_argument("--json", action="store_true")
+    se.add_argument("--top", type=int, default=10)
     a = p.parse_args()
 
     if a.cmd == "list":
@@ -217,6 +223,8 @@ def main():
         sys.exit(cmd_selftest(a))
     elif a.cmd == "check":
         sys.exit(cmd_check(a))
+    elif a.cmd == "sessions":
+        sys.exit(sessions.cmd_sessions(a))
     elif a.cmd == "audit":
         sys.exit(audit.cmd_audit(a))
     elif a.cmd == "prs":

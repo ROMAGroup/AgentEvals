@@ -34,9 +34,7 @@ jobs:
           if [ -n "$DASHBOARD_URL" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
             args="$args --upload $DASHBOARD_URL"
           fi
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          python3 -m harness prs $args | tee -a "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m harness prs $args --markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
           name: scoreboard
