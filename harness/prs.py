@@ -220,7 +220,9 @@ def score_repo(raw, now):
     main = raw.get("main_commits", [])
     out = []
     for pr in pulls:
-        if (pr.get("user") or {}).get("type") == "Bot":
+        user = pr.get("user") or {}
+        # Skip bot PRs (Dependabot), but not Copilot's agent, which is a Bot user too.
+        if user.get("type") == "Bot" and user.get("login") != "Copilot":
             continue
         n = pr["number"]
         commits = raw["commits"].get(n, [])
