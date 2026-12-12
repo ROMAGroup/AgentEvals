@@ -73,6 +73,17 @@ class TestSessions(unittest.TestCase):
         self.assertIn("time by phase", text)
         self.assertNotIn("Exit code", text, "never prints command output")
 
+    def test_a_long_build_is_work_not_waiting(self):
+        # A 10-minute build has no events inside it; that gap is the build,
+        # not a person, so it stays in active time and its share is <= 100%.
+        s = (Script().call(0, 600, "Bash", {"command": "cargo build --release"})
+             .call(660, 1, "Read", {"file_path": "a"}))
+        st = self.stats(s)
+        self.assertEqual(st["phase_s"]["build"], 600)
+        self.assertEqual((st["idle_s"], st["active_s"]), (0, 661))
+        self.assertTrue(all("1000%" not in c and "Builds: 9" in c
+                            for c in sessions.causes(st) if c.startswith("Builds")), sessions.causes(st))
+
     def test_idle_gap_is_not_work(self):
         s = Script().call(0, 1, "Read", {"file_path": "a"}).call(4000, 1, "Read", {"file_path": "b"})
         st = self.stats(s)
