@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 45,
+ "head_sha": "7500a9cf1a3c8e53d854dbfcc93ea1c8b562dfe6",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T16:45:33Z",
+ "result": "pass",
+ "notes": "Team history feed split into two index walks merged by id. Read routes/activity.rs, migration 0008 and the lens test. Each half applies the same visibility, entry, actor and before filters as the old single query; numbered ?N params are safely reused across both halves; visibility_sql uses no bare '?' params; team id and tags are bound, not inlined. Union of each half's newest LIMIT rows, then the outer newest LIMIT, is equivalent to the old query. Ran server cargo test: 58+2+4+26+1+6 passed. Mutation: dropping the outer LIMIT fails team_lens_matches_the_original_query. Not measured by me: the timing table."
+}

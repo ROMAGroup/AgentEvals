@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 36,
+ "head_sha": "da47a40527d21d8ad07e537f0040063d507f0512",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T16:46:16Z",
+ "result": "pass",
+ "notes": "Re-review after changes-requested at ef30df2. Fix c06acf9: is_ancestor_fast now confirms every 'no' with the walk without generations and distrusts the file on contradiction; land uses is_ancestor_unconfirmed and settles a 'no' with the exact merge base (base == tip -> up-to-date, base == cur -> fast-forward, then a confirmed update). Both of my failing tests (review_deflated_middle_commit_refuses_every_fast_forward_push, graph::tests::one_wrong_generation_never_changes_an_answer) now pass, plus the author's land test. cargo xtask check PASS (tests 133 s) at 6c1f047; da47a40 only merges main (#38, xtask) and adds redteam_commit_graph to the red-team list; cargo xtask redteam PASS (69 s) at da47a40. Not independent for the gate: my test commit b288463 is on the branch, so review_gate counts this session as an author; this record documents the review, and a different reviewer session must give the counted pass."
+}
