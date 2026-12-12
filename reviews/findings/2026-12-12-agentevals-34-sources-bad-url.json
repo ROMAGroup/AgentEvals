@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-34-sources-bad-url",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 34,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "unknown",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "manual-run",
+ "status": "confirmed",
+ "summary": "A malformed URL in a research report raised ValueError outside fetch's try and lost every finished trial in the run (harness/sources.py public_host).",
+ "fix": "",
+ "issue": "https://github.com/ROMAGroup/AgentEvals/issues/50",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

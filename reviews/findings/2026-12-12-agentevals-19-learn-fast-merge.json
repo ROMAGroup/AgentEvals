@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-19-learn-fast-merge",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 19,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "low",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "A PR merged within 18 s had hours_to_merge 0.0, treated as missing (99), so it counted as not fast (harness/learn.py).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/47",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
