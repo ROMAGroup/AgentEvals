@@ -150,6 +150,16 @@ class TestScore(unittest.TestCase):
         fix = pr(2, created="2026-12-02T10:00:00Z", title="Fix #12 crash")
         self.assertEqual(self.one(raw([pr(1), fix]))["fixups"], [])
 
+    def test_other_repos_pull_url_is_not_a_fixup(self):
+        other = pr(2, created="2026-12-02T10:00:00Z", title="Fix CI",
+                   body="CI broke after https://github.com/org/handbook/pull/1 changed the workflow.")
+        self.assertEqual(self.one(raw([pr(1), other]))["fixups"], [])
+
+    def test_own_repos_pull_url_is_a_fixup(self):
+        other = pr(2, created="2026-12-02T10:00:00Z", title="Fix CI",
+                   body="CI broke after https://github.com/org/game/pull/1 changed the workflow.")
+        self.assertEqual(self.one(raw([pr(1), other]))["fixups"], [2])
+
     def test_bots_skipped_and_unmerged_not_judged(self):
         data = raw([pr(1, user_type="Bot"), pr(2, merged=None)])
         out = prs.score_repo(data, NOW)

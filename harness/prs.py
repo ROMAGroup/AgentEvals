@@ -184,26 +184,29 @@ def ci_state(runs):
     return "success"
 
 
-def refers_to(text, number):
+def refers_to(text, number, repo=""):
+    """True when text names PR `number`: `#n`, or a /pull/n link. Given `repo`
+    (owner/name), only that repo's /pull/n links count, not another repo's."""
+    owner = rf"(?<![\w.-]){re.escape(repo)}" if repo else ""
     return re.search(rf"(?<![\w/]){re.escape('#' + str(number))}\b", text or "") is not None \
-        or re.search(rf"/pull/{number}\b", text or "") is not None
+        or re.search(rf"{owner}/pull/{number}\b", text or "", re.I) is not None
 
 
 FIX_TITLE = re.compile(r"^\s*(\[[^\]]*\]\s*)?(fix|fixes|fixed|repair|hotfix|revert|follow[- ]up)\b", re.I)
 TROUBLE = re.compile(r"\b(fix\w*|fail\w*|broke\w*|bug\w*|regress\w*|wrong|crash\w*|revert\w*)", re.I)
 
 
-def fixes(other, number):
+def fixes(other, number, repo=""):
     """True when PR `other` says it fixes PR `number`: its title starts with a
     fix word, and a sentence naming #number also names a failure or fix.
     Strict on purpose: a missed fix-up is better than a false one."""
     title = other.get("title") or ""
     if not FIX_TITLE.search(title):
         return False
-    if refers_to(title, number):
+    if refers_to(title, number, repo):
         return True
     for sentence in re.split(r"(?<=[.!?])\s+|\n", other.get("body") or ""):
-        if refers_to(sentence, number) and TROUBLE.search(sentence):
+        if refers_to(sentence, number, repo) and TROUBLE.search(sentence):
             return True
     return False
 
@@ -274,7 +277,7 @@ def score_repo(raw, now):
                 o_created = ts(other["created_at"])
                 if not (merged_at <= o_created <= merged_at + dt.timedelta(days=FIXUP_DAYS)):
                     continue
-                if fixes(other, n):
+                if fixes(other, n, repo):
                     fixups.append(other["number"])
         agent_minutes, agent_tokens = reported_usage(pr.get("body"))
         settled = bool(merged_at) and (now - merged_at).days >= SETTLE_DAYS
