@@ -10,7 +10,7 @@
  "severity": "low",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "A member who left a body could still open their old draft for its vote; open_in checked only the proposer (server/src/routes/motions.rs).",
  "fix": "https://github.com/ROMAGroup/Dashboard/pull/38",
  "issue": "",

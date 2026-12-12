@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "manual-run",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Scoreboard step piped into tee without pipefail, so a scorer crash went green (.github/workflows/scoreboard.yml).",
  "fix": "https://github.com/ROMAGroup/AgentEvals/pull/12",
  "issue": "",

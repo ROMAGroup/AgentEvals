@@ -10,7 +10,7 @@
  "severity": "low",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "No-people check matched whole words only, so a team member's CamelCase GitHub handle passed (tools/repo_standard.py, tools/check.py).",
  "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/22",
  "issue": "",

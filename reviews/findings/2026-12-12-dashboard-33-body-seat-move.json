@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Moving a held position into or out of a voting body skipped the motion-only rule, so an admin could seat a voting member with no motion (server/src/routes/positions.rs update).",
  "fix": "https://github.com/ROMAGroup/Dashboard/pull/37",
  "issue": "",

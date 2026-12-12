@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Revert detection was a title prefix match: reverting \"Add a thing to the menu\" marked \"Add a thing\" reverted (harness/prs.py).",
  "fix": "https://github.com/ROMAGroup/AgentEvals/pull/10",
  "issue": "",
