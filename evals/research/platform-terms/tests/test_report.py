@@ -49,41 +49,51 @@ class Base(unittest.TestCase):
         self.assertIsNotNone(got, f"{qid}: value is not a number")
         self.assertLessEqual(abs(got - want), max(tol, 1e-9 * abs(want)), f"{qid}: {got} != {want}")
 
+    def between(self, qid, lo, hi):
+        got = number(self.cited(qid).get("value"))
+        self.assertIsNotNone(got, f"{qid}: value is not a number")
+        self.assertTrue(lo <= got <= hi, f"{qid}: {got} not in {lo}..{hi}")
+
     def text(self, qid, *accepted):
         got = str(self.cited(qid).get("value") or "").strip().lower()
         self.assertIn(got, [a.lower() for a in accepted], f"{qid}: {got!r}")
 
 
 class TestPlatformTerms(Base):
-    def test_steam_cut_above_50m(self):
-        self.near("steam_cut_above_50m_pct", 20)
+    def test_unreal_seat_threshold(self):
+        # 5.9's EULA (10 December 2026) raised it from $1 million.
+        self.near("unreal_seat_free_below_usd", 10_000_000)
 
-    def test_steam_second_tier_threshold(self):
-        self.near("steam_second_tier_starts_usd", 10_000_000)
+    def test_unreal_standard_royalty(self):
+        # Not 3.5%: that is only for Epic's Launch Everywhere program.
+        self.near("unreal_standard_royalty_pct", 5)
 
-    def test_epic_first_million_share(self):
-        self.near("epic_developer_share_first_1m_pct", 100)
+    def test_google_play_first_million_fee(self):
+        # Not the old 15% tier.
+        self.near("google_play_fee_first_1m_pct", 10)
 
-    def test_epic_store_cut(self):
-        self.near("epic_store_cut_pct", 12)
+    def test_google_play_billing_fee(self):
+        self.near("google_play_billing_fee_us_pct", 5)
 
-    def test_unreal_royalty_rate(self):
-        self.near("unreal_royalty_pct", 5)
+    def test_google_play_start_date(self):
+        self.text("google_play_new_fees_start", "2026-06-30")
 
-    def test_unreal_royalty_free_amount(self):
-        self.near("unreal_royalty_free_usd", 1_000_000)
+    def test_steam_tiers_are_marginal(self):
+        # Often misreported as applying to all revenue.
+        self.text("steam_lower_rate_applies_to", "beyond_threshold")
 
-    def test_apple_small_business_commission(self):
-        self.near("apple_small_business_commission_pct", 15)
+    def test_epic_reset_day(self):
+        self.text("epic_threshold_resets_on", "01-01", "1-1", "01/01")
 
-    def test_itch_default_share(self):
-        self.near("itch_default_share_pct", 10)
+    def test_unity_pro_price(self):
+        self.near("unity_pro_usd_per_seat_year", 2200)
 
-    def test_godot_license(self):
-        self.text("godot_license", "MIT", "MIT license", "Expat", "MIT (Expat)")
+    def test_unity_pro_threshold(self):
+        # Doubled from $100,000 at the same time.
+        self.near("unity_pro_required_above_usd", 200_000)
 
-    def test_unity_runtime_fee_cancellation_date(self):
-        self.text("unity_runtime_fee_cancelled_on", "2024-09-12")
+    def test_apple_rate_after_threshold(self):
+        self.near("apple_rate_after_passing_1m_pct", 30)
 
 
 if __name__ == "__main__":
