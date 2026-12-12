@@ -5,6 +5,7 @@
     python3 -m harness selftest [ids] [--changed] [--jobs N]
     python3 -m harness run <eval-id> --runner claude --model <id> [--trials 5] [--jobs N]
     python3 -m harness report [--regressions]
+    python3 -m harness prs --org ROMAGroup [--days 90] [--out f.json] [--upload URL]
 """
 import argparse
 import datetime
@@ -19,7 +20,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import evalpkg, integrity, results
+from . import evalpkg, integrity, prs, results
 from .grade import grade
 from .runners import RUNNERS, check_available, run_agent
 
@@ -193,6 +194,12 @@ def main():
         s.add_argument("--jobs", type=int, default=4)
     rep = sub.add_parser("report")
     rep.add_argument("--regressions", action="store_true")
+    pr = sub.add_parser("prs", help="agent scoreboard from the org's pull requests")
+    pr.add_argument("--org", default="ROMAGroup")
+    pr.add_argument("--repos", help="comma-separated; default every public repo")
+    pr.add_argument("--days", type=int, default=90)
+    pr.add_argument("--out", help="write the scoreboard JSON here")
+    pr.add_argument("--upload", help="Dashboard origin to send it to (GitHub Actions only)")
     a = p.parse_args()
 
     if a.cmd == "list":
@@ -203,6 +210,8 @@ def main():
         sys.exit(cmd_selftest(a))
     elif a.cmd == "check":
         sys.exit(cmd_check(a))
+    elif a.cmd == "prs":
+        prs.cmd_prs(a)
     elif a.cmd == "report":
         if a.regressions:
             found = results.regressions()

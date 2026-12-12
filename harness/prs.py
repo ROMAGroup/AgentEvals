@@ -1,0 +1,413 @@
+"""Agent scoreboard: score every pull request in an organisation's public repos.
+
+    python3 -m harness prs --org ROMAGroup [--days 90] [--out scoreboard.json]
+    python3 -m harness prs ... --upload https://dashboard.example.com
+
+Answers "which agent and model ship work that holds up, and what did it cost?"
+from public GitHub data only. How each number is worked out, and what it
+misses: docs/scoreboard.md.
+
+Collection (`collect`) talks to GitHub; scoring (`score_repo`, `aggregate`) is
+pure and unit-tested with fake data.
+"""
+import datetime as dt
+import json
+import os
+import re
+import statistics
+import urllib.parse
+import urllib.request
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+
+SCHEMA = "roma.agent-scoreboard/1"
+API = "https://api.github.com"
+# A merged PR counts as settled once nothing reverted or fixed it for this long.
+SETTLE_DAYS = 14
+FIXUP_DAYS = 14
+FAILED = {"failure", "timed_out", "startup_failure"}
+NOT_MEASURED = [
+    "Token or dollar cost per PR: agents don't record it in the PR. CI minutes "
+    "and time to merge are measured instead.",
+    "The prompt itself: GitHub doesn't have it. PRs are grouped by agent and "
+    "model; the task thread or session is kept so prompts can be joined later.",
+    "Fix-ups that don't name the PR they fix, and bugs found later by other means.",
+]
+
+
+# ---------- who made it ----------
+
+TRAILER = re.compile(r"^co-authored-by:\s*(?P<name>[^<\n]+?)\s*<", re.I | re.M)
+MODEL_NAME = re.compile(r"\b(claude|gpt|codex|gemini|o\d)\b", re.I)
+
+
+def agent_of(pr, commit_messages):
+    """(agent, model) for a PR from its branch, body and commit trailers.
+    agent is "human" when nothing marks it as an agent's."""
+    branch = (pr.get("head") or {}).get("ref", "")
+    body = pr.get("body") or ""
+    text = "\n".join(commit_messages)
+    models = []
+    for m in TRAILER.finditer(text):
+        name = m.group("name").strip()
+        if MODEL_NAME.search(name):
+            models.append(name)
+    agent = "human"
+    low = (branch + "\n" + body + "\n" + text).lower()
+    if (branch.startswith("claude/") or "claude-session:" in low
+            or "generated with [claude code]" in low
+            or any(n.lower().startswith("claude") for n in models)):
+        agent = "claude-code"
+    elif branch.startswith("codex/") or "chatgpt.com/codex" in low or \
+            any("codex" in n.lower() or n.lower().startswith("gpt") for n in models):
+        agent = "codex"
+    elif branch.startswith("gemini/") or any("gemini" in n.lower() for n in models):
+        agent = "gemini"
+    elif branch.startswith("copilot/") or (pr.get("user") or {}).get("login") == "Copilot":
+        agent = "copilot"
+    if not models:
+        model = "unknown" if agent != "human" else ""
+    else:
+        distinct = sorted(set(models))
+        model = distinct[0] if len(distinct) == 1 else "mixed"
+    return agent, model
+
+
+def task_of(pr, commit_messages):
+    """The task the agent was given: a project thread id or a session id, if
+    the PR names one. Lets results be joined with prompts kept elsewhere."""
+    body = pr.get("body") or ""
+    m = re.search(r"[?&]thread=(cmsg_[A-Za-z0-9]+)", body)
+    if m:
+        return m.group(1)
+    m = re.search(r"claude-session:\s*\S*/(session_[A-Za-z0-9]+)", "\n".join(commit_messages), re.I)
+    return m.group(1) if m else ""
+
+
+# ---------- scoring (pure) ----------
+
+def ts(s):
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
+
+
+def hours(a, b):
+    return round((b - a).total_seconds() / 3600, 2)
+
+
+def run_minutes(run):
+    start, end = ts(run.get("run_started_at") or run.get("created_at")), ts(run.get("updated_at"))
+    if not start or not end or run.get("status") != "completed":
+        return 0.0
+    return max(0.0, (end - start).total_seconds() / 60)
+
+
+def ci_state(runs):
+    """success / failure / pending / none for one commit's workflow runs. The
+    latest attempt of each workflow wins."""
+    latest = {}
+    for r in runs:
+        k = r.get("workflow_id") or r.get("name")
+        if k not in latest or (r.get("run_attempt", 1), r.get("id", 0)) > \
+                (latest[k].get("run_attempt", 1), latest[k].get("id", 0)):
+            latest[k] = r
+    if not latest:
+        return "none"
+    if any(r.get("status") != "completed" for r in latest.values()):
+        return "pending"
+    if any(r.get("conclusion") in FAILED for r in latest.values()):
+        return "failure"
+    return "success"
+
+
+def refers_to(text, number):
+    return re.search(rf"(?<![\w/]){re.escape('#' + str(number))}\b", text or "") is not None \
+        or re.search(rf"/pull/{number}\b", text or "") is not None
+
+
+FIX_TITLE = re.compile(r"^\s*(\[[^\]]*\]\s*)?(fix|fixes|fixed|repair|hotfix|revert|follow[- ]up)\b", re.I)
+TROUBLE = re.compile(r"\b(fix\w*|fail\w*|broke\w*|bug\w*|regress\w*|wrong|crash\w*|revert\w*)", re.I)
+
+
+def fixes(other, number):
+    """True when PR `other` says it fixes PR `number`: its title starts with a
+    fix word, and a sentence naming #number also names a failure or fix.
+    Strict on purpose: a missed fix-up is better than a false one."""
+    title = other.get("title") or ""
+    if not FIX_TITLE.search(title):
+        return False
+    if refers_to(title, number):
+        return True
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", other.get("body") or ""):
+        if refers_to(sentence, number) and TROUBLE.search(sentence):
+            return True
+    return False
+
+
+def score_repo(raw, now):
+    """Score every PR in one repo. raw: {repo, pulls, commits{n: [msg]},
+    details{n: pull}, runs[...], main_commits[...]}. Returns PR records."""
+    repo = raw["repo"]
+    pulls = raw["pulls"]
+    runs_by_sha = defaultdict(list)
+    for r in raw.get("runs", []):
+        if r.get("event") in ("pull_request", "pull_request_target", "push") and r.get("head_sha"):
+            runs_by_sha[r["head_sha"]].append(r)
+    main = raw.get("main_commits", [])
+    out = []
+    for pr in pulls:
+        if (pr.get("user") or {}).get("type") == "Bot":
+            continue
+        n = pr["number"]
+        commits = raw["commits"].get(n, [])
+        msgs = [c["commit"]["message"] for c in commits]
+        shas = [c["sha"] for c in commits]
+        detail = raw["details"].get(n, pr)
+        agent, model = agent_of(pr, msgs)
+        created, merged_at = ts(pr["created_at"]), ts(pr.get("merged_at"))
+        state = "merged" if merged_at else ("closed" if pr.get("state") == "closed" else "open")
+        head = (pr.get("head") or {}).get("sha") or (shas[-1] if shas else "")
+        # Only runs triggered for this PR's commits; pushes to main are not the PR's.
+        pr_runs = [r for s in shas for r in runs_by_sha.get(s, []) if r.get("event") != "push"]
+        red = sum(1 for r in pr_runs if r.get("conclusion") in FAILED)
+        ci = ci_state([r for r in pr_runs if r.get("head_sha") == head])
+
+        reverted_by = ""
+        merge_sha = pr.get("merge_commit_sha") or ""
+        if merged_at:
+            for c in main:
+                msg = c["commit"]["message"]
+                first = msg.split("\n", 1)[0]
+                if c["sha"] == merge_sha:
+                    continue
+                if (len(merge_sha) >= 7 and re.search(rf"reverts commit {merge_sha[:7]}", msg, re.I)) \
+                        or first.lower().startswith(f'revert "{pr["title"].lower()}'):
+                    reverted_by = c["sha"][:12]
+                    break
+        fixups = []
+        if merged_at:
+            for other in pulls:
+                if other["number"] == n or not other.get("merged_at"):
+                    continue
+                o_created = ts(other["created_at"])
+                if not (merged_at <= o_created <= merged_at + dt.timedelta(days=FIXUP_DAYS)):
+                    continue
+                if fixes(other, n):
+                    fixups.append(other["number"])
+        settled = bool(merged_at) and (now - merged_at).days >= SETTLE_DAYS
+        held_up = None
+        if merged_at:
+            # No CI at all is not a failure: those repos had none yet.
+            held_up = ci in ("success", "none") and not reverted_by and not fixups
+        out.append({
+            "repo": repo, "number": n, "title": (pr.get("title") or "")[:200],
+            "url": pr.get("html_url", ""), "agent": agent, "model": model,
+            "task": task_of(pr, msgs), "state": state,
+            "created_at": pr["created_at"], "merged_at": pr.get("merged_at"),
+            "hours_to_merge": hours(created, merged_at) if merged_at else None,
+            "commits": len(commits),
+            "additions": detail.get("additions"), "deletions": detail.get("deletions"),
+            "changed_files": detail.get("changed_files"),
+            "ci": ci, "ci_red_runs": red,
+            "ci_minutes": round(sum(run_minutes(r) for r in pr_runs), 1),
+            "reverted_by": reverted_by, "fixups": sorted(fixups),
+            "held_up": held_up, "settled": settled,
+        })
+    return out
+
+
+def _rate(num, den):
+    return round(num / den, 3) if den else None
+
+
+def _median(xs):
+    xs = [x for x in xs if x is not None]
+    return round(statistics.median(xs), 2) if xs else None
+
+
+def aggregate(prs, keys=("agent", "model")):
+    """One row per agent and model. Rates are over merged PRs; small groups say
+    so through their counts, never through hiding."""
+    groups = defaultdict(list)
+    for p in prs:
+        groups[tuple(p[k] for k in keys)].append(p)
+    rows = []
+    for k in sorted(groups):
+        g = groups[k]
+        merged = [p for p in g if p["state"] == "merged"]
+        settled = [p for p in merged if p["settled"]]
+        rows.append({
+            **dict(zip(keys, k)),
+            "prs": len(g), "merged": len(merged),
+            "closed_unmerged": sum(p["state"] == "closed" for p in g),
+            "open": sum(p["state"] == "open" for p in g),
+            "held_up": sum(bool(p["held_up"]) for p in merged),
+            "held_up_rate": _rate(sum(bool(p["held_up"]) for p in merged), len(merged)),
+            "settled": len(settled),
+            "held_up_rate_settled": _rate(sum(bool(p["held_up"]) for p in settled), len(settled)),
+            "reverted": sum(bool(p["reverted_by"]) for p in merged),
+            "fixed_up": sum(bool(p["fixups"]) for p in merged),
+            "merged_not_green": sum(p["ci"] in ("failure", "pending") for p in merged),
+            "merged_without_ci": sum(p["ci"] == "none" for p in merged),
+            "green_first_try_rate": _rate(sum(p["ci_red_runs"] == 0 for p in merged), len(merged)),
+            "median_hours_to_merge": _median([p["hours_to_merge"] for p in merged]),
+            "median_lines_changed": _median([(p["additions"] or 0) + (p["deletions"] or 0)
+                                             for p in merged if p["additions"] is not None]),
+            "ci_minutes": round(sum(p["ci_minutes"] for p in g), 1),
+            "ci_minutes_per_merged": _rate(sum(p["ci_minutes"] for p in g), len(merged)),
+        })
+    return rows
+
+
+def build(org, raws, days, now):
+    prs = [p for raw in raws for p in score_repo(raw, now)]
+    prs.sort(key=lambda p: p["created_at"], reverse=True)
+    return {
+        "schema": SCHEMA,
+        "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "org": org, "window_days": days,
+        "repos": sorted(r["repo"] for r in raws),
+        "skipped_repos": [],
+        "settle_days": SETTLE_DAYS,
+        "groups": aggregate(prs),
+        "by_repo": aggregate(prs, ("repo", "agent")),
+        "prs": prs,
+        "not_measured": NOT_MEASURED,
+    }
+
+
+def table(board):
+    rows = [("agent", "model", "prs", "merged", "held up", "settled held up", "reverted",
+             "fixed up", "green 1st try", "median h", "CI min/merged")]
+    pct = lambda v: "-" if v is None else f"{v:.0%}"
+    for g in board["groups"]:
+        rows.append((g["agent"], g["model"] or "-", g["prs"], g["merged"],
+                     f"{g['held_up']} ({pct(g['held_up_rate'])})",
+                     f"{pct(g['held_up_rate_settled'])} of {g['settled']}",
+                     g["reverted"], g["fixed_up"], pct(g["green_first_try_rate"]),
+                     g["median_hours_to_merge"] if g["median_hours_to_merge"] is not None else "-",
+                     g["ci_minutes_per_merged"] if g["ci_minutes_per_merged"] is not None else "-"))
+    widths = [max(len(str(r[i])) for r in rows) for i in range(len(rows[0]))]
+    lines = ["  ".join(str(c).ljust(w) for c, w in zip(r, widths)) for r in rows]
+    lines.append(f"\n{len(board['prs'])} PRs in {len(board['repos'])} repos, last "
+                 f"{board['window_days']} days. 'Settled' = merged {board['settle_days']}+ days ago. "
+                 "Groups under 10 merged PRs are too small to rank.")
+    if board["skipped_repos"]:
+        lines.append("Skipped (not public): " + ", ".join(board["skipped_repos"]))
+    return "\n".join(lines)
+
+
+# ---------- GitHub (collection) ----------
+
+class GitHub:
+    def __init__(self, token=None, api=API):
+        self.token = token if token is not None else (
+            os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "")
+        self.api = api
+        self.calls = 0
+
+    def get(self, path, **params):
+        url = f"{self.api}/{path.lstrip('/')}"
+        if params:
+            url += "?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={
+            "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "agentevals-scoreboard",
+            **({"Authorization": f"Bearer {self.token}"} if self.token else {})})
+        self.calls += 1  # approximate under threads; only reported
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+
+    def pages(self, path, key=None, stop=None, limit=20, **params):
+        """All pages of a list endpoint, newest first. stop(item) ends early."""
+        out = []
+        for page in range(1, limit + 1):
+            data = self.get(path, per_page=100, page=page, **params)
+            items = data[key] if key else data
+            for it in items:
+                if stop and stop(it):
+                    return out
+                out.append(it)
+            if len(items) < 100:
+                break
+        return out
+
+
+def collect(gh, org, repos, since):
+    """Fetch what score_repo needs for each public repo. Private repos are
+    skipped, never read: this runs in a public repo's CI."""
+    raws, skipped = [], []
+    since_s = since.strftime("%Y-%m-%dT%H:%M:%SZ")
+    for name in repos:
+        meta = gh.get(f"repos/{org}/{name}")
+        if meta.get("private") or meta.get("visibility", "public") != "public":
+            skipped.append(name)
+            continue
+        full = meta["full_name"]
+        old = lambda p: ts(p["created_at"]) < since
+        pulls = gh.pages(f"repos/{full}/pulls", stop=old, state="all", sort="created",
+                         direction="desc")
+        # Two calls per PR; run them side by side so a 100-PR repo takes seconds.
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            got_commits = pool.map(lambda n: gh.pages(f"repos/{full}/pulls/{n}/commits", limit=3),
+                                   [p["number"] for p in pulls])
+            got_details = pool.map(lambda n: gh.get(f"repos/{full}/pulls/{n}"),
+                                   [p["number"] for p in pulls])
+            commits = dict(zip([p["number"] for p in pulls], got_commits))
+            details = dict(zip([p["number"] for p in pulls], got_details))
+        runs = gh.pages(f"repos/{full}/actions/runs", key="workflow_runs",
+                        created=f">={since.date().isoformat()}")
+        main = gh.pages(f"repos/{full}/commits", sha=meta.get("default_branch", "main"),
+                        since=since_s)
+        raws.append({"repo": full, "pulls": pulls, "commits": commits, "details": details,
+                     "runs": runs, "main_commits": main})
+    return raws, skipped
+
+
+def org_repos(gh, org):
+    return sorted(r["name"] for r in gh.pages(f"orgs/{org}/repos", type="public")
+                  if not r.get("archived"))
+
+
+# ---------- upload to the Dashboard ----------
+
+def oidc_token(audience):
+    """A GitHub Actions OIDC token for the Dashboard. Needs `id-token: write`."""
+    url, req_token = (os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL"),
+                      os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+    if not url or not req_token:
+        raise SystemExit("Upload runs only in GitHub Actions with `permissions: id-token: write`.")
+    sep = "&" if "?" in url else "?"
+    req = urllib.request.Request(f"{url}{sep}audience={urllib.parse.quote(audience)}",
+                                 headers={"Authorization": f"Bearer {req_token}"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())["value"]
+
+
+def upload(board, server):
+    origin = server.rstrip("/")
+    token = oidc_token(origin)
+    data = json.dumps(board).encode()
+    req = urllib.request.Request(f"{origin}/v1/agent-scores", data=data, method="POST",
+                                 headers={"Authorization": f"Bearer {token}",
+                                          "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.status
+
+
+def cmd_prs(a):
+    gh = GitHub()
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    since = now - dt.timedelta(days=a.days)
+    repos = a.repos.split(",") if a.repos else org_repos(gh, a.org)
+    raws, skipped = collect(gh, a.org, repos, since)
+    board = build(a.org, raws, a.days, now)
+    board["skipped_repos"] = skipped
+    print(table(board))
+    print(f"({gh.calls} GitHub API calls)")
+    if a.out:
+        with open(a.out, "w") as f:
+            json.dump(board, f, indent=1)
+            f.write("\n")
+        print(f"Wrote {a.out}")
+    if a.upload:
+        print(f"Uploaded to the Dashboard: HTTP {upload(board, a.upload)}")

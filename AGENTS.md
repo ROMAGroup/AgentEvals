@@ -34,6 +34,7 @@ python3 -m harness list
 python3 -m harness run <eval-id> --runner claude --model <exact-id> --trials 5 --run-by <name>
 python3 -m harness report                 # table of all results
 python3 -m harness report --regressions   # exits 1 on a drop beyond noise
+python3 -m harness prs --org ROMAGroup    # agent scoreboard from real PRs (docs/scoreboard.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -47,6 +48,7 @@ account. Read `docs/design.md` before changing runners.
 | `harness/tests/` | Unit tests for the harness, including planted cheats. |
 | `evals/<category>/<id>/` | One eval package. Copy `evals/_template/`. |
 | `results/` | One JSON file per run, written by the harness. Append-only. |
+| `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
 | `docs/design.md` | How the system works and why. Update it when the design changes. |
 
 ## Adding an eval

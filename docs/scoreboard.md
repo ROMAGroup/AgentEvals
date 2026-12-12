@@ -1,0 +1,61 @@
+# Agent scoreboard
+
+Scores every pull request in the organisation's public repos and answers:
+which agent and model ship work that holds up, and what it costs. Asked for by
+the studio lead on 2026-12-12. Evals measure agents on set tasks; this
+measures them on the studio's real work.
+
+```sh
+python3 -m harness prs --org ROMAGroup --days 90 --out scoreboard.json
+```
+`.github/workflows/scoreboard.yml` runs it daily (about 20 s for 72 PRs,
+about 200 API calls), keeps the JSON as a 30-day artifact, and sends it to the
+Dashboard's **Agents** page when the repository variable `DASHBOARD_URL` is
+set. Nothing is committed: the scoreboard is live data.
+
+## What each PR gets
+| Field | How |
+|-------|-----|
+| `agent` | `claude-code`, `codex`, `gemini`, `copilot` or `human`, from the branch prefix (`claude/`...), the PR body and commit trailers. Bot PRs (Dependabot) are skipped. |
+| `model` | The `Co-Authored-By:` name on its commits that names a model (`Claude Opus 5.5`). `mixed` if commits disagree, `unknown` if an agent PR names none. |
+| `task` | The project thread or session id in the PR, if any, so prompts kept elsewhere can be joined later. |
+| `ci` | Latest attempt of each workflow on the PR's last commit: `success`, `failure`, `pending` or `none` (repo had no CI). |
+| `ci_red_runs` | Failed workflow runs across all the PR's commits. 0 = green first try. |
+| `ci_minutes` | Wall minutes of those runs: the CI cost of the PR. |
+| `hours_to_merge` | PR opened to merged. Agents work before opening, so this is review and CI time, not work time. |
+| `reverted_by` | A commit on the default branch whose message says `This reverts commit <merge sha>` or starts `Revert "<title>`. |
+| `fixups` | Later merged PRs, opened within 14 days of the merge, whose title starts with a fix word (fix, repair, hotfix, revert, follow-up) and that name this PR (`#n`) in the title, or in a sentence that also says fix, fail, broke, bug, regress, wrong, crash or revert. |
+| `held_up` | Merged, CI `success` or `none`, not reverted, no fix-ups. Unmerged PRs are not judged. |
+| `settled` | Merged 14+ days ago. Rates over settled PRs are the ones to trust; newer ones can still be reverted. |
+
+Groups are per agent and model (`groups`) and per repo and agent (`by_repo`):
+counts, held-up rate (all merged and settled only), reverts, fix-ups, merged
+not green, green-first-try rate, median hours to merge, median lines changed,
+CI minutes in total and per merged PR.
+
+## What it misses
+- **Token or dollar cost.** PRs don't record it. CI minutes and time to merge
+  stand in for it. Recording usage in the PR would fix this.
+- **The prompt.** Not on GitHub; `task` is the join key.
+- **Fix-ups that don't name the PR.** Strict by design: a missed fix-up beats
+  a false one. Example: SourceControl #16 fixed a clash between #13 and #14
+  without saying "fix" next to them, so it isn't counted.
+- **Bugs found later by other means**, and work that held up only because
+  nobody used it yet.
+- **Agents running under a person's account.** Detection relies on the
+  markers above; an agent PR with none counts as `human`.
+
+## Rules
+- Public data only. A repo that isn't public is skipped and listed in
+  `skipped_repos`, never read: this runs in a public repo's CI.
+- No PR bodies, logins or names are kept; titles are cut to 200 characters.
+- Groups under 10 merged PRs are too small to rank. Say so next to any
+  comparison, as for eval results.
+- Scoring is pure (`score_repo`, `aggregate`) and tested on fake PRs in
+  `harness/tests/test_prs.py`. A rule change needs a test.
+
+## First run (2026-12-12, 6 repos, 90 days)
+72 PRs, all Claude Code. Opus 5.5: 66 merged, 65 held up (1 fixed up:
+SourceControl #15, fixed by #17), 91% green first try, median 3 minutes open
+to merge, about 1.1 CI minutes per merged PR. Fable 5.2: 6 of 6 held up.
+None settled yet (the repos are under 14 days old), so these are provisional.
