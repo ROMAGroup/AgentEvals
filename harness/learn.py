@@ -165,7 +165,8 @@ def candidates(board=None):
     seen = covered()
     uniq = {}
     for c in out:
-        c["covered"] = c["source"] in seen
+        # A failing probe is its own pinned case; what it needs is a fix in the system.
+        c["covered"] = c["source"] in seen or c["from"] == "system probe"
         uniq.setdefault((c["source"], c["summary"]), c)
     return list(uniq.values()), errs
 
@@ -214,6 +215,9 @@ def cmd_learn(a):
         print("System probes")
         print(table(out["probe_signal"], ["system", "probe", "kind", "runs", "failures", "verdict"]) + "\n")
         new = [c for c in cands if not c["covered"]]
+        for c in cands:
+            if c["from"] == "system probe":
+                print(f"Failing probe, fix it in the system: {c['source']}: {c['summary'][:120]}")
         print(f"Real failures not yet covered by an eval or probe: {len(new)}")
         for c in new:
             print(f"  {c['source']}  [{c['from']}, {c['kind']}]  {c['summary'][:120]}")
