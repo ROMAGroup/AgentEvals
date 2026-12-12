@@ -1,0 +1,26 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-12-independent-review-7",
+ "reviewed_on": "2026-12-12",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "prs": [
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 40,
+   "author_session": "unknown",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/DevelopmentHandbook",
+   "pr": 52,
+   "author_session": "session_01DUMY7sennQ16HahtFff97i",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/DevelopmentHandbook",
+   "pr": 53,
+   "author_session": "session_01DUMY7sennQ16HahtFff97i",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}
