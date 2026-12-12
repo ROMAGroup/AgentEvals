@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Name fold used to_lowercase, keeping apart names Windows and macOS treat as one file (\u03c2/\u03c3, \u017f/s, \u00b5/\u03bc); such pairs could be committed (crates/sc/src/repo.rs fold_name).",
  "fix": "https://github.com/ROMAGroup/SourceControl/pull/24",
  "issue": "",

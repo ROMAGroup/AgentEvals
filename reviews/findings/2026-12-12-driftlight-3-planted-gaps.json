@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-3-planted-gaps",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 3,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "Claude Opus 5.5",
+ "kind": "test-gap",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "red-team",
+ "status": "fixed",
+ "summary": "Docs say every playtest check has a planted bug it must catch; four checks had none and could be removed with the suite green (playtest/src/checks.rs, playtest/tests/planted.rs).",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/15",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

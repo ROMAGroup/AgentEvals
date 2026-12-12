@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-15-sessions-cost-sum",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 15,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "low",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "Session cost took the maximum across all files instead of summing per-session costs (harness/sessions.py turn_summary).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/30",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
