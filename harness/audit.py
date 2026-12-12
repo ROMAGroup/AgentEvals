@@ -227,6 +227,8 @@ def doc_paths(text):
                 continue
             if re.match(r"^[A-Z][\w-]*/[A-Z][\w.-]*$", c):
                 continue  # ROMAGroup/Driftlight
+            if re.match(r"^[\w.-]+/v?\d+$", c):
+                continue  # a format id with a version: `roma.playtest/1`
             # The sentence may start on the line above ("then its\n`ref/x.md`").
             before = (prev + " " + line[:m.start()]) if prev.strip() else line[:m.start()]
             if (re.search(r"\b(\w+'s|its)\s*$", before)

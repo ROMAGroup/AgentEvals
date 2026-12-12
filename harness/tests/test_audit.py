@@ -159,7 +159,7 @@ class TestAudit(unittest.TestCase):
 
     def test_doc_accuracy(self):
         agents = GOOD_AGENTS + ("See `src/real.rs`, `src/gone.rs`, `docs/`, route `/v1`, repo "
-                                "`Org/Thing`, impeccable's `SKILL.md`, then its `reference/x.md`.\n"
+                                "`Org/Thing`, format `roma.thing/1`, impeccable's `SKILL.md`, then its `reference/x.md`.\n"
                                 "Read the tool's notes, then its\n`reference/y.md` (its `ref/a.md`\n"
                                 "and `ref/b.md`).\nAlso\n`src/gone2.rs`.\n"
                                 "Run `npm run check` and `npm run missing`, `cargo xtask check`, "
