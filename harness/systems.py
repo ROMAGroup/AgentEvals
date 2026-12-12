@@ -207,9 +207,9 @@ def cmd_system(a):
            "host": host(), "build_seconds": build_s, "run_by": a.run_by,
            "probes": run_probes(probes, binary, set(a.probe or []), cfg.get("env"))}
     print(report(run))
-    runs = load_runs(a.system)
-    if runs:
-        worse = compare(runs[-1], run)
+    same_host = [r for r in load_runs(a.system) if r["host"] == run["host"]]
+    if same_host:
+        worse = compare(same_host[-1], run)
         if worse:
             print("\nSlower than the last recorded run on this kind of host:")
             print("\n".join("  " + w for w in worse))

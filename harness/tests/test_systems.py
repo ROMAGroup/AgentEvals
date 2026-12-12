@@ -66,6 +66,34 @@ class SystemsTest(unittest.TestCase):
         cur["probes"][0]["version"] = 2
         self.assertEqual(systems.compare(prev, cur), [])
 
+    @unittest.skipIf(sys.platform == "win32", "shebang binary")
+    def test_slowdown_compared_with_last_run_on_this_host_not_the_last_run(self):
+        # A run from another kind of host recorded since must not hide a
+        # slowdown against the last run on this one (docs/systems.md).
+        import argparse
+        import contextlib
+        import io
+        import json
+        from unittest import mock
+        res = self.d / "results"
+        (res / "fake").mkdir(parents=True)
+        here = systems.host()
+        other = {**here, "os": "Elsewhere"}
+
+        def rec(name, h, ms):
+            (res / "fake" / name).write_text(json.dumps({
+                "host": h, "probes": [{"id": "echo-works", "version": 1, "ok": True,
+                                       "metrics": {"call_ms": ms}}]}))
+        rec("2026-01-01T000000Z-a.json", here, 0.1)
+        rec("2026-01-02T000000Z-b.json", other, 1.0)
+        a = argparse.Namespace(action="run", system="fake", checkout=str(self.d), no_build=True,
+                               probe=["echo-works"], run_by=None, json=False, record=False)
+        out = io.StringIO()
+        with mock.patch.object(systems, "SYSTEMS", self.d), \
+                mock.patch.object(systems, "RESULTS", res), contextlib.redirect_stdout(out):
+            systems.cmd_system(a)
+        self.assertIn("echo-works.call_ms: 0.1 -> 1.0 ms", out.getvalue())
+
     def test_real_systems_load(self):
         for name in systems.systems():
             cfg, probes = systems.load(name)
