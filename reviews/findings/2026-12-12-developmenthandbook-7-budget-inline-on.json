@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-developmenthandbook-7-budget-inline-on",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 7,
+ "author_session": "session_01DUMY7pV7nP9DyxDEeVsHoP",
+ "author_model": "Claude Fable 5.2",
+ "kind": "weakened-check",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "repo_standard missed inline pull_request triggers and accepted any text naming ci-budget.yml (even a comment) as the budget job (tools/repo_standard.py).",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/21",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

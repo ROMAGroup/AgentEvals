@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-1-wall-snap",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 1,
+ "author_session": "session_01DUMY7pxQMkDBGyWmfg4sau",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "high",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "f32 wall snap left the fighter's box overlapping walls in columns 7 and 127, so it hung on the wall instead of falling (src/world.rs move_fighter).",
+ "fix": "",
+ "issue": "https://github.com/ROMAGroup/Driftlight/issues/6",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-dashboard-33-body-seat-move",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 33,
+ "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+ "author_model": "unknown",
+ "kind": "security",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "Moving a held position into or out of a voting body skipped the motion-only rule, so an admin could seat a voting member with no motion (server/src/routes/positions.rs update).",
+ "fix": "https://github.com/ROMAGroup/Dashboard/pull/37",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

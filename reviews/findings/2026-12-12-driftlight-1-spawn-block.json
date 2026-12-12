@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-1-spawn-block",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 1,
+ "author_session": "session_01DUMY7pxQMkDBGyWmfg4sau",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "A block could be placed on a fighter's spawn while it waited to respawn, so it came back inside a solid tile (src/world.rs cell_has_fighter).",
+ "fix": "",
+ "issue": "https://github.com/ROMAGroup/Driftlight/issues/7",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

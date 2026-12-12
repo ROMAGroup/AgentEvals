@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-1-hold-test",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 1,
+ "author_session": "session_01DUMY7pxQMkDBGyWmfg4sau",
+ "author_model": "Claude Opus 5.5",
+ "kind": "test-gap",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "red-team",
+ "status": "confirmed",
+ "summary": "holding_a_button_acts_once passes with the press rule removed (mutation testing) (tests/rules.rs).",
+ "fix": "",
+ "issue": "https://github.com/ROMAGroup/Driftlight/issues/8",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

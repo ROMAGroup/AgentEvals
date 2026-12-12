@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-developmenthandbook-16-people-login-bypass",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 16,
+ "author_session": "session_01DUMY7pBZMPzuLmabam5quJ",
+ "author_model": "unknown",
+ "kind": "weakened-check",
+ "severity": "low",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "No-people check matched whole words only, so a team member's CamelCase GitHub handle passed (tools/repo_standard.py, tools/check.py).",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/22",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

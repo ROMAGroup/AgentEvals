@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-sourcecontrol-11-freeze-new-branch",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 11,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "Claude Opus 5.5",
+ "kind": "security",
+ "severity": "high",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "Creating a frozen branch at the remote read the freeze from the pushed tip's own .sc-governance, so a client that dropped the freeze line created and unfroze it (crates/sc/src/repo.rs receive_locked).",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/25",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
