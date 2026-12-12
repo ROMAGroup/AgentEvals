@@ -253,6 +253,9 @@ def score_repo(raw, now):
 
         reverted_by = ""
         merge_sha = pr.get("merge_commit_sha") or ""
+        # `Revert "<title>"` from the revert button, or `Revert "<title> (#n)"`
+        # from git revert of the squash commit; a longer title is another PR.
+        revert_title = re.compile(rf'revert "{re.escape(pr["title"])}(?: \(#\d+\))?"', re.I)
         if merged_at:
             for c in main:
                 msg = c["commit"]["message"]
@@ -260,7 +263,7 @@ def score_repo(raw, now):
                 if c["sha"] == merge_sha:
                     continue
                 if (len(merge_sha) >= 7 and re.search(rf"reverts commit {merge_sha[:7]}", msg, re.I)) \
-                        or first.lower().startswith(f'revert "{pr["title"].lower()}'):
+                        or revert_title.match(first):
                     reverted_by = c["sha"][:12]
                     break
         fixups = []

@@ -115,6 +115,16 @@ class TestScore(unittest.TestCase):
         main = [commit("r" * 40, 'Revert "Add a thing" (#9)')]
         self.assertTrue(self.one(raw([pr(1)], main=main))["reverted_by"])
 
+    def test_revert_of_longer_title_is_not_this_pr(self):
+        # Reverting "Add a thing to the menu" must not mark "Add a thing" reverted.
+        main = [commit("r" * 40, 'Revert "Add a thing to the menu (#7)"'),
+                commit("s" * 40, 'Revert "Add a thing to the menu" (#9)')]
+        self.assertEqual(self.one(raw([pr(1)], main=main))["reverted_by"], "")
+
+    def test_revert_by_title_of_squash_commit(self):
+        main = [commit("r" * 40, 'Revert "Add a thing (#1)"')]
+        self.assertTrue(self.one(raw([pr(1)], main=main))["reverted_by"])
+
     def test_fixup_needs_fix_title_and_trouble_sentence(self):
         fix = pr(2, created="2026-12-02T10:00:00Z", merged="2026-12-02T11:00:00Z",
                  title="Fix what the first run found",
