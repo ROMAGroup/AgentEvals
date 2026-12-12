@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "head_sha": "f55a4bbe6b6847b1943a29d37cf34d336d2cad9e",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T18:43:04Z",
+ "result": "changes-requested",
+ "notes": "Defect (medium, regression on hubs whose history already holds a legacy bad name): check_received_names (crates/sc/src/repo.rs:4981-5005) looks for a base only among branches whose tip is an ancestor of the new tip. A new branch made from an older commit of main finds no base, so its whole tree is checked and it is refused for the legacy COM\u00b9.txt it did not add; sc land sends the branch as a new branch first, so no branch behind main can land on such a hub. RN2-8/RN2-9 are fixed only for a branch from main's current tip. Suggested fix: use the merge base with existing branches (or the tip's first-parent ancestry) as the base. Failing tests on branch claude/review-pr43-tests (eccf00c): review_pr43::pr43_new_branch_from_an_older_legacy_main_is_not_refused_for_old_names and pr43_land_of_a_branch_behind_a_legacy_main_is_not_refused_for_old_names (re-run by this session: both fail). No security bypass found; mutations of check_tree_against clash check, bare-hub detection and new-branch base were all caught (rn2_2, rh_1/rh_2, rv_10c). cargo xtask redteam PASS; xtask check PASS except the wall-clock flake rh_21_cost_of_pulling_many_branches_is_near_a_push (failed once under load, passed alone). Outside this PR: create_branch in a hub keys its lock check on remote().is_none() (line 2431), same T124 class."
+}
