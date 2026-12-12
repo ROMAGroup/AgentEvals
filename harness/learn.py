@@ -47,7 +47,12 @@ def is_bad(p):
 
 
 def predictors(board):
+    """With independent review, only reviewed PRs count: an unreviewed PR that
+    held up is "nothing found", not "clean", so mixing them in hides defects."""
     merged = [p for p in board["prs"] if p["state"] == "merged"]
+    reviewed = [p for p in merged if p.get("reviewed")]
+    basis = "reviewed PRs" if reviewed else "merged PRs (no review yet)"
+    merged = reviewed or merged
     bad_total = sum(is_bad(p) for p in merged)
     out = []
     for name, has in TRAITS.items():
@@ -66,7 +71,7 @@ def predictors(board):
         out.append({"trait": name, "with": len(w), "bad_with": bw, "without": len(wo),
                     "bad_without": bwo, "range_with": cw, "range_without": cwo,
                     "verdict": verdict})
-    return {"merged": len(merged), "bad": bad_total, "traits": out}
+    return {"basis": basis, "merged": len(merged), "bad": bad_total, "traits": out}
 
 
 def eval_signal(rows=None):
@@ -206,7 +211,8 @@ def cmd_learn(a):
     else:
         if board:
             pr = out["predictors"]
-            print(f"Which traits go with PRs that did not hold up ({pr['bad']} of {pr['merged']} merged)")
+            print(f"Which traits go with bad PRs: {pr['bad']} of {pr['merged']} {pr['basis']} "
+                  "had a defect or did not hold up")
             rows = [{**t, "bad rate with": f"{t['bad_with']}/{t['with']}",
                      "without": f"{t['bad_without']}/{t['without']}"} for t in pr["traits"]]
             print(table(rows, ["trait", "bad rate with", "without", "verdict"]) + "\n")
@@ -214,6 +220,13 @@ def cmd_learn(a):
         print(table(out["eval_signal"], ["eval", "trials", "models", "verdict"]) + "\n")
         print("System probes")
         print(table(out["probe_signal"], ["system", "probe", "kind", "runs", "failures", "verdict"]) + "\n")
+        kinds = defaultdict(int)
+        for c in cands:
+            if c["from"].startswith("review finding"):
+                kinds[c["kind"]] += 1
+        if kinds:
+            print("Review findings by kind: " + ", ".join(f"{k} {v}" for k, v in
+                                                          sorted(kinds.items(), key=lambda x: -x[1])))
         new = [c for c in cands if not c["covered"]]
         for c in cands:
             if c["from"] == "system probe":

@@ -25,6 +25,15 @@ class LearnTest(unittest.TestCase):
         self.assertEqual(got["large (L/XL)"]["bad_with"], 12)
         self.assertEqual(got["code change"]["verdict"], "trait on all or none")
 
+    def test_reviewed_prs_are_the_basis_once_any_exist(self):
+        unreviewed = [pr(i) for i in range(100)]
+        rev = [pr(200 + i, reviewed=True, defects=1 if i < 6 else 0, size="XL" if i < 6 else "S")
+               for i in range(20)]
+        got = learn.predictors({"prs": unreviewed + rev})
+        self.assertEqual((got["basis"], got["merged"], got["bad"]), ("reviewed PRs", 20, 6))
+        large = next(t for t in got["traits"] if t["trait"] == "large (L/XL)")
+        self.assertEqual(large["verdict"], "predicts trouble")
+
     def test_defects_count_as_bad(self):
         self.assertTrue(learn.is_bad(pr(1, defects=1)))
         self.assertFalse(learn.is_bad(pr(1)))

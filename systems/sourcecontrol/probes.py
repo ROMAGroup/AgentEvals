@@ -356,3 +356,43 @@ def paths_and_line_endings(ctx):
     got = remote_files(ctx)
     notes = [f"{p}: changed or missing" for p, d in files.items() if got.get(p) != d]
     return {"ok": not notes, "notes": notes}
+
+
+# ---------- pinned from review findings (docs/learn.md) ----------
+
+@probe("windows-device-names", "platform", what="a name Windows can't create (COM1, LPT¹, "
+       "nul.txt) is refused at commit")
+def windows_device_names(ctx):
+    """Source: SourceControl#17 (review finding
+    2026-12-12-sourcecontrol-17-superscript-device-names)."""
+    (a,) = setup(ctx)
+    accepted = []
+    for name in ("COM1.txt", "nul.txt", "COM¹.txt", "LPT³"):
+        (a / name).write_text("x\n")
+        if ctx.run("commit", "-m", f"add {name}", cwd=a, check=False).returncode == 0:
+            accepted.append(name)
+            ctx.run("undo", cwd=a, check=False)
+        (a / name).unlink()
+    return {"ok": not accepted,
+            "notes": [f"commit accepted {accepted}; every Windows checkout would break"] if accepted else []}
+
+
+@probe("case-fold-collision", "platform", what="two names Windows and macOS treat as one file "
+       "(Readme/README, ς/σ, ſ/s) are refused at commit")
+def case_fold_collision(ctx):
+    """Source: SourceControl#10 (review finding 2026-12-12-sourcecontrol-10-case-fold-sigma)."""
+    (a,) = setup(ctx)
+    accepted = []
+    for x, y in (("Readme.txt", "README.txt"), ("ς.txt", "σ.txt"), ("ſ.txt", "s.txt")):
+        try:
+            (a / x).write_text("1\n")
+            (a / y).write_text("2\n")
+        except OSError:
+            return {"notes": ["this file system folds these names itself; nothing to test here"]}
+        if ctx.run("commit", "-m", f"{x} and {y}", cwd=a, check=False).returncode == 0:
+            accepted.append(f"{x}/{y}")
+            ctx.run("undo", cwd=a, check=False)
+        (a / x).unlink()
+        (a / y).unlink()
+    return {"ok": not accepted,
+            "notes": [f"commit accepted colliding names {accepted}"] if accepted else []}

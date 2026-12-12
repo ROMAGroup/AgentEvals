@@ -15,8 +15,10 @@ python3 -m harness learn --board board.json --draft drafts/   # starting folders
 ## What it answers
 1. **Which PR traits predict trouble?** For each trait (size, kind, rework,
    red CI first, no CI, many files, merged within 10 minutes...) it
-   compares the bad rate of PRs with and without it. Bad = did not hold up
-   on the scoreboard, or a confirmed defect in the review ledger. A trait is
+   compares the bad rate of PRs with and without it. Bad = a confirmed
+   defect in the review ledger, or did not hold up on the scoreboard. Once
+   any PR is reviewed, only reviewed PRs count: an unreviewed PR is
+   "nothing found", not "clean". A trait is
    called predictive only when the 95% ranges don't overlap, and never with
    fewer than 5 bad PRs. A trait that predicts trouble is the evidence for
    a new scoreboard warning or auditor rule.
@@ -39,3 +41,12 @@ be called predictive from 1 bad PR. That is the finding: "CI green and not
 reverted" almost never fails, so it cannot tell good PRs from bad. Defects
 found by independent review (docs/reviews.md) are the signal this needs.
 No agent eval has any recorded runs yet, so no eval can be judged.
+
+## With independent review, 2026-12-12
+28 reviewed PRs, 15 with a defect (54%), against 1 of 110 failing the
+"held up" test: review is the signal, CI-green is not. No trait separates
+yet; the closest is size (L/XL 12 of 17 bad, others 3 of 11). Defects by
+kind: logic-bug 9, security 6, test-gap 3, weakened-check 2, ci 2.
+Two SourceControl findings were pinned as probes the same day
+(`windows-device-names`, `case-fold-collision`): both fail on `main` and
+pass on the open fix PRs (#27, #24).
