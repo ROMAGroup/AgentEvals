@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 36,
+ "head_sha": "ef30df2665846137bb0be79c5a27210ea4409a14",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T13:05:00Z",
+ "result": "changes-requested",
+ "notes": "RG2-4 fix incomplete: is_ancestor_fast (crates/sc/src/repo/graph.rs:222-247) trusts a fast 'no' when only the endpoints check out. One deflated middle commit (others consistent) makes the hub refuse every fast-forward push ('Behind ... Pull first') in every process; distrust_graph is never called, contradicting docs/design.md. Failing tests on branch claude/review-pr36-tests (b288463): redteam_commit_graph::review_deflated_middle_commit_refuses_every_fast_forward_push and graph::tests::one_wrong_generation_never_changes_an_answer. Suggested fix: confirm a fast 'no' with the walk from desc (or verify every commit dropped as too old down to anc) and distrust the file on disagreement. Otherwise sound: wrong 'yes' impossible, merge base and ranges exact under single-error fuzz, crash/concurrency/old repos fine, xtask check green (410 passed), speedup holds (6,000 commits 52.8 -> 3.1 ms)."
+}
