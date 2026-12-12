@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-13-many-lives",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 13,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "author-later",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "With 20 or more lives (tuning allows 99) P2's life pips drew over P1's, and from about 45 they ran off the canvas (src/render.rs draw_hud).",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/16",
+ "issue": "",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s"
+}

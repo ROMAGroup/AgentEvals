@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-13-size-test-gap",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 13,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "Claude Opus 5.5",
+ "kind": "test-gap",
+ "severity": "low",
+ "caught_by": "author-later",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "damage_text_is_large_and_grows_hotter checked only colours: shrinking the damage text to scale 1 passed every render test (tests/render.rs).",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/16",
+ "issue": "",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s"
+}

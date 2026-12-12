@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-18-answer-key-leak",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 18,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "Claude Opus 5.5",
+ "kind": "weakened-check",
+ "severity": "high",
+ "caught_by": "author-later",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "Research evals give agents the web while this public repo holds the answer keys with real URLs and quotes; copying reference/report.json scored 1.0 with verified sources and nothing flagged it. Fixed for citing or copying the key; silent reading with reworded quotes is not caught.",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/34",
+ "issue": "",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s"
+}

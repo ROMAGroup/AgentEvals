@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-18-number-parsing",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 18,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "low",
+ "caught_by": "author-later",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "number() read \"1,0,0\" as 100, rejected \"USD 10 mn\" and \"54.9 percent\", and scaled \"$182.7 billion\" to 1.827e11 (evals/research/*/tests/test_report.py); also fixed in #35.",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/33",
+ "issue": "",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s"
+}
