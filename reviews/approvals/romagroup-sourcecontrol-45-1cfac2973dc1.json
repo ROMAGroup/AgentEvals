@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 45,
+ "head_sha": "1cfac2973dc101f2901da0e5c58c754c3bca0ab0",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T18:43:04Z",
+ "result": "changes-requested",
+ "notes": "Defects: (1, medium) sc evidence: judge (crates/sc/src/repo.rs:3992) calls branch_rules(branch, p1), which reads main as it is now, so old follower commits are judged by today's main: a commit made while a branch was unprotected shows ok:false once main protects it, and main dropping a protection hides past unapproved changes (evidence is the T55 audit artifact). (2, low) sc integrity <rev>: integrity_of (repo.rs:3364) still uses governance_at(from), missing main's tests lines on a follower, so it reports [] while integrity_working and the commit check report tests-removed/assertions-removed, contrary to the T128 row. Failing tests on branch claude/review-pr45-tests (137e249): review_pr45_rules_follow_main::review_evidence_judges_old_follower_commits_by_todays_main and review_integrity_of_a_follower_commit_uses_mains_tests_lines (re-run by this session: both fail). (3, low) rm_17_cost_of_judging_a_long_push (tests/redteam_rules_follow_main.rs:738) compares wall-clock times and failed one xtask check under load. No new escape from main's rules beyond those filed as #44. Mutations caught: fallback off, local commit site, judge, undo (issue_42_*, rm_13); the land guard at :5105 is redundant with receive_locked and untested. cargo xtask redteam PASS."
+}
