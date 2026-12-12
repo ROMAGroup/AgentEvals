@@ -94,7 +94,8 @@ The goal is that a reviewer only has to read the diff, not re-verify it.
   errors.
 
 ## Running on subscription plans, not API keys
-Runs use each provider's CLI signed in to Pranav's existing plans:
+Runs use each provider's CLI signed in to the existing subscription plan of
+whoever runs them (`--run-by`):
 
 | Runner | CLI | Headless command |
 |--------|-----|------------------|
