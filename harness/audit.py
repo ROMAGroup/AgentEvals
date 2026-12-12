@@ -329,7 +329,7 @@ def check_ci_parity(rep, repo):
     unseen = set()
     for w in wf_dir.glob("*.y*ml"):
         text = w.read_text()
-        if not re.search(r"^\s*pull_request\b", text, re.M):
+        if not ON_PR.search(text):
             continue
         for c in run_commands(text):
             h = command_head(c)
