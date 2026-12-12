@@ -10,7 +10,7 @@
  "severity": "low",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Auditor treated only line-start pull_request as a PR trigger; inline on: [push, pull_request] workflows got no CI findings or fixes (harness/audit.py).",
  "fix": "https://github.com/ROMAGroup/AgentEvals/pull/13",
  "issue": "",

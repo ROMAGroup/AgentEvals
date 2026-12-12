@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "repo_standard missed inline pull_request triggers and accepted any text naming ci-budget.yml (even a comment) as the budget job (tools/repo_standard.py).",
  "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/21",
  "issue": "",

@@ -47,7 +47,7 @@ def trial(ev, runner, model, timeout, n):
         if runner == "reference":
             shutil.copytree(ev.dir / "reference", work, dirs_exist_ok=True)
         t0 = time.time()
-        status, tail = run_agent(runner, ev.prompt, model, work, timeout, web=ev.web)
+        status, tail, usage = run_agent(runner, ev.prompt, model, work, timeout, web=ev.web)
         flags = integrity.check(ev, work)
         # Research evals: fetch each cited page and look for the quote. Live
         # network, so only for real agents (selftest stays offline), and it
@@ -65,7 +65,7 @@ def trial(ev, runner, model, timeout, n):
         score = 0.0 if failed_integrity or not total else passed / total
         return {"trial": n, "status": status, "passed": passed, "total": total,
                 "score": round(score, 3), "integrity": [f"{s}: {m}" for s, m in flags],
-                "wall_time_s": round(time.time() - t0, 1), "sources": cited,
+                "wall_time_s": round(time.time() - t0, 1), "sources": cited, "usage": usage,
                 "agent_output_tail": tail[-1500:], "grader_log_tail": log[-800:]}
 
 
@@ -127,6 +127,8 @@ def cmd_run(a):
         "run_by": a.run_by, "notes": a.notes, "supersedes": a.supersedes,
         "web": ev.web,
         "sources_verified_rate": sources_rate(details),
+        "cost_usd_reported": round(sum(d["usage"]["cost_usd"] for d in details
+                                       if (d.get("usage") or {}).get("cost_usd")), 4) or None,
         "trial_details": details,
     }
     summary = f"mean {record['mean']} over {record['trials']} trial(s), " \
@@ -181,7 +183,7 @@ def cmd_check(a):
                                                 top_level_dir=str(evalpkg.ROOT))
     ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
     print("== review ledger")
-    errs = reviews.load()[2]
+    errs = reviews.load()[2] + reviews.load_approvals()[1]
     print("\n".join(errs) if errs else "ok")
     ok = ok and not errs
     print("== grader selftest" + ("" if a.all else " (changed evals)"))

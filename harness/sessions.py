@@ -60,8 +60,12 @@ def turn_summary(turns):
     t["turns"] = len(turns)
     t["model_share"] = round(t["api_s"] / t["duration_s"], 3) if t["duration_s"] else None
     t["context_per_call"] = t["input"] // max(1, t["model_calls"])
-    costs = [x["cost_usd"] for x in turns if x["cost_usd"] is not None]
-    t["cost_usd_list"] = round(max(costs), 2) if costs else None   # cumulative in the events
+    # Cumulative within a session's events: the latest of each session, summed.
+    last = {}
+    for x in turns:
+        if x["cost_usd"] is not None:
+            last[x.get("source")] = max(last.get(x.get("source"), 0), x["cost_usd"])
+    t["cost_usd_list"] = round(sum(last.values()), 2) if last else None
     return t
 
 
@@ -89,6 +93,7 @@ def load_turns(path):
             except (json.JSONDecodeError, AttributeError):
                 continue
             if r:
+                r["source"] = str(path)
                 out.append(r)
     return out
 
@@ -170,9 +175,7 @@ def analyze(events):
         return s
     start, end = events[0][1], events[-1][1]
     s["wall_s"] = (end - start).total_seconds()
-    gaps = [(b[1] - a[1]).total_seconds() for a, b in zip(events, events[1:])]
-    s["idle_s"] = sum(g for g in gaps if g >= IDLE_GAP_S)
-    s["active_s"] = s["wall_s"] - s["idle_s"]
+    busy = []               # (start, end) of long builds, checks and sleeps: work, not idle
     pending = {}            # tool_use id -> (name, input, time, phase)
     usage_by_msg = {}
     last_failed = set()     # command keys that failed most recently
@@ -218,6 +221,8 @@ def analyze(events):
                 dur = max(0.0, (t - t0).total_seconds())
                 if dur >= IDLE_GAP_S and ph not in ("verify", "build", "wait"):
                     dur = 0.0   # a permission prompt or a person, not the tool
+                elif dur >= IDLE_GAP_S:
+                    busy.append((t0, t))
                 s["phase_s"][ph] += dur
                 s["tool_s"][name] += dur
                 text = c.get("content")
@@ -235,6 +240,11 @@ def analyze(events):
                   "output_tokens"):
             s["tokens"][k] += u.get(k) or 0
     s["assistant_messages"] = len(usage_by_msg)
+    # A long gap is a person, unless a counted build, check or sleep spans it.
+    s["idle_s"] = sum((b[1] - a[1]).total_seconds() for a, b in zip(events, events[1:])
+                      if (b[1] - a[1]).total_seconds() >= IDLE_GAP_S
+                      and not any(s0 <= a[1] and b[1] <= e0 for s0, e0 in busy))
+    s["active_s"] = s["wall_s"] - s["idle_s"]
     s["slowest"].sort(reverse=True)
     accounted = sum(s["phase_s"].values())
     s["model_s"] = max(0.0, s["active_s"] - accounted)

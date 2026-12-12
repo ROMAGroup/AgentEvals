@@ -1,0 +1,159 @@
+{
+  "eval_id": "research/platform-terms",
+  "eval_version": 1,
+  "language": "research",
+  "subject": "agent",
+  "setup": "claude",
+  "runner": "claude",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "billing": "subscription",
+  "harness_commit": "3954372222914bc29a92eeb2e03fa0e8d3f56407",
+  "date": "2026-12-12",
+  "trials": 5,
+  "trials_requested": 5,
+  "scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": 91.9,
+  "status": "complete",
+  "run_by": "studio lead (cloud session)",
+  "notes": "first research baseline; Claude Code CLI in a cloud container",
+  "supersedes": null,
+  "web": true,
+  "sources_verified_rate": 0.787,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_cut_above_50m_pct",
+        "warn: quote not found on its cited page: steam_second_tier_starts_usd"
+      ],
+      "wall_time_s": 78.6,
+      "sources": {
+        "cited": 10,
+        "verified": 7,
+        "unreachable": 1,
+        "not_found": [
+          "steam_cut_above_50m_pct",
+          "steam_second_tier_starts_usd"
+        ],
+        "errors": {
+          "itch_default_share_pct": "429"
+        }
+      },
+      "agent_output_tail": "pu_ms\":538,\"wall_ms\":52492,\"entries\":13},\"side_stream\":{\"cpu_ms\":195,\"wall_ms\":9154,\"entries\":3},\"tool\":{\"cpu_ms\":288,\"wall_ms\":7824,\"entries\":11},\"agent_tool\":{\"cpu_ms\":63,\"wall_ms\":863,\"entries\":3},\"first_event_wait\":{\"cpu_ms\":90,\"wall_ms\":4884,\"entries\":13},\"before_first_request\":{\"cpu_ms\":41,\"wall_ms\":40,\"entries\":1},\"between_requests\":{\"cpu_ms\":121,\"wall_ms\":120,\"entries\":12},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":4,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":1,\"placement_ms\":1,\"render_ms\":2,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":1,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":319,\"time_to_request_from_spawn_ms\":1342105,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063703283.1787,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_cut_above_50m_pct",
+        "warn: quote not found on its cited page: steam_second_tier_starts_usd"
+      ],
+      "wall_time_s": 77.9,
+      "sources": {
+        "cited": 10,
+        "verified": 8,
+        "unreachable": 0,
+        "not_found": [
+          "steam_cut_above_50m_pct",
+          "steam_second_tier_starts_usd"
+        ],
+        "errors": {}
+      },
+      "agent_output_tail": "_count\":647,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":771,\"wall_ms\":51577,\"entries\":16},\"side_stream\":{\"cpu_ms\":157,\"wall_ms\":6667,\"entries\":2},\"tool\":{\"cpu_ms\":308,\"wall_ms\":9938,\"entries\":13},\"first_event_wait\":{\"cpu_ms\":133,\"wall_ms\":6559,\"entries\":15},\"before_first_request\":{\"cpu_ms\":46,\"wall_ms\":46,\"entries\":1},\"between_requests\":{\"cpu_ms\":141,\"wall_ms\":142,\"entries\":14},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":4,\"render_ms\":1,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":1,\"placement_ms\":0,\"render_ms\":4,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":3,\"plans_ms\":2,\"retry_setup_ms\":0,\"sent_build_ms\":0,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":363,\"time_to_request_from_spawn_ms\":1341874,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063703278.5278,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_cut_above_50m_pct",
+        "warn: quote not found on its cited page: steam_second_tier_starts_usd"
+      ],
+      "wall_time_s": 91.9,
+      "sources": {
+        "cited": 10,
+        "verified": 7,
+        "unreachable": 1,
+        "not_found": [
+          "steam_cut_above_50m_pct",
+          "steam_second_tier_starts_usd"
+        ],
+        "errors": {
+          "itch_default_share_pct": "429"
+        }
+      },
+      "agent_output_tail": "_ms\":548,\"wall_ms\":56143,\"entries\":16},\"side_stream\":{\"cpu_ms\":285,\"wall_ms\":15132,\"entries\":4},\"tool\":{\"cpu_ms\":356,\"wall_ms\":9502,\"entries\":15},\"agent_tool\":{\"cpu_ms\":66,\"wall_ms\":1312,\"entries\":4},\"first_event_wait\":{\"cpu_ms\":133,\"wall_ms\":6730,\"entries\":16},\"before_first_request\":{\"cpu_ms\":40,\"wall_ms\":45,\"entries\":1},\"between_requests\":{\"cpu_ms\":141,\"wall_ms\":141,\"entries\":15},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":4,\"render_ms\":1,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":2,\"placement_ms\":0,\"render_ms\":4,\"after_ms\":0,\"other_ms\":1,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":1,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":333,\"time_to_request_from_spawn_ms\":1341887,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063703281.337,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 4,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_cut_above_50m_pct",
+        "warn: quote not found on its cited page: steam_second_tier_starts_usd"
+      ],
+      "wall_time_s": 77.7,
+      "sources": {
+        "cited": 10,
+        "verified": 7,
+        "unreachable": 1,
+        "not_found": [
+          "steam_cut_above_50m_pct",
+          "steam_second_tier_starts_usd"
+        ],
+        "errors": {
+          "itch_default_share_pct": "429"
+        }
+      },
+      "agent_output_tail": "_ms\":542,\"wall_ms\":46682,\"entries\":14},\"side_stream\":{\"cpu_ms\":223,\"wall_ms\":11485,\"entries\":3},\"tool\":{\"cpu_ms\":298,\"wall_ms\":8931,\"entries\":12},\"agent_tool\":{\"cpu_ms\":48,\"wall_ms\":832,\"entries\":3},\"first_event_wait\":{\"cpu_ms\":101,\"wall_ms\":5765,\"entries\":14},\"before_first_request\":{\"cpu_ms\":43,\"wall_ms\":51,\"entries\":1},\"between_requests\":{\"cpu_ms\":123,\"wall_ms\":123,\"entries\":13},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":3,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":7,\"cpu_ms\":8,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":6,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":4,\"placement_ms\":0,\"render_ms\":4,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":1,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":1,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":603,\"time_to_request_from_spawn_ms\":1341774,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063703285.8962,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 5,
+      "status": "complete",
+      "passed": 10,
+      "total": 10,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_cut_above_50m_pct",
+        "warn: quote not found on its cited page: steam_second_tier_starts_usd"
+      ],
+      "wall_time_s": 73.0,
+      "sources": {
+        "cited": 10,
+        "verified": 8,
+        "unreachable": 0,
+        "not_found": [
+          "steam_cut_above_50m_pct",
+          "steam_second_tier_starts_usd"
+        ],
+        "errors": {}
+      },
+      "agent_output_tail": "_count\":682,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":847,\"wall_ms\":48438,\"entries\":15},\"side_stream\":{\"cpu_ms\":197,\"wall_ms\":6634,\"entries\":4},\"tool\":{\"cpu_ms\":237,\"wall_ms\":7768,\"entries\":10},\"first_event_wait\":{\"cpu_ms\":121,\"wall_ms\":6033,\"entries\":12},\"before_first_request\":{\"cpu_ms\":44,\"wall_ms\":52,\"entries\":1},\"between_requests\":{\"cpu_ms\":105,\"wall_ms\":104,\"entries\":11},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":5,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":1,\"placement_ms\":1,\"render_ms\":4,\"after_ms\":0,\"other_ms\":1,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":4,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":538,\"time_to_request_from_spawn_ms\":1341836,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063703280.9893,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.000s\n\nOK\n"
+    }
+  ]
+}

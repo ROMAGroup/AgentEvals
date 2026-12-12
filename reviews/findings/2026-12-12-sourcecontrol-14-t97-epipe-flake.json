@@ -10,7 +10,7 @@
  "severity": "low",
  "caught_by": "independent-review",
  "how": "existing-tests",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Test t97 wrote stdin to children that never read it and unwrapped the write; EPIPE made it flaky (crates/sc/tests/agents.rs).",
  "fix": "https://github.com/ROMAGroup/SourceControl/pull/26",
  "issue": "",
