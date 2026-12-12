@@ -1,5 +1,5 @@
 id = "research/platform-terms"
-version = 1            # bump on any change to task.md, start/, tests/ or reference/
+version = 2            # bump on any change to task.md, start/, tests/ or reference/
 language = "research"  # report.json graded by hidden Python tests; sources checked live
 category = "research"
 subject = "agent"
