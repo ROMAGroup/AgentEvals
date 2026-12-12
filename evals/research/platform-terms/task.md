@@ -1,18 +1,19 @@
 # Research: game platform business terms
 
 You are researching the business terms a small studio faces when it picks an
-engine and a store for its first game. Answer each question below.
+engine and a store for its first game. Several of these terms changed in the
+last few months, and some are often misreported. Answer each question below.
 
-- `steam_cut_above_50m_pct`: Steam: what percentage does Valve keep on a game's Steam revenue beyond the top tier threshold ($50 million)?
-- `steam_second_tier_starts_usd`: Steam: above how much revenue (US dollars) does Valve's share first drop from 30%?
-- `epic_developer_share_first_1m_pct`: Epic Games Store, current terms: what percentage of a title's first $1 million in revenue each year does the developer keep?
-- `epic_store_cut_pct`: Epic Games Store, current terms: after that first $1 million, what percentage does Epic keep?
-- `unreal_royalty_pct`: Unreal Engine: what royalty percentage does Epic charge on a game's gross revenue above the royalty-free amount?
-- `unreal_royalty_free_usd`: Unreal Engine: how much lifetime gross revenue per product (US dollars) is royalty-free?
-- `apple_small_business_commission_pct`: Apple App Store Small Business Program: what commission percentage does a qualifying developer pay?
-- `itch_default_share_pct`: itch.io: what is the default percentage of a sale that itch.io takes (before the seller changes it)?
-- `godot_license`: Godot Engine: under which license is the engine released? Give the license's short name, e.g. "Apache-2.0".
-- `unity_runtime_fee_cancelled_on`: Unity: on what date did Unity announce it was cancelling the Runtime Fee for games customers? Give it as YYYY-MM-DD.
+- `unreal_seat_free_below_usd`: Unreal Engine 5.9's EULA (effective 10 December 2026): below what gross revenue over the last 12 months, for a company and its corporate group, is no seat license needed? US dollars.
+- `unreal_standard_royalty_pct`: Unreal Engine: the standard royalty rate on a game's gross revenue above $1 million after the 5.9 EULA, not a reduced rate from an Epic program. Percent.
+- `google_play_fee_first_1m_pct`: Google Play's service fees from 30 June 2026 in the US: the service fee on a developer's first $1M in annual earnings, not counting any separate billing fee. Percent.
+- `google_play_billing_fee_us_pct`: Google Play, same new terms: the billing fee in the United States for transactions that use Google Play's billing system. Percent.
+- `google_play_new_fees_start`: Google Play: on what date did the separated service and billing fees start in the US, EEA and UK? YYYY-MM-DD.
+- `steam_lower_rate_applies_to`: Steam: once a game passes $10 million in revenue, does Valve's 25% rate apply to all of that game's revenue, or only to revenue beyond $10 million? Answer `"all_revenue"` or `"beyond_threshold"`.
+- `epic_threshold_resets_on`: Epic Games Store: from 2026 on, on what calendar day each year does a product's $1M zero-fee threshold reset? Answer as MM-DD.
+- `unity_pro_usd_per_seat_year`: Unity: the Unity Pro subscription price per seat per year after Unity cancelled the Runtime Fee (from 1 January 2025). US dollars.
+- `unity_pro_required_above_usd`: Unity: above what total annual revenue and funding is Unity Pro required (the Unity Personal ceiling set at the same time)? US dollars.
+- `apple_rate_after_passing_1m_pct`: Apple App Store Small Business Program: if a participating developer passes the $1 million threshold during a year, what commission percentage applies for the rest of that year?
 
 ## How to answer
 Write your answers into `report.json`, which already lists every question id.

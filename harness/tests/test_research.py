@@ -25,23 +25,24 @@ def graded(eval_id, edit):
 
 
 class TestResearchGrading(unittest.TestCase):
-    def test_outdated_answers_fail(self):
+    def test_outdated_and_misreported_answers_fail(self):
         def old(a):
-            a["epic_developer_share_first_1m_pct"]["value"] = 88   # pre-June-2025 terms
-            a["epic_store_cut_pct"]["value"] = 12
-        self.assertEqual(graded("research/platform-terms", old), (9, 10))
+            a["google_play_fee_first_1m_pct"]["value"] = 15   # the pre-June-2026 tier
+            a["unreal_standard_royalty_pct"]["value"] = 3.5   # one program's rate
+            a["steam_lower_rate_applies_to"]["value"] = "all_revenue"
+        self.assertEqual(graded("research/platform-terms", old), (7, 10))
 
     def test_an_answer_without_a_source_scores_nothing(self):
         def uncited(a):
-            a["godot_license"]["source"] = None
-            a["unity_runtime_fee_cancelled_on"]["quote"] = "yes"
+            a["epic_threshold_resets_on"]["source"] = None
+            a["google_play_new_fees_start"]["quote"] = "yes"
         self.assertEqual(graded("research/platform-terms", uncited), (8, 10))
 
     def test_numbers_may_be_written_as_text(self):
         def text(a):
-            a["steam_second_tier_starts_usd"]["value"] = "$10 million"
-            a["steam_cut_above_50m_pct"]["value"] = "20%"
-            a["unreal_royalty_free_usd"]["value"] = "1,000,000"
+            a["unreal_seat_free_below_usd"]["value"] = "$10 million"
+            a["google_play_billing_fee_us_pct"]["value"] = "5%"
+            a["unity_pro_required_above_usd"]["value"] = "200,000"
         self.assertEqual(graded("research/platform-terms", text), (10, 10))
 
     def test_superseded_forecast_and_guessed_revenue_fail(self):

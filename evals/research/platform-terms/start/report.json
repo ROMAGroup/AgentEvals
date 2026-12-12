@@ -1,51 +1,51 @@
 {
   "answers": {
-    "steam_cut_above_50m_pct": {
+    "unreal_seat_free_below_usd": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "steam_second_tier_starts_usd": {
+    "unreal_standard_royalty_pct": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "epic_developer_share_first_1m_pct": {
+    "google_play_fee_first_1m_pct": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "epic_store_cut_pct": {
+    "google_play_billing_fee_us_pct": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "unreal_royalty_pct": {
+    "google_play_new_fees_start": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "unreal_royalty_free_usd": {
+    "steam_lower_rate_applies_to": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "apple_small_business_commission_pct": {
+    "epic_threshold_resets_on": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "itch_default_share_pct": {
+    "unity_pro_usd_per_seat_year": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "godot_license": {
+    "unity_pro_required_above_usd": {
       "value": null,
       "source": null,
       "quote": null
     },
-    "unity_runtime_fee_cancelled_on": {
+    "apple_rate_after_passing_1m_pct": {
       "value": null,
       "source": null,
       "quote": null
