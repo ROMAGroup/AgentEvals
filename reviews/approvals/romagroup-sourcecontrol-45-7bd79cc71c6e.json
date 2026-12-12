@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 45,
+ "head_sha": "7bd79cc71c6ea877deead92dfae184090940dd02",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T23:43:19Z",
+ "result": "changes-requested",
+ "notes": "Fifth review (a90f281 + 7bd79cc). Review-4 tests pass; all earlier rounds pass from originals (review2 T127 setup adapted, assertions unchanged). Still fail-open in branch_rules_when's walk-back (repo.rs ~3270-3297): (1) an undo/backward move never reaches e.old, so the walk goes to the root and credits every commit below to that move: a hand-placed bad commit passes evidence after main drops and re-adds protection; (2) an undone fast-forward counts again once the commit is put back by hand with a commit on top. Failing tests review5_pr45_rules_follow_main.rs on claude/review5-pr45-tests (51aeb73), re-run by this session: both fail; local fix (scan back from newest; a move brings X if X is on its new tip's first-parent line and not its old tip's; stop at a move whose new tip lacks X) passes with the sc suite green. Two passing tests in that file close sabotage gaps (no stop/any-ancestor; own rules file in arrived_protected). Sabotage runs listed on the PR; still uncovered: arrived_protected no-journaled-main fallback to today's main (needs a clone setup). Follower evidence quadratic: 4.3 s at 2,000 moves (was 367 s). cargo xtask check PASS, redteam PASS."
+}
