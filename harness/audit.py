@@ -88,7 +88,8 @@ def links(text):
     out = []
     for line in text.splitlines():
         for m in LINK.finditer(line):
-            out.append((line, m.group(1) or m.group(2)))
+            # A bare URL ending a clause ("...AGENTS.md, including") keeps no punctuation.
+            out.append((line, m.group(1) or m.group(2).rstrip(".,;:!?")))
     return out
 
 

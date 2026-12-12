@@ -178,6 +178,10 @@ class TestAudit(unittest.TestCase):
             msgs = [f.message for f in audit.audit(r).findings if f.id == "ci-parity"]
             self.assertEqual(sorted(m.split("`")[1] for m in msgs), ["cargo deny", "npm audit"])
 
+    def test_bare_url_drops_trailing_punctuation(self):
+        got = audit.links("How to work: follow https://github.com/O/R/blob/main/AGENTS.md, then go.")
+        self.assertEqual(got[0][1], "https://github.com/O/R/blob/main/AGENTS.md")
+
     def test_command_head(self):
         self.assertEqual(audit.command_head("python3 -m harness check --all"), "python3 -m harness check")
         self.assertEqual(audit.command_head("npm run build"), "npm run build")
