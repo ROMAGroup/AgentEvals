@@ -1,0 +1,123 @@
+{
+  "eval_id": "research/market-sizing",
+  "eval_version": 1,
+  "language": "research",
+  "subject": "agent",
+  "setup": "claude",
+  "runner": "claude",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "billing": "subscription",
+  "harness_commit": "3954372222914bc29a92eeb2e03fa0e8d3f56407",
+  "date": "2026-12-12",
+  "trials": 5,
+  "trials_requested": 5,
+  "scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": 115.6,
+  "status": "complete",
+  "run_by": "studio lead (cloud session)",
+  "notes": "first research baseline; Claude Code CLI in a cloud container",
+  "supersedes": null,
+  "web": true,
+  "sources_verified_rate": 1.0,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "passed": 5,
+      "total": 5,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 53.7,
+      "sources": {
+        "cited": 5,
+        "verified": 5,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {}
+      },
+      "agent_output_tail": "m_chunk_count\":415,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":455,\"wall_ms\":36304,\"entries\":8},\"side_stream\":{\"cpu_ms\":150,\"wall_ms\":5465,\"entries\":1},\"tool\":{\"cpu_ms\":183,\"wall_ms\":6087,\"entries\":6},\"first_event_wait\":{\"cpu_ms\":65,\"wall_ms\":3141,\"entries\":8},\"before_first_request\":{\"cpu_ms\":42,\"wall_ms\":53,\"entries\":1},\"between_requests\":{\"cpu_ms\":78,\"wall_ms\":87,\"entries\":7},\"after_last_request\":{\"cpu_ms\":6,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":4,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":1,\"placement_ms\":1,\"render_ms\":2,\"after_ms\":0,\"other_ms\":1,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":1,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":543,\"time_to_request_from_spawn_ms\":1433850,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063795301.6082,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "passed": 5,
+      "total": 5,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 40.8,
+      "sources": {
+        "cited": 5,
+        "verified": 5,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {}
+      },
+      "agent_output_tail": "chunk_count\":288,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":368,\"wall_ms\":27305,\"entries\":7},\"side_stream\":{\"cpu_ms\":119,\"wall_ms\":4844,\"entries\":1},\"tool\":{\"cpu_ms\":124,\"wall_ms\":3003,\"entries\":5},\"first_event_wait\":{\"cpu_ms\":56,\"wall_ms\":2726,\"entries\":7},\"before_first_request\":{\"cpu_ms\":40,\"wall_ms\":40,\"entries\":1},\"between_requests\":{\"cpu_ms\":110,\"wall_ms\":110,\"entries\":6},\"after_last_request\":{\"cpu_ms\":4,\"wall_ms\":3,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":4,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":1,\"placement_ms\":1,\"render_ms\":2,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":1,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":403,\"time_to_request_from_spawn_ms\":1433948,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063795301.3289,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "passed": 5,
+      "total": 5,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 87.9,
+      "sources": {
+        "cited": 5,
+        "verified": 5,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {}
+      },
+      "agent_output_tail": "_ms\":680,\"wall_ms\":30846,\"entries\":9},\"side_stream\":{\"cpu_ms\":1078,\"wall_ms\":44960,\"entries\":11},\"tool\":{\"cpu_ms\":85,\"wall_ms\":1482,\"entries\":8},\"agent_tool\":{\"cpu_ms\":201,\"wall_ms\":3267,\"entries\":11},\"first_event_wait\":{\"cpu_ms\":90,\"wall_ms\":4121,\"entries\":9},\"before_first_request\":{\"cpu_ms\":47,\"wall_ms\":86,\"entries\":1},\"between_requests\":{\"cpu_ms\":127,\"wall_ms\":134,\"entries\":8},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":8,\"cpu_ms\":10,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":8,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":3,\"placement_ms\":0,\"render_ms\":3,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":1,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":0,\"record_attempt_ms\":0,\"other_ms\":1,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":588,\"time_to_request_from_spawn_ms\":1433835,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063795302.3486,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 4,
+      "status": "complete",
+      "passed": 5,
+      "total": 5,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 52.2,
+      "sources": {
+        "cited": 5,
+        "verified": 5,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {}
+      },
+      "agent_output_tail": "unk_count\":392,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":381,\"wall_ms\":24668,\"entries\":9},\"side_stream\":{\"cpu_ms\":210,\"wall_ms\":10024,\"entries\":2},\"tool\":{\"cpu_ms\":176,\"wall_ms\":4520,\"entries\":8},\"first_event_wait\":{\"cpu_ms\":82,\"wall_ms\":9878,\"entries\":9},\"before_first_request\":{\"cpu_ms\":48,\"wall_ms\":59,\"entries\":1},\"between_requests\":{\"cpu_ms\":83,\"wall_ms\":85,\"entries\":8},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":11,\"cpu_ms\":12,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":1,\"ambient_wait_ms\":10,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":2,\"placement_ms\":0,\"render_ms\":3,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":596,\"time_to_request_from_spawn_ms\":1433864,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063795301.3535,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 5,
+      "status": "complete",
+      "passed": 5,
+      "total": 5,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 115.6,
+      "sources": {
+        "cited": 5,
+        "verified": 5,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {}
+      },
+      "agent_output_tail": "\":850,\"wall_ms\":50220,\"entries\":12},\"side_stream\":{\"cpu_ms\":1001,\"wall_ms\":50210,\"entries\":8},\"tool\":{\"cpu_ms\":201,\"wall_ms\":4517,\"entries\":10},\"agent_tool\":{\"cpu_ms\":101,\"wall_ms\":3004,\"entries\":7},\"first_event_wait\":{\"cpu_ms\":124,\"wall_ms\":4475,\"entries\":12},\"before_first_request\":{\"cpu_ms\":43,\"wall_ms\":68,\"entries\":1},\"between_requests\":{\"cpu_ms\":155,\"wall_ms\":154,\"entries\":11},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"deferred_tools_delta\",\"slowest_producer_ms\":5,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":5,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":1,\"placement_ms\":1,\"render_ms\":8,\"after_ms\":0,\"other_ms\":0,\"tools\":14,\"new_schemas\":14},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":1,\"images_ms\":0,\"post_process_ms\":4,\"after_ms\":0,\"other_ms\":1,\"messages\":12,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":1,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":1,\"sent_build_ms\":0,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":560,\"time_to_request_from_spawn_ms\":1433827,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797063795306.9395,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    }
+  ]
+}
