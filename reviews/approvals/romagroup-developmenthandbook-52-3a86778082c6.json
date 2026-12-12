@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 52,
+ "head_sha": "3a86778082c6633035f0ca073756c93074d2e981",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "reviewed_at": "2026-12-12T20:21:21Z",
+ "result": "pass",
+ "notes": "Independent: every commit is from session_01DUMY7sennQ16HahtFff97i or has no session; none from this one. Read tools/review_gate.py and both workflow changes in full. replayed_is_head is strict tree equality: reviewed must be an ancestor of head, exactly one merge base with the default branch, and git merge-tree of reviewed with that base (attributes from the empty tree) must equal head's tree; every uncertain case resets (merges_only_since returns bool(None) = False with a clone). The judged-repo checkout keeps no credentials and nothing in it runs. Ran: python3 -m unittest discover -s tools OK (102), tools/check.py OK. Own scenarios on real repositories (not the PR's tests): plain main merge keeps the pass (also when main edits the PR's context lines) and no-change keeps it; reset for a new file slipped into the merge, an edit slipped into main's own file, an amended merge commit, -s ours, a post-review commit hidden behind a main merge, a conflict resolution, a rebase, and a PR-added '* merge=union' .gitattributes that made a conflicting main merge 'clean' in a normal checkout. Nit, not blocking: replayed_is_head's docstring says None falls back to patches, but with a clone the caller resets; the code is right. Not covered: running the workflows themselves on GitHub, private repositories (fetch without credentials would fail closed), very large histories against the 10-minute job limit."
+}
