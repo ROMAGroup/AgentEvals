@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "read",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Scoreboard skipped every Bot-user PR before agent detection, so Copilot agent PRs (login Copilot, type Bot) never appeared (harness/prs.py score_repo).",
  "fix": "https://github.com/ROMAGroup/AgentEvals/pull/9",
  "issue": "",

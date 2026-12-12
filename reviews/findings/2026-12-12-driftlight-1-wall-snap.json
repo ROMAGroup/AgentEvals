@@ -10,9 +10,9 @@
  "severity": "high",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "f32 wall snap left the fighter's box overlapping walls in columns 7 and 127, so it hung on the wall instead of falling (src/world.rs move_fighter).",
- "fix": "",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/10",
  "issue": "https://github.com/ROMAGroup/Driftlight/issues/6",
  "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
 }

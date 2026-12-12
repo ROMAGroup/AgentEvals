@@ -10,7 +10,7 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Any /pull/n URL counted, so a link to another repo's PR #n marked this repo's #n as fixed up (harness/prs.py refers_to).",
  "fix": "https://github.com/ROMAGroup/AgentEvals/pull/11",
  "issue": "",

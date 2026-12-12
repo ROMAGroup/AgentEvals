@@ -10,9 +10,9 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "red-team",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "holding_a_button_acts_once passes with the press rule removed (mutation testing) (tests/rules.rs).",
- "fix": "",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/12",
  "issue": "https://github.com/ROMAGroup/Driftlight/issues/8",
  "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
 }

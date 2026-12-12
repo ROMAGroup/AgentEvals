@@ -10,9 +10,9 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "A block could be placed on a fighter's spawn while it waited to respawn, so it came back inside a solid tile (src/world.rs cell_has_fighter).",
- "fix": "",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/11",
  "issue": "https://github.com/ROMAGroup/Driftlight/issues/7",
  "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
 }
