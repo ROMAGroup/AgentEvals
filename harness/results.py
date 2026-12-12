@@ -19,7 +19,10 @@ def load_all():
 
 
 def key(r):
-    return (r["eval_id"], r["eval_version"], r["runner"], r["model"], r.get("setup") or "")
+    """Runs that share a key are pooled. A web eval run kept from the answer
+    keys (`isolated`) is a different setup from one that wasn't."""
+    setup = (r.get("setup") or "") + (" isolated" if r.get("isolated") else "")
+    return (r["eval_id"], r["eval_version"], r["runner"], r["model"], setup)
 
 
 def stats(scores):

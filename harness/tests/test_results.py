@@ -54,3 +54,13 @@ class TestResults(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestIsolatedRunsAreTheirOwnSetup(unittest.TestCase):
+    def test_isolation_splits_the_group(self):
+        from harness import results
+        base = {"eval_id": "research/x", "eval_version": 1, "runner": "claude",
+                "model": "m", "setup": "claude"}
+        self.assertNotEqual(results.key(dict(base, isolated=True)),
+                            results.key(dict(base, isolated=False)))
+        self.assertEqual(results.key(dict(base, isolated=None)), results.key(base))
