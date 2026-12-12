@@ -91,6 +91,19 @@ market figures, what is and isn't known. `research/*` evals measure that.
   (judgement, structure) is not graded yet: that needs a rubric or a
   person.
 
+## Frame check (UI readability)
+`python3 -m harness frame shot.ppm --hud N` (`harness/frames.py`) checks a
+game screenshot for what code can judge: hard background seams (two flat
+bands meeting across the width), and contrast of every colour on the
+status bar against the bar (WCAG: under 3:1 fails; under 4.5:1, the text
+minimum, warns). Binary PPM input, which an engine with no image library
+writes. A UI PR runs it on before and after frames and pastes both.
+- First use (2026-12-12): Driftlight's old frames failed with a seam at
+  row 126 (sky drawn as two rectangles); the redesign passes, with
+  warnings only for two non-text icons between 3:1 and 4.5:1.
+- **Not judged:** layout taste, art, motion and feel; and text is not told
+  apart from icons, so a warning may be fine. Those need a person.
+
 ## How a run works
 1. Copy `start/` into a fresh temp folder.
 2. Run the provider's CLI there, non-interactively, with `task.md` as the
