@@ -183,6 +183,16 @@ class TestSourceHardening(unittest.TestCase):
                     "http://localhost:8000/", "http://10.0.0.5/", "http://[::1]/"):
             self.assertEqual(sources.fetch(url), (None, "not a public address"), url)
 
+    def test_a_malformed_url_is_not_fetched_and_does_not_crash(self):
+        # urlsplit raises ValueError on these; the agent writes the URL, and
+        # an exception here lost every finished trial of the run.
+        for url in ("http://[abc/x", "https://[::1/", "http://[fe80::1%25en0/"):
+            text, err = sources.fetch(url)
+            self.assertIsNone(text, url)
+            self.assertEqual(err, "not a public address", url)
+        report = {"answers": {"q": {"source": "http://[abc/x", "quote": "a quote of four words"}}}
+        self.assertEqual(sources.check(self.work(report))["unreachable"], 1)
+
     def test_fetch_never_raises(self):
         # An unknown charset used to raise LookupError and lose the whole run.
         import http.server

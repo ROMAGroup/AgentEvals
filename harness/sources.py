@@ -59,7 +59,10 @@ def public_host(url):
     """True when every address the URL's host resolves to is public. An
     agent writes these URLs, so the harness must not be steered to its own
     machine or private network (loopback, link-local metadata services)."""
-    host = urllib.parse.urlsplit(url).hostname
+    try:
+        host = urllib.parse.urlsplit(url).hostname
+    except ValueError:  # e.g. "http://[abc/": an agent wrote it
+        return False
     if not host:
         return False
     try:
