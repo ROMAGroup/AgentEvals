@@ -197,6 +197,15 @@ class TestAudit(unittest.TestCase):
             self.assertEqual(len(msgs), 1)
             self.assertIn("OldPlatform", msgs[0])
 
+    def test_stale_repo_link_ending_a_sentence(self):
+        # "...see https://github.com/Org/Org." names Org, not a repo "Org.".
+        with Repo({"Org/AGENTS.md": "x", "Game/AGENTS.md": GOOD_AGENTS +
+                   "Org: read https://github.com/Org/Org/blob/main/AGENTS.md first.\n",
+                   "Game/docs/a.md": "Rules live in https://github.com/Org/Org.\n"
+                   "Clone https://github.com/Org/Game.git, then build.\n"}) as root:
+            msgs = [f.message for f in audit.audit(root / "Game", root).findings if f.id == "stale-repo"]
+            self.assertEqual(msgs, [])
+
     def test_no_ci_warns(self):
         with Repo({"AGENTS.md": GOOD_AGENTS}) as r:
             self.assertIn("ci", ids(audit.audit(r)))
