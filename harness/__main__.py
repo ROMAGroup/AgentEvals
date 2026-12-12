@@ -54,6 +54,7 @@ def trial(ev, runner, model, timeout, n):
         # never changes the score; a missing quote is a warning.
         cited = None
         if ev.language == "research" and RUNNERS[runner]["cmd"] is not None:
+            flags += sources.leak_flags(work, ev.dir / "reference")
             cited = sources.check(work)
             flags += sources.flags(cited)
         passed, total, log = grade(ev, work)

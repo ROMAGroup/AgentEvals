@@ -85,6 +85,14 @@ market figures, what is and isn't known. `research/*` evals measure that.
   and pages move; a quote missing from a page that loaded is an integrity
   warning, and `sources_verified_rate` is recorded per run. Selftest stays
   offline.
+- **Answer-key leak:** this repo is public and research evals give agents
+  the web, so an agent could read `reference/report.json`. Integrity fails
+  a trial that cites this repository, or that repeats the reference's
+  source and quote word for word on 3+ answers. Reading the key without
+  citing it and rewording every quote is not caught: that needs a private
+  holdout set.
+- The source check never fetches non-public addresses (an agent writes
+  the URLs) and never crashes a run.
 - Each trial keeps its citations (URL, quote, found or not), so a miss
   can be judged later; and, for Claude Code, what the CLI reports: cost,
   turns, web searches and fetches, and the answer's end (`usage`). The
