@@ -1,0 +1,51 @@
+name: scoreboard
+# Daily agent scoreboard: scores every PR in the org's public repos
+# (docs/scoreboard.md). Reads public GitHub data only. Sends the result to the
+# Dashboard when the repository variable DASHBOARD_URL is set; the URL is
+# config, never committed.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: scoreboard
+  cancel-in-progress: true
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      id-token: write   # proves to the Dashboard that this repo's main sent it
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Score pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+        run: |
+          args="--org ${{ github.repository_owner }} --days 90 --out scoreboard.json"
+          if [ -n "$DASHBOARD_URL" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            args="$args --upload $DASHBOARD_URL"
+          fi
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 -m harness prs $args | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scoreboard
+          path: scoreboard.json
+          retention-days: 30
+  budget:
+    needs: [score]
+    if: ${{ !cancelled() }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ROMAGroup/DevelopmentHandbook/.github/workflows/ci-budget.yml@main

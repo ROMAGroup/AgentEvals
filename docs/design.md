@@ -12,8 +12,13 @@ problems we have not solved; do not paper over them.
 3. **Cross-provider consistency**: when several providers work on one game,
    tell us what keeps the result coherent in quality and feel, backed by data.
 
-Non-goals for now: a general-purpose eval framework, leaderboards, dashboards,
-or anything the first few evals do not need.
+4. **Score real work**: the agent scoreboard ([scoreboard.md](scoreboard.md))
+   scores every PR in the org's repos, so eval results can be checked against
+   how agents do on the studio's actual work.
+
+Non-goals for now: a general-purpose eval framework, or anything the first
+few evals do not need. The Dashboard shows the scoreboard; this repo only
+computes it.
 
 ## What gets evaluated
 | Subject | Held fixed | Varied |
