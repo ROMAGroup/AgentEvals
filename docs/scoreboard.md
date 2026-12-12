@@ -23,7 +23,7 @@ set. Nothing is committed: the scoreboard is live data.
 | `ci_red_runs` | Failed workflow runs across all the PR's commits. 0 = green first try. |
 | `ci_minutes` | Wall minutes of those runs: the CI cost of the PR. |
 | `hours_to_merge` | PR opened to merged. Agents work before opening, so this is review and CI time, not work time. |
-| `reverted_by` | A commit on the default branch whose message says `This reverts commit <merge sha>` or starts `Revert "<title>`. |
+| `reverted_by` | A commit on the default branch whose message says `This reverts commit <merge sha>` or starts `Revert "<title>"` or `Revert "<title> (#n)"` (a longer title is another PR). |
 | `fixups` | Later merged PRs, opened within 14 days of the merge, whose title starts with a fix word (fix, repair, hotfix, revert, follow-up) and that name this PR (`#n`) in the title, or in a sentence that also says fix, fail, broke, bug, regress, wrong, crash or revert. |
 | `held_up` | Merged, CI `success` or `none`, not reverted, no fix-ups. Unmerged PRs are not judged. |
 | `agent_minutes`, `agent_tokens` | From `Agent-Time: 42 min` and `Agent-Tokens: 350000` lines in the PR body, if present. Null otherwise. |
