@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "head_sha": "3a6135e5f63f7e2f87f5b0e229bee2cad33153b1",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T20:35:56Z",
+ "result": "changes-requested",
+ "notes": "Third review. Review-2 defect fixed (base no longer depends on branch-name order; linear in branch count, 400 branches 143 ms). New defect (low-medium, accepts a push it should refuse): check_received_names (repo.rs ~5057-5085) compares against the union of all merge bases; when the union fails the checkout check, check_tree_against (~4592) checks only paths new vs the union, so collisions a merge creates between two clean bases (NFC vs NFD case/Unicode collision, file vs directory) are never checked; moving main to the same commit is refused. Suggested fix: union for single-name checks, pair checks need one base holding both paths. Failing tests review3_pr43::r3_merge_that_creates_a_case_collision_is_refused and r3_merge_that_creates_a_file_dir_clash_is_refused on claude/review3-pr43-tests (c09947d), re-run by this session. Policy question (ignored test): a name removed from every tip can be re-added via a stale branch's merge base. cargo xtask check PASS, redteam PASS."
+}
