@@ -9,7 +9,7 @@ measures them on the studio's real work.
 python3 -m harness prs --org ROMAGroup --days 90 --out scoreboard.json
 ```
 `.github/workflows/scoreboard.yml` runs it daily (about 20 s for 72 PRs,
-about 200 API calls), keeps the JSON as a 30-day artifact, and sends it to the
+about 200 API calls, plus one per PR to look for a game playtest), keeps the JSON as a 30-day artifact, and sends it to the
 Dashboard's **Agents** page when the repository variable `DASHBOARD_URL` is
 set. Nothing is committed: the scoreboard is live data.
 
@@ -31,6 +31,7 @@ set. Nothing is committed: the scoreboard is live data.
 | `ci_minutes_red`, `minutes_to_green` | CI minutes spent on failed runs; PR opened to its last green run. |
 | `kind`, `size` | docs, ci, tests or code (code if mixed) from the changed paths; S <50, M <300, L <1000, XL lines changed. |
 | `settled` | Merged 14+ days ago. Rates over settled PRs are the ones to trust; newer ones can still be reverted. |
+| `playtest` | For a game repo: the headless playtest's summary on the PR's last commit (`result` pass, warn or fail, matches, failures by kind, warning kinds), read from the `roma.playtest/1` annotation of its CI job named `playtest` (interface version 1, in Driftlight's `INTERFACES.md`). `null` if the repo has none. A failing playtest fails that CI job, so `ci` and `held_up` already count it. |
 
 Every group carries `held_up_ci`, a 95% Wilson range for its held-up rate,
 and `comparisons` calls one model better than another only when their ranges
@@ -40,7 +41,8 @@ week and model). `--markdown` prints the tables for a CI summary.
 Groups are per agent and model (`groups`) and per repo and agent (`by_repo`):
 counts, held-up rate (all merged and settled only), reverts, fix-ups, merged
 not green, green-first-try rate, median hours to merge, median lines changed,
-CI minutes in total and per merged PR.
+CI minutes in total and per merged PR, PRs with a game playtest, and merged
+PRs whose last playtest failed.
 
 ## What it misses
 - **Agent time and tokens**, unless the PR reports them (lines above).
@@ -53,6 +55,10 @@ CI minutes in total and per merged PR.
   them in the [review ledger](reviews.md): then the PR gets `defects` and
   is not `held_up`, and groups get a `defect_rate` over reviewed PRs. Work
   that held up only because nobody used it yet is still missed.
+- **Game playtests in private repos.** Driftlight is private today, so its
+  playtests are not read (rule below) until the studio lead makes it public.
+- **Which playtest warnings a PR introduced.** Each report lists every
+  warning on that commit, including ones already on `main`.
 - **Agents running under a person's account.** Detection relies on the
   markers above; an agent PR with none counts as `human`.
 

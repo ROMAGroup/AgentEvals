@@ -14,7 +14,10 @@ problems we have not solved; do not paper over them.
 
 4. **Score real work**: the agent scoreboard ([scoreboard.md](scoreboard.md))
    scores every PR in the org's repos, so eval results can be checked against
-   how agents do on the studio's actual work.
+   how agents do on the studio's actual work. For game repos it also records
+   each PR's headless playtest result (`roma.playtest/1`, produced by the
+   game's CI), so game changes are judged on whether the game still plays,
+   not only on whether CI is green.
 5. **Audit agent setups**: the auditor ([audit.md](audit.md)) checks a
    repo's instructions, context size and CI for what slows agents down, and
    fixes or scaffolds it; the scoreboard is its evidence.

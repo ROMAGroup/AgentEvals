@@ -19,6 +19,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      checks: read      # game repos' playtest results (docs/scoreboard.md)
       id-token: write   # proves to the Dashboard that this repo's main sent it
     steps:
       - uses: actions/checkout@v7
