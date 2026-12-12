@@ -382,17 +382,27 @@ def windows_device_names(ctx):
 def case_fold_collision(ctx):
     """Source: SourceControl#10 (review finding 2026-12-12-sourcecontrol-10-case-fold-sigma)."""
     (a,) = setup(ctx)
-    accepted = []
+    accepted, folded = [], []
     for x, y in (("Readme.txt", "README.txt"), ("ς.txt", "σ.txt"), ("ſ.txt", "s.txt")):
         try:
             (a / x).write_text("1\n")
             (a / y).write_text("2\n")
+            # On macOS and Windows the second write can land in the first
+            # file: then there is one file and no collision to refuse.
+            same = (a / x).read_text() == "2\n"
         except OSError:
-            return {"notes": ["this file system folds these names itself; nothing to test here"]}
+            same = True
+        if same:
+            folded.append(f"{x}/{y}")
+            for f in (x, y):
+                (a / f).unlink(missing_ok=True)
+            continue
         if ctx.run("commit", "-m", f"{x} and {y}", cwd=a, check=False).returncode == 0:
             accepted.append(f"{x}/{y}")
             ctx.run("undo", cwd=a, check=False)
         (a / x).unlink()
         (a / y).unlink()
-    return {"ok": not accepted,
-            "notes": [f"commit accepted colliding names {accepted}"] if accepted else []}
+    notes = [f"commit accepted colliding names {accepted}"] if accepted else []
+    if folded:
+        notes.append(f"this file system folds these names itself; nothing to test here: {folded}")
+    return {"ok": not accepted, "notes": notes}
