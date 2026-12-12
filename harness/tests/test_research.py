@@ -52,6 +52,23 @@ class TestResearchGrading(unittest.TestCase):
             a["newzoo_2024_mobile_share_pct"]["value"] = 53.4            # mid-2024 forecast
         self.assertEqual(graded("research/market-sizing", wrong), (3, 6))
 
+    def test_invented_citations_score_nothing(self):
+        # Review finding: any http string and any 15 characters used to pass.
+        def fake(a):
+            for qid in ("newzoo_2024_mobile_share_pct", "steam_2024_release_growth_pct"):
+                a[qid]["source"] = "http://x"
+            a["alinea_steam_jan_sep_2026_usd_billion"]["source"] = "http://127.0.0.1/a"
+            a["alinea_steam_2025_full_year_usd_billion"]["quote"] = "aaaaaaaaaaaaaaaaaaaa"
+        self.assertEqual(graded("research/market-sizing", fake), (2, 6))
+
+    def test_malformed_numbers_are_refused_and_units_are_read(self):
+        def nums(a):
+            a["steam_2024_release_growth_pct"]["value"] = "3,1.5"       # stray comma
+            a["alinea_steam_2025_full_year_usd_billion"]["value"] = "$19.9 billion"
+            a["alinea_steam_jan_sep_2026_usd_billion"]["value"] = "USD 16.5bn"
+            a["newzoo_2024_mobile_share_pct"]["value"] = "54.9 percent"
+        self.assertEqual(graded("research/market-sizing", nums), (5, 6))
+
     def test_missing_or_broken_report_scores_zero(self):
         ev = evalpkg.load("research/market-sizing")
         with tempfile.TemporaryDirectory() as tmp:

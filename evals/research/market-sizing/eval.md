@@ -16,6 +16,9 @@ Six figures a market brief needs, chosen so one search or memory fails:
   revenue. The right answer says so; a number, even a published estimate,
   fails.
 
+A citation must be a real web page (a host name, not an address or
+`localhost`) and a quote of at least four words; numbers with malformed
+grouping ("3,1.5") are refused, and unit words are read ("$19.9 billion").
 Live source checks work as in `research/platform-terms`.
 
 Answer key verified on 2026-12-12 against Tom's Hardware citing SteamDB,
