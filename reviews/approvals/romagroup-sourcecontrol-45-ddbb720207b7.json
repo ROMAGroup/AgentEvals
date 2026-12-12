@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 45,
+ "head_sha": "ddbb720207b773ea860a222e4dbefccee3ef4200",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T19:47:45Z",
+ "result": "changes-requested",
+ "notes": "Re-review. Earlier tests pass; rm_17 ignored. New defects: (1, medium, fails open) branch_rules_when (repo.rs:3249) returns no rules when the follower's journal entry precedes any main entry; clone_from creates branches in name order, so in a clone a follower like 'legacy' has no rules and sc evidence passes an unapproved protected change that the original flags. (2, low) commits that came with a branch's creation are judged by main as of the creation, not when they landed. (3, low) integrity_of (:3407) uses the checked-out branch, so results differ by checkout. Failing tests in review2_pr45_rules_follow_main.rs on branch claude/review2-pr45-tests (0b33f83): all 3 re-run by this session and fail. Stale '#44 decision needed' text in threat-model.md:134, red-team doc and ignore reasons. cargo xtask check PASS, redteam PASS."
+}
