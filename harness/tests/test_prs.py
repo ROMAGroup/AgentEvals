@@ -133,6 +133,13 @@ class TestScore(unittest.TestCase):
         self.assertEqual([(p["number"], p["state"], p["held_up"]) for p in out],
                          [(2, "open", None)])
 
+    def test_copilot_agent_pr_is_scored_not_skipped_as_bot(self):
+        # GitHub's Copilot coding agent opens PRs as user Copilot with type "Bot".
+        p = pr(1, branch="copilot/fix-x")
+        p["user"] = {"login": "Copilot", "type": "Bot"}
+        out = prs.score_repo(raw([p], commits={1: [commit("h1", "Fix x")]}), NOW)
+        self.assertEqual([(q["number"], q["agent"]) for q in out], [(1, "copilot")])
+
     def test_recent_merge_not_settled(self):
         p = self.one(raw([pr(1, created="2026-12-30T10:00:00Z", merged="2026-12-30T12:00:00Z")]))
         self.assertFalse(p["settled"])
