@@ -39,6 +39,24 @@ def git_commit():
         return "unknown"
 
 
+def commit_during(start):
+    """The harness commit to record for a run that started at `start`. Taken
+    at the start, because a checkout can move while trials run (they take
+    minutes): a run once recorded the branch checked out at its end, not the
+    code it ran. If harness/ or evals/ changed between start and end, the
+    record can't say which code ran, so it is marked -dirty and CI refuses it."""
+    end = git_commit()
+    if end == start or start == "unknown" or start.endswith("-dirty"):
+        return start
+    moved = subprocess.run(["git", "diff", "--quiet", start, end.removesuffix("-dirty"), "--",
+                            "harness", "evals"], cwd=evalpkg.ROOT, capture_output=True)
+    if moved.returncode != 0 or end.endswith("-dirty"):
+        print(f"Warning: harness/ or evals/ changed during the run ({start[:9]} to {end[:9]}); "
+              "recorded as -dirty.")
+        return start + "-dirty"
+    return start
+
+
 def trial(ev, runner, model, timeout, n):
     """One isolated attempt. Returns a dict for trial_details."""
     with tempfile.TemporaryDirectory(prefix="agentevals-") as tmp:
@@ -107,6 +125,7 @@ def cmd_run(a):
     if a.jobs > 1 and RUNNERS[a.runner]["cmd"]:
         print(f"Note: {a.jobs} parallel trials use plan allowance {a.jobs}x faster.")
     started = time.time()
+    commit = git_commit()
     print(f"{ev.id} v{ev.version} with {a.runner} {a.model or ''}")
     details = run_trials(ev, a.runner, a.model, a.trials, a.jobs, a.timeout or ev.timeout_s)
     # A plan limit says nothing about the model: keep it out of the scores.
@@ -118,7 +137,7 @@ def cmd_run(a):
         "subject": a.subject, "setup": a.setup or a.runner, "runner": a.runner,
         "provider": RUNNERS[a.runner]["provider"], "model": a.model,
         "billing": "subscription" if RUNNERS[a.runner]["cmd"] else "none",
-        "harness_commit": git_commit(), "date": datetime.date.today().isoformat(),
+        "harness_commit": commit_during(commit), "date": datetime.date.today().isoformat(),
         "trials": len(scores), "trials_requested": a.trials, "scores": scores,
         "mean": round(sum(scores) / len(scores), 3) if scores else None,
         "flagged_trials": [d["trial"] for d in details
