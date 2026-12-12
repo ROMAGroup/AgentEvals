@@ -38,6 +38,7 @@ python3 -m harness report                 # table of all results
 python3 -m harness report --regressions   # exits 1 on a drop beyond noise
 python3 -m harness prs --org ROMAGroup    # agent scoreboard from real PRs (docs/scoreboard.md)
 python3 -m harness defects                # defect rate per agent from reviews (docs/reviews.md)
+python3 -m harness frame shot.ppm --hud 40       # UI readability: seams, status-bar contrast
 python3 -m harness audit <repo> --org-root <dir>   # agent-setup audit; --fix, --init (docs/audit.md)
 python3 -m harness sessions <transcripts>          # time and tokens inside sessions (docs/sessions.md)
 python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA system (docs/systems.md)

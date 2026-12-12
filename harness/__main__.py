@@ -8,6 +8,7 @@
     python3 -m harness prs --org ROMAGroup [--days 90] [--out f.json] [--upload URL]
     python3 -m harness audit <repo>... [--org-root DIR] [--fix] [--init] [--json]
     python3 -m harness sessions <transcript.jsonl or dir>... [--json]
+    python3 -m harness frame <shot.ppm>... [--hud N] [--json]   # UI readability
 """
 import argparse
 import datetime
@@ -22,7 +23,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import audit, evalpkg, integrity, learn, prs, results, reviews, sessions, sources, systems
+from . import audit, evalpkg, frames, integrity, learn, prs, results, reviews, sessions, sources, systems
 from .grade import grade
 from .runners import RUNNERS, check_available, run_agent
 
@@ -250,6 +251,10 @@ def main():
     se.add_argument("paths", nargs="+", help="transcript .jsonl files or folders of them")
     se.add_argument("--json", action="store_true")
     se.add_argument("--top", type=int, default=10)
+    fr = sub.add_parser("frame", help="readability problems in a game screenshot (harness/frames.py)")
+    fr.add_argument("files", nargs="+", help="binary PPM (P6) frames")
+    fr.add_argument("--hud", type=int, default=0, help="height of the status bar to check, in pixels")
+    fr.add_argument("--json", action="store_true")
     a = p.parse_args()
 
     if a.cmd == "list":
@@ -260,6 +265,8 @@ def main():
         sys.exit(cmd_selftest(a))
     elif a.cmd == "check":
         sys.exit(cmd_check(a))
+    elif a.cmd == "frame":
+        sys.exit(frames.cmd_frame(a))
     elif a.cmd == "sessions":
         sys.exit(sessions.cmd_sessions(a))
     elif a.cmd == "system":
