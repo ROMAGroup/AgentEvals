@@ -147,8 +147,8 @@ class TestUsage(unittest.TestCase):
 
     def test_reads_cost_turns_and_web_use(self):
         u = usage_of(self.CLAUDE)
-        self.assertEqual((u["cost_usd"], u["turns"], u["web_searches"], u["web_fetches"],
-                          u["duration_s"]), (0.91, 14, 9, 6, 78.6))
+        self.assertEqual((u["cost_usd"], u["turns"], u["duration_s"]), (0.91, 14, 78.6))
+        self.assertNotIn("web_searches", u, "server_tool_use misses client-side tools")
         self.assertIn("ten cited answers", u["result_tail"])
 
     def test_anything_else_is_none(self):
@@ -225,13 +225,17 @@ class TestSourceHardening(unittest.TestCase):
         self.assertIn("own repository", own[0][1])
 
     def test_independent_research_is_not_flagged(self):
-        ref = evalpkg.load("research/market-sizing").dir / "reference"
+        # False positive in the first v3 run: honest trials quoted the same
+        # sentence from the same primary page as the key on up to 6 of 10
+        # answers. Only a copy of every answer fails.
+        ref = evalpkg.load("research/platform-terms").dir / "reference"
         report = json.loads((ref / "report.json").read_text())
-        for a in list(report["answers"].values())[2:]:
-            a["quote"] = a["quote"] + " (paraphrased differently)"
-        self.assertEqual(sources.leak_flags(self.work(report), ref), [],
-                         "two matching citations are allowed; pages overlap")
-
+        for a in list(report["answers"].values())[6:]:
+            a["source"] = "https://www.pcgamer.com/some-other-report/"
+        self.assertEqual(sources.leak_flags(self.work(report), ref), [])
+        for a in list(report["answers"].values())[1:]:
+            a["source"] = "https://www.pcgamer.com/some-other-report/"
+        self.assertEqual(sources.leak_flags(self.work(report), ref), [])
 
 class TestWebRunners(unittest.TestCase):
     def test_codex_asks_for_live_search_only_when_needed(self):

@@ -75,7 +75,6 @@ def usage_of(stdout):
     if not isinstance(data, dict):
         return None
     usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
-    tools = usage.get("server_tool_use") if isinstance(usage.get("server_tool_use"), dict) else {}
     num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
     out = {
         "cost_usd": num(data.get("total_cost_usd")),
@@ -83,8 +82,9 @@ def usage_of(stdout):
         "duration_s": round(data["duration_ms"] / 1000, 1) if num(data.get("duration_ms")) else None,
         "input_tokens": num(usage.get("input_tokens")),
         "output_tokens": num(usage.get("output_tokens")),
-        "web_searches": num(tools.get("web_search_requests")),
-        "web_fetches": num(tools.get("web_fetch_requests")),
+        # Not recorded: usage.server_tool_use counts only server-side tools,
+        # and Claude Code's WebSearch/WebFetch run client-side, so it read 0
+        # for trials that searched (first v3 research run, 14-19 turns).
         "result_tail": str(data.get("result") or "")[-800:],
     }
     return out if any(v not in (None, "") for v in out.values()) else None
