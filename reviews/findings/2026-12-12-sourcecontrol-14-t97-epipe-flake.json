@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-sourcecontrol-14-t97-epipe-flake",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 14,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "Claude Opus 5.5",
+ "kind": "test-gap",
+ "severity": "low",
+ "caught_by": "independent-review",
+ "how": "existing-tests",
+ "status": "confirmed",
+ "summary": "Test t97 wrote stdin to children that never read it and unwrapped the write; EPIPE made it flaky (crates/sc/tests/agents.rs).",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/26",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

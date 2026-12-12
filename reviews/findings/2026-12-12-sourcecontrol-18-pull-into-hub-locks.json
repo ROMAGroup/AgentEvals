@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-sourcecontrol-18-pull-into-hub-locks",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 18,
+ "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+ "author_model": "Claude Opus 5.5",
+ "kind": "security",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "Pull and merge run in the repository holding the locks moved branches with no lock check, so a locked file could change there (crates/sc/src/repo.rs pull, merge).",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/29",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-6-copilot-bot-skipped",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 6,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "unknown",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "read",
+ "status": "confirmed",
+ "summary": "Scoreboard skipped every Bot-user PR before agent detection, so Copilot agent PRs (login Copilot, type Bot) never appeared (harness/prs.py score_repo).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/9",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

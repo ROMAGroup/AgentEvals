@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-sourcecontrol-13-import-governance",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 13,
+ "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+ "author_model": "Claude Opus 5.5",
+ "kind": "security",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "confirmed",
+ "summary": "Git import moved branches without the receiving branch's protect/hold/freeze rules or the agent rules, letting imports change protected and agent-deny paths and .sc-governance (crates/sc/src/repo/git.rs import_git).",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/28",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

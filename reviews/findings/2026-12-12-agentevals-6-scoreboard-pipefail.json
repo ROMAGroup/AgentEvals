@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-6-scoreboard-pipefail",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 6,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "unknown",
+ "kind": "ci",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "manual-run",
+ "status": "confirmed",
+ "summary": "Scoreboard step piped into tee without pipefail, so a scorer crash went green (.github/workflows/scoreboard.yml).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/12",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

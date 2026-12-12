@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-4-changed-ids-quoted",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 4,
+ "author_session": "session_01DUMY7pV7nP9DyxDEeVsHoP",
+ "author_model": "Claude Fable 5.2",
+ "kind": "ci",
+ "severity": "low",
+ "caught_by": "independent-review",
+ "how": "manual-run",
+ "status": "confirmed",
+ "summary": "changed_ids split git output on whitespace; git-quoted non-ASCII paths mapped to no eval, so a PR changing them skipped that eval's selftest (harness/evalpkg.py).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/14",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
