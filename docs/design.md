@@ -85,6 +85,15 @@ market figures, what is and isn't known. `research/*` evals measure that.
   and pages move; a quote missing from a page that loaded is an integrity
   warning, and `sources_verified_rate` is recorded per run. Selftest stays
   offline.
+- **Isolation:** for web evals the Claude runner uses restricted mode: no
+  shell or code tools, file tools confined to the trial folder (the
+  checkout holding the keys is out of reach), and WebFetch denied for
+  GitHub's hosts. Probed 2026-12-12: fetching a key from
+  raw.githubusercontent.com was denied, reading it from the checkout was
+  refused, no shell existed, and an ordinary fetch-and-edit worked. Each
+  result records `isolated`; Codex and Gemini CLI have no equivalent we
+  have verified, so their research runs say `isolated: false`. Still open:
+  search results that quote the repo, and mirrors of it on other hosts.
 - **Answer-key leak:** this repo is public and research evals give agents
   the web, so an agent could read `reference/report.json`. Integrity fails
   a trial that cites this repository, or that repeats the reference's

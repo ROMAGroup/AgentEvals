@@ -2,6 +2,8 @@ what = "ROMA's version control (ROMAGroup/SourceControl), driven through the `sc
 repo = "ROMAGroup/SourceControl"
 build = "cargo build --release -p sc"
 binary = "target/release/sc"
+# The person's own vault: probes run without one and must never write to it.
+clear_env = ["SC_VAULT_DIR", "SC_VAULT_KEY_FILE", "SC_VAULT_KEY"]
 
 [env]
 SC_PERSON = "probe-person"

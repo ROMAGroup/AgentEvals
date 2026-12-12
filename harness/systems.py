@@ -48,9 +48,10 @@ def probe(id, kind, version=1, what=""):
 class Ctx:
     """What a probe gets: the binary, a fresh temp dir, and helpers."""
 
-    def __init__(self, binary, env=None):
+    def __init__(self, binary, env=None, clear=()):
         self.binary = str(binary)
-        self.env = {**os.environ, **(env or {})}
+        self.env = {k: v for k, v in os.environ.items() if k not in set(clear)}
+        self.env.update(env or {})
         self.tmp = Path(tempfile.mkdtemp(prefix="probe-"))
 
     def run(self, *args, cwd=None, check=True, env=None, timeout=120):
@@ -105,12 +106,14 @@ def build(cfg, checkout):
     return round(time.perf_counter() - t, 1)
 
 
-def run_probes(probes, binary, only=None, env=None):
+def run_probes(probes, binary, only=None, env=None, clear=()):
+    """`clear`: environment variables the probes must not inherit, such as
+    the person's own settings for the system (its real data store)."""
     out = []
     for p in probes:
         if only and p["id"] not in only:
             continue
-        ctx = Ctx(binary, env)
+        ctx = Ctx(binary, env, clear)
         t = time.perf_counter()
         try:
             res = p["fn"](ctx) or {}
@@ -205,11 +208,12 @@ def cmd_system(a):
     run = {"schema": SCHEMA, "system": a.system, "started": started,
            "system_commit": git_rev(checkout), "harness_commit": git_rev(ROOT),
            "host": host(), "build_seconds": build_s, "run_by": a.run_by,
-           "probes": run_probes(probes, binary, set(a.probe or []), cfg.get("env"))}
+           "probes": run_probes(probes, binary, set(a.probe or []), cfg.get("env"),
+                                cfg.get("clear_env", ()))}
     print(report(run))
-    runs = load_runs(a.system)
-    if runs:
-        worse = compare(runs[-1], run)
+    same_host = [r for r in load_runs(a.system) if r["host"] == run["host"]]
+    if same_host:
+        worse = compare(same_host[-1], run)
         if worse:
             print("\nSlower than the last recorded run on this kind of host:")
             print("\n".join("  " + w for w in worse))

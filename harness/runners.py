@@ -19,6 +19,28 @@ API_KEY_VARS = [
     "GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI",
 ]
 
+# Research evals hand agents the web while this public repo holds their answer
+# keys. Claude Code's restricted mode removes the shell and code tools and
+# confines file tools to the trial folder (so the checkout's keys can't be
+# read); the deny rules block fetching the keys from GitHub. Verified with
+# probes (docs/design.md). Codex and Gemini CLI offer no equivalent we have
+# verified, so their research runs are recorded as not isolated.
+KEY_HOSTS = ["github.com", "raw.githubusercontent.com", "api.github.com",
+             "codeload.github.com", "gist.githubusercontent.com",
+             "objects.githubusercontent.com"]
+CLAUDE_RESEARCH = [
+    "--restricted", "--permission-mode", "acceptEdits", "--permission-prompts", "none",
+    "--tools", "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch",
+    "--allowedTools", "WebSearch", "WebFetch",
+    "--disallowedTools", *[f"WebFetch(domain:{h})" for h in KEY_HOSTS],
+]
+
+
+def _claude(prompt, model, web=False):
+    base = ["claude", "-p", prompt, "--output-format", "json", "--model", model]
+    return base + (CLAUDE_RESEARCH if web else ["--dangerously-skip-permissions"])
+
+
 RUNNERS = {
     # `web` is True for evals that need live web search (eval.toml `web`).
     # Claude Code's WebSearch/WebFetch and Gemini CLI's google_web_search are
@@ -26,20 +48,21 @@ RUNNERS = {
     # for live ones.
     "claude": {
         "provider": "anthropic",
-        "cmd": lambda prompt, model, web=False: [
-            "claude", "-p", prompt, "--output-format", "json",
-            "--dangerously-skip-permissions", "--model", model],
+        "cmd": _claude,
+        "isolates_web_evals": True,
     },
     "codex": {
         "provider": "openai",
         "cmd": lambda prompt, model, web=False: [
             "codex", "exec", *(["-c", 'web_search="live"'] if web else []), "--json",
             "--full-auto", "--skip-git-repo-check", "-m", model, prompt],
+        "isolates_web_evals": False,
     },
     "gemini": {
         "provider": "google",
         "cmd": lambda prompt, model, web=False: [
             "gemini", "-p", prompt, "--yolo", "--output-format", "json", "-m", model],
+        "isolates_web_evals": False,
     },
     # Not agents. Used by selftest to prove a grader can pass and can fail.
     "reference": {"provider": "none", "cmd": None},  # copies reference/ in

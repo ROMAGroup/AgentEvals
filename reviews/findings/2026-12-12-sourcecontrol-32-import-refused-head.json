@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-sourcecontrol-32-import-refused-head",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 32,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "low",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "A refused Git import into an empty repository still renamed its current branch, though the PR claims a refused import moves nothing (crates/sc/src/repo/git.rs import_git).",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/34",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

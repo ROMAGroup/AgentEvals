@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-developmenthandbook-28-merge-pass",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 28,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "unknown",
+ "kind": "security",
+ "severity": "high",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "Review gate kept a pass when every new commit had two parents, so a merge commit could carry unreviewed code past the gate (tools/review_gate.py merges_only).",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/39",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

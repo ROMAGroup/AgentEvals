@@ -16,8 +16,9 @@ Exit code 1 when any probe fails.
 
 ## Adding a system
 `systems/<name>/system.toml`: `build` (shell command run in the checkout),
-`binary` (path in the checkout; `.exe` is added on Windows), optional `what`
-and `[env]`. `systems/<name>/probes.py`: functions decorated with
+`binary` (path in the checkout; `.exe` is added on Windows), optional `what`,
+`[env]` and `clear_env` (variables the probes must not inherit, such as the
+person's own data store for that system). `systems/<name>/probes.py`: functions decorated with
 `@probe(id, kind, version, what)` from `harness.systems`. A probe gets a
 `ctx` with `ctx.run(...)`, `ctx.timed(...)` and a fresh `ctx.tmp`, and
 returns `{"ok", "metrics", "notes"}` or raises `ProbeFailed`.
