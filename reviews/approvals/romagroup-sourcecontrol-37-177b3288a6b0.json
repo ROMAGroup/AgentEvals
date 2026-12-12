@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 37,
+ "head_sha": "177b3288a6b01121165f1840306f616f4391e563",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T14:44:52Z",
+ "result": "pass",
+ "notes": "Vault rollback (T5). Read seen.rs, vault.rs counter checks, re-read rule, rotation path and every CLI open path. Ran redteam (61 passed), redteam_vault_rollback (17 passed, 2 ignored = accepted RB-5/RB-6) and vault unit tests (10). Mutation: disabling the refusal in note_counter fails 5 t5_* tests. Re-read rule sound: the floor is only counters remembered after they were on disk. Non-blocking: (1) copy_into still does idx.counter.max(old_index.counter) with a plain '+ 1' (vault.rs:640), so RB-21 is fixed at put/put_many/remove but not rotation; key-holder only, outside the T5 attacker. (2) refuse_inside checks the parent of SC_VAULT_SEEN, not a symlink's target, while updates follow the link (RB-10), so a link into the vault passes the RB-9 check; user misconfiguration only, same class as RB-24."
+}
