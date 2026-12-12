@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 39,
+ "head_sha": "a003ae898c0bf32bd244f161a14bd8965be3d429",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T16:54:07Z",
+ "result": "pass",
+ "notes": "Follow-ups to #37 review notes. copy_into now uses next_counter (RB-21 on rotation), unit test sets u64::MAX and expects Corrupt. refuse_inside now checks every hop of a symlink chain (40-hop cap), resolves '..' after missing folders by name, compares not-yet-existing <vault>.* folders by name, and refuses a counter file with nlink > 1 on Unix. No commit on the branch is from this session. Ran redteam_vault_review_notes (13 passed, 1 ignored = accepted RN-8 window), redteam_vault_rollback (18 passed, 2 ignored), rotation unit test; cargo xtask check PASS (tests 57 s), cargo xtask redteam PASS (46 s). Mutations: skipping the hard-link check fails rn_8b; ignoring '..' fails rn_7. Not covered (stated): case-insensitive or normalizing file systems, Windows."
+}
