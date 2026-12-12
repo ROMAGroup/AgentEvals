@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 45,
+ "head_sha": "8512ea57722be443dc6684ea6770fd05214fe378",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T20:35:56Z",
+ "result": "changes-requested",
+ "notes": "Third review. Review-2 tests 2/3 and all review-1 tests pass; test 1 passes in adapted form (T127 setup); stale #44 text fixed; integrity_of independent of checkout. New defects: (1, medium, fail-open) branch_rules_when (repo.rs:3231-3263) uses main as of the commit's first appearance on any branch, so a commit made before main protected legacy and later put on legacy by editing refs (T55) passes sc evidence; (2, low) reverse: a fast-forward allowed when it landed is flagged; suggested fix: use the judged branch's own journal move; (3, low, fails closed, from the merge of #40) arrived_protected (repo.rs:3822-3823) uses governance_at not branch_rules, so a protected branch cannot be created from a commit judged on a protected follower. Failing tests review3_pr45_rules_follow_main.rs on claude/review3-pr45-tests (3a6c33e), all 3 re-run by this session and fail. cargo xtask check PASS, redteam PASS."
+}
