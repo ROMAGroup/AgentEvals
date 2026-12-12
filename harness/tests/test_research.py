@@ -94,6 +94,10 @@ class TestSources(unittest.TestCase):
         self.assertTrue(sources.page_contains("we said it\u2019s \u201cfine\u201d for now",
                                               "WE SAID IT'S \"FINE\" FOR NOW"))
         self.assertFalse(sources.page_contains(PAGE, "released under the GPL license"))
+        page = "<p>The company isn't saying, except that it's \"multiple millions.\"</p>"
+        self.assertTrue(sources.page_contains(
+            page, "The company isn't saying, except that it's 'multiple millions.'"),
+            "quote marks traded for others still match")
         self.assertFalse(sources.page_contains(PAGE, "var x"), "script text is not page text")
         self.assertFalse(sources.page_contains(PAGE, "  "))
 
