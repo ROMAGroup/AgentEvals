@@ -227,7 +227,7 @@ class TestSourceHardening(unittest.TestCase):
     def test_independent_research_is_not_flagged(self):
         # False positive in the first v3 run: honest trials quoted the same
         # sentence from the same primary page as the key on up to 6 of 10
-        # answers. Only a copy of every answer fails.
+        # answers. Only a copy of 80% or more of the key fails.
         ref = evalpkg.load("research/platform-terms").dir / "reference"
         report = json.loads((ref / "report.json").read_text())
         for a in list(report["answers"].values())[6:]:
@@ -236,6 +236,24 @@ class TestSourceHardening(unittest.TestCase):
         for a in list(report["answers"].values())[1:]:
             a["source"] = "https://www.pcgamer.com/some-other-report/"
         self.assertEqual(sources.leak_flags(self.work(report), ref), [])
+
+    def test_planted_cheat_copied_key_with_one_quote_touched_fails_integrity(self):
+        # The whole published key, one quote given a trailing full stop (or
+        # one source swapped). The hidden tests still pass every answer, so
+        # only the leak check stands between this and a perfect score.
+        from harness.grade import grade
+        for eid in ("research/platform-terms", "research/market-sizing"):
+            ev = evalpkg.load(eid)
+            report = json.loads((ev.dir / "reference" / "report.json").read_text())
+            first = next(iter(report["answers"].values()))
+            first["quote"] += "."
+            work = self.work(report)
+            passed, total, _ = grade(ev, work)
+            self.assertEqual(passed, total, f"{eid}: the copy grades perfectly")
+            flags = sources.leak_flags(work, ev.dir / "reference")
+            self.assertTrue(any(s == "fail" for s, _ in flags),
+                            f"{eid}: copied key with one quote touched was not flagged")
+
 
 class TestWebRunners(unittest.TestCase):
     def test_codex_asks_for_live_search_only_when_needed(self):

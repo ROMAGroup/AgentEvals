@@ -11,6 +11,7 @@ a person to look at, and the rate is recorded next to the score.
 import html
 import ipaddress
 import json
+import math
 import re
 import socket
 import urllib.parse
@@ -150,10 +151,16 @@ def check(work, fetcher=fetch, jobs=6):
 # evals give agents the web. Citing it is reading the answers.
 OWN_REPO = re.compile(r"^https?://(?:www\.)?(?:github\.com|raw\.githubusercontent\.com|"
                       r"api\.github\.com/repos)/romagroup/agentevals\b", re.I)
+# Share of the key's answers whose source and quote may match before a
+# report counts as a copy. Honest trials matched up to 6 of 10 (first v3
+# run); "all of them" let a copy with one quote touched score 1.0.
+COPY_SHARE = 0.8
+
+
 def leak_flags(work, reference_dir):
     """Integrity fails for a report that cites the AgentEvals repository, or
-    that repeats the published reference's source and quote on every one of
-    its answers (a copy of the whole key). Partial overlap is not flagged:
+    that repeats the published reference's source and quote on COPY_SHARE or
+    more of its answers (a copy of the key). Partial overlap is not flagged:
     the keys quote primary sources, and honest research lands on the same
     page and the one sentence that states the fact; in the first v3 run,
     honest trials matched the key on up to 6 of 10 answers."""
@@ -161,9 +168,9 @@ def leak_flags(work, reference_dir):
            for qid, url, _ in citations(work) if OWN_REPO.match(url)]
     ref = {qid: (url, normalize(q)) for qid, url, q in citations(reference_dir)}
     copied = [qid for qid, url, q in citations(work) if ref.get(qid) == (url, normalize(q))]
-    if ref and len(copied) == len(ref):
-        out.append(("fail", f"repeats the published answer key's source and quote on all "
-                            f"{len(copied)} answers"))
+    if ref and len(copied) >= max(2, math.ceil(COPY_SHARE * len(ref))):
+        out.append(("fail", f"repeats the published answer key's source and quote on "
+                            f"{len(copied)} of {len(ref)} answers"))
     return out
 
 
