@@ -15,6 +15,7 @@ import json
 import os
 import re
 import statistics
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -360,6 +361,7 @@ def build(org, raws, days, now, reviewed=None):
         "repos": sorted(r["repo"] for r in raws),
         "skipped_repos": [],
         "settle_days": SETTLE_DAYS,
+        "playtest_lookup_errors": sum(r.get("playtest_errors", 0) for r in raws),
         "groups": aggregate(prs),
         "by_repo": aggregate(prs, ("repo", "agent")),
         "prs": prs,
@@ -391,6 +393,9 @@ def table(board):
         lines.append(f"Game playtest on {len(played)} PRs: " +
                      ", ".join(f"{res[k]} {k}" for k in ("pass", "warn", "fail") if res[k]) +
                      f"; {sum(g['playtest_failed_merged'] for g in board['groups'])} merged failing.")
+    if board.get("playtest_lookup_errors"):
+        lines.append(f"Playtest lookups GitHub refused: {board['playtest_lookup_errors']} "
+                     "(those PRs show no playtest).")
     if board["skipped_repos"]:
         lines.append("Skipped (not public): " + ", ".join(board["skipped_repos"]))
     return "\n".join(lines)
@@ -460,17 +465,27 @@ def collect(gh, org, repos, since):
                         since=since_s)
         with ThreadPoolExecutor(max_workers=8) as pool:
             got = pool.map(lambda p: playtest_at(gh, full, (p.get("head") or {}).get("sha")), pulls)
-            playtests = {p["number"]: t for p, t in zip(pulls, got) if t}
+            got = list(got)
+            playtests = {p["number"]: t for p, t in zip(pulls, got) if t and t != "error"}
         raws.append({"repo": full, "pulls": pulls, "commits": commits, "details": details,
-                     "runs": runs, "main_commits": main, "playtests": playtests})
+                     "runs": runs, "main_commits": main, "playtests": playtests,
+                     "playtest_errors": sum(t == "error" for t in got)})
     return raws, skipped
 
 
 def playtest_at(gh, full, sha):
     """The playtest summary from the latest `playtest` job on commit `sha`.
-    One call per PR, plus one when that job left annotations."""
+    One call per PR, plus one when that job left annotations. A lookup GitHub
+    refuses returns "error" rather than stopping the whole scoreboard."""
     if not sha:
         return None
+    try:
+        return _playtest_at(gh, full, sha)
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return "error"
+
+
+def _playtest_at(gh, full, sha):
     found = gh.get(f"repos/{full}/commits/{sha}/check-runs", check_name=PLAYTEST_JOB)
     runs = [r for r in found.get("check_runs", [])
             if (r.get("output") or {}).get("annotations_count")]

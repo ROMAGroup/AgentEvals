@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import pathlib
 import unittest
+import urllib.error
 
 from harness import prs
 
@@ -218,7 +219,10 @@ class FakeGitHub:
 
     def get(self, path, **params):
         self.calls.append((path, params))
-        return self.routes[path]
+        got = self.routes[path]
+        if isinstance(got, Exception):
+            raise got
+        return got
 
 
 class TestPlaytestCollection(unittest.TestCase):
@@ -238,6 +242,14 @@ class TestPlaytestCollection(unittest.TestCase):
         self.assertIsNone(prs.playtest_at(gh, "o/g", "abc"))
         self.assertEqual(len(gh.calls), 1)
         self.assertIsNone(prs.playtest_at(gh, "o/g", None))
+
+    def test_a_refused_lookup_is_counted_not_fatal(self):
+        refused = urllib.error.HTTPError("u", 403, "Resource not accessible", {}, None)
+        gh = FakeGitHub({"repos/o/g/commits/abc/check-runs": refused})
+        self.assertEqual(prs.playtest_at(gh, "o/g", "abc"), "error")
+        board = prs.build("org", [dict(raw([pr(1)]), playtest_errors=1)], 90, NOW)
+        self.assertEqual(board["playtest_lookup_errors"], 1)
+        self.assertIn("Playtest lookups GitHub refused: 1", prs.table(board))
 
 
 class TestAggregate(unittest.TestCase):
