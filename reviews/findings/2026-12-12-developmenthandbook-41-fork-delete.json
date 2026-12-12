@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-developmenthandbook-41-fork-delete",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 41,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "unknown",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "After merging a fork PR the merge tool deleted the base repo's branch with the same name as the fork's head branch (tools/merge_pr.py).",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/44",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
