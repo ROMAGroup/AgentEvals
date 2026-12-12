@@ -7,6 +7,7 @@ silently switch a run to pay-per-token billing.
 Flags change between CLI versions. If a runner breaks, fix the command here and
 note the CLI version in the PR.
 """
+import json
 import os
 import re
 import shutil
@@ -62,16 +63,45 @@ def check_available(name):
                          "with your plan first.")
 
 
+def usage_of(stdout):
+    """What a run cost and did, from the CLI's JSON output, or None. Claude
+    Code's `--output-format json` prints one object with the answer, cost,
+    turns and tool use. The raw tail is mostly timing telemetry, and these
+    fields fall off its end, so they are read before anything is cut."""
+    try:
+        data = json.loads(stdout)
+    except ValueError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+    tools = usage.get("server_tool_use") if isinstance(usage.get("server_tool_use"), dict) else {}
+    num = lambda v: v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    out = {
+        "cost_usd": num(data.get("total_cost_usd")),
+        "turns": num(data.get("num_turns")),
+        "duration_s": round(data["duration_ms"] / 1000, 1) if num(data.get("duration_ms")) else None,
+        "input_tokens": num(usage.get("input_tokens")),
+        "output_tokens": num(usage.get("output_tokens")),
+        "web_searches": num(tools.get("web_search_requests")),
+        "web_fetches": num(tools.get("web_fetch_requests")),
+        "result_tail": str(data.get("result") or "")[-800:],
+    }
+    return out if any(v not in (None, "") for v in out.values()) else None
+
+
 def run_agent(runner, prompt, model, workdir, timeout, web=False):
-    """Returns (status, output_tail). status: complete|crashed|timeout|rate_limited."""
+    """Returns (status, output_tail, usage). status: complete|crashed|timeout|
+    rate_limited; usage from `usage_of`, or None."""
     if RUNNERS[runner]["cmd"] is None:
-        return "complete", ""
+        return "complete", "", None
     try:
         proc = subprocess.run(RUNNERS[runner]["cmd"](prompt, model, web), cwd=workdir, env=plan_env(), text=True,
                               capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
-        return "timeout", ""
+        return "timeout", "", None
+    usage = usage_of(proc.stdout)
     out = (proc.stdout + proc.stderr)[-4000:]
     if proc.returncode != 0:
-        return ("rate_limited" if LIMIT_RE.search(out) else "crashed"), out
-    return "complete", out
+        return ("rate_limited" if LIMIT_RE.search(out) else "crashed"), out, usage
+    return "complete", out, usage

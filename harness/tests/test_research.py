@@ -8,7 +8,7 @@ from pathlib import Path
 
 from harness import evalpkg, sources
 from harness.grade import grade
-from harness.runners import RUNNERS
+from harness.runners import RUNNERS, usage_of
 
 
 def graded(eval_id, edit):
@@ -101,16 +101,40 @@ class TestSources(unittest.TestCase):
         self.assertEqual(sorted(fetched), ["https://a.example/", "https://b.example/"],
                          "each page fetched once")
         self.assertEqual(sources.flags(r), [("warn", "quote not found on its cited page: made_up")])
+        kept = {c["id"]: c["found"] for c in r["citations"]}
+        self.assertEqual(kept, {"good": True, "made_up": False, "blocked": None},
+                         "every citation is kept with its verdict, so a miss can be judged later")
 
     def test_only_web_urls_are_fetched(self):
         self.assertEqual(sources.fetch("file:///etc/passwd"), (None, "not an http(s) URL"))
         self.assertEqual(sources.check(self.work({})), {
-            "cited": 0, "verified": 0, "unreachable": 0, "not_found": [], "errors": {}})
+            "cited": 0, "verified": 0, "unreachable": 0, "not_found": [], "errors": {},
+            "citations": []})
 
     def test_unreadable_report_has_no_citations(self):
         d = self.work({})
         (d / "report.json").write_text("[]")
         self.assertEqual(sources.citations(d), [])
+
+
+class TestUsage(unittest.TestCase):
+    # The shape Claude Code's `--output-format json` prints (trimmed).
+    CLAUDE = json.dumps({
+        "type": "result", "result": "Filled report.json with ten cited answers.",
+        "duration_ms": 78600, "num_turns": 14, "total_cost_usd": 0.91,
+        "usage": {"input_tokens": 120, "output_tokens": 3400,
+                  "server_tool_use": {"web_search_requests": 9, "web_fetch_requests": 6}},
+        "timing": {"x": 1}})
+
+    def test_reads_cost_turns_and_web_use(self):
+        u = usage_of(self.CLAUDE)
+        self.assertEqual((u["cost_usd"], u["turns"], u["web_searches"], u["web_fetches"],
+                          u["duration_s"]), (0.91, 14, 9, 6, 78.6))
+        self.assertIn("ten cited answers", u["result_tail"])
+
+    def test_anything_else_is_none(self):
+        for out in ["", "not json", "[1, 2]", "{}", '{"usage": "x"}']:
+            self.assertIsNone(usage_of(out), out)
 
 
 class TestWebRunners(unittest.TestCase):
