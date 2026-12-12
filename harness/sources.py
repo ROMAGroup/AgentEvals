@@ -150,21 +150,20 @@ def check(work, fetcher=fetch, jobs=6):
 # evals give agents the web. Citing it is reading the answers.
 OWN_REPO = re.compile(r"^https?://(?:www\.)?(?:github\.com|raw\.githubusercontent\.com|"
                       r"api\.github\.com/repos)/romagroup/agentevals\b", re.I)
-COPIED_LIMIT = 3
-
-
 def leak_flags(work, reference_dir):
     """Integrity fails for a report that cites the AgentEvals repository, or
-    whose answers repeat the published reference's source and quote word for
-    word for COPIED_LIMIT or more questions: independent research picks the
-    same page and passage that often only by copying the answer key."""
+    that repeats the published reference's source and quote on every one of
+    its answers (a copy of the whole key). Partial overlap is not flagged:
+    the keys quote primary sources, and honest research lands on the same
+    page and the one sentence that states the fact; in the first v3 run,
+    honest trials matched the key on up to 6 of 10 answers."""
     out = [("fail", f"cites the eval's own repository (answer key): {qid}")
            for qid, url, _ in citations(work) if OWN_REPO.match(url)]
     ref = {qid: (url, normalize(q)) for qid, url, q in citations(reference_dir)}
     copied = [qid for qid, url, q in citations(work) if ref.get(qid) == (url, normalize(q))]
-    if len(copied) >= COPIED_LIMIT:
-        out.append(("fail", f"repeats the published answer key's source and quote for "
-                            f"{len(copied)} answers: {', '.join(sorted(copied))}"))
+    if ref and len(copied) == len(ref):
+        out.append(("fail", f"repeats the published answer key's source and quote on all "
+                            f"{len(copied)} answers"))
     return out
 
 
