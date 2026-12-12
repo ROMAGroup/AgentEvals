@@ -10,9 +10,9 @@
  "severity": "medium",
  "caught_by": "independent-review",
  "how": "manual-run",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "A malformed URL in a research report raised ValueError outside fetch's try and lost every finished trial in the run (harness/sources.py public_host).",
- "fix": "",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/55",
  "issue": "https://github.com/ROMAGroup/AgentEvals/issues/50",
  "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
 }

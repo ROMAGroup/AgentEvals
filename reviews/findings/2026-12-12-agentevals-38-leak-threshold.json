@@ -10,9 +10,9 @@
  "severity": "high",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Fixing a false positive, the answer-key leak rule was loosened to fail only when every answer matches the key; a copied key with one quote touched scores 10/10 unflagged (harness/sources.py leak_flags).",
- "fix": "",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/54",
  "issue": "https://github.com/ROMAGroup/AgentEvals/issues/49",
  "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
 }
