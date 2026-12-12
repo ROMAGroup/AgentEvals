@@ -26,6 +26,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Score pull requests
+        # `shell: bash` adds -o pipefail, so a scorer crash fails the step
+        # instead of being hidden by `| tee`.
+        shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
