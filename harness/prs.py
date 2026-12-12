@@ -96,6 +96,19 @@ def task_of(pr, commit_messages):
     return m.group(1) if m else ""
 
 
+# GitHub accounts only agents act as (DevelopmentHandbook standards/agent-identities.md).
+# A PR opened by one is an agent's PR on GitHub's word, not on its trailers.
+AGENT_LOGINS = {x.strip() for x in os.environ.get("ROMA_AGENT_LOGINS", "roma-agent").split(",")
+                if x.strip()}
+
+
+def identity_of(pr):
+    """(author_login, verified): verified when the PR was opened by an agent-only
+    account. Before the switch every PR shows the shared account, unverified."""
+    login = (pr.get("user") or {}).get("login") or ""
+    return login, login in AGENT_LOGINS
+
+
 AGENT_TIME = re.compile(r"^\W*agent-time:\s*(\d+(?:\.\d+)?)\s*(h|hours?|m|min|minutes?)\b", re.I | re.M)
 AGENT_TOKENS = re.compile(r"^\W*agent-tokens:\s*([\d,]+)\b", re.I | re.M)
 
@@ -233,6 +246,9 @@ def score_repo(raw, now):
         shas = [c["sha"] for c in commits]
         detail = raw["details"].get(n, pr)
         agent, model = agent_of(pr, msgs)
+        login, verified = identity_of(pr)
+        if verified and agent == "human":
+            agent = "unmarked-agent"
         created, merged_at = ts(pr["created_at"]), ts(pr.get("merged_at"))
         state = "merged" if merged_at else ("closed" if pr.get("state") == "closed" else "open")
         head = (pr.get("head") or {}).get("sha") or (shas[-1] if shas else "")
@@ -288,6 +304,7 @@ def score_repo(raw, now):
         out.append({
             "repo": repo, "number": n, "title": (pr.get("title") or "")[:200],
             "url": pr.get("html_url", ""), "agent": agent, "model": model,
+            "author_login": login, "agent_verified": verified,
             "task": task_of(pr, msgs), "state": state,
             "created_at": pr["created_at"], "merged_at": pr.get("merged_at"),
             "hours_to_merge": hours(created, merged_at) if merged_at else None,
@@ -464,6 +481,21 @@ def review_gate(prs, passes, now):
             "waiting_now": sorted(waiting, key=lambda w: -w["hours"])}
 
 
+def github_passes(raws, reviewer_login):
+    """{(repo, pr): first pass time} from GitHub reviews by the reviewer's App
+    only: what the gate counts in identity mode (review_gate.py from_reviews)."""
+    out = {}
+    for raw in raws:
+        for n, revs in raw.get("reviews", {}).items():
+            for r in revs:
+                at = r.get("submitted_at")
+                if (r.get("user") or {}).get("login") == reviewer_login \
+                        and r.get("state") == "APPROVED" and at:
+                    k = (raw["repo"].lower(), n)
+                    out[k] = min(out.get(k, at), at)
+    return out
+
+
 def join_reviews(prs, reviewed):
     """Mark each PR an independent review looked at. reviewed: reviews.per_pr().
     A confirmed defect means the PR did not hold up, whatever CI said."""
@@ -626,6 +658,13 @@ def collect(gh, org, repos, since):
             commits = dict(zip([p["number"] for p in pulls], got_commits))
             details = dict(zip([p["number"] for p in pulls], got_details))
             files = dict(zip([p["number"] for p in pulls], got_files))
+        reviews_by_pr = {}
+        if os.environ.get("REVIEWER_LOGIN"):
+            large = [n for n, d in details.items()
+                     if (d.get("additions") or 0) + (d.get("deletions") or 0) >= GATE_LINES]
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                got = pool.map(lambda n: gh.pages(f"repos/{full}/pulls/{n}/reviews", limit=3), large)
+                reviews_by_pr = dict(zip(large, got))
         runs = gh.pages(f"repos/{full}/actions/runs", key="workflow_runs",
                         created=f">={since.date().isoformat()}")
         main = gh.pages(f"repos/{full}/commits", sha=meta.get("default_branch", "main"),
@@ -635,7 +674,7 @@ def collect(gh, org, repos, since):
             got = list(got)
             playtests = {p["number"]: t for p, t in zip(pulls, got) if t and t != "error"}
         raws.append({"repo": full, "pulls": pulls, "commits": commits, "details": details,
-                     "files": files,
+                     "files": files, "reviews": reviews_by_pr,
                      "runs": runs, "main_commits": main, "playtests": playtests,
                      "playtest_errors": sum(t == "error" for t in got)})
     return raws, skipped
@@ -707,7 +746,11 @@ def cmd_prs(a):
     approvals, aerrs = reviews.load_approvals()
     if aerrs:
         raise SystemExit("Review approvals are invalid:\n" + "\n".join(aerrs))
-    board["review_gate"] = review_gate(board["prs"], reviews.review_waits(approvals), now)
+    reviewer = os.environ.get("REVIEWER_LOGIN", "").strip()
+    # Identity mode: like the gate, only the reviewer App's GitHub reviews count.
+    passes = github_passes(raws, reviewer) if reviewer else reviews.review_waits(approvals)
+    board["review_gate"] = review_gate(board["prs"], passes, now)
+    board["review_gate"]["source"] = f"github:{reviewer}" if reviewer else "ledger-files"
     board["skipped_repos"] = skipped
     print(table(board, markdown=a.markdown))
     print(f"({gh.calls} GitHub API calls)")

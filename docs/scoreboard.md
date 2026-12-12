@@ -18,6 +18,7 @@ set. Nothing is committed: the scoreboard is live data.
 |-------|-----|
 | `agent` | `claude-code`, `codex`, `gemini`, `copilot` or `human`, from the branch prefix (`claude/`...), the PR body and commit trailers. Bot PRs (Dependabot) are skipped. |
 | `model` | The `Co-Authored-By:` name on its commits that names a model (`Claude Opus 5.5`). `mixed` if commits disagree, `unknown` if an agent PR names none. |
+| `author_login`, `agent_verified` | The account that opened the PR. `agent_verified` is true only for an agent-only account (`ROMA_AGENT_LOGINS`, default `roma-agent`; DevelopmentHandbook standards/agent-identities.md): GitHub's word, not the trailers'. Such a PR with no markers is `unmarked-agent`. |
 | `task` | The project thread or session id in the PR, if any, so prompts kept elsewhere can be joined later. |
 | `ci` | Latest attempt of each workflow on the PR's last commit: `success`, `failure`, `pending` or `none` (repo had no CI). |
 | `ci_red_runs` | Failed workflow runs across all the PR's commits. 0 = green first try. |
@@ -59,8 +60,11 @@ PRs whose last playtest failed.
   playtests are not read (rule below) until the studio lead makes it public.
 - **Which playtest warnings a PR introduced.** Each report lists every
   warning on that commit, including ones already on `main`.
-- **Agents running under a person's account.** Detection relies on the
-  markers above; an agent PR with none counts as `human`.
+- **Agents running under a person's account.** Until agents have their own
+  account, detection relies on the markers above; an agent PR with none
+  counts as `human`, and `agent_verified` is false everywhere.
+- **Which session or model**, beyond the trailers. GitHub identity proves
+  the role (agent, reviewer, person), never the session or model.
 
 ## Rules
 - Public data only. A repo that isn't public is skipped and listed in
