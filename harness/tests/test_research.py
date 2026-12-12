@@ -98,6 +98,14 @@ class TestSources(unittest.TestCase):
         self.assertTrue(sources.page_contains(
             page, "The company isn't saying, except that it's 'multiple millions.'"),
             "quote marks traded for others still match")
+        # Only the kind of quote mark is forgiven, not whether one is there:
+        # an apostrophe changes the words ("we're" is not "were").
+        self.assertFalse(sources.page_contains(
+            "<p>Last year we were not profitable in any quarter.</p>",
+            "we're not profitable in any quarter"), "an added apostrophe is a different quote")
+        self.assertFalse(sources.page_contains(
+            "<p>The studio said its engine is not for sale.</p>",
+            "the studio said it's engine is not for sale"), "its is not it's")
         self.assertFalse(sources.page_contains(PAGE, "var x"), "script text is not page text")
         self.assertFalse(sources.page_contains(PAGE, "  "))
 
