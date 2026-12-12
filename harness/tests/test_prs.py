@@ -138,6 +138,19 @@ class TestScore(unittest.TestCase):
         self.assertFalse(p["settled"])
 
 
+class TestUsage(unittest.TestCase):
+    def test_reported_lines(self):
+        self.assertEqual(prs.reported_usage("x\nAgent-Time: 42 min\nAgent-Tokens: 350,000\n"), (42.0, 350000))
+        self.assertEqual(prs.reported_usage("- Agent-Time: 1.5 h"), (90.0, None))
+        self.assertEqual(prs.reported_usage("took about an hour"), (None, None))
+
+    def test_in_records_and_groups(self):
+        data = raw([pr(1, body="Agent-Time: 30 min"), pr(2, body="Agent-Time: 10 min"), pr(3)])
+        board = prs.build("org", [data], 90, NOW)
+        g = board["groups"][0]
+        self.assertEqual((g["reported_usage"], g["median_agent_minutes"]), (2, 20.0))
+
+
 class TestAggregate(unittest.TestCase):
     def test_rates_and_counts(self):
         fix = pr(3, created="2026-12-02T10:00:00Z", merged="2026-12-02T12:00:00Z",

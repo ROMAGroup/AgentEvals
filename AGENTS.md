@@ -5,6 +5,7 @@ video games, compares models across providers, and records what it takes to get
 consistent quality and feel when different providers work on the same game.
 
 Org context: read https://github.com/ROMAGroup/About/blob/main/AGENTS.md first.
+How to work: https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/AGENTS.md
 Design and reasoning: [docs/design.md](docs/design.md).
 
 This file is the single source of truth for agent instructions in this repo.
@@ -35,6 +36,7 @@ python3 -m harness run <eval-id> --runner claude --model <exact-id> --trials 5 -
 python3 -m harness report                 # table of all results
 python3 -m harness report --regressions   # exits 1 on a drop beyond noise
 python3 -m harness prs --org ROMAGroup    # agent scoreboard from real PRs (docs/scoreboard.md)
+python3 -m harness audit <repo> --org-root <dir>   # agent-setup audit; --fix, --init (docs/audit.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -49,6 +51,7 @@ account. Read `docs/design.md` before changing runners.
 | `evals/<category>/<id>/` | One eval package. Copy `evals/_template/`. |
 | `results/` | One JSON file per run, written by the harness. Append-only. |
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
+| `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
 | `docs/design.md` | How the system works and why. Update it when the design changes. |
 
 ## Adding an eval

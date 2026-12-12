@@ -15,6 +15,9 @@ problems we have not solved; do not paper over them.
 4. **Score real work**: the agent scoreboard ([scoreboard.md](scoreboard.md))
    scores every PR in the org's repos, so eval results can be checked against
    how agents do on the studio's actual work.
+5. **Audit agent setups**: the auditor ([audit.md](audit.md)) checks a
+   repo's instructions, context size and CI for what slows agents down, and
+   fixes or scaffolds it; the scoreboard is its evidence.
 
 Non-goals for now: a general-purpose eval framework, or anything the first
 few evals do not need. The Dashboard shows the scoreboard; this repo only
