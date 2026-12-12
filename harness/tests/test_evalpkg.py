@@ -1,4 +1,8 @@
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 from harness import evalpkg
 
@@ -18,6 +22,21 @@ class TestEvalPackages(unittest.TestCase):
         for eid in evalpkg.all_ids():
             self.assertNotIn("\\", eid)
             self.assertEqual(eid.count("/"), 1)
+
+    def test_changed_file_with_non_ascii_name_selects_its_eval(self):
+        # git quotes such paths ("evals/.../\\303\\251t\\303\\251.rs") unless told not to.
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True)
+            git("init", "-q")
+            (root / "evals/engine/x/tests").mkdir(parents=True)
+            (root / "evals/engine/x/eval.toml").write_text("")
+            git("add", "-A")
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base")
+            (root / "evals/engine/x/tests/\u00e9t\u00e9.rs").write_text("")
+            with mock.patch.object(evalpkg, "ROOT", root), \
+                    mock.patch.object(evalpkg, "EVALS", root / "evals"):
+                self.assertEqual(evalpkg.changed_ids("HEAD"), ["engine/x"])
 
     def test_template_is_not_an_eval(self):
         self.assertFalse(any(i.startswith("_") for i in evalpkg.all_ids()))
