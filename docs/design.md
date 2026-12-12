@@ -82,11 +82,11 @@ The goal is that a reviewer only has to read the diff, not re-verify it.
 - `python3 -m harness check`: harness unit tests plus selftest of evals
   changed since `origin/main`. Run before every PR.
 - CI (`.github/workflows/check.yml`) runs `check` on a PR (changed evals
-  only; a harness change counts as every eval) and `check --all` on `main`,
+  only; a harness or workflow change counts as every eval) and `check --all` on `main`,
   so PR time stays flat as evals are added. It also runs the regression
   check, blocks PRs that edit or delete existing results or add results from
   a dirty harness, and ends with the handbook's `ci-budget` job, which fails
-  a job over 5 minutes.
+  a run that got too slow.
 - `python3 -m harness report`: one table of every setup's mean, spread, trial
   count, flagged and partial runs.
 - `python3 -m harness report --regressions`: compares each setup's latest run

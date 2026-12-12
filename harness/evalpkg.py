@@ -49,8 +49,8 @@ def all_ids():
 
 
 def changed_ids(base="origin/main"):
-    """Evals touched since `base`, including uncommitted changes. Harness changes
-    affect every eval, so they return all."""
+    """Evals touched since `base`, including uncommitted changes. Harness and CI
+    workflow changes affect every eval, so they return all."""
     def git(*args):
         r = subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True)
         return r.stdout.split() if r.returncode == 0 else None
@@ -59,7 +59,7 @@ def changed_ids(base="origin/main"):
         return all_ids()  # unknown base: be safe
     files = set(committed) | set(git("diff", "--name-only", "HEAD") or []) \
         | set(git("ls-files", "--others", "--exclude-standard") or [])
-    if any(f.startswith("harness/") for f in files):
+    if any(f.startswith(("harness/", ".github/")) for f in files):
         return all_ids()
     ids = set()
     for f in files:

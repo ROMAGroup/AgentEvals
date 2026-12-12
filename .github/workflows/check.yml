@@ -18,8 +18,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
-      # A PR checks only the evals it changed (a harness change counts as all
-      # of them), so PR time stays flat as evals are added. main checks all.
+      # A PR checks only the evals it changed (a harness or workflow change
+      # counts as all of them), so PR time stays flat as evals are added. main checks all.
       - name: Harness unit tests and grader selftest (changed evals)
         if: github.event_name == 'pull_request'
         run: python3 -m harness check --base "origin/${{ github.base_ref }}"
@@ -42,9 +42,9 @@ jobs:
             echo "Result files above were produced with uncommitted harness changes."; exit 1
           fi
   budget:
-    # Fails the run when a job passes 5 minutes or the run passes 10.
+    # Fails a run that breaks the time budgets (handbook: speed.md).
     needs: [repo-standard, check]
-    if: always()
+    if: ${{ !cancelled() }}
     permissions:
       actions: read
       contents: read
