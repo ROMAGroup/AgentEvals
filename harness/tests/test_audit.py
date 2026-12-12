@@ -202,5 +202,17 @@ class TestAudit(unittest.TestCase):
             self.assertIn("ci", ids(audit.audit(r)))
 
 
+    def test_inline_on_pr_workflows_are_checked(self):
+        # `on: [push, pull_request]` and `on: pull_request` run on PRs too.
+        for on in ("on: [push, pull_request]", "on: pull_request", 'on: ["pull_request"]'):
+            wf = WF.replace("on:\n  pull_request:\n  push:\n    branches: [main]", on)
+            with self.subTest(on=on), Repo({"AGENTS.md": GOOD_AGENTS, ".github/workflows/ci.yml": wf}) as r:
+                found = ids(audit.audit(r))
+                self.assertIn("ci-timeout", found)
+                self.assertIn("ci-concurrency", found)
+                audit.fix(r, None)
+                self.assertIn("timeout-minutes: 10", (r / ".github/workflows/ci.yml").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()

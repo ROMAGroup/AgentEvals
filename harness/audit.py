@@ -26,6 +26,8 @@ IMPORT = re.compile(r"^@(?:\./)?AGENTS\.md\s*$", re.M)
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)|(https://github\.com/[\w.-]+/[\w.-]+/blob/[\w.-]+/[^\s)>`]+)")
 GH_BLOB = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+)/blob/[\w.-]+/([^#?\s]+)")
 PLACEHOLDER = re.compile(r"^\s*\|?\s*TODO\s*\|\s*TODO\s*\|?\s*$|<[A-Z][^>\n]{2,120}>|^\s*TODO\s*$", re.M)
+# A workflow runs on PRs: a `pull_request:` key or list item, or inline `on: [push, pull_request]`.
+ON_PR = re.compile(r"^\s*(?:-\s*)?[\"']?pull_request\b|^[\"']?on[\"']?\s*:.*\bpull_request\b", re.M)
 HEAVY = re.compile(r"\b(cargo (build|test|clippy)|npm (test|run build)|pytest|xtask|make)\b")
 WEIGHT = {"fail": 10, "warn": 3, "info": 0}
 
@@ -443,7 +445,7 @@ def check_ci(rep, repo):
         rep.add("ci", "warn", "No CI: nothing catches a broken change before merge.",
                 "Add a workflow that runs the documented check command on PRs.", fixable=True)
         return
-    on_pr = [w for w in wfs if re.search(r"^\s*pull_request\b", w.read_text(), re.M)]
+    on_pr = [w for w in wfs if ON_PR.search(w.read_text())]
     rep.metrics["pr_workflows"] = len(on_pr)
     for w in on_pr:
         text = w.read_text()
@@ -484,7 +486,7 @@ def fix(repo, rep):
     wf_dir = repo / ".github" / "workflows"
     for w in sorted(wf_dir.glob("*.y*ml")) if wf_dir.exists() else []:
         text = w.read_text()
-        if not re.search(r"^\s*pull_request\b", text, re.M):
+        if not ON_PR.search(text):
             continue
         new = text
         for name, body, indent in jobs(text):
