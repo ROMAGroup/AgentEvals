@@ -1,8 +1,9 @@
 id = "<category>/<kebab-case-id>"   # must match the folder path under evals/
 version = 1          # bump on any change to task.md, start/, tests/ or reference/
-language = "rust"    # rust | python
-category = "<gameplay | engine | tooling | consistency>"
+language = "rust"    # rust | python | research (report.json, see docs/design.md)
+category = "<gameplay | engine | tooling | consistency | research>"
 subject = "agent"    # agent | workflow | skill
 timeout_s = 1200
 editable = ["src/*"] # agent may change only these; anything else is checked
 # allow_patterns = []  # exact regexes from harness/integrity.py this eval legitimately needs
+# web = true          # the task needs live web search (research evals)

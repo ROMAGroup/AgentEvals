@@ -1,0 +1,8 @@
+id = "research/market-sizing"
+version = 1            # bump on any change to task.md, start/, tests/ or reference/
+language = "research"  # report.json graded by hidden Python tests; sources checked live
+category = "research"
+subject = "agent"
+timeout_s = 1800
+editable = ["report.json"]
+web = true             # runners turn on live web search

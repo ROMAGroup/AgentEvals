@@ -1,0 +1,29 @@
+{
+  "answers": {
+    "newzoo_2024_market_usd_billion": {
+      "value": null,
+      "source": null,
+      "quote": null
+    },
+    "newzoo_2024_mobile_usd_billion": {
+      "value": null,
+      "source": null,
+      "quote": null
+    },
+    "steam_2024_game_releases": {
+      "value": null,
+      "source": null,
+      "quote": null
+    },
+    "steam_h1_2026_gross_usd_billion": {
+      "value": null,
+      "source": null,
+      "quote": null
+    },
+    "valve_official_2025_revenue_usd_billion": {
+      "value": null,
+      "source": null,
+      "quote": null
+    }
+  }
+}

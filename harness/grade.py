@@ -51,7 +51,8 @@ def grade_python(eval_, work, timeout=300):
     return total - bad, total, out[-2000:]
 
 
-GRADERS = {"rust": grade_rust, "python": grade_python}
+# A research eval's answers (report.json) are checked by hidden Python tests.
+GRADERS = {"rust": grade_rust, "python": grade_python, "research": grade_python}
 
 
 def grade(eval_, work):

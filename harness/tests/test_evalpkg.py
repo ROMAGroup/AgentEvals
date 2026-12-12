@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import mock
 
 from harness import evalpkg
+from harness.grade import GRADERS
 
 
 class TestEvalPackages(unittest.TestCase):
@@ -13,7 +14,7 @@ class TestEvalPackages(unittest.TestCase):
         self.assertGreater(len(ids), 0)
         for eid in ids:
             ev = evalpkg.load(eid)
-            self.assertIn(ev.language, ("rust", "python"))
+            self.assertIn(ev.language, GRADERS, "every eval language needs a grader")
             self.assertTrue(ev.prompt.strip())
 
     def test_ids_use_forward_slashes(self):

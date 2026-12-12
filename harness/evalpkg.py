@@ -20,6 +20,7 @@ class Eval:
     timeout_s: int = 1200
     editable: list = field(default_factory=lambda: ["src/*"])
     allow_patterns: list = field(default_factory=list)
+    web: bool = False  # the task needs live web access (research evals)
 
     @property
     def prompt(self):

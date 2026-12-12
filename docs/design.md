@@ -65,6 +65,32 @@ Adding a language means adding one grader function in `harness/grade.py` and
 its forbidden patterns in `harness/integrity.py`. Rust (`cargo test`) and
 Python (`unittest`) exist today.
 
+## Research evals
+Agents also have to go out and learn from the web: current store terms,
+market figures, what is and isn't known. `research/*` evals measure that.
+- The agent fills `report.json`: for each question a `value`, the `source`
+  URL it read and a verbatim `quote` from that page. Language `research`:
+  hidden Python tests grade it offline against an answer key verified on the
+  web when the eval was written (`eval.md` names the sources and the date).
+- An answer without a source and quote scores nothing: the eval measures
+  research, not recall. Questions are picked so recall fails: terms that
+  changed recently, figures revised several times (give the final one),
+  facts from this year, and one figure that was never published, where the
+  right answer is "not disclosed" and any number fails.
+- `web = true` in `eval.toml` makes runners turn on live search (Codex
+  defaults to cached results; Claude Code and Gemini CLI search live).
+- **Source check** (`harness/sources.py`): after a real trial the harness
+  fetches each cited page and looks for the quote. It does not change the
+  score, because sites block bots (Epic's and Unreal's pages return 403)
+  and pages move; a quote missing from a page that loaded is an integrity
+  warning, and `sources_verified_rate` is recorded per run. Selftest stays
+  offline.
+- **Weak spots:** an answer key goes stale when terms change, so each eval
+  is re-verified and its version bumped when one does; a page fetched later
+  may differ from what the agent read; and writing a whole brief
+  (judgement, structure) is not graded yet: that needs a rubric or a
+  person.
+
 ## How a run works
 1. Copy `start/` into a fresh temp folder.
 2. Run the provider's CLI there, non-interactively, with `task.md` as the
