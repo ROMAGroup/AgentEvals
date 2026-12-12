@@ -160,6 +160,8 @@ class TestAudit(unittest.TestCase):
     def test_doc_accuracy(self):
         agents = GOOD_AGENTS + ("See `src/real.rs`, `src/gone.rs`, `docs/`, route `/v1`, repo "
                                 "`Org/Thing`, impeccable's `SKILL.md`, then its `reference/x.md`.\n"
+                                "Read the tool's notes, then its\n`reference/y.md` (its `ref/a.md`\n"
+                                "and `ref/b.md`).\nAlso\n`src/gone2.rs`.\n"
                                 "Run `npm run check` and `npm run missing`, `cargo xtask check`, "
                                 "`python3 -m harness check`.\n")
         with Repo({"AGENTS.md": agents, "src/real.rs": "", "docs/a.md": "",
@@ -167,7 +169,7 @@ class TestAudit(unittest.TestCase):
             msgs = sorted(f.message for f in audit.audit(r).findings if f.id == "doc-accuracy")
             names = [m.split("`")[1] for m in msgs]
             self.assertEqual(names, ["cargo xtask", "npm run missing", "python3 -m harness",
-                                     "src/gone.rs"])
+                                     "src/gone.rs", "src/gone2.rs"])
 
     def test_ci_parity(self):
         wf = WF.replace("      - run: cargo test", "      - run: |\n          cargo test\n"

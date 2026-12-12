@@ -217,15 +217,20 @@ def doc_paths(text):
     Skips routes (`/v1`), `owner/repo` names, and files of another project
     (a line naming someone else's file: "impeccable's `SKILL.md`")."""
     out = []
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        prev = lines[i - 1] if i else ""
         for m in re.finditer(r"`([^`\n]+)`", line):
             c = m.group(1).strip()
             if " " in c or not PATHLIKE.match(c) or c.startswith(("-", "http", "/")) or "<" in c:
                 continue
             if re.match(r"^[A-Z][\w-]*/[A-Z][\w.-]*$", c):
                 continue  # ROMAGroup/Driftlight
-            before = line[:m.start()]
-            if re.search(r"\b(\w+'s|its)\s*$", before) or re.search(r"\b\w+'s\b[^`]*`[^`]*`[^`]*$", before):
+            # The sentence may start on the line above ("then its\n`ref/x.md`").
+            before = (prev + " " + line[:m.start()]) if prev.strip() else line[:m.start()]
+            if (re.search(r"\b(\w+'s|its)\s*$", before)
+                    or re.search(r"\b\w+'s\b[^`]*`[^`]*`[^`]*$", before)
+                    or re.search(r"\b(\w+'s|its)\s*`[^`]*`\s*(,|and|or)?\s*$", before)):
                 continue
             if "/" in c or re.search(r"\.(md|rs|py|ts|tsx|mjs|toml|sh|sql)$", c):
                 out.append(c)
