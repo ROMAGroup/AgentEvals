@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-developmenthandbook-41-status-tie",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 41,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "unknown",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "The merge tool sorted statuses by second-resolution time only, so a same-second success then pending let it merge with the gate not green (tools/merge_pr.py latest_statuses).",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/43",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

@@ -1,0 +1,32 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-12-independent-review-4",
+ "reviewed_on": "2026-12-12",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "prs": [
+  {
+   "repo": "ROMAGroup/DevelopmentHandbook",
+   "pr": 41,
+   "author_session": "session_01DUMY7sennQ16HahtFff97i",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 42,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 52,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "unknown"
+  },
+  {
+   "repo": "ROMAGroup/Driftlight",
+   "pr": 17,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "unknown"
+  }
+ ]
+}

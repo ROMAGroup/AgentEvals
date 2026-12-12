@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-42-www-github",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 42,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "unknown",
+ "kind": "security",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "read",
+ "status": "fixed",
+ "summary": "Research runs denied WebFetch to github.com but not www.github.com, which redirects there, so an agent could still fetch the answer key (harness/runners.py KEY_HOSTS).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/58",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
