@@ -37,7 +37,8 @@ TRAITS = {
     "no CI ran": lambda p: p.get("ci") == "none",
     "agent-made": lambda p: p.get("agent") not in (None, "human"),
     "many files (>20)": lambda p: (p.get("changed_files") or 0) > 20,
-    "merged within 10 min": lambda p: (p.get("hours_to_merge") or 99) < 10 / 60,
+    "merged within 10 min": lambda p: p.get("hours_to_merge") is not None
+                                      and p["hours_to_merge"] < 10 / 60,
     "reported its time": lambda p: p.get("agent_minutes") is not None,
 }
 
