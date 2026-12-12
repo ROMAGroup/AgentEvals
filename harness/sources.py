@@ -74,22 +74,28 @@ def citations(work):
 
 def check(work, fetcher=fetch, jobs=6):
     """Fetch every cited page once and look for its quotes. Returns
-    {"cited", "verified", "unreachable", "not_found": [ids], "errors": {id: why}}."""
+    {"cited", "verified", "unreachable", "not_found": [ids], "errors": {id: why},
+    "citations": [{"id", "url", "quote", "found": True|False|None}]}."""
     cites = citations(work)
     urls = sorted({u for _, u, _ in cites})
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         pages = dict(zip(urls, pool.map(fetcher, urls)))
-    verified, not_found, errors = 0, [], {}
+    verified, not_found, errors, kept = 0, [], {}, []
     for qid, url, quote in cites:
         text, err = pages[url]
+        found = None
         if text is None:
             errors[qid] = err
         elif page_contains(text, quote):
-            verified += 1
+            verified, found = verified + 1, True
         else:
             not_found.append(qid)
+            found = False
+        # Kept in the result, so a miss can be judged later: a made-up quote,
+        # or a page that renders its text with JavaScript.
+        kept.append({"id": qid, "url": url[:300], "quote": quote[:300], "found": found})
     return {"cited": len(cites), "verified": verified, "unreachable": len(errors),
-            "not_found": sorted(not_found), "errors": errors}
+            "not_found": sorted(not_found), "errors": errors, "citations": kept}
 
 
 def flags(summary):

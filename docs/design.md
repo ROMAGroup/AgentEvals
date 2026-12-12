@@ -85,6 +85,11 @@ market figures, what is and isn't known. `research/*` evals measure that.
   and pages move; a quote missing from a page that loaded is an integrity
   warning, and `sources_verified_rate` is recorded per run. Selftest stays
   offline.
+- Each trial keeps its citations (URL, quote, found or not), so a miss
+  can be judged later; and, for Claude Code, what the CLI reports: cost,
+  turns, web searches and fetches, and the answer's end (`usage`). The
+  first baseline (2026-12-12) kept neither, so its two Steam misses per
+  trial can't be told apart from pages that render with JavaScript.
 - **Weak spots:** an answer key goes stale when terms change, so each eval
   is re-verified and its version bumped when one does; a page fetched later
   may differ from what the agent read; and writing a whole brief
