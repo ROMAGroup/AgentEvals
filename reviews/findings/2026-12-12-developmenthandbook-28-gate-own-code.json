@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-developmenthandbook-28-gate-own-code",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 28,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "unknown",
+ "kind": "ci",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "read",
+ "status": "fixed",
+ "summary": "In the handbook repo a PR was judged by its own copy of tools/review_gate.py (checkout without ref, uses ./), so it could edit the gate to pass itself (.github/workflows/review-gate.yml, gate.yml).",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/35",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

@@ -48,11 +48,14 @@ def page_contains(page_text, quote):
     removed, because markup often splits words a reader sees joined
     ("US$<span>1</span>"). A quote needs MIN_QUOTE characters besides spaces
     and MIN_WORDS words, so a few letters can't match by accident."""
-    q = normalize(quote).strip(" .\"'")
+    # Quote marks are dropped: a passage copied into a JSON string often
+    # trades "double" for 'single' quotes (a real miss on PCWorld).
+    unquote = lambda t: re.sub(r"[\"'`]", "", t)
+    q = unquote(normalize(quote)).strip(" .")
     bare = re.sub(r"\s+", "", q)
     if len(bare) < MIN_QUOTE or len(q.split()) < MIN_WORDS:
         return False
-    page = normalize(page_text)
+    page = unquote(normalize(page_text))
     return q in page or bare in re.sub(r"\s+", "", page)
 
 
