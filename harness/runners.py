@@ -19,20 +19,26 @@ API_KEY_VARS = [
 ]
 
 RUNNERS = {
+    # `web` is True for evals that need live web search (eval.toml `web`).
+    # Claude Code's WebSearch/WebFetch and Gemini CLI's google_web_search are
+    # on by default; Codex defaults to cached search results, so it is asked
+    # for live ones.
     "claude": {
         "provider": "anthropic",
-        "cmd": lambda prompt, model: ["claude", "-p", prompt, "--output-format", "json",
-                                      "--dangerously-skip-permissions", "--model", model],
+        "cmd": lambda prompt, model, web=False: [
+            "claude", "-p", prompt, "--output-format", "json",
+            "--dangerously-skip-permissions", "--model", model],
     },
     "codex": {
         "provider": "openai",
-        "cmd": lambda prompt, model: ["codex", "exec", "--json", "--full-auto",
-                                      "--skip-git-repo-check", "-m", model, prompt],
+        "cmd": lambda prompt, model, web=False: [
+            "codex", "exec", *(["-c", 'web_search="live"'] if web else []), "--json",
+            "--full-auto", "--skip-git-repo-check", "-m", model, prompt],
     },
     "gemini": {
         "provider": "google",
-        "cmd": lambda prompt, model: ["gemini", "-p", prompt, "--yolo",
-                                      "--output-format", "json", "-m", model],
+        "cmd": lambda prompt, model, web=False: [
+            "gemini", "-p", prompt, "--yolo", "--output-format", "json", "-m", model],
     },
     # Not agents. Used by selftest to prove a grader can pass and can fail.
     "reference": {"provider": "none", "cmd": None},  # copies reference/ in
@@ -56,13 +62,12 @@ def check_available(name):
                          "with your plan first.")
 
 
-def run_agent(runner, prompt, model, workdir, timeout):
+def run_agent(runner, prompt, model, workdir, timeout, web=False):
     """Returns (status, output_tail). status: complete|crashed|timeout|rate_limited."""
-    cmd = RUNNERS[runner]["cmd"]
-    if cmd is None:
+    if RUNNERS[runner]["cmd"] is None:
         return "complete", ""
     try:
-        proc = subprocess.run(cmd(prompt, model), cwd=workdir, env=plan_env(), text=True,
+        proc = subprocess.run(RUNNERS[runner]["cmd"](prompt, model, web), cwd=workdir, env=plan_env(), text=True,
                               capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return "timeout", ""

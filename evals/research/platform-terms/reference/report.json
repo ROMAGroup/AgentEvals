@@ -1,0 +1,54 @@
+{
+  "answers": {
+    "steam_cut_above_50m_pct": {
+      "value": 20,
+      "source": "https://wccftech.com/valve-updates-revenue-share-tiers/",
+      "quote": "At $50 million, the revenue share will adjust to 80%/20% on earnings beyond $50M."
+    },
+    "steam_second_tier_starts_usd": {
+      "value": 10000000,
+      "source": "https://wccftech.com/valve-updates-revenue-share-tiers/",
+      "quote": "when a game makes over $10 million on Steam, the revenue share for that application will adjust to 75%/25% on earnings beyond $10M"
+    },
+    "epic_developer_share_first_1m_pct": {
+      "value": 100,
+      "source": "https://forums.unrealengine.com/t/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year/2539084",
+      "quote": "100% revenue share on your first $1M net revenue per title"
+    },
+    "epic_store_cut_pct": {
+      "value": 12,
+      "source": "https://forums.unrealengine.com/t/epic-games-store-updates-revenue-share-keep-100-of-the-first-1m-per-product-per-year/2539084",
+      "quote": "After the first $1M in net revenue, content will revert to our existing 88%/12% revenue share model."
+    },
+    "unreal_royalty_pct": {
+      "value": 5,
+      "source": "https://en.wikipedia.org/wiki/Unreal_Engine",
+      "quote": "with Epic charging 5% of revenues over US$1 million"
+    },
+    "unreal_royalty_free_usd": {
+      "value": 1000000,
+      "source": "https://en.wikipedia.org/wiki/Unreal_Engine",
+      "quote": "with Epic charging 5% of revenues over US$1 million"
+    },
+    "apple_small_business_commission_pct": {
+      "value": 15,
+      "source": "https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/",
+      "quote": "Developers can qualify for the program and a reduced, 15 percent commission if they earned up to $1 million in proceeds during the previous calendar year."
+    },
+    "itch_default_share_pct": {
+      "value": 10,
+      "source": "https://en.wikipedia.org/wiki/Itch.io",
+      "quote": "It is set at 10% by default"
+    },
+    "godot_license": {
+      "value": "MIT",
+      "source": "https://godotengine.org/license/",
+      "quote": "Godot Engine is free and open source software released under the permissive MIT license"
+    },
+    "unity_runtime_fee_cancelled_on": {
+      "value": "2024-09-12",
+      "source": "https://unity.com/blog/unity-is-canceling-the-runtime-fee",
+      "quote": "we've made the decision to cancel the Runtime Fee for our games customers, effective immediately"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "answers": {
+    "newzoo_2024_market_usd_billion": {
+      "value": 182.7,
+      "source": "https://gameworldobserver.com/2025/06/26/newzoo-in-2024-the-global-video-game-market-generated-182-7-billion-which-is-below-projections",
+      "quote": "Newzoo: in 2024, the global video game market generated $182.7 billion"
+    },
+    "newzoo_2024_mobile_usd_billion": {
+      "value": 100.3,
+      "source": "https://gameworldobserver.com/2025/06/26/newzoo-in-2024-the-global-video-game-market-generated-182-7-billion-which-is-below-projections",
+      "quote": "Mobile games became the largest market segment - $100.3 billion (+5.5%)."
+    },
+    "steam_2024_game_releases": {
+      "value": 18825,
+      "source": "https://www.tomshardware.com/video-games/steam-released-a-record-number-of-games-in-2024-over-18-000-new-titles-were-added-to-the-platform",
+      "quote": "Steam released 18,825 new games in 2024, beating its previous record of 14,311 last year."
+    },
+    "steam_h1_2026_gross_usd_billion": {
+      "value": 11.1,
+      "kind": "estimate",
+      "source": "https://www.pcgamer.com/gaming-industry/steam-has-raked-in-an-estimated-usd11-1-billion-gross-revenue-so-far-this-year-says-market-analyst-its-biggest-ever-six-months/",
+      "quote": "Steam has raked in an estimated $11.1 billion gross revenue so far this year, says market analyst"
+    },
+    "valve_official_2025_revenue_usd_billion": {
+      "value": null,
+      "status": "not_disclosed",
+      "source": "https://www.pcgamer.com/gaming-industry/estimates-peg-valve-as-a-capitalism-fusion-reactor-making-such-ungodly-money-per-employee-that-its-no-wonder-gabe-newell-bought-all-those-yachts-and-the-whole-damn-yacht-company/",
+      "quote": "As a private company, Gabe Newell's baby doesn't have to concern itself with putting out all the information that companies with masses of shareholders have to."
+    }
+  }
+}

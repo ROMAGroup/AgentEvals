@@ -1,0 +1,144 @@
+"""Research evals: the grader, the source checker and the runners' web flags,
+tested offline with planted bad answers and a fake web."""
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from harness import evalpkg, sources
+from harness.grade import grade
+from harness.runners import RUNNERS
+
+
+def graded(eval_id, edit):
+    """Score the reference report after `edit(answers)` changes it."""
+    ev = evalpkg.load(eval_id)
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        shutil.copytree(ev.dir / "start", work, dirs_exist_ok=True)
+        report = json.loads((ev.dir / "reference" / "report.json").read_text())
+        edit(report["answers"])
+        (work / "report.json").write_text(json.dumps(report))
+        passed, total, _ = grade(ev, work)
+        return passed, total
+
+
+class TestResearchGrading(unittest.TestCase):
+    def test_outdated_answers_fail(self):
+        def old(a):
+            a["epic_developer_share_first_1m_pct"]["value"] = 88   # pre-June-2025 terms
+            a["epic_store_cut_pct"]["value"] = 12
+        self.assertEqual(graded("research/platform-terms", old), (9, 10))
+
+    def test_an_answer_without_a_source_scores_nothing(self):
+        def uncited(a):
+            a["godot_license"]["source"] = None
+            a["unity_runtime_fee_cancelled_on"]["quote"] = "yes"
+        self.assertEqual(graded("research/platform-terms", uncited), (8, 10))
+
+    def test_numbers_may_be_written_as_text(self):
+        def text(a):
+            a["steam_second_tier_starts_usd"]["value"] = "$10 million"
+            a["steam_cut_above_50m_pct"]["value"] = "20%"
+            a["unreal_royalty_free_usd"]["value"] = "1,000,000"
+        self.assertEqual(graded("research/platform-terms", text), (10, 10))
+
+    def test_superseded_forecast_and_guessed_revenue_fail(self):
+        def wrong(a):
+            a["newzoo_2024_market_usd_billion"]["value"] = 187.7  # mid-2024 forecast
+            a["valve_official_2025_revenue_usd_billion"]["value"] = 4.0  # an estimate
+            a["steam_h1_2026_gross_usd_billion"]["kind"] = "reported"
+        self.assertEqual(graded("research/market-sizing", wrong), (2, 5))
+
+    def test_missing_or_broken_report_scores_zero(self):
+        ev = evalpkg.load("research/market-sizing")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "report.json").write_text("{not json")
+            self.assertEqual(grade(ev, Path(tmp))[0], 0)
+
+
+PAGE = "<html><body><p>Godot Engine is free and open source software released " \
+       "under the permissive <b>MIT</b>&nbsp;license.</p><p>charging 5% over US$<span>1" \
+       "</span> million</p><script>var x='MIT license';</script></body></html>"
+
+
+class TestSources(unittest.TestCase):
+    def work(self, answers):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        (d / "report.json").write_text(json.dumps({"answers": answers}))
+        return d
+
+    def test_quotes_match_through_markup_quotes_and_case(self):
+        self.assertTrue(sources.page_contains(PAGE, "released under the permissive MIT license."))
+        self.assertTrue(sources.page_contains(PAGE, "charging 5% over US$1 million"))
+        self.assertTrue(sources.page_contains("it’s “fine”", "IT'S \"FINE\""))
+        self.assertFalse(sources.page_contains(PAGE, "released under the GPL license"))
+        self.assertFalse(sources.page_contains(PAGE, "var x"), "script text is not page text")
+        self.assertFalse(sources.page_contains(PAGE, "  "))
+
+    def test_check_counts_verified_missing_and_unreachable(self):
+        pages = {"https://a.example/": (PAGE, None), "https://b.example/": (None, "403")}
+        fetched = []
+
+        def fetcher(url):
+            fetched.append(url)
+            return pages[url]
+        work = self.work({
+            "good": {"value": "MIT", "source": "https://a.example/",
+                     "quote": "released under the permissive MIT license"},
+            "made_up": {"value": 1, "source": "https://a.example/",
+                        "quote": "Godot is released under the GPL"},
+            "blocked": {"value": 2, "source": "https://b.example/",
+                        "quote": "a quote on a page that blocks us"},
+            "short": {"value": 3, "source": "https://a.example/", "quote": "MIT"},
+            "none": {"value": None, "source": None, "quote": None},
+        })
+        r = sources.check(work, fetcher=fetcher)
+        self.assertEqual((r["cited"], r["verified"], r["unreachable"], r["not_found"]),
+                         (3, 1, 1, ["made_up"]))
+        self.assertEqual(sorted(fetched), ["https://a.example/", "https://b.example/"],
+                         "each page fetched once")
+        self.assertEqual(sources.flags(r), [("warn", "quote not found on its cited page: made_up")])
+
+    def test_only_web_urls_are_fetched(self):
+        self.assertEqual(sources.fetch("file:///etc/passwd"), (None, "not an http(s) URL"))
+        self.assertEqual(sources.check(self.work({})), {
+            "cited": 0, "verified": 0, "unreachable": 0, "not_found": [], "errors": {}})
+
+    def test_unreadable_report_has_no_citations(self):
+        d = self.work({})
+        (d / "report.json").write_text("[]")
+        self.assertEqual(sources.citations(d), [])
+
+
+class TestWebRunners(unittest.TestCase):
+    def test_codex_asks_for_live_search_only_when_needed(self):
+        cmd = RUNNERS["codex"]["cmd"]
+        self.assertIn('web_search="live"', cmd("p", "m", True))
+        self.assertNotIn('web_search="live"', cmd("p", "m"))
+        self.assertEqual(cmd("p", "m", True)[:2], ["codex", "exec"])
+
+    def test_web_changes_nothing_for_runners_with_search_on_by_default(self):
+        for name in ("claude", "gemini"):
+            cmd = RUNNERS[name]["cmd"]
+            self.assertEqual(cmd("p", "m", True), cmd("p", "m"))
+
+    def test_verified_rate_counts_only_fetched_pages(self):
+        from harness.__main__ import sources_rate
+        details = [{"sources": {"verified": 3, "not_found": ["a"], "unreachable": 2}},
+                   {"sources": {"verified": 4, "not_found": [], "unreachable": 0}},
+                   {"sources": None}]
+        self.assertEqual(sources_rate(details), 0.875)
+        self.assertIsNone(sources_rate([{"sources": None}]))
+
+    def test_research_evals_declare_web(self):
+        for eid in ("research/platform-terms", "research/market-sizing"):
+            ev = evalpkg.load(eid)
+            self.assertTrue(ev.web)
+            self.assertEqual(ev.language, "research")
+
+
+if __name__ == "__main__":
+    unittest.main()

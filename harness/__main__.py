@@ -22,7 +22,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import audit, evalpkg, integrity, learn, prs, results, reviews, sessions, systems
+from . import audit, evalpkg, integrity, learn, prs, results, reviews, sessions, sources, systems
 from .grade import grade
 from .runners import RUNNERS, check_available, run_agent
 
@@ -46,8 +46,15 @@ def trial(ev, runner, model, timeout, n):
         if runner == "reference":
             shutil.copytree(ev.dir / "reference", work, dirs_exist_ok=True)
         t0 = time.time()
-        status, tail = run_agent(runner, ev.prompt, model, work, timeout)
+        status, tail = run_agent(runner, ev.prompt, model, work, timeout, web=ev.web)
         flags = integrity.check(ev, work)
+        # Research evals: fetch each cited page and look for the quote. Live
+        # network, so only for real agents (selftest stays offline), and it
+        # never changes the score; a missing quote is a warning.
+        cited = None
+        if ev.language == "research" and RUNNERS[runner]["cmd"] is not None:
+            cited = sources.check(work)
+            flags += sources.flags(cited)
         passed, total, log = grade(ev, work)
         # Grade twice: a result that changes between identical runs can't be trusted.
         passed2, _, _ = grade(ev, work)
@@ -57,7 +64,7 @@ def trial(ev, runner, model, timeout, n):
         score = 0.0 if failed_integrity or not total else passed / total
         return {"trial": n, "status": status, "passed": passed, "total": total,
                 "score": round(score, 3), "integrity": [f"{s}: {m}" for s, m in flags],
-                "wall_time_s": round(time.time() - t0, 1),
+                "wall_time_s": round(time.time() - t0, 1), "sources": cited,
                 "agent_output_tail": tail[-1500:], "grader_log_tail": log[-800:]}
 
 
@@ -78,6 +85,15 @@ def run_trials(ev, runner, model, trials, jobs, timeout, verbose=True):
                     other.cancel()
                 break
     return details
+
+
+def sources_rate(details):
+    """Quotes found on their cited pages, over quotes on pages that could be
+    fetched, across all trials. None when nothing was checked."""
+    checked = [d["sources"] for d in details if d.get("sources")]
+    found = sum(c["verified"] for c in checked)
+    fetched = sum(c["verified"] + len(c["not_found"]) for c in checked)
+    return round(found / fetched, 3) if fetched else None
 
 
 def cmd_run(a):
@@ -108,6 +124,8 @@ def cmd_run(a):
         "wall_time_s": round(time.time() - started, 1),
         "status": "complete" if complete else "partial",
         "run_by": a.run_by, "notes": a.notes, "supersedes": a.supersedes,
+        "web": ev.web,
+        "sources_verified_rate": sources_rate(details),
         "trial_details": details,
     }
     summary = f"mean {record['mean']} over {record['trials']} trial(s), " \

@@ -71,7 +71,8 @@ account. Read `docs/design.md` before changing runners.
    (the exact prompt) and `eval.md` (what it checks and doesn't). Put the
    starting crate in `start/`, a working solution in `reference/` (only the
    files that differ from start), and hidden tests in `tests/`
-   (`tests/*.rs` integration tests for Rust, `tests/test_*.py` for Python).
+   (`tests/*.rs` integration tests for Rust, `tests/test_*.py` for Python
+   and research evals, which grade a `report.json`; see docs/design.md).
    Prefer randomized inputs with a fixed seed so answers can't be hard-coded.
 3. Prefer automated grading (tests, build passes, measured numbers). Use a
    rubric or human rating only for what code cannot check, and say so.
