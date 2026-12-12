@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 40,
+ "head_sha": "c2e2d02d5b6bbc3012b70919bd34edb447b11a78",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T18:41:32Z",
+ "result": "pass",
+ "notes": "T127 / issue #35. Read check_new_protected_branch and arrived_protected: a source commit counts only if it is on the branch's first-parent line and the journaled move whose first-parent segment holds it started from a commit whose rules protected the branch (or created it already protected). Missing journal for an on-disk tip fails closed. Checked backward moves (undo, non-fast-forward) against the walk-to-root segment case: undo is refused once the tip protects the branch (rp_4), so no unjudged commit is credited. Journal is append-only and hash-chained; forging it is T55. Ran redteam_t127 (9), redteam_push_protect (2), redteam_import_order (12): all pass. cargo xtask check PASS (tests 121 s), cargo xtask redteam PASS (121 s). Mutation: crediting every journaled move regardless of the old commit's rules fails both t127_* tests. Accepted cost RP-9 noted."
+}
