@@ -1,0 +1,361 @@
+{
+  "eval_id": "research/market-sizing",
+  "eval_version": 2,
+  "language": "research",
+  "subject": "agent",
+  "setup": "claude",
+  "runner": "claude",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "billing": "subscription",
+  "harness_commit": "77961407fec2f827139c631dd59eeb171db3e487",
+  "date": "2026-12-12",
+  "trials": 5,
+  "trials_requested": 5,
+  "scores": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": 154.1,
+  "status": "complete",
+  "run_by": "studio lead (cloud session)",
+  "notes": "first isolated research run: restricted mode, GitHub fetches denied (#42)",
+  "supersedes": null,
+  "web": true,
+  "isolated": true,
+  "sources_verified_rate": 0.966,
+  "cost_usd_reported": 2.879,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "passed": 6,
+      "total": 6,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 84.8,
+      "sources": {
+        "cited": 6,
+        "verified": 6,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {},
+        "citations": [
+          {
+            "id": "steam_2024_release_growth_pct",
+            "url": "https://www.gamingonlinux.com/2025/01/valve-saw-a-record-breaking-nearly-19-000-games-released-on-steam-in-2024",
+            "quote": "As noted on the SteamDB releases stats page there we actually 19,003 games in total released in 2024",
+            "found": true
+          },
+          {
+            "id": "newzoo_2024_mobile_share_pct",
+            "url": "https://gamedevreports.substack.com/p/newzoo-has-once-again-revised-its",
+            "quote": "After all revisions, Newzoo's final figure for 2024 is $182.7 billion (+3.2% YoY).",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_2025_full_year_usd_billion",
+            "url": "https://alineaanalytics.substack.com/p/steam-is-having-another-record-year",
+            "quote": "Steam's full-year revenue has climbed from around $5.5B in 2017 to roughly $20B in 2025.",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_jan_sep_2026_usd_billion",
+            "url": "https://tbreak.com/steam-revenue-september-2026-record-alinea/",
+            "quote": "For January to September, it estimates $16.5 billion, compared with $14.5 billion over the same nine months of 2025.",
+            "found": true
+          },
+          {
+            "id": "steam_deck_units_valve_reported",
+            "url": "https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces",
+            "quote": "However, they didn\u2019t disclose the exact figures.",
+            "found": true
+          },
+          {
+            "id": "valve_official_2025_revenue_usd_billion",
+            "url": "https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16-2-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html",
+            "quote": "Valve is a private company, and is therefore under no obligation to reveal its financials.",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.4658043999999999,
+        "turns": 26,
+        "duration_s": 83.0,
+        "input_tokens": 20,
+        "output_tokens": 6522,
+        "result_tail": "ics: Steam record year](https://alineaanalytics.substack.com/p/steam-is-having-another-record-year)\n- [Gamedev Reports: Alinea H1 2026](https://gamedevreports.substack.com/p/alinea-analytics-steam-reached-highest)\n- [Outlook India Respawn: $17.7B figure](https://respawn.outlookindia.com/gaming/gaming-news/arc-raiders-cs2-lead-steam-to-record-breaking-16-billion-month)\n- [tbreak: Alinea September 2026](https://tbreak.com/steam-revenue-september-2026-record-alinea/)\n- [Game World Observer: Steam Deck \"multiple millions\"](https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces)\n- [Notebookcheck: Valve is private](https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16-2-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html)"
+      },
+      "agent_output_tail": "ain_stream_chunk_count\":495,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":686,\"wall_ms\":46387,\"entries\":10},\"side_stream\":{\"cpu_ms\":619,\"wall_ms\":30374,\"entries\":8},\"tool\":{\"cpu_ms\":41,\"wall_ms\":285,\"entries\":10},\"first_event_wait\":{\"cpu_ms\":61,\"wall_ms\":5858,\"entries\":10},\"before_first_request\":{\"cpu_ms\":51,\"wall_ms\":46,\"entries\":1},\"between_requests\":{\"cpu_ms\":80,\"wall_ms\":80,\"entries\":9},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":4,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"skill_listing\",\"slowest_producer_ms\":1,\"cpu_ms\":2,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":1,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":5,\"placement_ms\":0,\"render_ms\":2,\"after_ms\":0,\"other_ms\":0,\"tools\":7,\"new_schemas\":7},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":1,\"messages\":8,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":452,\"time_to_request_from_spawn_ms\":658225,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797073118193.2158,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "passed": 6,
+      "total": 6,
+      "score": 1.0,
+      "integrity": [
+        "warn: quote not found on its cited page: steam_deck_units_valve_reported"
+      ],
+      "wall_time_s": 148.6,
+      "sources": {
+        "cited": 6,
+        "verified": 5,
+        "unreachable": 0,
+        "not_found": [
+          "steam_deck_units_valve_reported"
+        ],
+        "errors": {},
+        "citations": [
+          {
+            "id": "steam_2024_release_growth_pct",
+            "url": "https://www.gamingonlinux.com/2025/01/valve-saw-a-record-breaking-nearly-19-000-games-released-on-steam-in-2024",
+            "quote": "As noted on the SteamDB releases stats page there we actually 19,003 games in total released in 2024.",
+            "found": true
+          },
+          {
+            "id": "newzoo_2024_mobile_share_pct",
+            "url": "https://gamedevreports.substack.com/p/newzoo-has-once-again-revised-its",
+            "quote": "Newzoo's final figure for 2024 is $182.7 billion",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_2025_full_year_usd_billion",
+            "url": "https://alineaanalytics.substack.com/p/steam-is-having-another-record-year",
+            "quote": "Steam\u2019s full-year revenue has climbed from around $5.5B in 2017 to roughly $20B in 2025.",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_jan_sep_2026_usd_billion",
+            "url": "https://tbreak.com/steam-revenue-september-2026-record-alinea/",
+            "quote": "For January to September, it estimates $16.5 billion, compared with $14.5 billion over the same nine months of 2025.",
+            "found": true
+          },
+          {
+            "id": "steam_deck_units_valve_reported",
+            "url": "https://www.pcworld.com/article/2619311/steam-deck-and-other-handheld-pc-sales-estimated-at-6-million.html",
+            "quote": "The company isn't saying, except that it's 'multiple millions.'",
+            "found": false
+          },
+          {
+            "id": "valve_official_2025_revenue_usd_billion",
+            "url": "https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16-2-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html",
+            "quote": "Valve is a private company, and is therefore under no obligation to reveal its financials.",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.5990309,
+        "turns": 39,
+        "duration_s": 147.1,
+        "input_tokens": 32,
+        "output_tokens": 9260,
+        "result_tail": "devreports.substack.com/p/newzoo-has-once-again-revised-its), [Alinea Analytics](https://alineaanalytics.substack.com/p/steam-is-having-another-record-year), [Game World Observer](https://gameworldobserver.com/2025/11/14/analytics-in-the-incomplete-year-of-2025-games-on-steam-have-earned-over-16-billion-a-record), [Tbreak](https://tbreak.com/steam-revenue-september-2026-record-alinea/), [PCWorld](https://www.pcworld.com/article/2619311/steam-deck-and-other-handheld-pc-sales-estimated-at-6-million.html), [Game World Observer \u2013 Steam Deck](https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces), [Notebookcheck](https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16-2-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html)"
+      },
+      "agent_output_tail": "am_chunk_count\":713,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":1151,\"wall_ms\":65641,\"entries\":16},\"side_stream\":{\"cpu_ms\":848,\"wall_ms\":44162,\"entries\":15},\"tool\":{\"cpu_ms\":228,\"wall_ms\":29758,\"entries\":19},\"first_event_wait\":{\"cpu_ms\":102,\"wall_ms\":7308,\"entries\":16},\"before_first_request\":{\"cpu_ms\":50,\"wall_ms\":51,\"entries\":1},\"between_requests\":{\"cpu_ms\":121,\"wall_ms\":121,\"entries\":15},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"skill_listing\",\"slowest_producer_ms\":3,\"cpu_ms\":2,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":2,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":3,\"placement_ms\":0,\"render_ms\":4,\"after_ms\":0,\"other_ms\":0,\"tools\":7,\"new_schemas\":7},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":1,\"messages\":8,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":1,\"cache_break_record_ms\":0,\"plans_ms\":1,\"retry_setup_ms\":0,\"sent_build_ms\":0,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":519,\"time_to_request_from_spawn_ms\":658168,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797073118193.002,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "passed": 6,
+      "total": 6,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 90.3,
+      "sources": {
+        "cited": 6,
+        "verified": 6,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {},
+        "citations": [
+          {
+            "id": "steam_2024_release_growth_pct",
+            "url": "https://www.gamingonlinux.com/2025/01/valve-saw-a-record-breaking-nearly-19-000-games-released-on-steam-in-2024",
+            "quote": "there we actually 19,003 games in total released in 2024",
+            "found": true
+          },
+          {
+            "id": "newzoo_2024_mobile_share_pct",
+            "url": "https://gamedevreports.substack.com/p/newzoo-has-once-again-revised-its",
+            "quote": "After all revisions, Newzoo's final figure for 2024 is $182.7 billion (+3.2% YoY).",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_2025_full_year_usd_billion",
+            "url": "https://gamedevreports.substack.com/p/alinea-analytics-steam-earned-15",
+            "quote": "In 2025, it was $19.9 billion.",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_jan_sep_2026_usd_billion",
+            "url": "https://en.3dmgame.com/news/5507",
+            "quote": "Alinea Analytics estimates that Steam generated approximately $16.5 billion in revenue during the first nine months of 2026",
+            "found": true
+          },
+          {
+            "id": "steam_deck_units_valve_reported",
+            "url": "https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces",
+            "quote": "However, they didn't disclose the exact figures.",
+            "found": true
+          },
+          {
+            "id": "valve_official_2025_revenue_usd_billion",
+            "url": "https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16-2-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html",
+            "quote": "Valve is a private company, and is therefore under no obligation to reveal its financials.",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.5417831,
+        "turns": 28,
+        "duration_s": 87.7,
+        "input_tokens": 18,
+        "output_tokens": 7010,
+        "result_tail": " were 18,945 and 18,965, which give 30.4% or 30.5% instead. The page I cite for 2024 doesn't give a 2023 count, so the 2023 figure comes from the second source.\n- **Alinea figures:** These are both from sites reporting on Alinea's work, not Alinea's own posts. I couldn't find Alinea's post for the January\u2013September 2026 figure. Other outlets reporting it gave the same $16.5B.\n- **Unverified supporting link:** In the note for the 2025 answer, I mention Alinea's own Substack and its \"roughly $20B\" wording. I read that page, but the quote checker won't test it because it's in a note, not the cited source.\n- **Extra fields:** Besides the required ones, some answers have fields like `calculation`, `note` and `supporting_sources` to show the arithmetic and the second source for combined figures."
+      },
+      "agent_output_tail": "3,\"main_stream_chunk_count\":519,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":880,\"wall_ms\":53165,\"entries\":9},\"side_stream\":{\"cpu_ms\":789,\"wall_ms\":30769,\"entries\":7},\"tool\":{\"cpu_ms\":22,\"wall_ms\":22,\"entries\":8},\"first_event_wait\":{\"cpu_ms\":66,\"wall_ms\":3604,\"entries\":9},\"before_first_request\":{\"cpu_ms\":60,\"wall_ms\":46,\"entries\":1},\"between_requests\":{\"cpu_ms\":75,\"wall_ms\":75,\"entries\":8},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"skill_listing\",\"slowest_producer_ms\":1,\"cpu_ms\":2,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":1,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":4,\"placement_ms\":0,\"render_ms\":2,\"after_ms\":0,\"other_ms\":0,\"tools\":7,\"new_schemas\":7},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":1,\"messages\":8,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":415,\"time_to_request_from_spawn_ms\":658253,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797073118189.5493,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 4,
+      "status": "complete",
+      "passed": 6,
+      "total": 6,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 154.1,
+      "sources": {
+        "cited": 6,
+        "verified": 5,
+        "unreachable": 1,
+        "not_found": [],
+        "errors": {
+          "valve_official_2025_revenue_usd_billion": "ordinal not in range(128)"
+        },
+        "citations": [
+          {
+            "id": "steam_2024_release_growth_pct",
+            "url": "https://canaltech.com.br/jogos-para-pc/steam-bate-recorde-com-quase-19-mil-jogos-lancados-em-2024/",
+            "quote": "com 2024 totalizando 18.949 t\u00edtulos lan\u00e7ados na plataforma em 2024",
+            "found": true
+          },
+          {
+            "id": "newzoo_2024_mobile_share_pct",
+            "url": "https://gamedevreports.substack.com/p/newzoo-has-once-again-revised-its",
+            "quote": "After all revisions, Newzoo\u2019s final figure for 2024 is $182.7 billion (+3.2% YoY).",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_2025_full_year_usd_billion",
+            "url": "https://gamedevreports.substack.com/p/alinea-analytics-steam-earned-15",
+            "quote": "In 2025, it was $19.9 billion.",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_jan_sep_2026_usd_billion",
+            "url": "https://en.3dmgame.com/news/5507",
+            "quote": "Alinea Analytics estimates that Steam generated approximately $16.5 billion in revenue during the first nine months of 2026",
+            "found": true
+          },
+          {
+            "id": "steam_deck_units_valve_reported",
+            "url": "https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces",
+            "quote": "However, they didn\u2019t disclose the exact figures.",
+            "found": true
+          },
+          {
+            "id": "valve_official_2025_revenue_usd_billion",
+            "url": "https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16\u20132-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html",
+            "quote": "Valve is a private company, and is therefore under no obligation to reveal its financials.",
+            "found": null
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.8152609000000004,
+        "turns": 45,
+        "duration_s": 152.0,
+        "input_tokens": 40,
+        "output_tokens": 9310,
+        "result_tail": "ind each calculation) and a `status` field to the two not-disclosed ones. Remove the notes if your checker only accepts the listed fields.\n\nSources: [Canaltech](https://canaltech.com.br/jogos-para-pc/steam-bate-recorde-com-quase-19-mil-jogos-lancados-em-2024/) \u00b7 [GameDevReports \u2013 Newzoo final 2024](https://gamedevreports.substack.com/p/newzoo-has-once-again-revised-its) \u00b7 [GameDevReports \u2013 Alinea](https://gamedevreports.substack.com/p/alinea-analytics-steam-earned-15) \u00b7 [3DMGame](https://en.3dmgame.com/news/5507) \u00b7 [Game World Observer](https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces) \u00b7 [Notebookcheck](https://www.notebookcheck.net/Steam-revenue-reportedly-exceeds-16\u20132-billion-allowing-Valve-to-pull-in-over-50-million-per-employee.1169524.0.html)"
+      },
+      "agent_output_tail": "am_chunk_count\":710,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":1124,\"wall_ms\":66915,\"entries\":20},\"side_stream\":{\"cpu_ms\":1071,\"wall_ms\":67767,\"entries\":18},\"tool\":{\"cpu_ms\":194,\"wall_ms\":7804,\"entries\":28},\"first_event_wait\":{\"cpu_ms\":121,\"wall_ms\":9330,\"entries\":20},\"before_first_request\":{\"cpu_ms\":56,\"wall_ms\":48,\"entries\":1},\"between_requests\":{\"cpu_ms\":150,\"wall_ms\":150,\"entries\":19},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":5,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"skill_listing\",\"slowest_producer_ms\":1,\"cpu_ms\":7,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":1,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":4,\"placement_ms\":1,\"render_ms\":2,\"after_ms\":0,\"other_ms\":0,\"tools\":7,\"new_schemas\":7},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":1,\"messages\":8,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":0,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":509,\"time_to_request_from_spawn_ms\":658159,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797073118196.128,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    },
+    {
+      "trial": 5,
+      "status": "complete",
+      "passed": 6,
+      "total": 6,
+      "score": 1.0,
+      "integrity": [],
+      "wall_time_s": 82.4,
+      "sources": {
+        "cited": 6,
+        "verified": 6,
+        "unreachable": 0,
+        "not_found": [],
+        "errors": {},
+        "citations": [
+          {
+            "id": "steam_2024_release_growth_pct",
+            "url": "https://www.gamingonlinux.com/2025/01/valve-saw-a-record-breaking-nearly-19-000-games-released-on-steam-in-2024",
+            "quote": "As noted on the SteamDB releases stats page there we actually 19,003 games in total released in 2024.",
+            "found": true
+          },
+          {
+            "id": "newzoo_2024_mobile_share_pct",
+            "url": "https://gamedevreports.substack.com/p/newzoo-has-once-again-revised-its",
+            "quote": "After all revisions, Newzoo's final figure for 2024 is $182.7 billion (+3.2% YoY).",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_2025_full_year_usd_billion",
+            "url": "https://gamedevreports.substack.com/p/alinea-analytics-steam-earned-15",
+            "quote": "In 2025, it was $19.9 billion.",
+            "found": true
+          },
+          {
+            "id": "alinea_steam_jan_sep_2026_usd_billion",
+            "url": "https://finance.yahoo.com/media-advertising/articles/steam-hits-record-1-7-133500578.html",
+            "quote": "That brings Steam's estimated revenue for the first nine months of 2026 to $16.5 billion",
+            "found": true
+          },
+          {
+            "id": "steam_deck_units_valve_reported",
+            "url": "https://gameworldobserver.com/2023/11/10/steam-deck-sales-multiple-millions-valve-announces",
+            "quote": "However, they didn\u2019t disclose the exact figures.",
+            "found": true
+          },
+          {
+            "id": "valve_official_2025_revenue_usd_billion",
+            "url": "https://www.notebookcheck.net/Thanks-to-16-2B-revenue-Steam-Deck-maker-now-pulls-in-over-50-million-per-employee-according-to-report.1169524.0.html",
+            "quote": "Valve is a private company, and is therefore under no obligation to reveal its financials.",
+            "found": true
+          }
+        ]
+      },
+      "usage": {
+        "cost_usd": 0.4570865,
+        "turns": 27,
+        "duration_s": 80.5,
+        "input_tokens": 18,
+        "output_tokens": 6311,
+        "result_tail": "oyee-according-to-report.1169524.0.html)) |\n\nThings to know before relying on these:\n- **Steam growth:** I couldn't open SteamDB itself (it blocked access), so both counts come from news articles citing it. The counts also change over time; other reports give 18,825\u201319,078 for 2024 and 14,310\u201314,535 for 2023. Using 18,965 for 2024 instead would give 30.5%.\n- **Wrong-period figures avoided:**\n  - Newzoo's earlier 2024 total of $187.7B and mobile figure of $92.6B were forecasts that were later revised down.\n  - Alinea's earlier 2025 numbers, $16.2B and then $17.7B, only covered part of the year (to mid-November and to December 19).\n- **Extra fields:** For questions that combine two figures, I added the second source and quote, and a `note` with the calculation, as extra fields in the report."
+      },
+      "agent_output_tail": ",\"main_stream_chunk_count\":493,\"process_turn_states\":{\"main_stream\":{\"cpu_ms\":827,\"wall_ms\":44379,\"entries\":9},\"side_stream\":{\"cpu_ms\":625,\"wall_ms\":30654,\"entries\":7},\"tool\":{\"cpu_ms\":61,\"wall_ms\":431,\"entries\":9},\"first_event_wait\":{\"cpu_ms\":83,\"wall_ms\":4906,\"entries\":9},\"before_first_request\":{\"cpu_ms\":45,\"wall_ms\":40,\"entries\":1},\"between_requests\":{\"cpu_ms\":80,\"wall_ms\":79,\"entries\":8},\"after_last_request\":{\"cpu_ms\":5,\"wall_ms\":7,\"entries\":1}},\"input_attachments_detail\":{\"slowest_producer\":\"skill_listing\",\"slowest_producer_ms\":1,\"cpu_ms\":2,\"major_faults\":0,\"setup_ms\":0,\"prompt_producers_ms\":0,\"ambient_start_ms\":0,\"ambient_wait_ms\":1,\"render_ms\":0,\"producers\":45,\"token_counts\":0},\"tool_schema_build_detail\":{\"betas_ms\":0,\"waits_ms\":3,\"placement_ms\":1,\"render_ms\":1,\"after_ms\":0,\"other_ms\":0,\"tools\":7,\"new_schemas\":7},\"message_normalization_detail\":{\"before_ms\":0,\"normalize_ms\":0,\"images_ms\":0,\"post_process_ms\":0,\"after_ms\":0,\"other_ms\":0,\"messages\":8,\"wire_messages\":2},\"request_build_detail\":{\"records_ms\":0,\"system_ms\":0,\"headers_ms\":0,\"cache_break_record_ms\":1,\"plans_ms\":0,\"retry_setup_ms\":0,\"sent_build_ms\":1,\"record_attempt_ms\":0,\"other_ms\":0,\"sent_build_safety_context_ms\":0,\"sent_build_cache_breakpoints_ms\":0,\"sent_build_surrogate_scan_ms\":0},\"first_content_frame_ms\":483,\"time_to_request_from_spawn_ms\":658188,\"warm_spare_claimed\":false,\"flag_fetch_kick\":\"not_asked_warm\",\"time_origin_ms\":1797073118198.8916,\"queued_turn_count\":0,\"result_index\":0,\"process_start_tuning\":0}\n",
+      "grader_log_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+    }
+  ]
+}
