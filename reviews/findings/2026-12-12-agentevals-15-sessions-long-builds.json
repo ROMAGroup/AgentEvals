@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-agentevals-15-sessions-long-builds",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 15,
+ "author_session": "session_01DUMY7qRCgGpiTxNWcLxoTw",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "Session analyzer counted the gap inside a long build as idle while still adding the build to its phase, so builds could show over 100% of active time (harness/sessions.py analyze).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/28",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}

@@ -10,7 +10,7 @@
  "severity": "low",
  "caught_by": "independent-review",
  "how": "new-test",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "Windows-name check missed COM\u00b9-\u00b3 and LPT\u00b9-\u00b3 (byte length check), so a Linux commit could break every Windows checkout (crates/sc/src/repo.rs bad_component).",
  "fix": "https://github.com/ROMAGroup/SourceControl/pull/27",
  "issue": "",

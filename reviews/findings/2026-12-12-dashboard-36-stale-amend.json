@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-dashboard-36-stale-amend",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 36,
+ "author_session": "session_01DUMY7sPvb7yrZvRLVtnUMo",
+ "author_model": "unknown",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "caught_by": "independent-review",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "An amendment or repeal written against an old regulation version was recorded against the current one, silently undoing a change passed in between; the PR claimed stale ones fail (server/src/routes/motions.rs).",
+ "fix": "https://github.com/ROMAGroup/Dashboard/pull/43",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu"
+}
