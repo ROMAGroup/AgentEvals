@@ -52,8 +52,10 @@ def changed_ids(base="origin/main"):
     """Evals touched since `base`, including uncommitted changes. Harness and CI
     workflow changes affect every eval, so they return all."""
     def git(*args):
-        r = subprocess.run(["git", *args], cwd=ROOT, text=True, capture_output=True)
-        return r.stdout.split() if r.returncode == 0 else None
+        # -z: NUL-separated and unquoted, so names with spaces or non-ASCII
+        # characters keep their path (git otherwise quotes them).
+        r = subprocess.run(["git", *args, "-z"], cwd=ROOT, text=True, capture_output=True)
+        return [f for f in r.stdout.split("\0") if f] if r.returncode == 0 else None
     committed = git("diff", "--name-only", f"{base}...HEAD")
     if committed is None:
         return all_ids()  # unknown base: be safe
