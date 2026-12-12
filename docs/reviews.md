@@ -46,6 +46,11 @@ the `review-gate` check in every repo reads (DevelopmentHandbook
 standards/review-before-merge.md). `check` validates them; `harness prs`
 reports how long large PRs waited for a pass and which are waiting now.
 
+In identity mode (`REVIEWER_LOGIN` set, DevelopmentHandbook
+standards/agent-identities.md), a pass is a GitHub review by the reviewer's
+App, not a file here: `harness prs` then reads those reviews, as the gate
+does, and `review_gate.source` says which was used.
+
 ## Fix PRs
 A fix PR for a finding, in the defect's repo, has the line
 `Review-Finding: <id>` in its body, and the finding's `fix` is that PR's

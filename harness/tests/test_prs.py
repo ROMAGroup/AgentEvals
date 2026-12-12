@@ -343,5 +343,31 @@ class TestAggregate(unittest.TestCase):
         self.assertEqual((board["groups"], board["prs"]), ([], []))
 
 
+class TestIdentity(unittest.TestCase):
+    """GitHub identity (DevelopmentHandbook standards/agent-identities.md)."""
+
+    def test_agent_account_is_verified_and_marks_an_unmarked_pr(self):
+        p = pr(1, branch="feature/x")
+        p["user"]["login"] = "roma-agent"
+        rec = prs.score_repo(raw([p], commits={1: [commit("h1", "Plain")]}), NOW)[0]
+        self.assertEqual((rec["author_login"], rec["agent_verified"], rec["agent"]),
+                         ("roma-agent", True, "unmarked-agent"))
+
+    def test_shared_account_is_not_verified(self):
+        rec = prs.score_repo(raw([pr(1)]), NOW)[0]
+        self.assertEqual((rec["author_login"], rec["agent_verified"], rec["agent"]),
+                         ("someone", False, "claude-code"))
+
+    def test_only_the_reviewer_apps_approvals_count(self):
+        bot = "roma-reviewer[bot]"
+        revs = [{"user": {"login": "roma-agent"}, "state": "APPROVED",
+                 "submitted_at": "2026-12-01T09:00:00Z"},
+                {"user": {"login": bot}, "state": "COMMENTED", "submitted_at": "2026-12-01T09:30:00Z"},
+                {"user": {"login": bot}, "state": "APPROVED", "submitted_at": "2026-12-01T12:00:00Z"},
+                {"user": {"login": bot}, "state": "APPROVED", "submitted_at": "2026-12-01T11:00:00Z"}]
+        raws = [{"repo": "Org/Game", "reviews": {7: revs}}, {"repo": "org/other", "reviews": {}}]
+        self.assertEqual(prs.github_passes(raws, bot), {("org/game", 7): "2026-12-01T11:00:00Z"})
+
+
 if __name__ == "__main__":
     unittest.main()
