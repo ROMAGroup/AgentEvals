@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "head_sha": "cec68215895d2f706e1c2a6bdd2b2a3407ffa8ed",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T22:43:36Z",
+ "result": "pass",
+ "notes": "Fifth review. cec6821 adds only crates/sc/tests/review4_pr43.rs (byte-identical to the reviewer's 89f3129) and lists it in the xtask red-team suite; no code change since fe82b11, whose code review is in the fe82b11 record. Sabotage: group check any-pair instead of all-pairs -> p_three_way_each_pair_in_different_legacy_bases_refused and p_three_way_fold_third_member_refused fail (gap closed); the other 8 sabotage runs from the fe82b11 review were each caught. Ran review4_pr43 (10 pass), cargo xtask redteam PASS (145 s). Gate authors: only the 1st Duet; no commit from this session. Open policy question unchanged: r3_readd_after_removal_everywhere_is_refused (ignored)."
+}
