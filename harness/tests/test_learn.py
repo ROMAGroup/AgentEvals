@@ -34,6 +34,14 @@ class LearnTest(unittest.TestCase):
         large = next(t for t in got["traits"] if t["trait"] == "large (L/XL)")
         self.assertEqual(large["verdict"], "predicts trouble")
 
+    def test_instant_merge_counts_as_fast(self):
+        # hours_to_merge is rounded to 2 places: a PR merged within 18 s is 0.0.
+        fast = learn.TRAITS["merged within 10 min"]
+        self.assertTrue(fast(pr(1, hours_to_merge=0.0)))
+        self.assertTrue(fast(pr(1, hours_to_merge=0.1)))
+        self.assertFalse(fast(pr(1, hours_to_merge=0.5)))
+        self.assertFalse(fast(pr(1, hours_to_merge=None)))
+
     def test_defects_count_as_bad(self):
         self.assertTrue(learn.is_bad(pr(1, defects=1)))
         self.assertFalse(learn.is_bad(pr(1)))
