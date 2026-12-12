@@ -47,6 +47,32 @@ def remote_files(ctx, name="check"):
             for p in root.rglob("*") if p.is_file() and ".sc" not in p.relative_to(root).parts}
 
 
+def together(ctx, work, items):
+    """Run `work(item, barrier)` on one thread per item; each calls
+    barrier.wait() right before the step that must happen at the same moment.
+    A worker that fails breaks the barrier, so the others stop instead of
+    waiting for it forever, and the probe fails with the first error."""
+    barrier = threading.Barrier(len(items), timeout=600)
+    errors = []
+
+    def run(item):
+        try:
+            work(item, barrier)
+        except Exception as e:  # noqa: BLE001 - reported below
+            errors.append(e)
+            barrier.abort()
+
+    threads = [threading.Thread(target=run, args=(i,)) for i in items]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    first = next((e for e in errors if not isinstance(e, threading.BrokenBarrierError)),
+                 errors[0] if errors else None)
+    if first is not None:
+        raise first if isinstance(first, ProbeFailed) else ProbeFailed(f"worker failed: {first!r}")
+
+
 def healthy(ctx):
     """fsck and the journal's hash chain, on the remote."""
     notes = []
@@ -198,10 +224,9 @@ def parallel_land(ctx):
     wcs = setup(ctx, tuple(names))
     expected, failures = {}, []
     for rnd in range(3):
-        barrier = threading.Barrier(len(wcs))
         results = {}
 
-        def work(wc, rnd=rnd, barrier=barrier, results=results):
+        def work(wc, barrier, rnd=rnd, results=results):
             br = f"{wc.name}-r{rnd}"
             path = f"{wc.name}/round{rnd}.txt"
             ctx.run("pull", cwd=wc, check=False)
@@ -214,11 +239,7 @@ def parallel_land(ctx):
             results[path] = ctx.run("land", "--json", cwd=wc, check=False)
             ctx.run("switch", "main", cwd=wc)
 
-        threads = [threading.Thread(target=work, args=(wc,)) for wc in wcs]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
+        together(ctx, work, wcs)
         for path, r in results.items():
             expected[path] = f"{path.split('/')[0]} {rnd}\n".encode()
             if r.returncode:
@@ -236,9 +257,8 @@ def parallel_land(ctx):
 def race_same_file(ctx):
     a, b = setup(ctx, ("a", "b"))
     out = {}
-    barrier = threading.Barrier(2)
 
-    def work(wc):
+    def work(wc, barrier):
         ctx.run("branch", "edit", cwd=wc)
         ctx.run("switch", "edit", cwd=wc)
         (wc / "README.md").write_text(f"from {wc.name}\n")
@@ -246,11 +266,7 @@ def race_same_file(ctx):
         barrier.wait()
         out[wc.name] = ctx.run("land", "--json", cwd=wc, check=False).returncode
 
-    ts = [threading.Thread(target=work, args=(w,)) for w in (a, b)]
-    for t in ts:
-        t.start()
-    for t in ts:
-        t.join()
+    together(ctx, work, (a, b))
     readme = remote_files(ctx).get("README.md", b"").decode()
     codes = sorted(out.values())
     notes = []
