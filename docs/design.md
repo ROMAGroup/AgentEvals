@@ -20,6 +20,10 @@ problems we have not solved; do not paper over them.
    fixes or scaffolds it; the scoreboard is its evidence.
 6. **Look inside sessions**: the session analyzer ([sessions.md](sessions.md))
    splits a session's time and tokens by phase and names likely causes.
+7. **Measure defects**: the review ledger ([reviews.md](reviews.md)) records
+   what independent review finds in merged PRs, by agent session, kind and
+   how it was caught, so the scoreboard has a defect rate with a real
+   denominator instead of only "CI was green".
 
 Non-goals for now: a general-purpose eval framework, or anything the first
 few evals do not need. The Dashboard shows the scoreboard; this repo only

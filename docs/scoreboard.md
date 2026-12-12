@@ -49,8 +49,10 @@ CI minutes in total and per merged PR.
 - **Fix-ups that don't name the PR.** Strict by design: a missed fix-up beats
   a false one. Example: SourceControl #16 fixed a clash between #13 and #14
   without saying "fix" next to them, so it isn't counted.
-- **Bugs found later by other means**, and work that held up only because
-  nobody used it yet.
+- **Bugs found later by other means**, unless an independent review records
+  them in the [review ledger](reviews.md): then the PR gets `defects` and
+  is not `held_up`, and groups get a `defect_rate` over reviewed PRs. Work
+  that held up only because nobody used it yet is still missed.
 - **Agents running under a person's account.** Detection relies on the
   markers above; an agent PR with none counts as `human`.
 

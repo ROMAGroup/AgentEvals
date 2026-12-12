@@ -21,6 +21,8 @@ import urllib.request
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
+from . import reviews
+
 SCHEMA = "roma.agent-scoreboard/1"
 API = "https://api.github.com"
 # A merged PR counts as settled once nothing reverted or fixed it for this long.
@@ -32,7 +34,9 @@ NOT_MEASURED = [
     "`Agent-Tokens:` lines; `reported_usage` counts the PRs that do.",
     "The prompt itself: GitHub doesn't have it. PRs are grouped by agent and "
     "model; the task thread or session is kept so prompts can be joined later.",
-    "Fix-ups that don't name the PR they fix, and bugs found later by other means.",
+    "Fix-ups that don't name the PR they fix, and bugs found later by other means "
+    "unless recorded in the review ledger (docs/reviews.md); `defect_rate` is over "
+    "reviewed PRs only.",
 ]
 
 
@@ -335,6 +339,10 @@ def aggregate(prs, keys=("agent", "model")):
             "reported_usage": sum(p.get("agent_minutes") is not None for p in g),
             "median_agent_minutes": _median([p.get("agent_minutes") for p in g]),
             "median_agent_tokens": _median([p.get("agent_tokens") for p in g]),
+            "reviewed": sum(bool(p.get("reviewed")) for p in merged),
+            "with_defects": sum(bool(p.get("defects")) for p in merged),
+            "defect_rate": _rate(sum(bool(p.get("defects")) for p in merged),
+                                 sum(bool(p.get("reviewed")) for p in merged)),
         })
     return rows
 
@@ -375,8 +383,22 @@ def compare(groups, min_merged=5):
     return out
 
 
-def build(org, raws, days, now):
+def join_reviews(prs, reviewed):
+    """Mark each PR an independent review looked at. reviewed: reviews.per_pr().
+    A confirmed defect means the PR did not hold up, whatever CI said."""
+    for p in prs:
+        rec = reviewed.get((p["repo"].lower(), p["number"]))
+        p["reviewed"] = rec is not None
+        p["defects"] = rec["defects"] if rec else 0
+        p["defect_kinds"] = rec["kinds"] if rec else []
+        if p["defects"] and p["held_up"]:
+            p["held_up"] = False
+    return prs
+
+
+def build(org, raws, days, now, reviewed=None):
     prs = [p for raw in raws for p in score_repo(raw, now)]
+    join_reviews(prs, reviewed or {})
     prs.sort(key=lambda p: p["created_at"], reverse=True)
     return {
         "schema": SCHEMA,
@@ -411,12 +433,15 @@ def table(board, markdown=False):
         f"{g['held_up_ci'][0]:.0%}-{g['held_up_ci'][1]:.0%}"
     dash = lambda v, unit="": "-" if v is None else f"{v}{unit}"
     rows = [("agent", "model", "prs", "merged", "held up", "95% range", "settled", "reverted",
-             "fixed up", "reworked", "green 1st try", "to green", "CI min/merged", "red CI min")]
+             "fixed up", "defects", "reworked", "green 1st try", "to green", "CI min/merged",
+             "red CI min")]
     for g in board["groups"]:
         rows.append((g["agent"], g["model"] or "-", g["prs"], g["merged"],
                      f"{g['held_up']} ({pct(g['held_up_rate'])})", ci(g),
                      f"{pct(g['held_up_rate_settled'])} of {g['settled']}",
-                     g["reverted"], g["fixed_up"], pct(g.get("rework_rate")),
+                     g["reverted"], g["fixed_up"],
+                     f"{g.get('with_defects', 0)} of {g.get('reviewed', 0)} reviewed",
+                     pct(g.get("rework_rate")),
                      pct(g["green_first_try_rate"]),
                      dash(g.get("median_minutes_to_green"), " min"),
                      dash(g["ci_minutes_per_merged"]), g.get("ci_minutes_red", 0)))
@@ -549,7 +574,10 @@ def cmd_prs(a):
     since = now - dt.timedelta(days=a.days)
     repos = a.repos.split(",") if a.repos else org_repos(gh, a.org)
     raws, skipped = collect(gh, a.org, repos, since)
-    board = build(a.org, raws, a.days, now)
+    findings, batches, errs = reviews.load()
+    if errs:
+        raise SystemExit("Review ledger is invalid:\n" + "\n".join(errs))
+    board = build(a.org, raws, a.days, now, reviews.per_pr(findings, batches))
     board["skipped_repos"] = skipped
     print(table(board, markdown=a.markdown))
     print(f"({gh.calls} GitHub API calls)")

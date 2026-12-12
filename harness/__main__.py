@@ -22,7 +22,7 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import audit, evalpkg, integrity, prs, results, sessions
+from . import audit, evalpkg, integrity, prs, results, reviews, sessions
 from .grade import grade
 from .runners import RUNNERS, check_available, run_agent
 
@@ -161,6 +161,10 @@ def cmd_check(a):
     suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent / "tests"),
                                                 top_level_dir=str(evalpkg.ROOT))
     ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
+    print("== review ledger")
+    errs = reviews.load()[2]
+    print("\n".join(errs) if errs else "ok")
+    ok = ok and not errs
     print("== grader selftest" + ("" if a.all else " (changed evals)"))
     a.ids, a.changed = [], not a.all
     ok = cmd_selftest(a) == 0 and ok
@@ -203,6 +207,8 @@ def main():
     pr.add_argument("--out", help="write the scoreboard JSON here")
     pr.add_argument("--upload", help="Dashboard origin to send it to (GitHub Actions only)")
     pr.add_argument("--markdown", action="store_true", help="print tables as Markdown")
+    de = sub.add_parser("defects", help="defect rate per agent from the review ledger (docs/reviews.md)")
+    de.add_argument("--json", action="store_true")
     au = sub.add_parser("audit", help="audit a repo's agent setup (docs/audit.md)")
     au.add_argument("repos", nargs="+")
     au.add_argument("--org-root", help="folder with sibling repo checkouts, to follow cross-repo links")
@@ -227,6 +233,8 @@ def main():
         sys.exit(sessions.cmd_sessions(a))
     elif a.cmd == "audit":
         sys.exit(audit.cmd_audit(a))
+    elif a.cmd == "defects":
+        sys.exit(reviews.cmd_defects(a))
     elif a.cmd == "prs":
         prs.cmd_prs(a)
     elif a.cmd == "report":
