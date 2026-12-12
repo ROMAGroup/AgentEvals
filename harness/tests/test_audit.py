@@ -178,6 +178,16 @@ class TestAudit(unittest.TestCase):
             msgs = [f.message for f in audit.audit(r).findings if f.id == "ci-parity"]
             self.assertEqual(sorted(m.split("`")[1] for m in msgs), ["cargo deny", "npm audit"])
 
+    def test_ci_parity_sees_inline_on_pr_workflows(self):
+        # `on: [push, pull_request]` runs on PRs too, as check_ci knows (ON_PR).
+        for on in ("on: [push, pull_request]", "on: pull_request"):
+            wf = WF.replace("on:\n  pull_request:\n  push:\n    branches: [main]", on)
+            wf = wf.replace("      - run: cargo test", "      - run: cargo deny check")
+            with self.subTest(on=on), Repo({"AGENTS.md": GOOD_AGENTS,
+                                            ".github/workflows/ci.yml": wf}) as r:
+                msgs = [f.message for f in audit.audit(r).findings if f.id == "ci-parity"]
+                self.assertEqual([m.split("`")[1] for m in msgs], ["cargo deny"])
+
     def test_bare_url_drops_trailing_punctuation(self):
         got = audit.links("How to work: follow https://github.com/O/R/blob/main/AGENTS.md, then go.")
         self.assertEqual(got[0][1], "https://github.com/O/R/blob/main/AGENTS.md")
