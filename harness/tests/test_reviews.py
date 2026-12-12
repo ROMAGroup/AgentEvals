@@ -111,5 +111,53 @@ class TestScoreboardJoin(unittest.TestCase):
         self.assertTrue(board["prs"][0]["held_up"])
 
 
+def approval(**kw):
+    a = {"schema": reviews.APPROVAL_SCHEMA, "repo": "ROMAGroup/X", "pr": 5, "head_sha": "a" * 40,
+         "reviewer": "session_rev", "reviewed_at": "2026-12-12T10:00:00Z", "result": "pass",
+         "notes": ""}
+    a.update(kw)
+    return a
+
+
+class TestApprovals(unittest.TestCase):
+    def write(self, d, name, obj):
+        (Path(d) / "approvals").mkdir(exist_ok=True)
+        (Path(d) / "approvals" / name).write_text(json.dumps(obj))
+
+    def test_good_file_loads(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, "romagroup-x-5-aaaaaaaaaaaa.json", approval())
+            got, errs = reviews.load_approvals(d)
+            self.assertEqual((len(got), errs), (1, []))
+
+    def test_misnamed_and_malformed_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, "x.json", approval())
+            self.write(d, "romagroup-x-5-bbbbbbbbbbbb.json",
+                       approval(head_sha="b" * 7, result="lgtm", reviewed_at="today"))
+            got, errs = reviews.load_approvals(d)
+            self.assertEqual(got, [])
+            self.assertTrue(any("must be named" in e for e in errs))
+            self.assertEqual(sum("bbbbbbbbbbbb" in e for e in errs), 3)
+
+    def test_wait_uses_first_pass(self):
+        w = reviews.review_waits([approval(reviewed_at="2026-12-12T12:00:00Z"),
+                                  approval(reviewed_at="2026-12-12T11:00:00Z"),
+                                  approval(result="changes-requested", reviewed_at="2026-12-12T09:00:00Z")])
+        self.assertEqual(w, {("romagroup/x", 5): "2026-12-12T11:00:00Z"})
+
+    def test_gate_summary(self):
+        now = dt.datetime(2026, 12, 12, 14, tzinfo=dt.timezone.utc)
+        big = {"repo": "ROMAGroup/X", "number": 5, "state": "merged", "additions": 400,
+               "deletions": 0, "created_at": "2026-12-12T08:00:00Z"}
+        open_big = {**big, "number": 6, "state": "open"}
+        small = {**big, "number": 7, "additions": 10}
+        g = prs.review_gate([big, open_big, small],
+                            {("romagroup/x", 5): "2026-12-12T11:00:00Z"}, now)
+        self.assertEqual((g["passed"], g["median_wait_hours"]), (1, 3.0))
+        self.assertEqual(g["waiting_now"], [{"repo": "ROMAGroup/X", "number": 6, "hours": 6.0}])
+        self.assertNotIn("review_wait_hours", small)
+
+
 if __name__ == "__main__":
     unittest.main()

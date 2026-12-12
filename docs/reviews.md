@@ -40,6 +40,12 @@ This is the denominator; a finding whose PR is in no batch fails `check`.
 | `fix`, `issue` | URL of the fix PR or the issue, or `""`. |
 | `summary` | One or two sentences: what breaks, for whom, and the file. |
 
+## Approvals before merge
+`reviews/approvals/` holds the reviewer's passes for large open PRs, which
+the `review-gate` check in every repo reads (DevelopmentHandbook
+standards/review-before-merge.md). `check` validates them; `harness prs`
+reports how long large PRs waited for a pass and which are waiting now.
+
 ## Fix PRs
 A fix PR for a finding, in the defect's repo, has the line
 `Review-Finding: <id>` in its body, and the finding's `fix` is that PR's

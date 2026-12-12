@@ -9,6 +9,7 @@ it, what kind it was and how it was caught, and every PR that was reviewed,
 so a defect rate has a real denominator. Format and rules: docs/reviews.md.
 """
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -32,6 +33,9 @@ FINDING_FIELDS = {
 }
 BATCH_FIELDS = {"schema": str, "id": str, "reviewed_on": str, "reviewer": str, "prs": list}
 PR_FIELDS = {"repo": str, "pr": int, "author_session": str, "author_model": str}
+APPROVAL_SCHEMA = "roma.review-approval/1"
+APPROVAL_FIELDS = {"schema": str, "repo": str, "pr": int, "head_sha": str, "reviewer": str,
+                   "reviewed_at": str, "result": str, "notes": str}
 
 
 def _check(obj, fields, where):
@@ -103,6 +107,60 @@ def load(root=REVIEWS):
             errs.append(f"{f['id']}: {f['repo']}#{f['pr']} is in no review batch; "
                         "add it to the batch that found it so the rate has a denominator")
     return findings, batches, errs
+
+
+def approval_name(a):
+    return f"{a['repo'].replace('/', '-').lower()}-{a['pr']}-{a['head_sha'][:12]}"
+
+
+def validate_approval(a, where="approval"):
+    """Pre-merge pass records the review gate reads (DevelopmentHandbook
+    standards/review-before-merge.md). The gate re-checks them too."""
+    errs = _check(a, APPROVAL_FIELDS, where)
+    if errs:
+        return errs
+    if a["schema"] != APPROVAL_SCHEMA:
+        errs.append(f"{where}: schema must be {APPROVAL_SCHEMA}")
+    if not re.fullmatch(r"[0-9a-f]{40}", a["head_sha"]):
+        errs.append(f"{where}: `head_sha` must be a full 40-character commit id")
+    if a["result"] not in ("pass", "changes-requested"):
+        errs.append(f"{where}: `result` is {a['result']!r}; pass or changes-requested")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", a["reviewed_at"]):
+        errs.append(f"{where}: `reviewed_at` must be UTC like 2026-12-12T09:30:00Z")
+    if "/" not in a["repo"]:
+        errs.append(f"{where}: `repo` must be owner/name")
+    return errs
+
+
+def load_approvals(root=REVIEWS):
+    """(approvals, errors). The file name must be approval_name(record), which
+    is what the gate looks up."""
+    out, errs = [], []
+    for p in sorted((Path(root) / "approvals").glob("*")):
+        if p.name == "README.md":
+            continue
+        try:
+            a = json.loads(p.read_text())
+        except (ValueError, OSError) as e:
+            errs.append(f"{p.name}: {e}")
+            continue
+        e = validate_approval(a, p.name) if isinstance(a, dict) else [f"{p.name}: must be an object"]
+        if not e and p.name != approval_name(a) + ".json":
+            e = [f"{p.name}: must be named {approval_name(a)}.json or the gate won't find it"]
+        errs += e
+        if not e:
+            out.append(a)
+    return out, errs
+
+
+def review_waits(approvals):
+    """{(repo, pr): first pass time} for the scoreboard's wait numbers."""
+    out = {}
+    for a in approvals:
+        if a["result"] == "pass":
+            k = (a["repo"].lower(), a["pr"])
+            out[k] = min(out.get(k, a["reviewed_at"]), a["reviewed_at"])
+    return out
 
 
 def counted(findings):

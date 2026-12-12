@@ -439,6 +439,31 @@ def compare(groups, min_merged=5):
     return out
 
 
+GATE_LINES = 300  # DevelopmentHandbook tools/review_gate.py LARGE_LINES
+
+
+def review_gate(prs, passes, now):
+    """How long large PRs wait for the independent reviewer. passes:
+    reviews.review_waits(). Lines here count every file; the gate skips lock
+    files and data, so this slightly over-counts which PRs are large."""
+    waited, waiting = [], []
+    for p in prs:
+        lines = (p.get("additions") or 0) + (p.get("deletions") or 0)
+        if lines < GATE_LINES:
+            continue
+        created = ts(p["created_at"])
+        at = passes.get((p["repo"].lower(), p["number"]))
+        p["review_wait_hours"] = round((ts(at) - created).total_seconds() / 3600, 1) if at else None
+        if at:
+            waited.append(p["review_wait_hours"])
+        elif p["state"] == "open":
+            waiting.append({"repo": p["repo"], "number": p["number"],
+                            "hours": round((now - created).total_seconds() / 3600, 1)})
+    return {"passed": len(waited), "median_wait_hours": _median(waited),
+            "max_wait_hours": max(waited) if waited else None,
+            "waiting_now": sorted(waiting, key=lambda w: -w["hours"])}
+
+
 def join_reviews(prs, reviewed):
     """Mark each PR an independent review looked at. reviewed: reviews.per_pr().
     A confirmed defect means the PR did not hold up, whatever CI said."""
@@ -528,6 +553,12 @@ def table(board, markdown=False):
     if board.get("playtest_lookup_errors"):
         out.append(f"Playtest lookups GitHub refused: {board['playtest_lookup_errors']} "
                      "(those PRs show no playtest).")
+    rg = board.get("review_gate")
+    if rg and (rg["passed"] or rg["waiting_now"]):
+        out.append(f"Review gate: {rg['passed']} large PRs passed, median wait "
+                   f"{rg['median_wait_hours']} h (max {rg['max_wait_hours']} h); "
+                   f"{len(rg['waiting_now'])} waiting now"
+                   + (f", oldest {rg['waiting_now'][0]['hours']} h" if rg["waiting_now"] else "") + ".")
     if board["skipped_repos"]:
         out.append("Skipped (not public): " + ", ".join(board["skipped_repos"]))
     return "\n".join(out)
@@ -673,6 +704,10 @@ def cmd_prs(a):
     if errs:
         raise SystemExit("Review ledger is invalid:\n" + "\n".join(errs))
     board = build(a.org, raws, a.days, now, reviews.per_pr(findings, batches))
+    approvals, aerrs = reviews.load_approvals()
+    if aerrs:
+        raise SystemExit("Review approvals are invalid:\n" + "\n".join(aerrs))
+    board["review_gate"] = review_gate(board["prs"], reviews.review_waits(approvals), now)
     board["skipped_repos"] = skipped
     print(table(board, markdown=a.markdown))
     print(f"({gh.calls} GitHub API calls)")

@@ -181,7 +181,7 @@ def cmd_check(a):
                                                 top_level_dir=str(evalpkg.ROOT))
     ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
     print("== review ledger")
-    errs = reviews.load()[2]
+    errs = reviews.load()[2] + reviews.load_approvals()[1]
     print("\n".join(errs) if errs else "ok")
     ok = ok and not errs
     print("== grader selftest" + ("" if a.all else " (changed evals)"))
