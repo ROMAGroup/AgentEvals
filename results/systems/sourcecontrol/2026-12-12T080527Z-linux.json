@@ -1,0 +1,169 @@
+{
+  "schema": "roma.system-run/1",
+  "system": "sourcecontrol",
+  "started": "2026-12-12T08:05:27Z",
+  "system_commit": "b47b6809896f",
+  "harness_commit": "31f2c28c12bb",
+  "host": {
+    "os": "Linux",
+    "machine": "x86_64",
+    "cpus": 4,
+    "python": "3.13.18"
+  },
+  "build_seconds": null,
+  "run_by": "agent-thread",
+  "probes": [
+    {
+      "id": "roundtrip",
+      "kind": "correctness",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.22,
+      "metrics": {
+        "files": 4
+      },
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "conflict-refused",
+      "kind": "correctness",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.13,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "undo-redo",
+      "kind": "correctness",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.06,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "land-history-scaling",
+      "kind": "performance",
+      "version": 1,
+      "ok": true,
+      "seconds": 11.39,
+      "metrics": {
+        "land_at_10_ms": 4.9,
+        "land_at_100_ms": 6.3,
+        "land_at_300_ms": 7.4,
+        "growth_10_to_300": 1.52
+      },
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "land-branch-scaling",
+      "kind": "performance",
+      "version": 1,
+      "ok": false,
+      "seconds": 13.61,
+      "metrics": {
+        "land_at_10_ms": 5.9,
+        "land_at_100_ms": 8.3,
+        "land_at_300_ms": 21.5,
+        "growth_10_to_300": 3.63
+      },
+      "notes": [
+        "landing got 3.6x slower while the number of branches grew 30x"
+      ],
+      "error": null
+    },
+    {
+      "id": "commit-many-files",
+      "kind": "performance",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.89,
+      "metrics": {
+        "commit_2000_ms": 188,
+        "land_2000_ms": 225,
+        "status_ms": 14
+      },
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "parallel-land",
+      "kind": "concurrency",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.71,
+      "metrics": {
+        "lands": 24,
+        "refused": 0,
+        "lost": 0
+      },
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "race-same-file",
+      "kind": "concurrency",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.07,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "secret-refused",
+      "kind": "security",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.03,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "private-never-plaintext",
+      "kind": "security",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.05,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "journal-tamper",
+      "kind": "security",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.06,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "object-corruption",
+      "kind": "security",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.03,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    },
+    {
+      "id": "paths-and-line-endings",
+      "kind": "platform",
+      "version": 1,
+      "ok": true,
+      "seconds": 0.07,
+      "metrics": {},
+      "notes": [],
+      "error": null
+    }
+  ]
+}

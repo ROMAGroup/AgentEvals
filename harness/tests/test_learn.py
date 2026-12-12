@@ -1,0 +1,61 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from harness import learn
+
+
+def pr(n, held=True, size="S", red=0, **kw):
+    return {"repo": "O/R", "number": n, "title": f"pr {n}", "state": "merged", "held_up": held,
+            "size": size, "ci_red_runs": red, "agent": "claude-code", "kind": "code",
+            "reverted_by": None, "fixups": [], **kw}
+
+
+class LearnTest(unittest.TestCase):
+    def test_predictor_needs_enough_bad_prs(self):
+        board = {"prs": [pr(i) for i in range(30)] + [pr(99, held=False, size="XL")]}
+        got = {t["trait"]: t for t in learn.predictors(board)["traits"]}
+        self.assertEqual(got["large (L/XL)"]["verdict"], "not enough bad PRs yet")
+
+    def test_predictor_calls_clear_link_only(self):
+        good = [pr(i) for i in range(60)]
+        bad_large = [pr(100 + i, held=False, size="XL") for i in range(12)]
+        got = {t["trait"]: t for t in learn.predictors({"prs": good + bad_large})["traits"]}
+        self.assertEqual(got["large (L/XL)"]["verdict"], "predicts trouble")
+        self.assertEqual(got["large (L/XL)"]["bad_with"], 12)
+        self.assertEqual(got["code change"]["verdict"], "trait on all or none")
+
+    def test_defects_count_as_bad(self):
+        self.assertTrue(learn.is_bad(pr(1, defects=1)))
+        self.assertFalse(learn.is_bad(pr(1)))
+
+    def test_eval_signal(self):
+        def rows(eid, scores_by_model):
+            return [{"eval_id": eid, "eval_version": 1, "runner": "claude", "model": m, "score": s}
+                    for m, ss in scores_by_model.items() for s in ss]
+        all_ok = rows("gameplay/grid-pathfinding", {"a": [1.0] * 6, "b": [1.0] * 6})
+        split = rows("gameplay/platformer-jump", {"a": [1.0] * 6, "b": [0.2] * 6})
+        few = rows("engine/fixed-timestep-loop", {"a": [0.5] * 3})
+        got = {r["eval"]: r["verdict"] for r in learn.eval_signal(all_ok + split + few)}
+        self.assertTrue(got["gameplay/grid-pathfinding"].startswith("too easy"))
+        self.assertEqual(got["gameplay/platformer-jump"], "separates models")
+        self.assertTrue(got["engine/fixed-timestep-loop"].startswith("not enough runs"))
+
+    def test_candidates_from_scoreboard_and_drafts(self):
+        board = {"prs": [pr(5, held=False, reverted_by=7), pr(6, fixups=[8]), pr(9),
+                         pr(10, playtest={"result": "fail"})]}
+        cands, _ = learn.candidates(board)
+        srcs = {c["source"]: c for c in cands if c["from"] == "scoreboard"}
+        self.assertEqual(sorted(srcs), ["R#10", "R#5", "R#6"])
+        self.assertIn("fixed up by #8", srcs["R#6"]["summary"])
+        d = learn.draft(srcs["R#5"], tempfile.mkdtemp())
+        self.assertIn("Source: R#5", (Path(d) / "eval.md").read_text())
+
+    def test_probe_signal_keeps_quiet_guards(self):
+        for row in learn.probe_signal():
+            if row["kind"] == "security":
+                self.assertNotIn("weekly", row["verdict"])
+
+
+if __name__ == "__main__":
+    unittest.main()
