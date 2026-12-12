@@ -1,0 +1,26 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-12-research-ui-author-review",
+ "reviewed_on": "2026-12-12",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "prs": [
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 18,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 25,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Driftlight",
+   "pr": 13,
+   "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "id": "2026-12-12-driftlight-13-edge-no-arrow",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 13,
+ "author_session": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "author_model": "Claude Opus 5.5",
+ "kind": "logic-bug",
+ "severity": "low",
+ "caught_by": "author-later",
+ "how": "new-test",
+ "status": "fixed",
+ "summary": "A fighter exactly at the screen edge was off screen but got no arrow, because the off-screen test used strict comparisons (src/render.rs draw_fighter).",
+ "fix": "https://github.com/ROMAGroup/Driftlight/pull/16",
+ "issue": "",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s"
+}
