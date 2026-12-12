@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "head_sha": "fe82b11015614b09551e156b10974812103e06ba",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T21:13:39Z",
+ "result": "changes-requested",
+ "notes": "Fourth review. Code correct: a path is old if any merge base has it; a fold/twin group or file/dir pair is allowed only if one base held all of it. All three review rounds pass. 10 probes pass (NFC/NFD, \u00df/SS, \u0131/I, \u03c3/\u03c2, Kelvin/K, file vs folded dir, three-way \u00df/ss/\u017fs, legacy pair kept). Sabotage runs: together always true -> r3 + rn2_2/3; early return -> r3; single-name check off -> rn2_0/5/7/11/12/13; any-pair instead of all-pairs -> NO committed test fails (test gap, confirmed by this session); file/dir loop off -> r3, rn2_2; old only if all bases -> r2_zz; land no old tree -> pr43_land, rn2_10; first base only -> r2_zz; lowercase grouping -> r3, rn2_3. Changes requested for the gap only: cherry-pick crates/sc/tests/review4_pr43.rs from claude/review4-pr43-tests (89f3129); then a pass. cargo xtask check PASS, redteam PASS. Open policy: r3_readd_after_removal_everywhere_is_refused (ignored)."
+}
