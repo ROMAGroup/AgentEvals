@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 40,
+ "head_sha": "9a91c9af91b5b6bfd1bff23f939414733158c5b8",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T19:47:45Z",
+ "result": "pass",
+ "notes": "Re-review at 9a91c9a after a merge of main (#36). The only hand edit in the merge is the threat-model conflict resolution, which keeps both the T126 and T127 rows; the code merged automatically. The PR's own added and removed lines are unchanged from c2e2d02 (passed). Ran at 9a91c9a: redteam_t127 (9), redteam_push_protect (2), redteam_import_order (12), redteam_commit_graph (12, 1 ignored timing), all pass. No commit on the branch is from this session."
+}

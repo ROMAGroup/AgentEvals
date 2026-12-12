@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "head_sha": "66fe90dab9227129a3736574a128657eb64f1aad",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T19:47:45Z",
+ "result": "changes-requested",
+ "notes": "Re-review. Earlier finding fixed: a new branch now takes its merge base with each hub branch (always a commit the hub holds), so an old-based branch is no longer refused for legacy names, and an old-based branch that adds LPT\u00b2.txt or a case clash is still refused; the original tests (eccf00c) pass; rh_21 flake ignored with reason. New defect (low, refusal only, no bypass): when merge bases are unrelated (a merge of a clean main and a legacy branch) check_received_names keeps the first base found, in branch-name order, so the same push is accepted with legacy branch aa-legacy and refused with zz-legacy. Suggested fix: a path counts as added only if no merge base has it. Failing test review2_pr43::r2_merge_with_legacy_branch_zz on branch claude/review2-pr43-tests (8905730), re-run by this session. cargo xtask check PASS, redteam PASS."
+}
