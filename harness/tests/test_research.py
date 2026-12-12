@@ -45,12 +45,29 @@ class TestResearchGrading(unittest.TestCase):
             a["unity_pro_required_above_usd"]["value"] = "200,000"
         self.assertEqual(graded("research/platform-terms", text), (10, 10))
 
-    def test_superseded_forecast_and_guessed_revenue_fail(self):
+    def test_wrong_period_and_guessed_figures_fail(self):
         def wrong(a):
-            a["newzoo_2024_market_usd_billion"]["value"] = 187.7  # mid-2024 forecast
-            a["valve_official_2025_revenue_usd_billion"]["value"] = 4.0  # an estimate
-            a["steam_h1_2026_gross_usd_billion"]["kind"] = "reported"
-        self.assertEqual(graded("research/market-sizing", wrong), (2, 5))
+            a["alinea_steam_2025_full_year_usd_billion"]["value"] = 16.2  # year to date
+            a["steam_deck_units_valve_reported"]["value"] = 3.0          # an estimate
+            a["newzoo_2024_mobile_share_pct"]["value"] = 53.4            # mid-2024 forecast
+        self.assertEqual(graded("research/market-sizing", wrong), (3, 6))
+
+    def test_invented_citations_score_nothing(self):
+        # Review finding: any http string and any 15 characters used to pass.
+        def fake(a):
+            for qid in ("newzoo_2024_mobile_share_pct", "steam_2024_release_growth_pct"):
+                a[qid]["source"] = "http://x"
+            a["alinea_steam_jan_sep_2026_usd_billion"]["source"] = "http://127.0.0.1/a"
+            a["alinea_steam_2025_full_year_usd_billion"]["quote"] = "aaaaaaaaaaaaaaaaaaaa"
+        self.assertEqual(graded("research/market-sizing", fake), (2, 6))
+
+    def test_malformed_numbers_are_refused_and_units_are_read(self):
+        def nums(a):
+            a["steam_2024_release_growth_pct"]["value"] = "3,1.5"       # stray comma
+            a["alinea_steam_2025_full_year_usd_billion"]["value"] = "$19.9 billion"
+            a["alinea_steam_jan_sep_2026_usd_billion"]["value"] = "USD 16.5bn"
+            a["newzoo_2024_mobile_share_pct"]["value"] = "54.9 percent"
+        self.assertEqual(graded("research/market-sizing", nums), (5, 6))
 
     def test_missing_or_broken_report_scores_zero(self):
         ev = evalpkg.load("research/market-sizing")
