@@ -297,6 +297,10 @@ class TestWebRunners(unittest.TestCase):
         self.assertNotIn("Bash", cmd[cmd.index("--tools") + 1])
         for host in ("github.com", "raw.githubusercontent.com", "api.github.com"):
             self.assertIn(f"WebFetch(domain:{host})", cmd)
+        # Claude Code matches a domain rule on the exact host name and follows
+        # a redirect that only drops "www.", so www.github.com reaches
+        # github.com's pages (the key rendered on /blob/) past the github.com rule.
+        self.assertIn("WebFetch(domain:www.github.com)", cmd)
         plain = RUNNERS["claude"]["cmd"]("p", "m")
         self.assertIn("--dangerously-skip-permissions", plain, "code evals keep the full toolset")
         self.assertNotIn("--restricted", plain)

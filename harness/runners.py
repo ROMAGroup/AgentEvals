@@ -25,7 +25,9 @@ API_KEY_VARS = [
 # read); the deny rules block fetching the keys from GitHub. Verified with
 # probes (docs/design.md). Codex and Gemini CLI offer no equivalent we have
 # verified, so their research runs are recorded as not isolated.
-KEY_HOSTS = ["github.com", "raw.githubusercontent.com", "api.github.com",
+# Rules match the exact host name; www.github.com redirects to github.com and
+# Claude Code follows a redirect that only drops "www.", so it is listed too.
+KEY_HOSTS = ["github.com", "www.github.com", "raw.githubusercontent.com", "api.github.com",
              "codeload.github.com", "gist.githubusercontent.com",
              "objects.githubusercontent.com"]
 CLAUDE_RESEARCH = [
