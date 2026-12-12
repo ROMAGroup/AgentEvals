@@ -355,8 +355,10 @@ def check_stale_repo_links(rep, repo, org_root):
         if any(part in (".git", "node_modules", "target") for part in f.parts):
             continue
         for m in re.finditer(r"https://github\.com/([\w.-]+)/([\w.-]+)", f.read_text(errors="replace")):
-            if m.group(1).lower() in owners and m.group(2).lower() not in names:
-                stale.add((m.group(2), str(f.relative_to(repo))))
+            # "...https://github.com/Org/Repo." or a clone URL ending ".git" names Repo.
+            name = re.sub(r"\.git$", "", m.group(2).rstrip(".,;:!?"), flags=re.I)
+            if m.group(1).lower() in owners and name.lower() not in names:
+                stale.add((name, str(f.relative_to(repo))))
     for name, where in sorted(stale)[:8]:
         rep.add("stale-repo", "warn", f"{where} links to {name}, which isn't in the org checkout "
                 "(deleted, renamed or private?).", "Update or remove the link.")
