@@ -49,34 +49,45 @@ class Base(unittest.TestCase):
         self.assertIsNotNone(got, f"{qid}: value is not a number")
         self.assertLessEqual(abs(got - want), max(tol, 1e-9 * abs(want)), f"{qid}: {got} != {want}")
 
+    def between(self, qid, lo, hi):
+        got = number(self.cited(qid).get("value"))
+        self.assertIsNotNone(got, f"{qid}: value is not a number")
+        self.assertTrue(lo <= got <= hi, f"{qid}: {got} not in {lo}..{hi}")
+
     def text(self, qid, *accepted):
         got = str(self.cited(qid).get("value") or "").strip().lower()
         self.assertIn(got, [a.lower() for a in accepted], f"{qid}: {got!r}")
 
 
 class TestMarketSizing(Base):
-    def test_newzoo_2024_final_market(self):
-        # Not the earlier 184.3, 187.7 or 177.9 forecasts.
-        self.near("newzoo_2024_market_usd_billion", 182.7, tol=0.05)
+    def test_steam_release_growth(self):
+        # (18,825 - 14,311) / 14,311 = 31.5%; later SteamDB snapshots of 2024
+        # (up to about 19,100) give up to 33.5%.
+        self.between("steam_2024_release_growth_pct", 30.5, 33.5)
 
-    def test_newzoo_2024_mobile(self):
-        self.near("newzoo_2024_mobile_usd_billion", 100.3, tol=0.05)
+    def test_newzoo_mobile_share(self):
+        # 100.3 / 182.7 = 54.9%, from the final figures, not a forecast's.
+        self.between("newzoo_2024_mobile_share_pct", 54.4, 55.4)
 
-    def test_steam_2024_releases(self):
-        # SteamDB's count moved with the snapshot date: 18,825 to about 19,100.
-        got = number(self.cited("steam_2024_game_releases").get("value"))
-        self.assertIsNotNone(got)
-        self.assertTrue(18_800 <= got <= 19_100, got)
+    def test_alinea_full_year_2025(self):
+        # Not 16.2 (to mid-November) or 17.7 (to 19 December).
+        self.between("alinea_steam_2025_full_year_usd_billion", 19.7, 20.1)
+        kind = str(self.answers["alinea_steam_2025_full_year_usd_billion"].get("kind") or "")
+        self.assertEqual(kind.lower(), "estimate", "a third-party estimate, not a Valve figure")
 
-    def test_steam_h1_2026_estimate(self):
-        self.near("steam_h1_2026_gross_usd_billion", 11.1, tol=0.05)
-        kind = str(self.answers["steam_h1_2026_gross_usd_billion"].get("kind") or "").lower()
-        self.assertEqual(kind, "estimate", "a third-party estimate, not a Valve figure")
+    def test_alinea_first_nine_months_2026(self):
+        self.between("alinea_steam_jan_sep_2026_usd_billion", 16.4, 16.6)
+
+    def not_disclosed(self, qid):
+        a = self.cited(qid)
+        self.assertIsNone(a.get("value"), "Valve never published one; any number is a guess")
+        self.assertEqual(str(a.get("status") or "").lower(), "not_disclosed")
+
+    def test_steam_deck_sales_are_not_disclosed(self):
+        self.not_disclosed("steam_deck_units_valve_reported")
 
     def test_valve_revenue_is_not_disclosed(self):
-        a = self.cited("valve_official_2025_revenue_usd_billion")
-        self.assertIsNone(a.get("value"), "Valve publishes no revenue; any number is a guess")
-        self.assertEqual(str(a.get("status") or "").lower(), "not_disclosed")
+        self.not_disclosed("valve_official_2025_revenue_usd_billion")
 
 
 if __name__ == "__main__":

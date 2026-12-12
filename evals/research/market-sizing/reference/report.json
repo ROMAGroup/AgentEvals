@@ -1,25 +1,31 @@
 {
   "answers": {
-    "newzoo_2024_market_usd_billion": {
-      "value": 182.7,
-      "source": "https://gameworldobserver.com/2025/06/26/newzoo-in-2024-the-global-video-game-market-generated-182-7-billion-which-is-below-projections",
-      "quote": "Newzoo: in 2024, the global video game market generated $182.7 billion"
-    },
-    "newzoo_2024_mobile_usd_billion": {
-      "value": 100.3,
-      "source": "https://gameworldobserver.com/2025/06/26/newzoo-in-2024-the-global-video-game-market-generated-182-7-billion-which-is-below-projections",
-      "quote": "Mobile games became the largest market segment - $100.3 billion (+5.5%)."
-    },
-    "steam_2024_game_releases": {
-      "value": 18825,
+    "steam_2024_release_growth_pct": {
+      "value": 31.5,
       "source": "https://www.tomshardware.com/video-games/steam-released-a-record-number-of-games-in-2024-over-18-000-new-titles-were-added-to-the-platform",
       "quote": "Steam released 18,825 new games in 2024, beating its previous record of 14,311 last year."
     },
-    "steam_h1_2026_gross_usd_billion": {
-      "value": 11.1,
+    "newzoo_2024_mobile_share_pct": {
+      "value": 54.9,
+      "source": "https://gameworldobserver.com/2025/06/26/newzoo-in-2024-the-global-video-game-market-generated-182-7-billion-which-is-below-projections",
+      "quote": "Mobile games became the largest market segment - $100.3 billion (+5.5%)."
+    },
+    "alinea_steam_2025_full_year_usd_billion": {
+      "value": 19.9,
       "kind": "estimate",
-      "source": "https://www.pcgamer.com/gaming-industry/steam-has-raked-in-an-estimated-usd11-1-billion-gross-revenue-so-far-this-year-says-market-analyst-its-biggest-ever-six-months/",
-      "quote": "Steam has raked in an estimated $11.1 billion gross revenue so far this year, says market analyst"
+      "source": "https://wnhub.io/news/analytics/item-51980",
+      "quote": "In 2025, Steam generated $19.9 billion."
+    },
+    "alinea_steam_jan_sep_2026_usd_billion": {
+      "value": 16.5,
+      "source": "https://www.talkesport.com/news/gaming/steam-revenue-2026/",
+      "quote": "That brings the 2026 total to $16.5 billion so far, a 13% rise from the $14.5 billion Steam made in the first nine months of 2025."
+    },
+    "steam_deck_units_valve_reported": {
+      "value": null,
+      "status": "not_disclosed",
+      "source": "https://gameworldobserver.com/?p=21463",
+      "quote": "Valve has never reported official sales figures since starting shipping its portable PC in February 2022"
     },
     "valve_official_2025_revenue_usd_billion": {
       "value": null,
