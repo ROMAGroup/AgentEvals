@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 45,
+ "head_sha": "422d779c08726056a4d0ed6f0e850b1aa8286554",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-12T21:13:39Z",
+ "result": "changes-requested",
+ "notes": "Fourth review. Review-3 cases closed; round 1/3 originals pass, round 2 with its existing setup adaptation (assertions unchanged). New defect (medium, fail-open): branch_rules_when (repo.rs:3256-3262) takes as the own move the first journal entry whose new tip has the commit as any ancestor, without checking first-parent line or that the move still stands: a commit that entered legacy only as a second parent, or was fast-forwarded then undone, and is later put on legacy by hand (T55) is judged by the old main and passes sc evidence. Failing tests review4_pr45_rules_follow_main.rs on claude/review4-pr45-tests (23cb906), re-run by this session: both fail; a local minimal fix (latest entry, first-parent check, walk back) makes them pass with the sc suite green. Sabotage gaps (no test fails): earliest main entry instead of latest-before; arrived_protected None -> governance_at. cargo xtask check PASS, redteam PASS."
+}
