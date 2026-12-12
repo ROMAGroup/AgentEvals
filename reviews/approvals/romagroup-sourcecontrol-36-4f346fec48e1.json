@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 36,
+ "head_sha": "4f346fec48e17ee74d2bc3f66a8876bc0e89dd3a",
+ "reviewer": "session_01DUMY7qsM3U4NEoToER1x8s",
+ "reviewed_at": "2026-12-12T18:38:15Z",
+ "result": "pass",
+ "notes": "Re-review after main was merged in. Full review of the commit-graph change is the record for da47a40. 4f346fe is da47a40 plus a merge of main bringing only #39 (vault rotation counter, reviewed and merged separately): git diff da47a40..4f346fe equals #39's own diff except index hashes and one hunk offset, so the merge added no edits of its own. Shared files resolved correctly: xtask redteam list keeps redteam_commit_graph and adds redteam_vault_review_notes; threat-model.md change is exactly #39's T5 row. Still no commit from this session on the branch. Ran at 4f346fe: cargo xtask check PASS (tests 118 s), cargo xtask redteam PASS (73 s + parsers 29 s)."
+}
