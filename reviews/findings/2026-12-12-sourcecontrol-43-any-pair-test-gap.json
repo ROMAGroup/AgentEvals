@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "fixed",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "id": "2026-12-12-sourcecontrol-43-any-pair-test-gap",
+ "kind": "test-gap",
+ "severity": "low",
+ "how": "manual-run",
+ "summary": "Sabotage run: weakening the clash-group check from all pairs to any pair failed no committed test; closed by the reviewer's three-way fold tests.",
+ "fix": "https://github.com/ROMAGroup/SourceControl/commit/cec68215895d2f706e1c2a6bdd2b2a3407ffa8ed"
+}
