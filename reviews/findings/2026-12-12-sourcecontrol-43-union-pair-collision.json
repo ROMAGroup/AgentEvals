@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-12",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 43,
+ "author_session": "session_01DUMY7sennQ16HahtFff97i",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "fixed",
+ "issue": "",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "id": "2026-12-12-sourcecontrol-43-union-pair-collision",
+ "kind": "security",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "Comparing against the union of merge bases skipped pair checks for paths new vs the union, so a merge of two clean branches could create an NFC/NFD or file/directory collision that a push of a new branch accepted while a move of main refused it.",
+ "fix": "https://github.com/ROMAGroup/SourceControl/commit/fe82b11015614b09551e156b10974812103e06ba"
+}
