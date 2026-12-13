@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 45,
+ "head_sha": "d87a4dff56b609e49f18aebf00d9321e221d5c80",
+ "reviewer": "session_01DUMY7q91qZEWSX8Dz2PMWu",
+ "reviewed_at": "2026-12-13T01:25:07Z",
+ "result": "changes-requested",
+ "notes": "Sixth review. Review-5 fail-open holes closed; all five rounds pass from originals (review2 T127 setup adapted, assertions unchanged); merge eebbf74 kept both sides of its conflicts. Defect (performance): branch_rules_when's on_new/on_old (repo.rs:3289-3304) walk the first-parent line to the root for every move, so follower evidence is cubic: 400 commits 0.89 s -> 14.5 s (debug), 1,000 commits 43 s (release); a per-call memo of commits that reach the target brings 2,000 commits to 4.8 s with all review tests passing. Sabotage gaps found and now covered by passing tests: a journaled deletion not ending the scan (fails open); arrived_protected treating no journaled main as today's main (fails open in a clone). Tests: review6_pr45_rules_follow_main.rs on claude/review6-pr45-tests (cc0709a); the timing test fails on the head (re-run by this session) and passes with the fix, but is wall-clock and should become a counted check. Full sabotage list on the PR. cargo xtask redteam PASS; xtask check PASS except the timing test."
+}
