@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 6,
+  "head_sha": "408a9ef25b111e8fe35f5e7d78081695a29cfac3",
+  "reviewer": "session_01DUMY7oRHLHyCLFVrmgjLBJ",
+  "reviewed_at": "2026-12-16T16:59:47Z",
+  "result": "changes-requested",
+  "notes": "Independent review (head 408a9ef). No logic defect found: normalize.rs maps pull_request, push, installation and installation_repositories correctly; repo names go through RepoKey::new (rejects a/b/c, ../etc); ids through is_object_id. cargo fmt --check, clippy -D warnings, cargo test -p rivet-github: PASS (5 unit, 5 integration). Defect (low, test-gap): 9 of 13 sabotage runs were caught by no test, so the validation the PR describes is mostly unguarded: drop push before/after check -> none; drop push ref check -> none; drop base.sha check -> none; drop head.ref check -> none; closed+unmerged mapped to Merged -> none; suspend not uninstalled -> none; created not adding repos -> none; title cap removed -> none; draft dropped -> none. Caught: drop head.sha check -> invalid_values_are_rejected_not_passed_on; drop base.ref check -> same; leading '-' allowed -> ref_names_are_checked; control chars allowed -> same. Fix, no code change: add crates/rivet-github/tests/review_pr6_normalize.rs unchanged from ROMAGroup/Rivet branch claude/project-thread-61ostq (0f6d403); its 5 tests pass on the head and each sabotage above fails one of them (rv_push_fields_are_validated, rv_pull_request_base_sha_and_head_ref_are_validated, rv_closed_unmerged_is_closed, rv_draft_and_title_cap, rv_installation_suspend_and_created). Note, not blocking: check_ref does not reject '@{', a '.lock' suffix, '//' or a trailing '/'; GitHub never sends these on a signed delivery, but the module doc says names are validated. Rivet #7-#13 stack on #6 and were not reviewed in this pass, since they rebase when #6 changes."
+}
