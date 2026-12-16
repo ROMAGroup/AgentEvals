@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 13,
+  "head_sha": "208d186740d598b2c135004e56c34b6cd11325a1",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head 208d186, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy, cargo test --workspace (71): PASS. Defects, both unauthenticated: (1) one POST with Content-Length 1e12 and a 2-byte body aborts rivet serve (tiny_http drains/allocates on drop after the 413) - reproduced by this reviewer too. (2) no read timeout: --threads stalled bodies block intake and /healthz; GitHub does not retry timed-out deliveries. Failing tests in serve_hardening.rs. Sabotage 29: 12 caught, 6 equivalent/trivial, 11 meaningful not caught incl. 202 when append_event fails (ack-after-durable rule), only 1024 body bytes read, diff at base_sha not merge base, installation events, local.rs untested, default bind, --no-publish and fetch auth in GithubForge. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr13"
+}

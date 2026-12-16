@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 8,
+  "head_sha": "4903ccdb3d9eae33021dd44bbe62678447487f0b",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head 4903ccd, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy, cargo test --workspace (42): PASS. Defects: (1) diff() errors on any file<->symlink type change: name-status lists one T entry, the patch has two sections (rv_diff_handles_a_type_change). (2) merge_base() turns every git failure, incl. a missing commit, into Ok(None) = 'unrelated histories' (rv_merge_base_of_a_missing_commit_is_an_error). Sabotage 45: 18 caught; meaningful not caught: tree() symlink and blob-kind filters, --no-ext-diff, --no-textconv, --ignore-submodules, count-mismatch check, mirror auth header key/value, manifest table scoping. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr8"
+}

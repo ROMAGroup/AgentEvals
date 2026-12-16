@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 7,
+  "head_sha": "73bf434d3f951bc72ffaa61df62ca689b02aeb2c",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head 73bf434, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy -D warnings, cargo test --workspace (35): PASS. Defect: Store::open on a fresh database from two processes at once fails (migrate reads MAX(version) outside a transaction; WAL switch not covered by busy timeout): 11 of 40 concurrent opens failed (review_pr7_migrate_race.rs). Sabotage 41: 21 caught, 1 equivalent (requeue_dead available_at_ms), 19 meaningful not caught, e.g. prune without state='done' -> NOT CAUGHT (would delete unprocessed deliveries), synchronous=FULL -> OFF -> NOT CAUGHT, save_passport/passport/latest_passport never tested, requeue_dead attempts reset, removed/stale-uninstall repos, note_repository, backoff cap, lease length, passport wire form. Hand-over tests catch all 19. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr7"
+}

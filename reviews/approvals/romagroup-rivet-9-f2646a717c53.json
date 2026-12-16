@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 9,
+  "head_sha": "f2646a717c5386d010009d25370910442d534539",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head f2646a7, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy, cargo test --workspace (54): PASS. Defects: (1) panic on `use` as the last token (rust.rs:44, input 'use'). (2) stack overflow SIGABRT on deeply nested use tree (~250 KB). (3) quadratic scans: 786 KB JS took 19.8 s. (4) `impl Trait` in signatures read as an impl block (f::Display). (5) JSX apostrophe swallows following imports silently. (6) Python raw string with \\\" ends early, hiding imports and defs. (7) Python def ending in a multi-line string spans too short. All 7 have failing tests (extract_robustness.rs, extract_correctness.rs). Sabotage 45: 20 caught, 25 not caught, none equivalent; extract_coverage.rs catches all 25. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr9"
+}
