@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 45,
+  "head_sha": "c4aca6d86339e4b889f38c9a333755877ad2d452",
+  "reviewer": "session_01DUMY7oRHLHyCLFVrmgjLBJ",
+  "reviewed_at": "2026-12-16T16:59:47Z",
+  "result": "pass",
+  "notes": "Seventh review (head c4aca6d, main ccfec09 merged in). The review-6 defect (cubic follower evidence) is fixed: a per-call memo of whether `landed` is on a commit's first-parent line, sound because a commit's first-parent chain never changes and `landed` is fixed per call. Review-6 tests added unchanged except #[ignore] on the wall-clock test; all six rounds' test files match their review branches (review2/3 setup adaptations as accepted before). cargo xtask check PASS (format, lint, tests 225s); cargo xtask redteam PASS (suite 181s, parsers 45s); review6 tests with --include-ignored 3/3 PASS in 7.4 s. Sabotage runs: memo lookup off -> review6_evidence_on_a_long_follower_branch_stays_fast (ignored test only); memo stores !found -> review5_evidence_later_move_from_a_hand_placed_commit_does_not_bring_it; memo stores false -> same review5 tests; memo stores true -> no test, equivalent: a false walk always ends the scan, so a false entry is never read; landed not pushed on path -> no test, equivalent (perf only, one extra compare). Notes, not blocking: (1, low, test-gap) the only guard against the cubic regression is #[ignore]d, so CI would not see it come back; follow-up: make it a counted check or un-ignore it (relative yardstick, 7 s). (2) `_stop` is now a dead parameter of first_parent_reaches; remove it."
+}
