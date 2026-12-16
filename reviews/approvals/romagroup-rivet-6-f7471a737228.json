@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 6,
+  "head_sha": "f7471a73722843c46b517e60ac4a4608872fb023",
+  "reviewer": "session_01DUMY7oRcvCaJXFbNdWwfYU",
+  "reviewed_at": "2026-12-16T18:22:36Z",
+  "result": "pass",
+  "notes": "Re-review (third review) at head f7471a7, reviewer session_01DUMY7oRcvCaJXFbNdWwfYU; author session_01DUMY7oSu4Yx1DzPhG6BoTK. Only change since cf7edb0: crates/rivet-github/tests/review2_pr6_normalize.rs, byte-identical to hand-over 6887143. Branch up to date with main. Earlier changes-requested tests first: review_pr6_normalize.rs 5/5 and review2_pr6_normalize.rs 2/2 pass. cargo fmt --check, clippy --all-targets -D warnings, cargo test: PASS (rivet-core 8; rivet-github 5 unit + 5 + 5 + 2 integration). Sabotage runs, 28: 27 caught, 1 equivalent. The two missed last time: InstallationChanged.installation_id set to 0 -> rv2_installation_change_carries_its_installation_id; 255-byte ref cap removed -> rv2_overlong_ref_is_rejected. The other 25: drop push before/after/ref -> rv_push_fields_are_validated; drop base.sha, head.ref -> rv_pull_request_base_sha_and_head_ref_are_validated; drop head.sha, base.ref, unknown state -> Open, bad updated_at -> 0 -> invalid_values_are_rejected_not_passed_on; closed unmerged -> Merged -> rv_closed_unmerged_is_closed; suspend not uninstalled, created adds no repos -> rv_installation_suspend_and_created; title cap removed, draft dropped -> rv_draft_and_title_cap; leading '-', control chars, '..' -> ref_names_are_checked; PR/push installation id dropped, base/head ref or sha swapped, PR number zeroed -> pull_request_synchronize / push; added/removed swapped -> installation_events; unknown events made errors -> unknown_events_are_ignored_not_errors. Equivalent: installation_repositories counted as uninstall (never carries deleted/suspend). Note, not blocking (from first review): check_ref does not reject '@{', '.lock', '//' or a trailing '/'. Pass."
+}
