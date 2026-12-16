@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 10,
+  "head_sha": "80b8c55708c9a2fb6b2291f74c2176c527339ce1",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head 80b8c55, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy, cargo test --workspace: PASS. Defects: (1) external-import dedup quadratic (graph/mod.rs:204): 20,000 files 21 s release. (2) mod x; inside src/tests/helpers.rs resolves to the wrong file. (3) crate:: paths in multi-file tests/<dir>/main.rs crates unresolved. (4) JS @/ and ~/ aliases recorded as external packages; #imports dropped silently (contradicts design.md). (5) root directory index lookup builds '/index.ts'. Failing tests in review_pr10_defects.rs. Sabotage 46: 24 caught, 1 equivalent (div_ceil), 22 not caught incl. dependents via edge, self edges, .. above root, nested manifest; review_pr10_coverage.rs catches 16. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr10"
+}

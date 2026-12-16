@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 11,
+  "head_sha": "0f4c52ad7db98798bb12d4149a6adcb78385be59",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head 0f4c52a, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy, cargo test --workspace (63): PASS. Defects: (1) renamed-away test path listed in required_validation (lib.rs:122). (2) second same-name symbol (Python setter) change never reported (lib.rs:242). (3) headline counts are the capped 200, not totals (markdown.rs:14). (4) changed files past 200 coverage checks dropped with no unknown (lib.rs:389). Failing tests in review_pr11_passport.rs. Sabotage 49: 18 caught, 31 not caught (3 trivial), incl. md() not escaping | or newlines, no 15-row/60k caps, touches(), cap(), unknown paths. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr11"
+}

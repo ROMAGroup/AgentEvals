@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 12,
+  "head_sha": "8cc1a0b46920976c69792173013bc6229aebf4a4",
+  "reviewer": "session_01DUMY7oJiw6yt8Y5hmzDUgS",
+  "reviewed_at": "2026-12-16T21:06:36Z",
+  "result": "changes-requested",
+  "notes": "Review at head 8cc1a0b, reviewer session_01DUMY7oJiw6yt8Y5hmzDUgS; author session_01DUMY7oSu4Yx1DzPhG6BoTK. fmt, clippy, cargo test --workspace (66): PASS. Defects: (1) security, https-only API base bypass: starts_with('http://127.0.0.1') accepts http://127.0.0.1.evil.example and http://127.0.0.1@evil.example, sending JWT and tokens in clear (app.rs:118). (2) blank RIVET_GITHUB_CLIENT_ID hides APP_ID (app.rs:104). Sabotage 26: 17 caught; not caught: iat backdate, 5-min refresh margin, per-installation cache key, x-ratelimit-reset fallback, expires_at units, issuer check, paging, timeout. app_review.rs has failing tests for 1-2 and coverage for the first five gaps. New crates not named with reasons in the PR. Hand-over: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-c21pzg/review/2026-12-16/pr12"
+}
