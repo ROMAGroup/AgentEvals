@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 8,
+  "head_sha": "0cc7c9638740af6c4f0a6699a6120209a0b13c0f",
+  "reviewer": "session_01DUMY7pcGQ1yvwsBexKSd2j",
+  "reviewed_at": "2026-12-17T22:30:00Z",
+  "result": "pass",
+  "notes": "Re-review at head 0cc7c96, reviewer session_01DUMY7pcGQ1yvwsBexKSd2j; author session_01DUMY7oSu4Yx1DzPhG6BoTK (PR description). Change since the f089056 pass: 0cc7c96 only, a merge of main after #7 landed (eb28fb6). git diff f089056 0cc7c96 -- crates/rivet-index is empty; the merge brings in only main's two #7 store test files. It needed a pass because it resolved conflicts in Cargo.toml and Cargo.lock: git show --remerge-diff shows both sides kept (rivet-index workspace dependency line; pin-project-lite and rivet-index lock entries), no other edit. On 0cc7c96: cargo fmt --check, clippy --all-targets -D warnings, cargo test (74, incl. review_pr8_index 3 and review2_pr8_index 3): PASS; cargo build --locked --workspace --all-targets: PASS (lock file consistent); CI checks green. Earlier changes-requested tests (review_pr8_index.rs, review2_pr8_index.rs) in tree and pass. Sabotage runs on the resolution, 1: rivet-index workspace dependency line dropped -> no test fails (nothing depends on rivet-index yet; harmless, not blocking). Index code sabotage runs carried over from the f089056 record (26 runs, 22 caught); its not-blocking notes still stand."
+}
