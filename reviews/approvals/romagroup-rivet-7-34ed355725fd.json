@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 7,
+  "head_sha": "34ed355725fdc714f00e3fdd2e7d94e53e2e98e1",
+  "reviewer": "session_01DUMY7sdEH2DXWpin14Hg4L",
+  "reviewed_at": "2026-12-17T22:15:50Z",
+  "result": "pass",
+  "notes": "Re-review at head 34ed355725fdc714f00e3fdd2e7d94e53e2e98e1, reviewer session_01DUMY7sdEH2DXWpin14Hg4L; author session_01DUMY7oSu4Yx1DzPhG6BoTK (commit trailer, PR body). Since the last verdict (758b065, changes-requested, this reviewer) one commit: review4_pr7_store.rs added, byte-identical to the hand-over at claude/project-thread-golrka/review/2026-12-17/pr7-third; no other file changed, so the full code review at 758b065 stands. Branch up to date with main. Toolchain rustc 1.97.0. cargo fmt --check: PASS. cargo clippy --all-targets -D warnings: PASS. cargo test --workspace: 55 passed, 0 failed. Earlier failing tests: retried_older_event_with_the_same_timestamp_is_stale PASS, requeue_dead_leaves_done_and_leased_events_alone PASS, uninstall_only_deactivates_its_own_installation PASS, both race tests PASS. Sabotage reruns on this head: source_seq tie-break dropped -> retried_older_event_with_the_same_timestamp_is_stale; requeue_dead WHERE dropped -> requeue_dead_leaves_done_and_leased_events_alone; requeue_dead also requeues processing -> requeue_dead_leaves_done_and_leased_events_alone. The other 18 runs from 758b065 were on identical code (18 caught, 1 equivalent: expired-lease < to <=). Not blocking: complete/fail don't check the event is still processing; no crash/reopen corruption tests; INTERFACES.md referenced but not present; TypeChanged wire name 'typechanged'; requeue_dead keeps last_error; a late event can make note_repository insert an active row for a repo whose installation was already uninstalled."
+}
