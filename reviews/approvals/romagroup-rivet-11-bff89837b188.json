@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 11,
+  "head_sha": "bff89837b18854e334a39878b01683909a437ef7",
+  "reviewer": "session_01DUMY7pAyNpnjmLdsmkiY91",
+  "reviewed_at": "2026-12-17T22:55:00Z",
+  "result": "pass",
+  "notes": "Re-approval after #10 landed, reviewer session_01DUMY7pAyNpnjmLdsmkiY91; author session_01DUMY7oSu4Yx1DzPhG6BoTK. Last verdict: pass at c60295d. New head bff8983 is c60295d merged with main@94d403a (#10's squash). Git can't replay the merge cleanly (conflicts in Cargo.toml, Cargo.lock, rivet-core passport.rs, from squashed history), so the author resolved it; `git diff origin/main bff8983` is byte-identical to `git diff 3cb7f7a c60295d` (the approved PR's own diff on its old base): the resolution adds nothing and drops nothing. Toolchain rustc 1.97.0 (2d8144b78). On bff8983: cargo fmt --check, clippy --all-targets -D warnings, cargo test --workspace (164 passed, 0 failed): PASS, including review_pr11_passport.rs (the 0f4c52a changes-requested tests). CI check, repo-standard, ci-budget and gate job green. Sabotage 3: S1 deleted files dropped from base starts -> deletions_build_files_and_untested_code; S2 hunk overlap made strict -> hunks_touch_spans_at_their_edges (rivet-passport unit); S3 renamed-away files dropped from base starts -> NOT CAUGHT. Blocking: none. Non-blocking: (1) take hand-over test for S3, passes on head, fails with S3: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-currhy (crates/rivet-passport/tests/review3_pr11_passport.rs). (2) Hand-over review2_pr11_passport.rs from the 34a2da0 pass is still not on the PR. Earlier non-blocking notes stand."
+}
