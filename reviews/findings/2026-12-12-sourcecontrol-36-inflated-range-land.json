@@ -10,9 +10,9 @@
  "caught_by": "independent-review",
  "how": "new-test",
  "id": "2026-12-12-sourcecontrol-36-inflated-range-land",
- "status": "confirmed",
+ "status": "fixed",
  "summary": "try_range stops before reading the edge that exposes inflated generations in a tampered commit-graph file, so an old agent commit below the merge base is judged as new and agent-deny refuses a clean land every time (graph.rs try_range, repo.rs check_merge). Recorded changes-requested at da47a40, but merged unfixed after a pass that covered only a main merge.",
- "fix": "",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/47",
  "issue": "https://github.com/ROMAGroup/SourceControl/issues/46",
  "reviewer": "session_01DUMY7qVKiNyb3mrB2EFhHJ"
 }
