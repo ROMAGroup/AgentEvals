@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 88,
+ "author_session": "session_01DUMY7rMuW8A89aio8z214o",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+ "id": "2026-12-17-agentevals-88-measure-reports-harness-size",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "harness/systems.py run_measured reports the harness's own peak memory as a child's peak when the child exits before the first /proc sample: /bin/true read as about 315 MB in 20 of 20 runs while the harness held 300 MB, which can fail or mask memory budgets in system probes.",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/94"
+}
