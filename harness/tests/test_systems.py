@@ -1,3 +1,5 @@
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -93,6 +95,39 @@ class SystemsTest(unittest.TestCase):
                 mock.patch.object(systems, "RESULTS", res), contextlib.redirect_stdout(out):
             systems.cmd_system(a)
         self.assertIn("echo-works.call_ms: 0.1 -> 1.0 ms", out.getvalue())
+
+    def test_compare_flags_memory_growth_too(self):
+        h = {"os": "Linux", "machine": "x", "cpus": 4, "python": "3.12"}
+        prev = {"host": h, "probes": [{"id": "p", "version": 1, "metrics": {"push_mb": 10, "push_ms": 5}}]}
+        cur = {"host": h, "probes": [{"id": "p", "version": 1, "metrics": {"push_mb": 40, "push_ms": 5}}]}
+        self.assertEqual(systems.compare(prev, cur), ["p.push_mb: 10 -> 40 MB (+300%)"])
+        cur["probes"][0]["metrics"]["push_mb"] = None  # not measured on this platform
+        self.assertEqual(systems.compare(prev, cur), [])
+
+    def test_measure_reports_the_childs_own_peak(self):
+        env = dict(os.environ)
+        small = [sys.executable, "-c", "print('hi')"]
+        big = [sys.executable, "-c", "x = bytearray(200 << 20); x[::4096] = b'1' * len(x[::4096]); print(len(x))"]
+        r, ms, small_mb = systems.run_measured(small, self.d, env, 60)
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "hi"))
+        self.assertGreater(ms, 0)
+        r, _, big_mb = systems.run_measured(big, self.d, env, 60)
+        self.assertEqual(r.stdout.strip(), str(200 << 20))
+        if small_mb is None:  # a platform with no way to read it
+            return
+        # A Python that touched 200 MB peaks above 200 MB; one that only
+        # printed stays far below. If the parent's own size leaked into the
+        # child's figure, both would read the same.
+        self.assertGreater(big_mb, 200)
+        self.assertLess(small_mb, 100)
+
+    def test_measure_keeps_exit_code_output_and_timeout(self):
+        env = dict(os.environ)
+        r, _, _ = systems.run_measured(
+            [sys.executable, "-c", "import sys; sys.stderr.write('no'); sys.exit(3)"], self.d, env, 60)
+        self.assertEqual((r.returncode, r.stderr), (3, "no"))
+        with self.assertRaises(subprocess.TimeoutExpired):
+            systems.run_measured([sys.executable, "-c", "import time; time.sleep(30)"], self.d, env, 1)
 
     def test_real_systems_load(self):
         for name in systems.systems():
