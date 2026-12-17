@@ -56,6 +56,8 @@ Windows and macOS; the run records the OS, CPU count and Python version.
 | land-history-scaling | performance | land time as history grows 10 to 300 commits |
 | land-branch-scaling | performance | land time as the remote fills with branches |
 | commit-many-files | performance | commit, land and status with 2,000 files |
+| scale-files | performance | status, commit, push, clone, fsck at 500 and 10,000 files: time grows no faster than the file count, peak memory under 32 MB + 4 KB per file, clone arrives whole |
+| big-file-memory | performance | one 128 MB file: status, fsck, leaks and push stay under 48 MB; commit and clone under 48 MB + 1.25 x the file; clone byte-exact |
 | parallel-land | concurrency | 8 agents land at the same moment, 3 rounds: nothing lost |
 | race-same-file | concurrency | two agents land the same file: one wins, one refused |
 | secret-refused | security | a public file with a key-shaped secret never commits or leaks |
@@ -72,6 +74,17 @@ Windows and macOS; the run records the OS, CPU count and Python version.
   at 1,200. With one reused branch, 300 commits of history cost only 8 ms.
   Branch count, not history, is the cause; agents create one branch per task,
   so this grows with every task.
+
+- 2026-12-17, Linux x86_64: memory grew with file size. One 256 MB file
+  peaked at 519 MB for `status`, 1,031 MB to commit a change and 774 MB to
+  push or clone. SourceControl #54 hashes and reads objects without
+  whole-file copies; #57 streams objects on push and clone. 128 MB file,
+  before -> after: status 263 -> 7 MB, fsck 134 -> 6 MB, leaks 265 -> 8 MB,
+  push 262 -> 6 MB (298 -> 131 ms), clone 262 -> 135 MB (432 -> 288 ms).
+  10,000 files: push 2.2 -> 1.8 s, clone 2.2 -> 1.9 s, fsyncs per push
+  24,212 -> 12,622; commit unchanged. `scale-files` and `big-file-memory`
+  hold these numbers; CI's `systems` workflow runs them nightly against
+  SourceControl's main.
 
 ## Not covered yet
 Windows and macOS runs (the probes are ready; no runner has run them),
