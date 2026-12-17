@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 9,
+  "head_sha": "2b47ccc7792d4c0f32aeaf5da6a29e91e99305eb",
+  "reviewer": "session_01DUMY7pARPw1jaXrGBHr74P",
+  "reviewed_at": "2026-12-17T22:26:03Z",
+  "result": "pass",
+  "notes": "Fifth review at head 2b47ccc, reviewer session_01DUMY7pARPw1jaXrGBHr74P; author session_01DUMY7oSu4Yx1DzPhG6BoTK (PR description). Change since the last verdict (76ef89d, pass) is 2b47ccc only: a merge of main after #8 landed (323e1d5). The gate could not replay it because git reports an add/add conflict in crates/rivet-index/src/lib.rs (76ef89d carries #8's branch commits, main its squash). Checked: the PR's own diff, git diff origin/main..2b47ccc, is byte-identical to the reviewed diff f089056..76ef89d (11 files, +2016); main's tree differs from f089056 only by two #7 store test files (review3_pr7_store.rs, review4_pr7_store.rs). The conflict resolution in lib.rs is main's module list plus 'pub mod extract;', the same file as reviewed. No code change. Toolchain rustc 1.97.0 (2d8144b78). cargo fmt --check, clippy --all-targets -D warnings, cargo test --workspace (124): PASS; CI check green on 2b47ccc. Earlier changes-requested tests (review*_pr9) are in tree and pass. Sabotage runs on the resolution, 2: 2 caught. 'pub mod extract;' dropped -> review2_pr9_extract and the other extract tests fail to compile; 'pub mod diff;' dropped -> rivet-index tests fail to compile. Not blocking: the merge commit 2b47ccc has no Claude-Session line (Handbook rule 7); the PR description names the author session. Carried over from 76ef89d: minor test gap for a bodiless impl, hand-over rv4_impl_without_a_body_is_not_an_impl on Rivet branch claude/project-thread-ufbluv."
+}
