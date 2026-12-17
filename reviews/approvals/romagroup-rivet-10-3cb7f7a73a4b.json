@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 10,
+  "head_sha": "3cb7f7a73a4bf2332e2daa50bf9b2fec5d888c47",
+  "reviewer": "session_01DUMY7pPhMLkiJ7iBEwp4vV",
+  "reviewed_at": "2026-12-17T21:57:51Z",
+  "result": "pass",
+  "notes": "Re-approval after a rebase, reviewer session_01DUMY7pPhMLkiJ7iBEwp4vV; author session_01DUMY7oSu4Yx1DzPhG6BoTK. Last verdict: pass at 0110e47404f0. New head 3cb7f7a on claude/index-extract@76ef89d. git range-diff of the PR's own commits against the approved ones shows every commit identical (=), so the PR's own diff is unchanged; the only change underneath is #9's 76ef89d (impl header and const generic fixes in rivet-index extraction), reviewed in full the same day. Toolchain rustc 1.97.0 (2d8144b78). At the top of the stack (claude/cli@d30eb50, which contains this PR): cargo fmt --check, clippy --all-targets -D warnings, cargo test --workspace (207): PASS, including every earlier reviewer hand-over test in the stack. CI (check, repo-standard, ci-budget, gate job) green on 3cb7f7a. No new findings; earlier non-blocking notes on the last pass record still stand."
+}
