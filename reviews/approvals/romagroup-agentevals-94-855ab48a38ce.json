@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 94,
+  "head_sha": "855ab48a38cea1643e54980ed717ebef68f3fda8",
+  "reviewer": "session_01DUMY7s22xTqPnLQbDoRYnS",
+  "reviewed_at": "2026-12-17T21:19:16Z",
+  "result": "pass",
+  "notes": "Review of AgentEvals PR #94 at 855ab48, reviewer session_01DUMY7s22xTqPnLQbDoRYnS; author session_01DUMY7qdw8sKgnPcqgA3XBn. Merged cleanly with current main (9621e87, after #92). python3 -m unittest harness.tests.test_systems: 9/9 OK; python3 -m harness check: check passed; CI check, repo-standard, ci-budget, review-gate green. The fix is correct: with vfork/fork the child's ru_maxrss keeps the parent's hiwater at exec, so reading our own peak (RUSAGE_SELF, only grows) after wait4 makes floor >= that figure and a child no bigger than the harness never reads as the harness. A child genuinely above the harness still takes the kernel figure; below it, the /proc sample; no sample gives None. Every consumer skips None: compare() (isinstance check), scale-files and big-file-memory budgets (b_mb/mb is not None), report() prints it. Sabotage runs (new test x3 each): old fallback `or not sampled[0]` restored -> test fails 2 of 3; floor read before Popen -> fails 2 of 3; always child_kb -> fails 3 of 3; None replaced by 0.0 -> NO TEST FAILED. Non-blocking: (1) on this host the sampler caught `true` in all 20 runs (0.2 to 0.3 MB), so the test rarely reaches the None path and the old fallback passes when every run is sampled (the PR says it fails every time). Setting systems._proc_hwm_kb = lambda pid: 0 in the test's subprocess and requiring all 10 readings to be None is deterministic: head passes, old fallback fails ([315.1, ...]), None->0.0 fails ([0.0, ...]); suggest adding it. (2) #92 has merged, so docs/systems.md 'Rules' (peak memory on Linux and macOS from the kernel's figure) is now stale: quick commands and macOS commands smaller than the harness read None; one sentence there would match the docstring. Verdict: pass."
+}
