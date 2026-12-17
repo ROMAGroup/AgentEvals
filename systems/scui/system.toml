@@ -1,0 +1,6 @@
+what = "scui, SourceControl's UI engine (ROMAGroup/SourceControl, ui/), driven through its listbench window"
+repo = "ROMAGroup/SourceControl"
+build = "cargo build --release --manifest-path ui/Cargo.toml -p scui-shell"
+binary = "ui/target/release/listbench"
+# Probes set these themselves; the person's own choices must not leak in.
+clear_env = ["SCUI_BACKEND", "SCUI_REDUCED_MOTION", "BENCH_MODE", "BENCH_SECS"]
