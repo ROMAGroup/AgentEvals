@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 53,
+ "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "https://github.com/ROMAGroup/SourceControl/issues/60",
+ "reviewer": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+ "id": "2026-12-17-sourcecontrol-53-spaced-and-multiline-attributes",
+ "kind": "security",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "The Rust skip markers #53 added (#[should_panic], #[cfg(..)], #[cfg_attr(.., ignore)]) match only one-line, unspaced spellings in crates/sc/src/integrity.rs, so `#[ should_panic ]`, `#[cfg (any())]`, a multi-line cfg_attr(.., ignore) or `#![cfg(any())]` at the top of a test file switches existing tests off with no blocking finding (9 cases fail on main; fix ready on branch claude/fix-sourcecontrol-53-spaced-and-multiline-attributes, not a PR because open #59 touches the same files).",
+ "fix": ""
+}

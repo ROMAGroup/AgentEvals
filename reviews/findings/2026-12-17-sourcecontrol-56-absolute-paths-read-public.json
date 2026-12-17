@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 56,
+ "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "https://github.com/ROMAGroup/SourceControl/issues/61",
+ "reviewer": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+ "id": "2026-12-17-sourcecontrol-56-absolute-paths-read-public",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "#56 made sc why and sc rules read relative paths from the current folder, but repo_path in crates/sc/src/cli_repo.rs still passes an absolute path (or one that leaves the repo folder and comes back) through unchanged, so `sc why /abs/repo/secret/plan.txt` answers Public for a private file, the wrong answer #56 set out to remove (6 cases fail on main).",
+ "fix": ""
+}
