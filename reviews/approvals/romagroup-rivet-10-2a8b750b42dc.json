@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 10,
+  "head_sha": "2a8b750b42dc739fe1fbabf32d07334b91779e5b",
+  "reviewer": "session_01DUMY7psVSqNtnHxoHr9d3e",
+  "reviewed_at": "2026-12-17T22:31:08Z",
+  "result": "pass",
+  "notes": "Re-review after main was merged in, reviewer session_01DUMY7psVSqNtnHxoHr9d3e; author session_01DUMY7oSu4Yx1DzPhG6BoTK. Last verdict: pass at 3cb7f7a73a4b. New head 2a8b750 = merge of 3cb7f7a with main@b8c78ae (#9 squash). Not a clean carry-over: git merge-tree of 3cb7f7a with b8c78ae conflicts in Cargo.lock, crates/rivet-index/Cargo.toml and crates/rivet-index/src/lib.rs (the squash moved the merge base back, so both sides add the same lines), so the gate rightly wants a pass. Resolution checked: the PR's diff against main at 2a8b750 is byte-identical to its diff against #9's tip 76ef89d at the approved head 3cb7f7a; the resolution keeps the PR's side (graph and indexer modules, re-exports, the testing dev-dependency, rivet-index in the lock) and adds nothing. No conflict markers left in the tree. main also brings #7's review3/review4_pr7_store tests; they pass here. Toolchain rustc 1.97.0. cargo fmt --check, clippy --all-targets -D warnings, cargo test --workspace (150): PASS, including review_pr10_defects.rs (5, the earlier changes-requested tests) and review_pr10_coverage.rs (12). CI check, repo-standard and gate job green on 2a8b750. Sabotage of the resolved lines: drop pub mod graph -> build error unresolved crate::graph; drop pub mod indexer -> unresolved rivet_index::index_commit in tests; drop the testing dev-dependency -> unresolved rivet_index::git::testrepo; drop rivet-index from Cargo.lock -> caught by --locked, a plain build regenerates it (equivalent). PR's own code unchanged since the two earlier passes, so not re-reviewed line by line. No new findings."
+}
