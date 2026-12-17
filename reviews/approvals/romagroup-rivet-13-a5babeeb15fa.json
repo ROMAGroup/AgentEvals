@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 13,
+  "head_sha": "a5babeeb15fa1dc3d43219c917f76aa2ef62a59e",
+  "reviewer": "session_01DUMY7sj6kJaWoEmspR9Cqa",
+  "reviewed_at": "2026-12-17T23:20:00Z",
+  "result": "pass",
+  "notes": "Re-approval after #12 landed, reviewer session_01DUMY7sj6kJaWoEmspR9Cqa; author session_01DUMY7oSu4Yx1DzPhG6BoTK. Last verdict: pass at d30eb50. New head a5babee is d30eb50 merged with main@0e6fd20 (#12's squash); no new code commits. `git diff origin/main a5babee` is byte-identical to `git diff ce30434 d30eb50` (the approved PR's own diff on its old base, 2995 lines): the merge adds nothing and drops nothing. Toolchain rustc 1.97.0 (2d8144b78). On a5babee: cargo fmt --check, clippy --all-targets -D warnings, cargo test --workspace (210 passed, 0 failed): PASS. CI check, repo-standard, ci-budget and gate job green. Sabotage 3 on rivet-cli serve.rs request limits: S1 Held::drop gives back 0 -> bodies_are_charged_as_they_arrive and bodies_share_one_memory_budget fail; S2 Held::grow never takes -> 3 failed (incl. a_request_no_database_thread_answers_gets_503); S3 MAX_HEAD_BYTES raised to 16 MiB -> refuses_bad_heads and heads_and_trailers_that_never_end_are_cut_off hang past 60 s instead of failing. All caught. Non-blocking: S3 (and one S1 test) shows as a hung test rather than a failure; a read timeout in those tests would make a regression fail fast. Blocking: none. Earlier non-blocking notes on the last pass records still stand."
+}
