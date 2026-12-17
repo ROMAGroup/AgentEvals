@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 62,
+  "head_sha": "c113dfcecba5171c83fdd3554953e9dc7c70444c",
+  "reviewer": "session_01DUMY7pdNNnBLm2BNL6vjDc",
+  "reviewed_at": "2026-12-17T22:42:30Z",
+  "result": "pass",
+  "notes": "Fifth review of SourceControl PR #62 at c113dfc, reviewer session_01DUMY7pdNNnBLm2BNL6vjDc; author session_01DUMY7qdw8sKgnPcqgA3XBn. Last verdict (#116, 10f59f5) asked for one test-only change: a test that fails if the { limit (MAX_BRACES) is removed. Only commit since 10f59f5 is c113dfc, which touches only crates/sc/tests/review_pr62.rs (+29) and is byte-identical to the handed-over test ff5e487 (rv62_06); policy.rs unchanged. Sabotage MAX_BRACES = usize::MAX: rv62_06 aborts (stack overflow, SIGABRT) in debug, the mode cargo xtask check uses. Per rule: 2,047 nested { overflows in debug (accepted without crash in release); 1,365 {a} groups overflows in debug and is accepted in release, so the test fails in both modes. cargo xtask check at c113dfc: PASS (format, lint 12s, tests 155s). cargo xtask redteam: PASS (red-team suite 127s, parsers under random input 21s). CI at c113dfc: check, audit, ui, repo-standard, ci-budget green; review-gate pending (306 changed lines, now over 300, so this pass counts). Not blocking: rv62_06's third rule ({a, x1,365) never reaches the brace scan (unclosed group, globset refuses it), so it does not guard the limit; harmless. PR description still describes the first commit only; its After should name the 4,096-byte, 64-{ and [:name:] limits. Verdict: pass."
+}
