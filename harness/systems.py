@@ -133,10 +133,11 @@ def run_measured(argv, cwd, env, timeout):
     loads). So when that figure is not above our own size, the child was
     smaller than us: on Linux the child's own peak, sampled from /proc while
     it runs, is used instead (it can miss a spike in its last millisecond).
+    If no sample was taken (the child exited within a few ms, or macOS),
+    its own peak is unknown and is returned as None, never as our size.
     On Windows the figure comes from the process handle and is exact.
     """
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
-        floor_kb = _self_peak_kb() if sys.platform != "win32" else 0
         t = time.perf_counter()
         p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=out, stderr=err)
         sampled = [0]
@@ -165,8 +166,11 @@ def run_measured(argv, cwd, env, timeout):
                 ms = (time.perf_counter() - t) * 1000
                 p.returncode = os.waitstatus_to_exitcode(status)
                 child_kb = ru.ru_maxrss / 1024 if sys.platform == "darwin" else ru.ru_maxrss
-                peak_kb = child_kb if child_kb > floor_kb or not sampled[0] else sampled[0]
-                peak_mb = peak_kb / 1024
+                # Our own peak only grows, so read it after the child: the size
+                # copied into the child at its start can't be above it.
+                floor_kb = _self_peak_kb()
+                peak_kb = child_kb if child_kb > floor_kb else sampled[0]
+                peak_mb = peak_kb / 1024 if peak_kb else None
         finally:
             done.set()
             timer.cancel()
