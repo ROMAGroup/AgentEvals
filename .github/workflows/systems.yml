@@ -1,0 +1,43 @@
+name: systems
+# Runs the SourceControl speed and memory probes against SourceControl's
+# main: 10,000 files and a 128 MB file, each operation inside a time and
+# peak-memory budget (docs/systems.md). Nightly catches a regression that
+# landed in SourceControl; on a PR it checks a change to the probes or the
+# harness that runs them. Free GitHub runners only.
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "systems/**"
+      - "harness/systems.py"
+      - ".github/workflows/systems.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sourcecontrol-scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ROMAGroup/SourceControl
+          path: sc-checkout
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sc-checkout
+      - name: Build sc
+        run: cargo build --release -p sc --manifest-path sc-checkout/Cargo.toml
+      - name: Speed and memory probes
+        run: >
+          python3 -m harness system run sourcecontrol --checkout sc-checkout --no-build
+          --probe scale-files --probe big-file-memory
