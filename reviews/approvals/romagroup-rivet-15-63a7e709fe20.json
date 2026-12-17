@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 15,
+  "head_sha": "63a7e709fe2081665d0bbb7bab0835c15c14d922",
+  "reviewer": "session_01DUMY7pPyibDPv1nAEKpxw9",
+  "reviewed_at": "2026-12-17T23:34:21Z",
+  "result": "pass",
+  "notes": "Re-review at head 63a7e70, reviewer session_01DUMY7pPyibDPv1nAEKpxw9; author session_01DUMY7oSu4Yx1DzPhG6BoTK. New since changes-requested at 55f324d: one commit (start.sh chown -h on both volume lines; docs/fly.md webhook secret via RandomNumberGenerator, 32 bytes hex; reviewer's start_test.sh added unchanged as deploy/fly/start_test.sh and run in CI job start-script). Earlier failing test: deploy/fly/start_test.sh (identical to review/2026-12-17/pr15/start_test.sh on claude/project-thread-qrpard) run as root against head start.sh: 9 ok, 0 failed. fmt --check, clippy -D warnings, cargo test (all suites): PASS. CI on head: check, start-script, repo-standard, ci-budget all success. Sabotage 8 on head start.sh, all caught: repos chown without -h -> repos link check; db chown without -h -> rivet.db-* link check; drop unset of B64 -> base64 env check; drop umask 077 on key -> key mode; drop key chown -> key mode; worker as root -> runs as rivet; wait both not either -> stops when worker dies; exit 0 -> non-zero exit. Tried: dangling repos link makes start fail (set -e); only a compromised rivet can do it, DoS of itself, not escalation. Hardlink route: blocked by protected_hardlinks=1 and the volume being its own filesystem (only root-owned entry there is lost+found, a directory). Non-blocking: start_test.sh header usage line and default path still point at review/2026-12-17/pr15 (default now resolves outside the repo; CI passes the path so no effect); carried from last review: Fly's default restart policy gives up after repeated failures, so docs' 'restarts the Machine' needs [[restart]] policy=always or a caveat; fly.toml + app name are hosting config under About's hard rule, studio lead asked for these Fly files. PowerShell line checked by reading only (no pwsh here)."
+}
