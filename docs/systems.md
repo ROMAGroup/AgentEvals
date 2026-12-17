@@ -20,7 +20,8 @@ Exit code 1 when any probe fails.
 `[env]` and `clear_env` (variables the probes must not inherit, such as the
 person's own data store for that system). `systems/<name>/probes.py`: functions decorated with
 `@probe(id, kind, version, what)` from `harness.systems`. A probe gets a
-`ctx` with `ctx.run(...)`, `ctx.timed(...)` and a fresh `ctx.tmp`, and
+`ctx` with `ctx.run(...)`, `ctx.timed(...)`, `ctx.measure(...)` (time and
+peak memory of one command) and a fresh `ctx.tmp`, and
 returns `{"ok", "metrics", "notes"}` or raises `ProbeFailed`.
 
 Kinds: `correctness`, `performance`, `concurrency`, `security` (red-team
@@ -31,9 +32,14 @@ Windows and macOS; the run records the OS, CPU count and Python version.
 - Bump a probe's `version` when you change what it does or its threshold.
   Numbers from different versions are not compared.
 - A performance threshold says why it is that number, in a comment.
-- Metrics named `*_ms` are compared with the last recorded run on the same
-  kind of host; more than 25% slower is printed. Different hosts are never
-  compared.
+- Metrics named `*_ms` (time) and `*_mb` (peak memory) are compared with
+  the last recorded run on the same kind of host; more than 25% worse is
+  printed. Different hosts are never compared.
+- Peak memory is the command's own peak resident memory: on Linux and
+  macOS from the kernel's figure for the child, with Linux's `/proc` peak
+  when that figure only shows the harness's own size; on Windows from the
+  process handle. A budget says what it scales with (fixed, per file, per
+  MB of file) and why.
 - Results go in `results/systems/<name>/`, append-only, written only by
   `--record`, refused when either checkout is dirty.
 - Fake data only. Secret-shaped test strings are built at run time from the

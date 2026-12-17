@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import tomllib
 from pathlib import Path
@@ -68,12 +69,115 @@ class Ctx:
         r = self.run(*args, **kw)
         return r, (time.perf_counter() - t) * 1000
 
+    def measure(self, *args, cwd=None, check=True, env=None, timeout=300):
+        """Run like `run`, and also return wall time in ms and the program's
+        peak memory (resident set) in MB: `(result, ms, peak_mb)`."""
+        argv = [self.binary, *map(str, args)]
+        r, ms, mb = run_measured(argv, cwd or self.tmp, {**self.env, **(env or {})}, timeout)
+        if check and r.returncode != 0:
+            raise ProbeFailed(f"`{Path(self.binary).name} {' '.join(map(str, args))}` exited "
+                              f"{r.returncode}: {(r.stderr or r.stdout).strip()[:300]}")
+        return r, ms, mb
+
     def close(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
 
 class ProbeFailed(Exception):
     pass
+
+
+def _self_peak_kb():
+    import resource
+    v = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return v / 1024 if sys.platform == "darwin" else v  # macOS reports bytes
+
+
+def _proc_hwm_kb(pid):
+    """Linux: the process's own peak resident set so far (VmHWM), or 0."""
+    try:
+        with open(f"/proc/{pid}/status") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1])
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def _windows_peak_mb(handle):
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+    c = Counters()
+    c.cb = ctypes.sizeof(c)
+    ok = ctypes.WinDLL("psapi").GetProcessMemoryInfo(wintypes.HANDLE(int(handle)),
+                                                     ctypes.byref(c), c.cb)
+    return c.PeakWorkingSetSize / 1048576 if ok else None
+
+
+def run_measured(argv, cwd, env, timeout):
+    """Run `argv` to completion; return `(CompletedProcess, ms, peak_mb)`.
+
+    Peak memory is the child's own peak resident set. On Linux and macOS the
+    kernel's figure for a child also counts this Python process's size at the
+    moment it started the child (the copy made before the new program
+    loads). So when that figure is not above our own size, the child was
+    smaller than us: on Linux the child's own peak, sampled from /proc while
+    it runs, is used instead (it can miss a spike in its last millisecond).
+    On Windows the figure comes from the process handle and is exact.
+    """
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+        floor_kb = _self_peak_kb() if sys.platform != "win32" else 0
+        t = time.perf_counter()
+        p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=out, stderr=err)
+        sampled = [0]
+        done = threading.Event()
+        killed = threading.Event()
+
+        def kill():
+            killed.set()
+            p.kill()
+
+        timer = threading.Timer(timeout, kill)
+        timer.start()
+        if sys.platform.startswith("linux"):
+            def sample():
+                while not done.is_set():
+                    sampled[0] = max(sampled[0], _proc_hwm_kb(p.pid))
+                    done.wait(0.002)
+            threading.Thread(target=sample, daemon=True).start()
+        try:
+            if sys.platform == "win32":
+                p.wait()
+                ms = (time.perf_counter() - t) * 1000
+                peak_mb = _windows_peak_mb(p._handle)
+            else:
+                _, status, ru = os.wait4(p.pid, 0)
+                ms = (time.perf_counter() - t) * 1000
+                p.returncode = os.waitstatus_to_exitcode(status)
+                child_kb = ru.ru_maxrss / 1024 if sys.platform == "darwin" else ru.ru_maxrss
+                peak_kb = child_kb if child_kb > floor_kb or not sampled[0] else sampled[0]
+                peak_mb = peak_kb / 1024
+        finally:
+            done.set()
+            timer.cancel()
+        if killed.is_set():
+            raise subprocess.TimeoutExpired(argv, timeout)
+        out.seek(0)
+        err.seek(0)
+        r = subprocess.CompletedProcess(argv, p.returncode,
+                                        out.read().decode(errors="replace"),
+                                        err.read().decode(errors="replace"))
+    return r, ms, None if peak_mb is None else round(peak_mb, 1)
 
 
 def systems():
@@ -168,7 +272,8 @@ def load_runs(name):
 
 def compare(prev, cur, tolerance=0.25):
     """Performance numbers that got worse by more than `tolerance` since the last
-    recorded run on a comparable host. Only metrics named *_ms count; lower is better."""
+    recorded run on a comparable host. Metrics named *_ms (time) and *_mb (peak
+    memory) count; lower is better."""
     if prev["host"] != cur["host"]:
         return []
     before = {p["id"]: p for p in prev["probes"]}
@@ -179,8 +284,11 @@ def compare(prev, cur, tolerance=0.25):
             continue
         for k, v in p["metrics"].items():
             old = b["metrics"].get(k)
-            if k.endswith("_ms") and isinstance(old, (int, float)) and old > 0 and v > old * (1 + tolerance):
-                out.append(f"{p['id']}.{k}: {old} -> {v} ms (+{(v / old - 1):.0%})")
+            unit = k.rsplit("_", 1)[-1]
+            if unit in ("ms", "mb") and isinstance(old, (int, float)) and old > 0 \
+                    and isinstance(v, (int, float)) and v > old * (1 + tolerance):
+                out.append(f"{p['id']}.{k}: {old} -> {v} {unit.upper() if unit == 'mb' else unit} "
+                           f"(+{(v / old - 1):.0%})")
     return out
 
 
