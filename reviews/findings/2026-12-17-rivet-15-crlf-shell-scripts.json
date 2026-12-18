@@ -6,7 +6,7 @@
  "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
  "author_model": "Claude Opus 5.5",
  "caught_by": "independent-review",
- "status": "confirmed",
+ "status": "fixed",
  "issue": "",
  "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
  "id": "2026-12-17-rivet-15-crlf-shell-scripts",

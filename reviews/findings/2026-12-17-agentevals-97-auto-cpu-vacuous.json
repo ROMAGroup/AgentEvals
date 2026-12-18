@@ -6,7 +6,7 @@
  "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
  "author_model": "Claude Opus 5.5",
  "caught_by": "independent-review",
- "status": "confirmed",
+ "status": "fixed",
  "issue": "",
  "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
  "id": "2026-12-17-agentevals-97-auto-cpu-vacuous",
