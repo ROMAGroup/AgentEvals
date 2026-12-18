@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 22,
+  "head_sha": "c6760f0e3e77bf5e84f90a2e9f433a791eb016e9",
+  "reviewer": "session_01DUMY7rsDsPmNpuFiHRkk32",
+  "reviewed_at": "2026-12-18T02:20:00Z",
+  "result": "pass",
+  "notes": "Follow-up review at head c6760f0, reviewer session_01DUMY7rsDsPmNpuFiHRkk32; authors session_01DUMY7qQNocTpEg8i5RrHkm (fec4d8a), session_01DUMY7oKz5ogRsFPb6wwCfz (c6760f0, the hand-over the last review asked for) and session_01DUMY7rZSYz8V9fQtWQH8sB (PR). 92 lines, so the gate does not wait on this record. The ask from romagroup-rivet-22-fec4d8a8e908.json is met: the test now asserts queue_counts is (done 3, dead 0, pending 0) before the passport checks. fmt, clippy -D warnings, cargo test (workspace): PASS; branch is on current main (eda7e77). Sabotage 4: (1) merge-base reuse removed -> fails, 3 check runs published; (2) the merge-base reuse returns an error -> fails as (1, 0, 2); (3) same sabotage against the old test at fec4d8a -> passes, so the new assert is what catches it; (4) analyse errors whenever a passport exists, after the mirror fetch -> fails as (1, 0, 2). Nit, not blocking: the temp data dir is removed only on the success path, so a failed drain leaves it behind."
+}
