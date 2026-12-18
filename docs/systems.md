@@ -78,11 +78,11 @@ Linux only for now, and they need a display:
 |-------|------|--------|
 | first-frame | performance | first frame under 250 ms (median of 3) |
 | idle-quiet | performance | idle window under 64 MB, at most 4 threads, 1 wakeup/s, 0.1% CPU |
-| idle-no-redraw | correctness | nothing changes, nothing is drawn: 1 present in 3 s |
+| idle-no-redraw | correctness | nothing changes, nothing is drawn: 1 present and at most 3 frames in 3 s |
 | scroll-cost | performance | scrolling every frame under 4 ms of CPU per frame |
 | select-cost | performance | moving the selection every frame under 1.5 ms of CPU per frame |
 | no-gpu-needed | platform | with the GPU path off, it opens and scrolls at 30 fps or more |
-| auto-stays-on-cpu | correctness | automatic choice keeps already-fast frames on the CPU |
+| auto-stays-on-cpu | correctness | automatic choice never asks for the GPU while frames are fast (ending on the CPU is not enough: with no usable GPU it always does) |
 
 Process CPU time counts every thread, so on a software GPU (lavapipe) the
 GPU path's work would show as CPU time; that is why the budgets are for the

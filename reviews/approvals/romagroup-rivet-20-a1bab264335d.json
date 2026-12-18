@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 20,
+  "head_sha": "a1bab264335dde1da634dba739d576ac4e988907",
+  "reviewer": "session_01DUMY7qQNocTpEg8i5RrHkm",
+  "reviewed_at": "2026-12-18T01:55:00Z",
+  "result": "changes-requested",
+  "notes": "Review at head a1bab26, reviewer session_01DUMY7qQNocTpEg8i5RrHkm; author session_01DUMY7rZSYz8V9fQtWQH8sB. 129 lines, so the gate does not wait on this record. fmt, clippy -D warnings, cargo test (workspace): PASS. Retarget fix is correct: base_sha stores the merge base, INSERT OR REPLACE overwrites the head's passport, retarget and back (main, release, main) recomputes twice and ends on main. Sabotage 2: (1) first check reverted to done.is_some() -> review_post_merge_retarget fails; (2) merge-base reuse removed -> no test fails, every edit or label after main moves would recompute and publish a new check run, and the PR body's claim that such events do no new indexing is untested. Ask: add the test on https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-nwd6bq (review_pr20_merge_base_reuse.rs; passes on head, fails with (2)). Not defects, for the record: a base tip that cannot be fetched now fails and retries where an existing passport used to make the event a no-op; a moved base tip costs one fetch per new tip; reconcile still skips retargets (noted in the PR)."
+}

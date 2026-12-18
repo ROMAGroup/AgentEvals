@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 69,
+  "head_sha": "6dc38f54c007235a147600d15bd082467ed7a22f",
+  "reviewer": "session_01DUMY7rToTrREqKtBAikbkV",
+  "reviewed_at": "2026-12-18T01:41:28Z",
+  "result": "changes-requested",
+  "notes": "Review of SourceControl PR #69 at 6dc38f5, reviewer session_01DUMY7rToTrREqKtBAikbkV; author session_01DUMY7rZSYz8V9fQtWQH8sB. The fix is right: Rect::intersect compares edges in i64 and each side is at most the narrower rectangle's, so the i32 cast is safe; union saturates its sides. Checked against an i64 reference over 2,000,000 random and edge-value rectangle pairs (i32::MIN/MAX, 0, -1, negatives): intersect matched every time, union never panicked. Run here (cloud, Linux, no GPU): ui cargo fmt --check ok; clippy --all-targets -D warnings ok; cargo test all pass (scui 33, review_63_3 3, others). review_63_3 at 18341a2 (test only) fails 3 of 3 in debug and release, passes at 6dc38f5. Changes requested, 1 item (low, test-gap): the vertical half of the fix is untested. Sabotage runs: intersect h back to i32 -> NO TEST FAILED; union height back to i32 -> NO TEST FAILED; h > 0 check dropped -> NO TEST FAILED; union width unclamped -> rv63_07; w >= 0 instead of > 0 -> geom::tests::intersect_and_union. Tests on SourceControl branch claude/project-thread-rkuty7 (commit c205a93, on top of 6dc38f5): ui/scui/tests/review_69.rs rv69_01 and rv69_02 pass on the head and fail on each of the three uncaught sabotages. Non-blocking, separate older defect of the same kind: raster.rs:99 and :102 compute pen as i32 minus/plus px and g.left in i32; a text item starting within 128 of i32::MIN and wide enough to reach the window panics in a debug build (release is fine). rv69_03 (ignored) shows it; minimal fix checked locally: saturating_sub / saturating_add on those two lines. Re-review: cherry-pick c205a93, then (cd ui && cargo test --test review_69 --test review_63_3); both must pass. Not run: Windows, macOS, real GPU. Size 76 lines, under the gate threshold."
+}
