@@ -1,0 +1,130 @@
+name: reviewer
+# roma-reviewer: an independent AI review of one PR, posted as the App
+# (docs/reviewer.md). `review` runs the PR's code and never sees the App key;
+# `post` has the key and never runs the PR's code.
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository, for example ROMAGroup/Rivet"
+        required: true
+      pr:
+        description: "Pull request number"
+        required: true
+      publish:
+        description: "Post the review on the PR (off: only show it in this run)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: reviewer-${{ inputs.repo }}-${{ inputs.pr }}
+  cancel-in-progress: true
+env:
+  REPO: ${{ inputs.repo }}
+  PR: ${{ inputs.pr }}
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      head: ${{ steps.pr.outputs.head }}
+      name: ${{ steps.pr.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: pr
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m harness.reviewer prepare --repo "$REPO" --pr "$PR" --out pr.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pr
+          path: pr.json
+          retention-days: 7
+  review:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: reviewer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: agentevals
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ROMAGroup/DevelopmentHandbook
+          ref: main
+          path: handbook
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: ROMAGroup/${{ needs.prepare.outputs.name }}
+          ref: ${{ needs.prepare.outputs.head }}
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: pr
+      - run: npm install -g @anthropic-ai/claude-code@2.1.346
+      - name: Take root and Docker away before any PR code runs
+        run: |
+          sudo chmod 600 /var/run/docker.sock
+          sudo find /etc/sudoers.d -type f -delete
+          if sudo -k -n true 2>/dev/null; then echo "::error::sudo still works"; exit 1; fi
+      - name: Review
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1" # PR code can't read the token
+        # Started outside target/, with no project settings: the PR's own
+        # hooks, MCP servers and agent files are not loaded.
+        run: |
+          claude -p "$(cat agentevals/prompts/reviewer.md)" \
+            --model claude-opus-5-5 \
+            --setting-sources user --strict-mcp-config --no-session-persistence \
+            --allowedTools "Read,Grep,Glob,Edit,Write,Bash" \
+            --output-format json \
+            --json-schema "$(cd agentevals && python3 -m harness.reviewer schema)" \
+            > "$RUNNER_TEMP/claude.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verdict
+          path: ${{ runner.temp }}/claude.json
+          retention-days: 30
+  post:
+    needs: [prepare, review]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: reviewer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: verdict
+          path: verdict
+      - name: Token for the reviewer App, the PR's repo only
+        id: app
+        if: inputs.publish
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.REVIEWER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REVIEWER_APP_KEY }}
+          owner: ROMAGroup
+          repositories: ${{ needs.prepare.outputs.name }}
+          permission-contents: read
+          permission-pull-requests: write
+      - name: Check the verdict and post it
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          HEAD: ${{ needs.prepare.outputs.head }}
+          PUBLISH: ${{ inputs.publish && '--publish' || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 -m harness.reviewer post --repo "$REPO" --pr "$PR" --head "$HEAD" \
+            --verdict verdict/claude.json $PUBLISH | tee -a "$GITHUB_STEP_SUMMARY"
