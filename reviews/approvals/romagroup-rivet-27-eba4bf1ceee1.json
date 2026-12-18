@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 27,
+  "head_sha": "eba4bf1ceee1e825570dabd5a377c194298e2b2b",
+  "reviewer": "session_01DUMY7pWugYoL7UwCgBEfAj",
+  "reviewed_at": "2026-12-18T19:39:54Z",
+  "result": "pass",
+  "notes": "Re-review at head eba4bf1, reviewer session_01DUMY7pWugYoL7UwCgBEfAj; author session_01DUMY7outmp9AQDcKmJ51zD. Earlier record romagroup-rivet-27-5f712c5b7dbf.json: its failing test an_unknown_command_with_help_is_still_an_error is now in the PR and passes. Finding 1 fixed: the handbook citation and the 'ROMA agents use it before every PR' claim are gone from README and AGENTS.md. Finding 2 fixed: --help/-h only for a known command; `rivet pasport --help` exits 1. cargo fmt --check, clippy -D warnings, cargo test (50 result lines, 230 passed, 0 failed): PASS. Sabotage 3, all caught: drop the known-command check -> an_unknown_command_with_help_is_still_an_error; drop passport from COMMANDS -> every_command_prints_usage_on_help, help_after_other_options_still_prints_usage; drop the help check -> every_command_prints_usage_on_help, help_after_other_options_still_prints_usage. Not blocking: COMMANDS repeats the match arms, so a future command added to the match but not the list loses --help and no test would notice; consider deriving both from one list."
+}
