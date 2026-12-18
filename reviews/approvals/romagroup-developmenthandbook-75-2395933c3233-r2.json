@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 75,
+  "head_sha": "2395933c3233b5fe90e485bcf8a831466dc7f053",
+  "reviewer": "session_01DUMY7pF1xeYScoBNuUabdJ",
+  "reviewed_at": "2026-12-18T07:15:20Z",
+  "result": "changes-requested",
+  "notes": "Re-review of DevelopmentHandbook PR #75 (pause macOS testing) at 2395933 (head unchanged; only the PR description was edited), reviewer session_01DUMY7pF1xeYScoBNuUabdJ; author session_01DUMY7rmNe3oghEHTsMRMRt. Earlier record: romagroup-developmenthandbook-75-2395933c3233.json (AgentEvals #222). CHANGES REQUESTED again, narrowed to one small step.\n\nRan at 2395933: python3 tools/check.py -> OK: 56 pages, 0 problems. Diff unchanged (standards/ci.md, +5).\n\nR75-1 is half fixed. The PR description now ends with `Claude-Session: https://claude.ai/code/session_01DUMY7rmNe3oghEHTsMRMRt`. Measured: sessions_of(PR #75) -> {'session_01DUMY7rmNe3oghEHTsMRMRt'}, and decide() with a pass written by that session now returns ('pending', \"only the PR's own session or account reviewed it; ...\"). The gate risk is closed.\n\nStill open: the commit message has no Claude-Session line. review-before-merge.md asks for it on every commit and PR description, and this repo squash-merges with COMMIT_MESSAGES as the body, so main's commit would carry no session line. The earlier record's test (tools/test_review_pr75.py, run on the PR branch) still fails: \"head commit has no Claude-Session trailer the gate can read\". Re-review rule: earlier failing tests pass before a pass. Fix: amend the commit (or add one) so its message ends with `Claude-Session: https://claude.ai/code/session_01DUMY7rmNe3oghEHTsMRMRt`, push, ask again. Checked locally: with that amend the test passes. The content needs no change.\n\nLow suggestions from the earlier record (Open decisions item for resuming macOS; humans/ note) stay optional.\n\nGate fail-open seen in the first review is filed as DevelopmentHandbook issue #76.\n\nSabotage runs: as in the earlier record (head unchanged)."
+}
