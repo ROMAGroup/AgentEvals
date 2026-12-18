@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 196,
+  "head_sha": "a7839bc567e8239b6f2e930d2f898d5449f65664",
+  "reviewer": "session_01DUMY7sCXUQvEa1HB2YP5WQ",
+  "reviewed_at": "2026-12-18T06:31:22Z",
+  "result": "pass",
+  "notes": "Re-review after the author merged main. Independent: the merge commit a7839bc is by the author session session_01DUMY7oR3vtF3B8JBBaAkCs; reviewer session_01DUMY7sCXUQvEa1HB2YP5WQ; no commit in #196 from this session.\n\nHead a7839bc is a merge with parents 80892a9 (the head passed in romagroup-agentevals-196-80892a960768.json) and 65abd83 (main). git merge-tree --write-tree 80892a9 65abd83 gives tree eaafe49, identical to the head's tree, so the merge made no edits of its own. The 20 commits it brings in from main are all review-record PRs (reviews/approvals only). The diff from main to the head is #196's own 14 files, +1554/-1, unchanged from 80892a9. The head contains current main.\n\nRe-ran on a7839bc: cargo fmt --check clean; clippy --locked --all-targets -D warnings clean; cargo test --locked 3 unit + 17 integration ok; release build ok; ./parity.sh \"parity passed: 40 runs with Python 3.13.18, stdout and exit code identical\"; python3 -m harness check passed; CI check, rust-harness, repo-standard, budget, review-gate green.\n\nEarlier changes-requested record (romagroup-agentevals-196-799ba058dabc.json) re-run first: its four review_ tests appended to tests/cli.rs pass on a7839bc (removed again afterwards).\n\nStartup re-measured on a7839bc (4-core Xeon, 30 runs after warm-ups, twice): report Python 89.0-89.9 ms median vs Rust 1.51-1.54 ms; report --regressions 87.3-87.4 vs 1.48-1.52; /bin/true 0.74-0.78. Still about 1 ms of work over process start.\n\nPASS. The two non-blocking follow-ups (A, B) and their tests in the 80892a9 record still stand."
+}
