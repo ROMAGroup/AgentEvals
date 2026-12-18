@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 22,
+  "head_sha": "c1a4be53a7fcac95934ae9ac93ca1da5bce4f0be",
+  "reviewer": "session_01DUMY7smxtztg9T2kEDJDfh",
+  "reviewed_at": "2026-12-18T06:15:30Z",
+  "result": "pass",
+  "notes": "Re-review of About PR #22 at c1a4be5 after main (About #23, 0fb05b3) was merged in; reviewer session_01DUMY7smxtztg9T2kEDJDfh, author session_01DUMY7rNTjw1mXC1wZkAqF1 (no commit or description carries the reviewer's id). Earlier pass: 8fbbf98 (AgentEvals #193). Pass. Merge resolution: main 0fb05b3 is an ancestor of the head; git diff main..c1a4be5 touches only AGENTS.md and decisions.md, 17 added and 4 removed, and its changed lines are identical to the reviewed 8fbbf98 diff (compared line for line). Nothing from #23 is lost: architecture.md untouched, its AGENTS.md link (line 59) kept, the stack decision entry and the scui entry's 'Replaced 2026-12-18' note unchanged. c1a4be5 moves the new entry above #23's entry so decisions.md stays newest first; both are dated 2026-12-18. About still holds only general architecture ideas: architecture.md is general principles and names no repo, tool version or migration step; the stack specifics sit in decisions.md as the studio lead's decision and point to the handbook for how. #22 adds no architecture content. Rule matches DevelopmentHandbook #69, now merged (43266f4): every PR, any size, waits for a pass on its head; same records-only exception. Run at c1a4be5: python3 DevelopmentHandbook/tools/repo_standard.py . -> 'OK: about, 0 problems'; CI repo-standard green; review-gate pending 'new commits since the review; needs another pass' before this record. Not blocking, unchanged from the first review: the 2026-12-12 entry 'Large PRs wait for an independent AI review before merge' still says 'Smaller PRs self-merge as before' with no pointer to the new entry."
+}

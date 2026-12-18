@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 47,
+ "author_session": "session_01DUMY7oR3vtF3B8JBBaAkCs",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7oChn6PKog6zMNQ6GV",
+ "fix": "",
+ "id": "2026-12-18-dashboard-47-no-python-not-binding",
+ "kind": "ci",
+ "severity": "medium",
+ "how": "manual-run",
+ "summary": "The new no-python job in .github/workflows/ci.yml blocks no merge: it is not a required check on main, and the required budget / ci-budget job passes when a job it needs failed (ci_budget.evaluate on a failed no-python returns no errors). A PR adding a .py file merges green, so the ban is advisory."
+}
