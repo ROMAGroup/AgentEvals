@@ -1,0 +1,14 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-18-review-now-driftlight-18",
+ "reviewed_on": "2026-12-18",
+ "reviewer": "session_01DUMY7sL2vupEsEggbrfSYy",
+ "prs": [
+  {
+   "repo": "ROMAGroup/Driftlight",
+   "pr": 18,
+   "author_session": "session_01DUMY7oniRWaM2RFSxV2xdK",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}
