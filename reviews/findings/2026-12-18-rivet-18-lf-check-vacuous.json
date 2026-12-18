@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 18,
+ "author_session": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7pRi9vDfwGMJfs2QZZ",
+ "id": "2026-12-18-rivet-18-lf-check-vacuous",
+ "kind": "test-gap",
+ "severity": "low",
+ "how": "manual-run",
+ "summary": "The new LF check in deploy/fly/start_test.sh ignores git's exit status, so when git check-attr fails (no .git, as in a git archive export, git missing, or a refused repo) its empty output passes the check: an export with .gitattributes deleted reports 'ok' and 0 failed. CI runs in a checkout, so CI coverage holds.",
+ "fix": ""
+}

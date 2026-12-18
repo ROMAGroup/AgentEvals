@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 13,
+ "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-rivet-13-retarget-stale-passport",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "analyse in crates/rivet-cli/src/worker.rs skips any head that already has a passport, so when a pull request is moved to another base branch the stored passport and published check run keep describing the old base and diff.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/20"
+}

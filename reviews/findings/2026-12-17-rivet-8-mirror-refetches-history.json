@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 8,
+ "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-rivet-8-mirror-refetches-history",
+ "kind": "performance",
+ "severity": "high",
+ "how": "new-test",
+ "summary": "fetch_commits in crates/rivet-index/src/mirror.rs fetches commits by id and keeps no refs, so every fetch re-sends the whole history (47 objects for a one-file change); on the 3 GB Fly volume an 80 MB repo fills the disk in about 35 pushes, and a full disk makes webhooks fail with 503.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/19"
+}

@@ -1,0 +1,98 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-17-independent-review-10",
+ "reviewed_on": "2026-12-17",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "prs": [
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 58,
+   "author_session": "",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 62,
+   "author_session": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 63,
+   "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 64,
+   "author_session": "session_01DUMY7rgzyHpjmtJLY2JHQN",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 7,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 8,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 9,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 11,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 12,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 13,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 15,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 92,
+   "author_session": "session_01DUMY7rMuW8A89aio8z214o",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 97,
+   "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/DevelopmentHandbook",
+   "pr": 62,
+   "author_session": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/About",
+   "pr": 21,
+   "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}
