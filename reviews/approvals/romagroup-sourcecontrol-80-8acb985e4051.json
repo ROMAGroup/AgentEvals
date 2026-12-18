@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 80,
+  "head_sha": "8acb985e405110ce68fdd37bc574d4d040f56560",
+  "reviewer": "session_01DUMY7q3aB1mp9uSCCQbmfU",
+  "reviewed_at": "2026-12-18T06:51:25Z",
+  "result": "pass",
+  "notes": "Review of SourceControl PR #80 at 8acb985 (fc3a25d plus 'Merge main into claude/project-thread-ydrmpb', main at 0e68e63 with #72), reviewer session_01DUMY7q3aB1mp9uSCCQbmfU; author session_01DUMY7oR3vtF3B8JBBaAkCs (no commit or description carries the reviewer's id). Pass. Earlier records: changes requested on 8c3763f (#203), pass on fc3a25d (#210).\n\nThe merge is clean: `git show --cc 8acb985` has no conflict hunks; main 0e68e63 is an ancestor of the head; `git diff --name-only origin/main 8acb985` lists only AGENTS.md, BUILD.md, docs/ui/PRODUCT.md, docs/ui/engine.md, and each has the same blob as at fc3a25d (main did not touch them). `git diff --quiet origin/main 8acb985 -- ui/ crates/ xtask/ .github/` -> identical, so the code, the frozen scui in ui/ and CI are exactly main's; nothing changed since fc3a25d except bringing in main.\n\nRuns at 8acb985: `cargo xtask check` -> format PASS, lint PASS, tests PASS (126 s); `python3 DevelopmentHandbook/tools/repo_standard.py .` (handbook main e7ab844) -> 'OK: sourcecontrol, 0 problems'; `grep -n scui docs/ui/PRODUCT.md` -> only line 18 (scui frozen). PR CI: audit, ui, repo-standard, review-gate green; 'check' still running at review time. Platforms (Windows, macOS): platforms.yml runs on main only, not on PRs; its run 50240139198 on main 0e68e63 succeeded, and the head's code is byte-identical to that commit, so the PR adds nothing platforms could test. The two earlier failures on main (3610ede, 86e8c5d) are before #72's fixes.\n\nNot blocking, carried from fc3a25d: PRODUCT.md line 9 is 133 characters; engine.md's 'Decision' section still reads as settling the stack as Rust (frozen banner covers it); Flutter's 'no usable GPU' fit is to be measured in stack-plan step 4."
+}
