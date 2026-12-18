@@ -14,5 +14,5 @@
  "severity": "medium",
  "how": "read",
  "summary": "improvement/stack-plan.md ticks three steps done (AgentEvals Rust list/report, Dashboard's Python CI ban, the Flutter decision) that are still open PRs (AgentEvals #196, Dashboard #47, About #23), and other-languages.md says both repos' CI already fails on Python; improvement runs that take the unticked steps in order will skip them.",
- "fix": ""
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/71"
 }
