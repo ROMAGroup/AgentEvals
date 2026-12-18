@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 66,
+ "author_session": "session_01DUMY7pveCVcerRngDhu2Xt",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7roQC735gDg4FgVwvg",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/67",
+ "id": "2026-12-18-developmenthandbook-66-fly-toml-unguarded",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "The deploy guard in tools/review_gate.py leaves out the host's config: Rivet's pipeline deploys with fly.toml at the repo root, so a small self-merged change to machine size, count or volumes ships on merge and spends money the studio lead never approved."
+}

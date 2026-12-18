@@ -1,0 +1,128 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-17-independent-review-9",
+ "reviewed_on": "2026-12-17",
+ "reviewer": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+ "prs": [
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 1,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 2,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 3,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 4,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 6,
+   "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 14,
+   "author_session": "",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/AgentEvals",
+   "pr": 88,
+   "author_session": "session_01DUMY7rMuW8A89aio8z214o",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/DevelopmentHandbook",
+   "pr": 57,
+   "author_session": "session_01DUMY7s78n3qtbHNVhrbQdQ",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/RivetWebsite",
+   "pr": 1,
+   "author_session": "",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 45,
+   "author_session": "session_01DUMY7sennQ16HahtFff97i",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 47,
+   "author_session": "session_01DUMY7s78n3qtbHNVhrbQdQ",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 48,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 49,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 50,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 52,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 53,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 54,
+   "author_session": "session_01DUMY7rMuW8A89aio8z214o",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 55,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 56,
+   "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 57,
+   "author_session": "session_01DUMY7rMuW8A89aio8z214o",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 62,
+ "author_session": "session_01DUMY7qdw8sKgnPcqgA3XBn",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-sourcecontrol-62-class-spelled-dots",
+ "kind": "security",
+ "severity": "medium",
+ "how": "red-team",
+ "summary": "check_rule_form in crates/sc/src/policy.rs splits alternatives on / without reading [...] classes, so private rules like [.]/secret/**, secret/[.]/** and secret[/]** are accepted, match no path, and leave the named files Public.",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/68"
+}

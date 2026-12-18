@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 19,
+ "author_session": "session_01DUMY7oniRWaM2RFSxV2xdK",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7oqMRG1LeuA99a9noz",
+ "fix": "",
+ "id": "2026-12-18-driftlight-19-mash-seed-untested",
+ "kind": "test-gap",
+ "severity": "medium",
+ "how": "manual-run",
+ "summary": "The world takes no seed, so mash() in playtest/src/matches.rs is all that makes mash matches differ. Dropping the seed from its key passes all 26 playtest tests, and CI's 200 mash matches become one match: 0 of 200 catch the #11 lost block instead of 22. Test on Driftlight branch claude/project-thread-yyr54m (925aadf)."
+}

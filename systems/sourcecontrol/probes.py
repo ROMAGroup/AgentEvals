@@ -8,21 +8,22 @@ pinned case (docs/learn.md).
 import json
 import statistics
 import threading
+import time
 
 from harness.systems import ProbeFailed, probe
 
 
-def setup(ctx, clones=("a",)):
+def setup(ctx, clones=("a",), remote="r"):
     """Bare remote `r` with one commit on main; working copies cloned from it."""
-    ctx.run("init", "--bare", "r")
+    ctx.run("init", "--bare", remote)
     first = ctx.tmp / clones[0]
-    ctx.run("clone", "r", clones[0])
+    ctx.run("clone", remote, clones[0])
     (first / ".sc-visibility").write_text("public **\n")
     (first / "README.md").write_text("probe repo\n")
     ctx.run("commit", "-m", "start", cwd=first)
     ctx.run("push", cwd=first)
     for c in clones[1:]:
-        ctx.run("clone", "r", c)
+        ctx.run("clone", remote, c)
     return [ctx.tmp / c for c in clones]
 
 
@@ -73,11 +74,11 @@ def together(ctx, work, items):
         raise first if isinstance(first, ProbeFailed) else ProbeFailed(f"worker failed: {first!r}")
 
 
-def healthy(ctx):
+def healthy(ctx, remote="r"):
     """fsck and the journal's hash chain, on the remote."""
     notes = []
     for cmd in ("fsck", "audit"):
-        r = ctx.run(cmd, cwd=ctx.tmp / "r", check=False)
+        r = ctx.run(cmd, cwd=ctx.tmp / remote, check=False)
         if r.returncode:
             notes.append(f"`sc {cmd}` on the remote failed: {(r.stderr or r.stdout).strip()[:200]}")
     return notes
@@ -213,6 +214,133 @@ def commit_many(ctx):
     _, status_ms = ctx.timed("status", cwd=a)
     return {"metrics": {"commit_2000_ms": round(commit_ms), "land_2000_ms": round(land_ms),
                         "status_ms": round(status_ms)}}
+
+
+def _write_files(root, n, start=0):
+    """n small source files (about 1.4 KB each) in nested folders."""
+    for i in range(start, start + n):
+        d = root / "src" / f"d{i % 100:03d}" / f"s{(i // 100) % 20:02d}"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"f{i}.rs").write_text("".join(f"fn f{i}_{k}() -> u32 {{ {i * 31 + k} }}\n"
+                                            for k in range(40)))
+
+
+def _scale_run(ctx, n, tag):
+    """The everyday commands on a repo of n files; {op: (ms, mb)}."""
+    (a,) = setup(ctx, (f"a{tag}",), remote=f"r{tag}")
+    _write_files(a, n)
+    out = {}
+    out["status_new"] = ctx.measure("status", cwd=a)[1:]
+    out["commit_all"] = ctx.measure("commit", "-m", "all", cwd=a)[1:]
+    # The stat index trusts a file only when its timestamp is older than the
+    # index by a clear margin, so a clean status right after a commit rehashes.
+    time.sleep(2.1)
+    out["status_clean"] = ctx.measure("status", cwd=a)[1:]
+    (a / "src/d000/s00/f0.rs").write_text("fn changed() {}\n")
+    out["commit_one"] = ctx.measure("commit", "-m", "one", cwd=a)[1:]
+    out["push"] = ctx.measure("push", cwd=a)[1:]
+    out["clone"] = ctx.measure("clone", f"r{tag}", f"c{tag}")[1:]
+    out["fsck"] = ctx.measure("fsck", cwd=a)[1:]
+    got = sum(1 for p in (ctx.tmp / f"c{tag}" / "src").rglob("*.rs"))
+    if got != n:
+        raise ProbeFailed(f"clone of {n} files has {got}")
+    if (ctx.tmp / f"c{tag}" / "src/d000/s00/f0.rs").read_text() != "fn changed() {}\n":
+        raise ProbeFailed("clone does not have the last commit")
+    return out
+
+
+SCALE_SMALL, SCALE_BIG = 500, 10_000
+# Peak memory budget at SCALE_BIG files: a fixed working set plus a few KB
+# per file for its path, id and index entry. First runs (2026-12-17, Linux):
+# 17 to 38 MB at 10,000 files for every command. 4 KB a file leaves room for
+# other platforms; holding file contents would cost about 1.4 KB a file on
+# top, and holding them twice is what this catches early on bigger repos.
+SCALE_MEM_BASE_MB, SCALE_KB_PER_FILE = 32, 4
+# Disk syncs and the scheduler on a shared CI runner add tens of ms to any
+# one command; this keeps a 12 ms command at 500 files from failing the
+# growth check on noise alone.
+SCALE_SLACK_MS = 200
+
+
+@probe("scale-files", "performance", what=f"commit, status, push, clone and fsck at "
+       f"{SCALE_SMALL:,} and {SCALE_BIG:,} files: time and peak memory, and how they grow")
+def scale_files(ctx):
+    small, big = _scale_run(ctx, SCALE_SMALL, "s"), _scale_run(ctx, SCALE_BIG, "b")
+    grow = SCALE_BIG / SCALE_SMALL
+    m, notes = {}, []
+    for op in big:
+        (s_ms, s_mb), (b_ms, b_mb) = small[op], big[op]
+        m[f"{op}_{SCALE_BIG}_ms"] = round(b_ms, 1)
+        m[f"{op}_{SCALE_BIG}_mb"] = b_mb
+        if b_ms > s_ms * grow * 1.5 + SCALE_SLACK_MS:
+            # 20x the files may cost up to 20x the time; 1.5x on top leaves
+            # room for caches. More means work grows faster than the repo.
+            notes.append(f"{op}: {b_ms / s_ms:.0f}x slower for {grow:.0f}x the files "
+                         f"({s_ms:.0f} -> {b_ms:.0f} ms)")
+        if b_mb is not None and b_mb > SCALE_MEM_BASE_MB + SCALE_BIG * SCALE_KB_PER_FILE / 1024:
+            notes.append(f"{op}: peak {b_mb:.0f} MB at {SCALE_BIG:,} files, budget "
+                         f"{SCALE_MEM_BASE_MB + SCALE_BIG * SCALE_KB_PER_FILE / 1024:.0f} MB")
+    notes += healthy(ctx, "rb")
+    return {"ok": not notes, "notes": notes, "metrics": m}
+
+
+BIG_FILE_MB = 128
+# Commands that only read, hash or copy the file stream it: 6 to 8 MB on
+# Linux after SourceControl #54 and #57 (before them: 260 MB, twice the file).
+# 48 MB leaves room for other platforms' process overhead.
+BIG_MEM_FIXED_MB = 48
+BIG_STREAMING = ("status_new", "status_clean", "fsck", "leaks", "push")
+
+
+def _big_budget(op):
+    """Peak memory allowed for one command on one BIG_FILE_MB file.
+
+    Commands that only hash or check bytes stream them, so they need no more
+    than a fixed working set. Commands that must hold the file once (commit
+    writes the object it hashed; cat prints it) may hold one copy. Twice the
+    file means a needless copy, which on a 2 GB asset is 4 GB of RAM."""
+    fixed = BIG_MEM_FIXED_MB
+    if op in BIG_STREAMING:
+        return fixed
+    return fixed + BIG_FILE_MB * 1.25
+
+
+@probe("big-file-memory", "performance", what=f"one {BIG_FILE_MB} MB binary file through status, "
+       "commit, fsck, push and clone: peak memory per command and a byte-exact clone")
+def big_file_memory(ctx):
+    import hashlib
+    (a,) = setup(ctx)
+    h = hashlib.blake2b()
+    with open(a / "level.bin", "wb") as f:
+        for i in range(BIG_FILE_MB):
+            chunk = (i.to_bytes(4, "little") * 262144)  # 1 MB, differs per MB
+            chunk = hashlib.shake_256(chunk).digest(1 << 20)
+            h.update(chunk)
+            f.write(chunk)
+    want = h.hexdigest()
+    ops = {}
+    ops["status_new"] = ctx.measure("status", cwd=a)[1:]
+    ops["commit"] = ctx.measure("commit", "-m", "big", cwd=a)[1:]
+    time.sleep(2.1)
+    ops["status_clean"] = ctx.measure("status", cwd=a)[1:]
+    ops["fsck"] = ctx.measure("fsck", cwd=a)[1:]
+    ops["leaks"] = ctx.measure("leaks", cwd=a)[1:]
+    ops["push"] = ctx.measure("push", cwd=a)[1:]
+    ops["clone"] = ctx.measure("clone", "r", "c")[1:]
+    h = hashlib.blake2b()
+    with open(ctx.tmp / "c" / "level.bin", "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    notes = [] if h.hexdigest() == want else ["the cloned file differs from the committed one"]
+    m = {}
+    for op, (ms, mb) in ops.items():
+        m[f"{op}_ms"] = round(ms, 1)
+        m[f"{op}_mb"] = mb
+        if mb is not None and mb > _big_budget(op):
+            notes.append(f"{op}: peak {mb:.0f} MB for a {BIG_FILE_MB} MB file, "
+                         f"budget {_big_budget(op):.0f} MB")
+    notes += healthy(ctx)
+    return {"ok": not notes, "notes": notes, "metrics": m}
 
 
 # ---------- concurrency ----------

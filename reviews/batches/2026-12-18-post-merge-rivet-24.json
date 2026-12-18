@@ -1,0 +1,14 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-18-post-merge-rivet-24",
+ "reviewed_on": "2026-12-18",
+ "reviewer": "session_01DUMY7onUnKCpscLcecLKtK",
+ "prs": [
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 24,
+   "author_session": "session_01DUMY7pveCVcerRngDhu2Xt",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}

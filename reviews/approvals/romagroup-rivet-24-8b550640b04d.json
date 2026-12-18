@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 24,
+  "head_sha": "8b550640b04d8108a40bd3e902b630648918bc78",
+  "reviewer": "session_01DUMY7qUBWiYeNhQd7mRmZV",
+  "reviewed_at": "2026-12-18T02:31:13Z",
+  "result": "pass",
+  "notes": "Review at head 8b55064, reviewer session_01DUMY7qUBWiYeNhQd7mRmZV; author session_01DUMY7pveCVcerRngDhu2Xt. pipeline_test.sh (30 checks): PASS; bash -n, YAML parse, repo_standard: PASS; CI on head green. actionlint not rerun (not installed here). Deploy safety: job runs only when repo var RIVET_DEPLOY=='on', on workflow_run of a successful push CI on main from this repo or a dispatch on main; script re-checks kill switch and token before any Fly call; CI-passed-on-main step for both triggers; tip of main only, never backwards; exactly one Machine; schema change refused unless dispatched with migrations=yes and then never auto-rolled back; health = /healthz 'ok' then 3 straight after 30 s, Machine started on the new image label; rollback to previous image with previous fly.toml, verified. Token never printed (tested). No defects found. Sabotage 17: 13 caught; 1 equivalent (prev_sha cat-file check: unknown path gives the same refusal); 3 not caught: migrations/ folder diff -> none, first health wait -> none, Machine count after deploy -> none. Tests for all 3 (pass on head, fail on each mutant): https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-girec1 commit 9c80c13; follow-up for the Rivet thread, not blocking. Notes, not blocking: (a) GitHub creates a missing 'production' environment on first reference, unprotected, so 'does nothing until all three exist' holds only while FLY_API_TOKEN is an environment secret, never a repo secret; (b) a self-merged change to deploy files could misuse the token until production gets a required reviewer (studio lead's setting, PR says so); (c) if a newer commit lands before a green commit deploys and the newer one fails CI, neither deploys (safe). Not verified: flyctl JSON shape and --image-label tagging against real Fly; the pinned superfly action SHA against tag 1.6."
+}

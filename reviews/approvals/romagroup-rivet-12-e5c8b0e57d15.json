@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 12,
+  "head_sha": "e5c8b0e57d15b28acae1cc69da656ce4da336713",
+  "reviewer": "session_01DUMY7pz9Xz6XKJneFwxDat",
+  "reviewed_at": "2026-12-17T22:50:00Z",
+  "result": "pass",
+  "notes": "Re-approval after #11 landed, reviewer session_01DUMY7pz9Xz6XKJneFwxDat; author session_01DUMY7oSu4Yx1DzPhG6BoTK. Last verdict: pass at ce30434. New head e5c8b0e is ce30434 merged with main@f3abe40 (#11's squash); no new code commits. `git diff origin/main e5c8b0e` is byte-identical to `git diff c60295d ce30434` (the approved PR's own diff on its old base): the merge adds nothing and drops nothing. Toolchain rustc 1.97.0 (2d8144b78). On e5c8b0e: cargo fmt --check, clippy --all-targets -D warnings, cargo test --workspace (174 passed, 0 failed): PASS, including app_review.rs and every earlier reviewer hand-over test in main. CI check, repo-standard, ci-budget and gate job green. Sabotage 4 on the Dec 17 review fixes in rivet-github app.rs: S1 is_plain_loopback back to starts_with(\"http://127.0.0.1\") -> only_127_0_0_1_itself_may_skip_tls; S2 blank Client ID no longer ignored -> app_review (1 failed); S3 no APP_ID fallback -> app.rs (1 failed); S4 port length cap removed -> only_127_0_0_1_itself_may_skip_tls. All caught. Blocking: none. Earlier non-blocking notes on the last pass records still stand."
+}

@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 66,
+ "author_session": "session_01DUMY7pveCVcerRngDhu2Xt",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7roQC735gDg4FgVwvg",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/67",
+ "id": "2026-12-18-developmenthandbook-66-rename-skips-deploy-guard",
+ "kind": "security",
+ "severity": "high",
+ "how": "new-test",
+ "summary": "tools/review_gate.py guarded() reads only a changed file's new name, so a small PR that renames .github/workflows/deploy.yml (or moves deploy/fly/pipeline.sh out of deploy/) while editing it to print the production token self-merges in ledger mode, the only mode in use."
+}

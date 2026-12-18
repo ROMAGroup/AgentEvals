@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 23,
+  "head_sha": "c5a1f91a0287cc27279ff639881fd2352bb47556",
+  "reviewer": "session_01DUMY7pnJeRUqtmZxz61t7m",
+  "reviewed_at": "2026-12-18T02:21:10Z",
+  "result": "pass",
+  "notes": "Review at head c5a1f91 (covers e27092b, 463b7e5, c5a1f91), reviewer session_01DUMY7pnJeRUqtmZxz61t7m; author session_01DUMY7qyi2oLrmNWZrEvUwo. Test-only PR: 5 new test files, 12 tests, no code change; head is up to date with main. cargo fmt --check, clippy -D warnings, cargo test: PASS (224 ok, 0 failed). None of the 12 is a reviewer-only failing test. Sabotage 12, all caught: impl body filter dropped (rust.rs:157) -> rv4_impl_without_a_body_is_not_an_impl; renamed-away base start removed -> dependents_of_a_renamed_away_file_are_downstream; token cache key without repo -> tokens_are_cached_per_repository; Secret Debug prints bytes -> config_debug_shows_no_secret_bytes; serde(default) on totals removed -> passport_stored_without_totals_still_loads; MAX_COVERAGE_CHECKS 201 -> coverage_limit_names_each_unchecked_file; bare @ check removed -> bare_at_specifier_is_unresolved; total from wrong list -> totals_count_each_list; test crate root None -> crate_root_item_in_a_multi_file_test_crate; one shared tests base -> two_multi_file_test_crates_keep_their_own_modules; twin dedupe removed -> both_changed_twins_are_reported_once; totals after cap -> cut_validation_list_keeps_its_total. Nits, not blocking: PR description still says two tests / 73 lines / 214 passed; three file headers keep hand-over wording ('Copy to ...', 'Goes in ...')."
+}
