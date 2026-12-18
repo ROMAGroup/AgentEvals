@@ -1,0 +1,312 @@
+//! The few Python value rules the report needs to match byte for byte:
+//! `str()`, `==`, `<`, truthiness and `sum()` of JSON scalars.
+
+use serde_json::Value;
+use std::cmp::Ordering;
+
+/// A JSON scalar as Python sees it after `json.loads`.
+#[derive(Clone, Debug)]
+pub enum PyVal {
+    None,
+    Bool(bool),
+    Int(i128),
+    Float(f64),
+    Str(String),
+}
+
+impl PyVal {
+    /// A JSON value used as part of a dict key. Lists and objects are
+    /// unhashable in Python, so they are an error, as there.
+    pub fn from_json(v: &Value) -> Result<PyVal, String> {
+        Ok(match v {
+            Value::Null => PyVal::None,
+            Value::Bool(b) => PyVal::Bool(*b),
+            Value::Number(n) => number(n),
+            Value::String(s) => PyVal::Str(s.clone()),
+            Value::Array(_) => return Err("unhashable type: 'list'".into()),
+            Value::Object(_) => return Err("unhashable type: 'dict'".into()),
+        })
+    }
+
+    /// Python's `str()`.
+    pub fn display(&self) -> String {
+        match self {
+            PyVal::None => "None".into(),
+            PyVal::Bool(true) => "True".into(),
+            PyVal::Bool(false) => "False".into(),
+            PyVal::Int(i) => i.to_string(),
+            PyVal::Float(f) => float_repr(*f),
+            PyVal::Str(s) => s.clone(),
+        }
+    }
+
+    fn as_number(&self) -> Option<Num> {
+        match self {
+            PyVal::Bool(b) => Some(Num::Int(*b as i128)),
+            PyVal::Int(i) => Some(Num::Int(*i)),
+            PyVal::Float(f) => Some(Num::Float(*f)),
+            _ => None,
+        }
+    }
+
+    /// Python's `==`: bools, ints and floats compare by value.
+    pub fn py_eq(&self, other: &PyVal) -> bool {
+        match (self, other) {
+            (PyVal::None, PyVal::None) => true,
+            (PyVal::Str(a), PyVal::Str(b)) => a == b,
+            _ => match (self.as_number(), other.as_number()) {
+                (Some(a), Some(b)) => num_cmp(a, b) == Some(Ordering::Equal),
+                _ => false,
+            },
+        }
+    }
+
+    /// Python's ordering, or `None` where Python raises `TypeError`.
+    pub fn py_cmp(&self, other: &PyVal) -> Option<Ordering> {
+        match (self, other) {
+            (PyVal::Str(a), PyVal::Str(b)) => Some(a.cmp(b)),
+            _ => num_cmp(self.as_number()?, other.as_number()?),
+        }
+    }
+}
+
+/// Python truthiness of any JSON value.
+pub fn truthy(v: &Value) -> bool {
+    match v {
+        Value::Null => false,
+        Value::Bool(b) => *b,
+        Value::Number(n) => match number(n) {
+            PyVal::Int(i) => i != 0,
+            PyVal::Float(f) => f != 0.0,
+            _ => unreachable!(),
+        },
+        Value::String(s) => !s.is_empty(),
+        Value::Array(a) => !a.is_empty(),
+        Value::Object(o) => !o.is_empty(),
+    }
+}
+
+fn number(n: &serde_json::Number) -> PyVal {
+    if let Some(i) = n.as_i64() {
+        PyVal::Int(i as i128)
+    } else if let Some(u) = n.as_u64() {
+        PyVal::Int(u as i128)
+    } else {
+        PyVal::Float(n.as_f64().unwrap_or(f64::NAN))
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Num {
+    Int(i128),
+    Float(f64),
+}
+
+/// Exact comparison of ints and floats, as Python does it.
+fn num_cmp(a: Num, b: Num) -> Option<Ordering> {
+    match (a, b) {
+        (Num::Int(x), Num::Int(y)) => Some(x.cmp(&y)),
+        (Num::Float(x), Num::Float(y)) => x.partial_cmp(&y),
+        (Num::Int(x), Num::Float(y)) => int_float_cmp(x, y),
+        (Num::Float(x), Num::Int(y)) => int_float_cmp(y, x).map(Ordering::reverse),
+    }
+}
+
+fn int_float_cmp(i: i128, f: f64) -> Option<Ordering> {
+    if f.is_nan() {
+        return None;
+    }
+    // Every i128 that JSON can give us is far inside +-2^100.
+    if f >= 2f64.powi(100) {
+        return Some(Ordering::Less);
+    }
+    if f <= -(2f64.powi(100)) {
+        return Some(Ordering::Greater);
+    }
+    let fl = f.floor();
+    let fi = fl as i128;
+    match i.cmp(&fi) {
+        Ordering::Equal if f > fl => Some(Ordering::Less),
+        o => Some(o),
+    }
+}
+
+/// Python's `repr(float)`: shortest digits that round-trip, fixed notation
+/// for exponents -4..16, otherwise `d.ddde+XX`.
+pub fn float_repr(x: f64) -> String {
+    if x.is_nan() {
+        return "nan".into();
+    }
+    if x.is_infinite() {
+        return if x > 0.0 { "inf" } else { "-inf" }.into();
+    }
+    let sign = if x.is_sign_negative() { "-" } else { "" };
+    let sci = format!("{:e}", x.abs());
+    let (mant, exp) = sci.split_once('e').expect("{:e} has an exponent");
+    let exp: i32 = exp.parse().expect("{:e} exponent is an integer");
+    let digits: String = mant.chars().filter(|c| *c != '.').collect();
+    let n = digits.len() as i32;
+    let body = if (-4..16).contains(&exp) {
+        if exp >= 0 {
+            if n <= exp + 1 {
+                format!("{digits}{}.0", "0".repeat((exp + 1 - n) as usize))
+            } else {
+                let (a, b) = digits.split_at((exp + 1) as usize);
+                format!("{a}.{b}")
+            }
+        } else {
+            format!("0.{}{digits}", "0".repeat((-exp - 1) as usize))
+        }
+    } else {
+        let (a, b) = digits.split_at(1);
+        let frac = if b.is_empty() {
+            String::new()
+        } else {
+            format!(".{b}")
+        };
+        let esign = if exp < 0 { '-' } else { '+' };
+        format!("{a}{frac}e{esign}{:02}", exp.abs())
+    };
+    format!("{sign}{body}")
+}
+
+/// Python's built-in `sum()` of JSON numbers, starting from int 0.
+/// Returns `None` where Python raises `TypeError` (a non-number).
+pub fn py_sum(items: &[&Value]) -> Option<PyNum> {
+    let nums: Option<Vec<Num>> = items.iter().map(|v| scalar_num(v)).collect();
+    Some(sum_nums(nums?.into_iter()))
+}
+
+/// `sum()` of floats.
+pub fn py_sum_floats(xs: &[f64]) -> PyNum {
+    sum_nums(xs.iter().map(|x| Num::Float(*x)))
+}
+
+/// CPython 3.12+ `sum()`: ints (and bools) add exactly; from the first
+/// float on, floats use Neumaier compensated summation and ints add
+/// without compensation.
+fn sum_nums(mut it: impl Iterator<Item = Num>) -> PyNum {
+    let mut acc_i: i128 = 0;
+    let mut f = loop {
+        match it.next() {
+            None => return PyNum::Int(acc_i),
+            Some(Num::Int(i)) => acc_i += i,
+            Some(Num::Float(x)) => break acc_i as f64 + x,
+        }
+    };
+    let mut c = 0.0f64;
+    for n in it {
+        match n {
+            Num::Float(x) => {
+                let t = f + x;
+                if f.abs() >= x.abs() {
+                    c += (f - t) + x;
+                } else {
+                    c += (x - t) + f;
+                }
+                f = t;
+            }
+            Num::Int(i) => f += i as f64,
+        }
+    }
+    if c != 0.0 && c.is_finite() {
+        f += c;
+    }
+    PyNum::Float(f)
+}
+
+/// A number as Python would hold it.
+#[derive(Clone, Copy, Debug)]
+pub enum PyNum {
+    Int(i128),
+    Float(f64),
+}
+
+impl PyNum {
+    pub fn as_f64(self) -> f64 {
+        match self {
+            PyNum::Int(i) => i as f64,
+            PyNum::Float(f) => f,
+        }
+    }
+}
+
+fn scalar_num(v: &Value) -> Option<Num> {
+    match v {
+        Value::Bool(b) => Some(Num::Int(*b as i128)),
+        Value::Number(n) => match number(n) {
+            PyVal::Int(i) => Some(Num::Int(i)),
+            PyVal::Float(f) => Some(Num::Float(f)),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
+/// A number's value as f64 (as Python's `int - float` converts it), or
+/// `None` for a non-number.
+pub fn as_f64(v: &Value) -> Option<f64> {
+    scalar_num(v).map(|n| match n {
+        Num::Int(i) => i as f64,
+        Num::Float(f) => f,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn float_repr_matches_python() {
+        let cases = [
+            (1.0, "1.0"),
+            (0.1, "0.1"),
+            (1e16, "1e+16"),
+            (1.5e-5, "1.5e-05"),
+            (0.0001, "0.0001"),
+            (123456.789, "123456.789"),
+            (-2.5, "-2.5"),
+            (1e15, "1000000000000000.0"),
+            (0.0, "0.0"),
+            (-0.0, "-0.0"),
+        ];
+        for (x, want) in cases {
+            assert_eq!(float_repr(x), want, "{x}");
+        }
+    }
+
+    #[test]
+    fn numbers_compare_across_int_and_float() {
+        assert!(PyVal::Int(1).py_eq(&PyVal::Float(1.0)));
+        assert!(PyVal::Bool(true).py_eq(&PyVal::Int(1)));
+        assert!(!PyVal::Str("1".into()).py_eq(&PyVal::Int(1)));
+        assert_eq!(
+            PyVal::Int(1).py_cmp(&PyVal::Float(1.5)),
+            Some(Ordering::Less)
+        );
+        assert_eq!(
+            PyVal::Int(2).py_cmp(&PyVal::Float(1.5)),
+            Some(Ordering::Greater)
+        );
+        assert_eq!(
+            PyVal::Int(-2).py_cmp(&PyVal::Float(-1.5)),
+            Some(Ordering::Less)
+        );
+        assert_eq!(PyVal::None.py_cmp(&PyVal::Str("a".into())), None);
+        assert_eq!(PyVal::Str("a".into()).py_cmp(&PyVal::Int(1)), None);
+    }
+
+    #[test]
+    fn sum_is_compensated_like_python() {
+        // Python 3.12+: sum([0.1] * 10) == 1.0; naive addition gives 0.9999999999999999.
+        let tenth = serde_json::json!(0.1);
+        let items: Vec<&Value> = std::iter::repeat_n(&tenth, 10).collect();
+        assert_eq!(py_sum(&items).unwrap().as_f64(), 1.0);
+        let ints = [serde_json::json!(1), serde_json::json!(true)];
+        let refs: Vec<&Value> = ints.iter().collect();
+        assert!(matches!(py_sum(&refs), Some(PyNum::Int(2))));
+        let bad = [serde_json::json!("x")];
+        let refs: Vec<&Value> = bad.iter().collect();
+        assert!(py_sum(&refs).is_none());
+    }
+}

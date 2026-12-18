@@ -1,0 +1,21 @@
+[package]
+name = "agentevals-harness"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "AgentEvals harness, Rust port (in progress). See README.md."
+license = "BSD-2-Clause"
+publish = false
+
+[[bin]]
+name = "harness"
+path = "src/main.rs"
+
+[dependencies]
+# Reads result files for `report`. float_roundtrip parses floats exactly
+# (correctly rounded), as Python's json module does, so numbers match.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.release]
+lto = true
+codegen-units = 1

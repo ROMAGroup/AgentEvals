@@ -4,6 +4,11 @@ Status: working first version. Harness, three Rust evals, cheating detection,
 regression checks and CI exist. No real agent runs have been recorded yet. Sections marked **Weak spot** are
 problems we have not solved; do not paper over them.
 
+The harness is being ported to Rust in `crates/harness/` (in progress) so it
+starts near-instantly: command by command, each byte-identical to the Python
+command it replaces (`parity.sh`). Python stays the reference until every
+command is ported. Status and numbers: `crates/harness/README.md`.
+
 ## Goals
 1. **Benchmark** single agents, multi-agent workflows and skills on
    game-making tasks.

@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 target/
 Cargo.lock
+
+# The Rust harness pins its dependencies.
+!/crates/harness/Cargo.lock
