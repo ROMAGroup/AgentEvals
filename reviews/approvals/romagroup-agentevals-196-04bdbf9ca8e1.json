@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 196,
+  "head_sha": "04bdbf9ca8e1d656149ebb11f33a8ade8a4aacbf",
+  "reviewer": "session_01DUMY7sCXUQvEa1HB2YP5WQ",
+  "reviewed_at": "2026-12-18T06:37:05Z",
+  "result": "pass",
+  "notes": "Re-review after the author merged main again. Independent: merge commit 04bdbf9 is by the author session session_01DUMY7oR3vtF3B8JBBaAkCs; reviewer session_01DUMY7sCXUQvEa1HB2YP5WQ; no commit in #196 from this session.\n\nHead 04bdbf9 is a merge with parents a7839bc (passed in romagroup-agentevals-196-a7839bc567e8.json) and 8ca8756 (main). git merge-tree --write-tree a7839bc 8ca8756 gives tree a035544, identical to the head's tree, so the merge made no edits of its own. The three commits it brings in from main (#215, #216, #211) are review records only. No file under crates/, .github/, docs/, AGENTS.md or .gitignore changed since a7839bc; #196's own 14 files, +1554/-1, are unchanged. Main has since gained one more review record (#217, cc03526); the head merges cleanly with it.\n\nRe-ran on 04bdbf9: cargo fmt --check clean; clippy --locked --all-targets -D warnings clean; cargo test --locked 3 unit + 17 integration ok; release build ok; ./parity.sh \"parity passed: 40 runs with Python 3.13.18, stdout and exit code identical\"; python3 -m harness check passed. Startup: report Python 91.9 ms median vs Rust 1.52 ms; report --regressions 89.7 vs 1.48; /bin/true 0.75.\n\nPASS. The two non-blocking follow-ups (A, B) from the 80892a9 record still stand."
+}
