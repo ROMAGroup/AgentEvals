@@ -175,8 +175,14 @@ def idle_quiet(ctx):
     return {"ok": not fails, "metrics": m, "notes": [f"over budget: {', '.join(fails)}"] if fails else []}
 
 
-@probe("idle-no-redraw", "correctness",
-       what="nothing changes, nothing is drawn: one present in 3 s of idle")
+# Frames drawn in 3 s of idle: the first, plus room for a redraw the window
+# system asks for (an expose). A frame with no damage is drawn but not
+# presented, so presents alone miss a scheduler that redraws while idle.
+IDLE_MAX_FRAMES = 3
+
+
+@probe("idle-no-redraw", "correctness", version=2,
+       what="nothing changes, nothing is drawn: one present and at most 3 frames in 3 s of idle")
 def idle_no_redraw(ctx):
     need_linux_display()
     w = Window(ctx, SCUI_BACKEND="cpu", BENCH_MODE="idle", BENCH_SECS="3")
@@ -185,9 +191,10 @@ def idle_no_redraw(ctx):
         _, end = w.finish()
     finally:
         w.kill()
-    presents = int(end["PRESENTS"])
-    return {"ok": presents == 1, "metrics": {"presents": presents, "frames": int(end["FRAMES"])},
-            "notes": [] if presents == 1 else [f"{presents} presents with nothing changing"]}
+    presents, frames = int(end["PRESENTS"]), int(end["FRAMES"])
+    notes = [f"{presents} presents with nothing changing"] if presents != 1 else []
+    notes += [f"{frames} frames drawn with nothing changing"] if frames > IDLE_MAX_FRAMES else []
+    return {"ok": not notes, "metrics": {"presents": presents, "frames": frames}, "notes": notes}
 
 
 @probe("scroll-cost", "performance",
