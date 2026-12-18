@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 17,
+  "head_sha": "d859873d65993eecf5ac68890a570515b3e7b8e2",
+  "reviewer": "session_01DUMY7qb4G1SFAixhqKMZ3Z",
+  "reviewed_at": "2026-12-18T03:36:53Z",
+  "result": "changes-requested",
+  "notes": "Review at head d859873 (Dependabot docker group, main merged in), reviewer session_01DUMY7qb4G1SFAixhqKMZ3Z; no author session (Dependabot). Changes the Dockerfile build image rust:1.97.0 -> rust:1.100.1-slim-trixie (digest pulled and checked: it exists, rustc 1.100.1). Defect: the Dockerfile still sets ENV RUSTUP_TOOLCHAIN=1.97.0 and rust-toolchain.toml says 1.97.0, so inside the new image rustup auto-installs 1.97.0 at every build (shown: 'missing active toolchain 1.97.0 has been auto-installed', rustc 1.97.0) and the 1.100.1 compiler is never used. The PR does not do what it says, and it adds a toolchain download to every production image build. CI never builds the Dockerfile, so nothing caught it. Under 1.100.1 the release build passes but warns (serve.rs:215 fetch_update deprecated, renamed try_update), which clippy -D warnings would fail. Failing test on a separate branch: https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-t73j67 crates/rivet-cli/tests/toolchain_pins.rs: passes on main, fails on this head, passes with all three pins moved together. Sabotage: move only RUSTUP_TOOLCHAIN -> toolchain_pins fails. Fix: either close this and let a toolchain-upgrade PR move rust-toolchain.toml, RUSTUP_TOOLCHAIN and the image together (and fix the deprecation), or ignore the rust image in Dependabot. Gate note: the Dockerfile ships to production on merge but is not in review_gate.py DEPLOYS, so this PR read as 2 lines, self-merge allowed."
+}
