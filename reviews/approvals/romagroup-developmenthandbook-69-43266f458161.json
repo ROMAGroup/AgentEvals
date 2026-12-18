@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 69,
+ "head_sha": "43266f458161de1a89ba25a5b261a1786b594abb",
+ "reviewer": "session_01DUMY7rcMfs7vacCW3nCiTM",
+ "reviewed_at": "2026-12-18T06:07:35Z",
+ "result": "pass",
+ "notes": "Re-review. Independent: PR author session_01DUMY7rNTjw1mXC1wZkAqF1; reviewer session_01DUMY7rcMfs7vacCW3nCiTM; no commit from this session. Head 43266f4 = f2e5a3c (the fix) merged with main e7ab844; git merge-tree of f2e5a3c with main gives the head's tree exactly (fb48bd9), so the merge carries no edits.\n\nRan first the failing test from the earlier record (romagroup-developmenthandbook-69-19098791bbff, tools/test_review_pr69.py): both pass. On 43266f4: unittest discover -s tools OK; tools/check.py OK (56 pages); tools/repo_standard.py OK; CI check, ci-budget green.\n\nPASS. Both blocking findings fixed: (1) AGENTS.md is 9993 bytes, under the 10000 budget; repo_standard and CI check pass. (2) check() treats a PR as records-only only when pr.changed_files equals the listed files, so a list GitHub cut at 3000 or a missing count fails closed; tested both ways. Non-blocking (3) fixed: stale \"large PRs wait\" in AGENTS.md layout, repos.md and guarded() docstring. (4) fixed: the exemption is ledger mode only, tested. (6) fixed: tests for reviewsx/ and a bare `reviews` file.\n\nStill open, non-blocking: (5) approvals_for lists reviews/approvals through the contents API, which returns at most 1000 entries; now that every PR needs a record the folder will pass that, after which new approvals go unseen and PRs stay pending (fails safe). Follow-up PR: git trees API. About's AGENTS.md still says small PRs self-merge; needs its own About PR. Known limit, unchanged: in ledger mode the reviewer field is self-written (review-before-merge.md Limits).\n\nSabotage runs: drop the changed_files match -> test_a_cut_short_file_list_is_never_records_only; default a missing count to the listing length -> same test; `<=` instead of `==` -> same test; drop `not reviewer` -> test_identity_mode_has_no_records_exemption. Earlier runs on the decide() logic still hold (code unchanged there)."
+}
