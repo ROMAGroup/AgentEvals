@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 97,
+ "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-agentevals-97-idle-frames",
+ "kind": "test-gap",
+ "severity": "low",
+ "how": "new-test",
+ "summary": "The idle-no-redraw probe in systems/scui/probes.py counts presents, not frames drawn, so it passed with sched.rs drawing 179 frames in 3 s while idle (idle-quiet still catches it through wakeups).",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/140"
+}

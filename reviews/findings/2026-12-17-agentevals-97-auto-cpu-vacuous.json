@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 97,
+ "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-agentevals-97-auto-cpu-vacuous",
+ "kind": "test-gap",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "The auto-stays-on-cpu probe in systems/scui/probes.py only checks that the run ended on the CPU, which happens anyway on any machine without a usable GPU, so it passed with policy.rs changed to ask for the GPU on every fast frame.",
+ "fix": "https://github.com/ROMAGroup/AgentEvals/pull/140"
+}

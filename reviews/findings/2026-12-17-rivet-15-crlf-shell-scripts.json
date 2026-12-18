@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 15,
+ "author_session": "session_01DUMY7oSu4Yx1DzPhG6BoTK",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-rivet-15-crlf-shell-scripts",
+ "kind": "ci",
+ "severity": "medium",
+ "how": "new-test",
+ "summary": "Rivet had no .gitattributes, so a Windows clone with core.autocrlf checks deploy/fly/start.sh and rivet-cmd.sh out with CRLF endings and a container built from it fails to start; the new git check-attr check in deploy/fly/start_test.sh fails on main.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/18"
+}
