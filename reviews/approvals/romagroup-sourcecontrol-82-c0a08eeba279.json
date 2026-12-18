@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 82,
+  "head_sha": "c0a08eeba27963d63a56c25059bdeebbfac6b6bc",
+  "reviewer": "session_01DUMY7pxdkXWS21Yf1HNFmC",
+  "reviewed_at": "2026-12-18T07:11:53Z",
+  "result": "pass",
+  "notes": "Re-review of SourceControl PR #82 (pause macOS tests) at c0a08ee, reviewer session_01DUMY7pxdkXWS21Yf1HNFmC; author session_01DUMY7rmNe3oghEHTsMRMRt. PASS.\n\nNew since 45ebd3e: one commit, c0a08ee, changes only platforms.yml's header comment (2 lines) to quote BUILD.md's current rule; its message ends with Claude-Session: https://claude.ai/code/session_01DUMY7rmNe3oghEHTsMRMRt, and the PR description now ends with the same trailer. Branch is up to date with main.\n\nEarlier changes-requested tests, run first at c0a08ee:\n- R82-1 (review/r82_1_session_trailer.py from the 45ebd3e record): pass; the gate's session regex now finds {session_01DUMY7rmNe3oghEHTsMRMRt}, so a pass from the author's own session would not count.\n- R82-2 (grep -n \"test on all three\" .github/workflows/platforms.yml prints nothing): pass. The new quote matches BUILD.md line 24.\n\nAlso ran at c0a08ee: tools/repo_standard.py . -> OK, 0 problems. yaml.safe_load(platforms.yml) -> matrix {'os': ['windows-latest']}, triggers unchanged. CI at c0a08ee: repo-standard, audit, ui success; check in progress when written (no Rust changed). Everything in the 45ebd3e record about the workflow still holds: Windows-only after merge, Linux on every PR, macOS back with a one-line edit, no macOS code or tests removed, no required check on main depends on the macOS job.\n\nSabotage runs (change -> failing check): putting back the old quote -> R82-2 grep fails; dropping the trailer (as at 45ebd3e) -> R82-1 fails. Still a pre-existing gap, not a finding against #82: nothing checks that platforms.yml keeps windows-latest (replacing it with ubuntu-latest, or an empty list, passes repo_standard)."
+}
