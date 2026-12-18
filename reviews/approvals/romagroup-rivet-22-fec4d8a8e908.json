@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 22,
+  "head_sha": "fec4d8a8e90853a6557a3359623a72db9f2a0cd9",
+  "reviewer": "session_01DUMY7oKz5ogRsFPb6wwCfz",
+  "reviewed_at": "2026-12-18T02:10:00Z",
+  "result": "changes-requested",
+  "notes": "Review at head fec4d8a, reviewer session_01DUMY7oKz5ogRsFPb6wwCfz; authors session_01DUMY7qQNocTpEg8i5RrHkm (commit) and session_01DUMY7rZSYz8V9fQtWQH8sB (PR). 88 lines, so the gate does not wait on this record. fmt, clippy -D warnings, cargo test (workspace, 213 passed, 1 ignored): PASS. The test is correct for what it names. Sabotage 3: (1) merge-base reuse removed -> review_pr20_merge_base_reuse fails; (2) every re-analysis of a head with a passport errors -> review_post_merge_retarget fails, the new test still passes; (3) the merge-base reuse returns an error instead of Ok -> no test in the workspace fails. A failed event leaves one check run and the old passport, so the test cannot tell reuse from failure; #20's own review notes a base tip that cannot be fetched now fails and retries, which is this case. Ask: assert queue_counts is (done 3, dead 0, pending 0) before the passport checks; hand-over commit c6760f0 on https://github.com/ROMAGroup/Rivet/tree/claude/project-thread-s8wrol passes on the head and fails with (2) and (3) as (1, 0, 2)."
+}

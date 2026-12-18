@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 21,
+  "head_sha": "9527507adf65aa00213e5f65e7530da92c2c9373",
+  "reviewer": "session_01DUMY7r3jcYxTiYMAFgYvU4",
+  "reviewed_at": "2026-12-18T02:00:00Z",
+  "result": "pass",
+  "notes": "Review at head 9527507, reviewer session_01DUMY7r3jcYxTiYMAFgYvU4; author session_01DUMY7rZSYz8V9fQtWQH8sB. sudo bash deploy/fly/start_test.sh (default path and CI form): 0 failed. CI start-script log shows the LF check ran and passed (git worked under sudo, so the old check was not vacuous in CI). Cases: git archive export with no .git -> FAIL (old check: ok); git rm .gitattributes -> FAIL; *.sh eol=crlf -> FAIL; one script rivet-cmd.sh eol=crlf -> FAIL; root on a checkout owned by another user (git safe.directory refusal) -> FAIL; path with spaces -> ok; copy nested in another repo with its own .gitattributes -> ok (attributes still apply). Sabotage: '! grep -qv' -> 'grep -qv' -> checkout FAILs; dropping the git exit-status guard, the non-empty guard, or both -> export still FAILs, because the here-string of empty output is one blank line that grep -v matches. So both guards are redundant belt-and-braces, not uncaught breaks. Non-blocking: the check reads attributes only; a rivet-cmd.sh with CRLF in the working tree would still pass (only start.sh is scanned for carriage returns). Pre-existing, outside this PR."
+}

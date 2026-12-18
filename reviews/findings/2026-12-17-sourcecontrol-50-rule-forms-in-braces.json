@@ -6,7 +6,7 @@
  "author_session": "session_01DUMY7q3HZEeiJLV4t1AbmG",
  "author_model": "Claude Opus 5.5",
  "caught_by": "independent-review",
- "status": "confirmed",
+ "status": "fixed",
  "issue": "",
  "reviewer": "session_01DUMY7qdw8sKgnPcqgA3XBn",
  "id": "2026-12-17-sourcecontrol-50-rule-forms-in-braces",
@@ -14,5 +14,5 @@
  "severity": "low",
  "how": "new-test",
  "summary": "The rule-form check #50 added in crates/sc/src/policy.rs looks only at the glob as written, so ./, .. or // inside {a,b} alternatives still passes: `private {./secret,./keys}/**` is accepted, matches no path, and those files are committed public under `public **`.",
- "fix": "https://github.com/ROMAGroup/SourceControl/pull/62"
+ "fix": "https://github.com/ROMAGroup/SourceControl/commit/05cd968fb60f005636699e0b5d301a14a561fd9f"
 }
