@@ -6,7 +6,7 @@
   "author_session": "session_01DUMY7oChn6PKog6zMNQ6GV",
   "author_model": "Claude Opus 5.5",
   "caught_by": "independent-review",
-  "status": "confirmed",
+  "status": "fixed",
   "issue": "",
   "reviewer": "session_01DUMY7rpySMwsetFqw3PzSu",
   "id": "2026-12-18-dashboard-48-no-python-misses-compiled-and-uv",
@@ -14,5 +14,5 @@
   "severity": "low",
   "how": "new-test",
   "summary": "scripts/no-python.sh (Dashboard #48) still passes compiled Python (.pyc, .pyo), extension modules (.pyd), zipapps (.pyz), requirements.in, pdm.lock, and Python scripts whose shebang runs `uv run --script` or pypy3, while AGENTS.md says CI fails on Python source, packaging files and scripts. Failing test and fix in the approval record for 556a5ac.",
-  "fix": ""
+  "fix": "https://github.com/ROMAGroup/Dashboard/pull/48"
 }
