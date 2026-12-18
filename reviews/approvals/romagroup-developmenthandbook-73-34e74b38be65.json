@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 73,
+ "head_sha": "34e74b38be65d8f34ec71e95f327e11bdded1327",
+ "reviewer": "session_01DUMY7qMjZbZ3S9DV9bFJLG",
+ "reviewed_at": "2026-12-18T06:24:48Z",
+ "result": "pass",
+ "notes": "Re-review. Independent: PR author session_01DUMY7rNTjw1mXC1wZkAqF1; reviewer session_01DUMY7qMjZbZ3S9DV9bFJLG; no commit from this session. Head 34e74b3 = 8dc5110 plus one commit (the fix); no merge of main.\n\nRan first the failing test from the earlier record (romagroup-developmenthandbook-73-8dc5110f818c, tools/test_review_73.py): passes. On 34e74b3: python3 -m unittest discover -s tools -> OK; tools/check.py -> OK, 56 pages; tools/repo_standard.py . -> OK; CI check, ci-budget green. Live, with a token, no --post: gate on DevelopmentHandbook #69 -> success, #71 -> pending (new commits), #73 -> pending (waiting for review); same as main's gate.\n\nPASS. Blocking finding (1) fixed: approvals_for raises LedgerIncomplete when a listed record's blob call returns None, and check() posts pending, so a pass can't go green past an unreadable verdict. The author's test_a_listed_verdict_that_cannot_be_read_holds_the_pr covers it, both through approvals_for and through check(). Non-blocking (2) fixed: the extra blank line is gone. (4) fixed: test_a_subfolder_in_the_ledger_is_not_a_record covers the blob type filter.\n\nStill open, non-blocking: (3) each matching record now costs one REST call instead of a raw download; fine with a token. A blob the API returns with empty content (GitHub only does that past 100 MB) would still be skipped as not JSON; records are a few KB, so not a practical risk.\n\nSabotage runs: drop the None check -> test_a_listed_verdict_that_cannot_be_read_holds_the_pr (error); drop the blob type filter -> test_a_subfolder_in_the_ledger_is_not_a_record; truncation check off -> test_a_cut_short_listing_holds_the_pr_even_with_a_pass_in_it; tree cut to 1000 -> test_a_verdict_past_the_first_thousand_files_counts."
+}
