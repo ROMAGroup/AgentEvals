@@ -1,4 +1,6 @@
+import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -128,6 +130,26 @@ class SystemsTest(unittest.TestCase):
         self.assertEqual((r.returncode, r.stderr), (3, "no"))
         with self.assertRaises(subprocess.TimeoutExpired):
             systems.run_measured([sys.executable, "-c", "import time; time.sleep(30)"], self.d, env, 1)
+
+    @unittest.skipIf(sys.platform == "win32", "Windows reads the child's own handle")
+    def test_measure_never_reports_the_harness_size_for_a_quick_child(self):
+        # Review finding 2026-12-17-agentevals-88-measure-reports-harness-size:
+        # a child that exits before the first /proc sample read as the
+        # harness's own peak (300 MB here) instead of its own (about 1 MB).
+        quick = shutil.which("true")
+        if not quick:
+            self.skipTest("no `true` program")
+        code = ("import json, os, sys; sys.path.insert(0, sys.argv[1]); from harness import systems; "
+                "b = bytearray(300 << 20); b[::4096] = b'1' * len(b[::4096]); "
+                "print(json.dumps([systems.run_measured([sys.argv[2]], sys.argv[3], dict(os.environ), 30)[2] "
+                "for _ in range(20)]))")
+        root = Path(systems.__file__).resolve().parent.parent
+        r = subprocess.run([sys.executable, "-c", code, str(root), quick, str(self.d)],
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        peaks = json.loads(r.stdout)
+        # Unknown (None) is honest; the harness's 300 MB is not the child's.
+        self.assertEqual([mb for mb in peaks if mb is not None and mb >= 100], [], peaks)
 
     def test_real_systems_load(self):
         for name in systems.systems():

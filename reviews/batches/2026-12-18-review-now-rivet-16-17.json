@@ -1,0 +1,20 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-18-review-now-rivet-16-17",
+ "reviewed_on": "2026-12-18",
+ "reviewer": "session_01DUMY7qb4G1SFAixhqKMZ3Z",
+ "prs": [
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 16,
+   "author_session": "",
+   "author_model": ""
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 17,
+   "author_session": "",
+   "author_model": ""
+  }
+ ]
+}

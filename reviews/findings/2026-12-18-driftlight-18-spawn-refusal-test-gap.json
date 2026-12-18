@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 18,
+ "author_session": "session_01DUMY7oniRWaM2RFSxV2xdK",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7sL2vupEsEggbrfSYy",
+ "id": "2026-12-18-driftlight-18-spawn-refusal-test-gap",
+ "kind": "test-gap",
+ "severity": "low",
+ "how": "new-test",
+ "summary": "#18 removed respawn clearing, making the spawn placement refusal the only guard against a fighter coming back inside a block, but its test covers one of the four guarded cells. At merge, refusing only fighter 2's spawn or only the feet row failed no test (since #19 the random-button playtest catches both); refusing a column wider or a row taller still fails no test or playtest. Tests that catch all four: Driftlight branch claude/project-thread-jet102, tests/review_pr18.rs.",
+ "fix": ""
+}
