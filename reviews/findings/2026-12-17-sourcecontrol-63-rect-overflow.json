@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-17",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 63,
+ "author_session": "session_01DUMY7obvYCSCCRHV3YW9BE",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+ "id": "2026-12-17-sourcecontrol-63-rect-overflow",
+ "kind": "logic-bug",
+ "severity": "low",
+ "how": "new-test",
+ "summary": "Rect::intersect in ui/scui/src/geom.rs subtracts edges in i32 and overflows for a rectangle far to the left: debug builds panic, release builds wrap to a non-empty overlap and Canvas::fill panics indexing past the pixel buffer; Rect::union overflows the same way.",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/69"
+}
