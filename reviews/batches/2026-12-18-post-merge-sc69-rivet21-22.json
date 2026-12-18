@@ -1,0 +1,26 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-18-post-merge-sc69-rivet21-22",
+ "reviewed_on": "2026-12-18",
+ "reviewer": "session_01DUMY7rpLEvvqDt4iXCkuGg",
+ "prs": [
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 69,
+   "author_session": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 21,
+   "author_session": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+   "author_model": "Claude Opus 5.5"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 22,
+   "author_session": "session_01DUMY7rZSYz8V9fQtWQH8sB",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}
