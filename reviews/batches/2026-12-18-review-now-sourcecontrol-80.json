@@ -1,0 +1,14 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-18-review-now-sourcecontrol-80",
+ "reviewed_on": "2026-12-18",
+ "reviewer": "session_01DUMY7q3aB1mp9uSCCQbmfU",
+ "prs": [
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 80,
+   "author_session": "session_01DUMY7oR3vtF3B8JBBaAkCs",
+   "author_model": "Claude Opus 5.5"
+  }
+ ]
+}
