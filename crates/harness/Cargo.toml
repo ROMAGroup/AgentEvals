@@ -12,9 +12,10 @@ name = "harness"
 path = "src/main.rs"
 
 [dependencies]
-# Reads result files for `report`. float_roundtrip parses floats exactly
-# (correctly rounded), as Python's json module does, so numbers match.
-serde_json = { version = "1", features = ["float_roundtrip"] }
+# Reads result files for `report`. arbitrary_precision keeps each number's
+# text, so `-0`, `1e400` and floats are read as Python's json module reads
+# them (correctly rounded, via str::parse).
+serde_json = { version = "1", features = ["arbitrary_precision"] }
 
 [profile.release]
 lto = true

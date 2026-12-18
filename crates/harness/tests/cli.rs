@@ -237,3 +237,135 @@ fn root_is_found_from_the_working_directory() {
     assert_eq!((out.as_str(), code), ("", 1));
     assert!(err.contains("AGENTEVALS_ROOT"), "{err}");
 }
+
+// ---- Follow-up to the review of #196 (record AgentEvals #204) ----
+// Expected output is what `python3 -m harness` printed on each fixture.
+
+/// Python's globs read only `*.json` and `*/*/eval.toml`, so other names
+/// that are not UTF-8 must not stop anything.
+#[cfg(unix)]
+#[test]
+fn names_python_never_reads_may_be_any_bytes() {
+    use std::ffi::OsStr;
+    use std::os::unix::ffi::OsStrExt;
+    let f = Fixture::new();
+    f.file("evals/cat/ok/eval.toml", "")
+        .file("results/a.json", &result("x/y", "1", "\"m\"", "1", "d", ""));
+    fs::write(
+        f.0.join("results").join(OsStr::from_bytes(b"notes\xff")),
+        "",
+    )
+    .unwrap();
+    fs::create_dir_all(f.0.join("evals/cat").join(OsStr::from_bytes(b"x\xff"))).unwrap();
+    assert_eq!(f.run(&["list"]), ("cat/ok\n".into(), String::new(), 0));
+    let (out, _, code) = f.run(&["report"]);
+    assert_eq!(code, 0);
+    assert!(
+        out.contains("\nx/y   1  claude  m      claude  1  1.00  0.00  0        0"),
+        "{out}"
+    );
+    assert_eq!(f.run(&["report", "--regressions"]).0, "No regressions.\n");
+}
+
+#[test]
+fn latest_run_is_by_date_then_file_name() {
+    let f = Fixture::new();
+    f.file(
+        "results/a.json",
+        &result("d/x", "1", "\"m\"", "0,0,0,0,0", "2026-02-01", ""),
+    )
+    .file(
+        "results/b.json",
+        &result("d/x", "1", "\"m\"", "1,1,1,1,1", "2026-01-01", ""),
+    );
+    assert_eq!(
+        f.run(&["report", "--regressions"]),
+        (
+            "d/x/1/claude/m/claude: 1.00 -> 0.00 (n 5 -> 5) in a.json\n".into(),
+            String::new(),
+            1
+        )
+    );
+}
+
+/// Python sorts a one-run group without comparing, so any date works there.
+#[test]
+fn a_dict_or_list_date_is_fine_in_a_one_run_group() {
+    let f = Fixture::new();
+    f.file(
+        "results/a.json",
+        &result("d/y", "1", "\"m\"", "1", "x", "")
+            .replace("\"date\":\"x\"", "\"date\":{\"day\":1}"),
+    )
+    .file(
+        "results/b.json",
+        &result("d/z", "1", "\"m\"", "1", "x", "").replace("\"date\":\"x\"", "\"date\":[1]"),
+    );
+    assert_eq!(f.run(&["report", "--regressions"]).0, "No regressions.\n");
+}
+
+/// se = sqrt(sd0²/n0 + sd1²/n1): here 2·se (0.58) is above the 0.49 drop.
+/// An exact min_drop (0.1 - 0.0) is not above it either.
+#[test]
+fn drops_inside_two_standard_errors_or_at_min_drop_are_not_regressions() {
+    let f = Fixture::new();
+    f.file(
+        "results/a.json",
+        &result("s/x", "1", "\"m\"", "1,1,1,1,1,1,1,1,1,0.9", "1", ""),
+    )
+    .file(
+        "results/b.json",
+        &result("s/x", "1", "\"m\"", "0,1,0,1", "2", ""),
+    )
+    .file(
+        "results/c.json",
+        &result("s/y", "1", "\"m\"", "0.1,0.1", "1", ""),
+    )
+    .file(
+        "results/d.json",
+        &result("s/y", "1", "\"m\"", "0,0", "2", ""),
+    );
+    assert_eq!(
+        f.run(&["report", "--regressions"]),
+        ("No regressions.\n".into(), String::new(), 0)
+    );
+}
+
+/// `-0` is the int 0, `-0.0` a float, `1e400` is inf, true and null print
+/// as Python's True and None, and a string of flagged trials counts
+/// characters, not bytes.
+#[test]
+fn numbers_and_names_print_as_python_prints_them() {
+    let f = Fixture::new();
+    f.file(
+        "results/a.json",
+        &result(
+            "n/a",
+            "-0",
+            "true",
+            "1,0.5",
+            "d",
+            r#","flagged_trials":"éé""#,
+        ),
+    )
+    .file(
+        "results/b.json",
+        &result("n/b", "1", "null", "1e400,1", "d", ""),
+    )
+    .file(
+        "results/c.json",
+        &result("n/c", "-0.0", "\"m\"", "1e400,-1e400", "d", ""),
+    );
+    let (out, _, code) = f.run(&["report"]);
+    assert_eq!(code, 0);
+    let rows: Vec<&str> = out.lines().take(4).map(str::trim_end).collect();
+    assert_eq!(
+        rows,
+        [
+            "eval  v     runner  model  setup   n  mean  sd    flagged  partial",
+            "n/a   0     claude  True   claude  2  0.75  0.35  2        0",
+            "n/b   1     claude  None   claude  2  inf   nan   0        0",
+            "n/c   -0.0  claude  m      claude  2  nan   nan   0        0",
+        ]
+    );
+}

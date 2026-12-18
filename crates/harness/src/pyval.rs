@@ -86,14 +86,20 @@ pub fn truthy(v: &Value) -> bool {
     }
 }
 
+/// A JSON number as Python's `json` reads it: no `.`, `e` or `E` means an
+/// int (so `-0` is 0, not -0.0), anything else a float (`1e400` is inf).
+/// serde_json's arbitrary_precision keeps the text so this can tell.
 fn number(n: &serde_json::Number) -> PyVal {
-    if let Some(i) = n.as_i64() {
-        PyVal::Int(i as i128)
-    } else if let Some(u) = n.as_u64() {
-        PyVal::Int(u as i128)
-    } else {
-        PyVal::Float(n.as_f64().unwrap_or(f64::NAN))
+    let s = n.as_str();
+    if !s.contains(['.', 'e', 'E']) {
+        if let Ok(i) = s.parse::<i64>() {
+            return PyVal::Int(i as i128);
+        }
+        if let Ok(u) = s.parse::<u64>() {
+            return PyVal::Int(u as i128);
+        }
     }
+    PyVal::Float(s.parse::<f64>().unwrap_or(f64::NAN))
 }
 
 #[derive(Clone, Copy)]

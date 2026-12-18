@@ -22,12 +22,14 @@ pub fn load_all(dir: &Path) -> Result<Vec<Record>, String> {
     if let Ok(rd) = fs::read_dir(dir) {
         for e in rd.flatten() {
             let name = e.file_name();
+            // Python's glob reads only `*.json`; other names may be any bytes.
+            if !name.as_encoded_bytes().ends_with(b".json") {
+                continue;
+            }
             let Some(name) = name.to_str() else {
                 return Err(format!("not valid UTF-8: {}", e.path().display()));
             };
-            if name.ends_with(".json") {
-                names.push(name.to_owned());
-            }
+            names.push(name.to_owned());
         }
     }
     names.sort();
@@ -193,7 +195,16 @@ fn table(rows: &[Vec<String>]) -> String {
 }
 
 fn fmt2(x: Option<f64>) -> String {
-    x.map_or_else(|| "-".into(), |v| format!("{v:.2}"))
+    x.map_or_else(|| "-".into(), f2)
+}
+
+/// Python's `f"{x:.2f}"`: like Rust's `{:.2}` except NaN prints as `nan`.
+fn f2(x: f64) -> String {
+    if x.is_nan() {
+        "nan".into()
+    } else {
+        format!("{x:.2}")
+    }
 }
 
 /// The summary table `python3 -m harness report` prints.
@@ -236,9 +247,17 @@ pub fn regressions(dir: &Path, min_drop: f64) -> Result<Vec<String>, String> {
     let records = load_all(dir)?;
     let mut found = Vec::new();
     for (k, runs) in groups(&records)? {
+        // Python reads every run's date but only compares them with two or
+        // more runs, so any date is fine alone. With two or more, a list or
+        // dict date is an error here (Python can order lists).
+        for r in &runs {
+            field(r, "date")?;
+        }
+        if runs.len() < 2 {
+            continue;
+        }
         let mut dated = Vec::new();
         for r in runs {
-            // Python can also order lists here; a list as a date is an error.
             let date =
                 PyVal::from_json(field(r, "date")?).map_err(|e| format!("{}: {e}", r.file))?;
             dated.push((date, r));
@@ -265,8 +284,10 @@ pub fn regressions(dir: &Path, min_drop: f64) -> Result<Vec<String>, String> {
         if m0 - m1 > min_drop.max(2.0 * se) {
             let name: Vec<String> = k.iter().map(PyVal::display).collect();
             found.push(format!(
-                "{}: {m0:.2} -> {m1:.2} (n {n0} -> {n1}) in {}",
+                "{}: {} -> {} (n {n0} -> {n1}) in {}",
                 name.join("/"),
+                f2(m0),
+                f2(m1),
                 last.file
             ));
         }

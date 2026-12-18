@@ -85,5 +85,37 @@ f=$(fixture nostatus); mkdir -p "$f/results"
 r a.json '{"eval_id":"x","eval_version":1,"runner":"r","model":"m","scores":[1],"date":"d"}'
 compare nostatus "$f"
 
+# numbers: -0 is an int in Python, 1e400 is inf, true/null models print
+# as True/None, and a string of flagged trials counts characters.
+f=$(fixture numbers); mkdir -p "$f/results"
+r a.json '{"eval_id":"n/a","eval_version":-0,"runner":"r","model":true,"scores":[1,0.5],"status":"complete","flagged_trials":"éé","date":"d"}'
+r b.json '{"eval_id":"n/b","eval_version":1,"runner":"r","model":null,"scores":[1e400,1],"status":"complete","date":"d"}'
+r c.json '{"eval_id":"n/c","eval_version":-0.0,"runner":"r","model":"m","scores":[1e400,-1e400],"status":"complete","date":"d"}'
+compare numbers "$f"
+
+# dates: the latest run is the latest by date, not by file name; a dict as
+# the date is fine in a one-run group.
+f=$(fixture dates); mkdir -p "$f/results"
+r a.json '{"eval_id":"d/x","eval_version":1,"runner":"r","model":"m","scores":[0,0,0,0,0],"status":"complete","date":"2026-02-01"}'
+r b.json '{"eval_id":"d/x","eval_version":1,"runner":"r","model":"m","scores":[1,1,1,1,1],"status":"complete","date":"2026-01-01"}'
+r c.json '{"eval_id":"d/y","eval_version":1,"runner":"r","model":"m","scores":[1],"status":"complete","date":{"day":1}}'
+compare dates "$f"
+
+# stderr: a drop inside two standard errors is not a regression, and a drop
+# of exactly min_drop is not one either.
+f=$(fixture stderr); mkdir -p "$f/results"
+r a.json '{"eval_id":"s/x","eval_version":1,"runner":"r","model":"m","scores":[1,1,1,1,1,1,1,1,1,0.9],"status":"complete","date":"1"}'
+r b.json '{"eval_id":"s/x","eval_version":1,"runner":"r","model":"m","scores":[0,1,0,1],"status":"complete","date":"2"}'
+r c.json '{"eval_id":"s/y","eval_version":1,"runner":"r","model":"m","scores":[0.1,0.1],"status":"complete","date":"1"}'
+r d.json '{"eval_id":"s/y","eval_version":1,"runner":"r","model":"m","scores":[0,0],"status":"complete","date":"2"}'
+compare stderr "$f"
+
+# nonutf8: names Python's globs never read (a stray file, a folder with no
+# eval.toml) must not break anything.
+f=$(fixture nonutf8); mkdir -p "$f/results" "$f/evals/cat/ok" "$f/evals/cat/$(printf 'x\377')"
+touch "$f/evals/cat/ok/eval.toml" "$f/results/$(printf 'notes\377')"
+r a.json '{"eval_id":"x/y","eval_version":1,"runner":"r","model":"m","scores":[1],"status":"complete","date":"d"}'
+compare nonutf8 "$f"
+
 if [ $fail -ne 0 ]; then echo "parity FAILED"; exit 1; fi
 echo "parity passed: $runs runs with $($python --version), stdout and exit code identical"

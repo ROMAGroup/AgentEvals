@@ -63,8 +63,14 @@ different table:
   the compensated summation 3.12+ uses (this port uses 3.12's).
 - Python's `json` accepts `NaN`, `Infinity`, lone surrogate escapes and
   integers past 64 bits; this port rejects the first three as bad JSON and
-  reads the last as a float.
-- A list used as a result's `date` sorts in Python; here it is an error.
+  reads the last as a float. `-0`, `-0.0` and numbers past float range
+  (`1e400`, read as inf) match Python.
+- A list or dict used as a result's `date`, in a group of two or more
+  runs, is an error here; Python sorts lists, and dicts when the dates are
+  equal. Alone in its group any date works, as in Python.
+- A result file ending in `.json`, or an eval folder with an `eval.toml`,
+  whose name is not valid UTF-8 is an error here. Python reads it. Names
+  Python's globs never read may be any bytes in both.
 - `sd` squares with `x * x`; Python calls `pow(x, 2)`. glibc's `pow` is
   within 0.52 ulp, so the two could differ in the last bit, far below the
   two decimals printed.
