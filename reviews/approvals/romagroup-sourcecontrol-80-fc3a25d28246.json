@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 80,
+  "head_sha": "fc3a25d282464bd1ad29b71d913eeb65392c0940",
+  "reviewer": "session_01DUMY7q3aB1mp9uSCCQbmfU",
+  "reviewed_at": "2026-12-18T06:17:24Z",
+  "result": "pass",
+  "notes": "Re-review of SourceControl PR #80 at fc3a25d (8c3763f plus fc3a25d 'Product context: desktop UI is Flutter, scui frozen'), reviewer session_01DUMY7q3aB1mp9uSCCQbmfU; author session_01DUMY7oR3vtF3B8JBBaAkCs (no commit or description carries the reviewer's id). Pass. Earlier verdict on 8c3763f (changes requested, AgentEvals #203) stays in its own file.\n\nEarlier finding 1 resolved: docs/ui/PRODUCT.md now says 'Desktop UI: Dart (AOT) + Flutter' and its Stack section says desktop screens use Dart AOT + Flutter (studio lead, 2026-12-18), call `sc` for every action, meet handbook standards/agent-operable-ui.md, and that scui in `ui/` is frozen and kept, with engine.md's budgets as the bar. Earlier failing check now: `grep -n scui docs/ui/PRODUCT.md` -> only line 18, which names scui as frozen. Every other scui mention in the repo's Markdown outside ui/ and engine.md (AGENTS.md 31, 68, 69; BUILD.md 126, 129) names it frozen or replaced; none points at it as the plan. `git diff --stat origin/main...pr80 -- ui/` is still empty: nothing scui is deleted or changed.\n\nRuns at fc3a25d: `cargo xtask check` -> format PASS, lint PASS, tests PASS (151 s); `python3 DevelopmentHandbook/tools/repo_standard.py .` (handbook main e7ab844) -> 'OK: sourcecontrol, 0 problems'. PR CI: audit, ui, repo-standard, review-gate green; 'check' still running at review time.\n\nNot blocking, low: (2) PRODUCT.md line 9 is 133 characters (unwrapped, unlike the rest of the page); (3) engine.md's 'Decision' section still says it settles the stack as Rust, overridden by the frozen banner above it; (4) PRODUCT.md keeps 'including machines with ... no usable GPU' as a platform need; whether Flutter desktop meets it is unmeasured until stack-plan step 4, so it should be measured there, not assumed."
+}
