@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 27,
+  "head_sha": "5f712c5b7dbf6d3cb29eb043a3589d992766526e",
+  "reviewer": "session_01DUMY7pWugYoL7UwCgBEfAj",
+  "reviewed_at": "2026-12-18T19:36:12Z",
+  "result": "changes-requested",
+  "notes": "Review at head 5f712c5, reviewer session_01DUMY7pWugYoL7UwCgBEfAj; author session_01DUMY7outmp9AQDcKmJ51zD. cargo fmt --check, clippy -D warnings, cargo test (50 result lines, 0 failed): PASS. The --help fix itself is correct and well tested. Defects: (1) README cites 'DevelopmentHandbook standards/rivet.md' and README + AGENTS.md say ROMA agents run the passport before every PR; that page does not exist on Handbook main, on any branch or in any open PR, and no handbook rule says so. Fix: drop the citation and word it as something agents can do, or land the handbook rule first (a rule change the studio lead asks for). (2) Regression: `rivet pasport --help` (mistyped command) now prints usage and exits 0; before it failed with 'unknown command'. Fix: only take --help/-h for a known command; test below fails on the head and passes with that 1-line fix (checked locally). Not blocking: a value spelled -h or --help (e.g. --repo-dir -h) is read as help; acceptable. Sabotage 3, all caught: remove the help check -> every_command_prints_usage_on_help, help_after_other_options_still_prints_usage; drop -h -> every_command_prints_usage_on_help; help check also matches --base -> a_missing_value_is_still_an_error. Also ran the passport on this PR: 0.14 s, output as described.\n\n```rust crates/rivet-cli/tests/cli_help.rs\n#[test]\nfn an_unknown_command_with_help_is_still_an_error() {\n    let (ok, _, err) = run(&[\"pasport\", \"--help\"]);\n    assert!(!ok, \"a mistyped command with --help must not succeed\");\n    assert!(err.contains(\"unknown command \\\"pasport\\\"\"), \"{err}\");\n}\n```"
+}
