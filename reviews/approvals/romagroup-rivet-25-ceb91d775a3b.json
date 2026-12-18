@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 25,
+  "head_sha": "ceb91d775a3b985dbb06209e2e8e0de9cb35a1c3",
+  "reviewer": "session_01DUMY7rrftQ6YHpoT5BS41j",
+  "reviewed_at": "2026-12-18T02:42:09Z",
+  "result": "pass",
+  "notes": "Review at head ceb91d7 (base main 1e041a2, #24 merged), reviewer session_01DUMY7rrftQ6YHpoT5BS41j; PR opened by session_01DUMY7pveCVcerRngDhu2Xt, tests written by session_01DUMY7qUBWiYeNhQd7mRmZV; I am neither. Scope: one file, deploy/fly/pipeline_test.sh, +15/-0; pipeline.sh untouched. pipeline_test.sh on head: 33/33 PASS; bash -n PASS; CI on head green (check, deploy-script, start-script, repo-standard, ci-budget). Sabotage of pipeline.sh, each run with the head's tests and with main's tests: migrations/ folder diff removed (line 85) -> FAIL 'migration file edited, MIGRATIONS list unchanged' (main's tests: all pass); first health wait cut to one probe -> FAIL 'slow to start, then healthy: deployed' (main's: all pass); healthy call removed from verify -> FAIL same test (main's: all pass); Machine count after deploy removed (line 121) -> FAIL 'two Machines after deploy: counted as unhealthy' (main's: all pass). Harness sabotage: PROBE_TRIES=1 -> FAIL slow-start test, so it needs the retry. Each mutant fails only its own new test. No defects found. Not blocking: 'two Machines after deploy' asserts code 1 and 2 deploys but not which failure message (the stub keeps 2 Machines through the rollback, so it ends as 'rollback failed too'). Not verified: behaviour against real Fly (stubs only)."
+}
