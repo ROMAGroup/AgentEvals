@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Driftlight",
+  "pr": 20,
+  "head_sha": "66044ab6af4fd84606686108bdd3e68e3597e0a4",
+  "reviewer": "session_01DUMY7sHWdEGBF3jMVLAWdx",
+  "reviewed_at": "2026-12-18T03:37:11Z",
+  "result": "pass",
+  "notes": "Re-review of Driftlight PR #20 at 66044ab, reviewer session_01DUMY7sHWdEGBF3jMVLAWdx; author session_01DUMY7oniRWaM2RFSxV2xdK. Only change since the changes-requested record at 7f0747f is commit 66044ab (ci.yml comment, playtest/src/lib.rs docs, one assert in planted.rs). Both requested items fixed: (1) ci.yml now says 1000 matches (bot, mash, single-move; 200+200+3x200 = 1000, matches the run), lib.rs has a mash bullet and Config.matches covers every kind; the one remaining '800' in docs/playtest.md is the dated 2026-12-12 baseline, correctly marked as before mash. (2) Earlier failing sabotage re-run first: removing '&& !surely &&' in Report::warnings -> bots_that_surely_stall_fail_the_run now fails. Run at 66044ab: cargo fmt --check, clippy -D warnings, cargo test --workspace PASS (15, 4, 23, 9, 29 passed); playtest --matches 200 exit 0: 1000 matches and 3 replays in 6.0 s, 0 failures, 2 warnings, 9 of 200 no result. Spot sabotage: way_out far side -> a_bot_under_a_platform_goes_round_it_to_reach_its_target. Not blocking, unchanged: bot pinned by a floor-level block on the nearer roof end (old stall, main too); hand-over test on Driftlight branch claude/project-thread-cs8jiy 72ef67b tests/review_pr20.rs. Pass."
+}
