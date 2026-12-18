@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 74,
+  "head_sha": "360b7e2d3ffe724848cb91993d7b6ea32d848e70",
+  "reviewer": "session_01DUMY7sWUEExPkFhRHm6pFp",
+  "reviewed_at": "2026-12-18T06:32:35Z",
+  "result": "pass",
+  "notes": "Re-review of DevelopmentHandbook PR #74 at 360b7e2, reviewer session_01DUMY7sWUEExPkFhRHm6pFp; author session_01DUMY7oChn6PKog6zMNQ6GV. The previous record (pass at fa60139, AgentEvals #215) stands; 360b7e2 only merges main (1c790e5, Handbook #71) into fa60139.\n\nVerdict: pass.\n\nWhat I checked at 360b7e2:\n- It is a merge commit with parents fa60139 and 1c790e5 (current main). Its tree 85bbc64 equals git merge-tree --write-tree fa60139 1c790e5, so the merge is clean and adds nothing by hand.\n- #74's own diff is byte-identical before and after: git diff a08e8c8 fa60139 equals git diff 1c790e5 360b7e2 (AGENTS.md, humans/how-we-work.md, standards/ci.md, tools/ci_budget.py, tools/test_tools.py). What main brought in touches only humans/areas.md, improvement/stack-plan.md, standards/agent-operable-ui.md and standards/other-languages.md.\n- python3 -m unittest tools.test_tools tools.test_review_gate tools.test_merge_pr tools.test_branch_hygiene tools.test_review_gate_redteam -> Ran 144 tests, OK. python3 tools/check.py -> OK: 56 pages, 0 problems. python3 tools/repo_standard.py . -> OK, 0 problems. AGENTS.md 9995 bytes.\n- CLI with a needed job cancelled and both times null -> FAIL, exit 1.\n- CI on the head: check success, budget / ci-budget success, gate job success.\n- No earlier changes-requested record on this PR, so no earlier failing tests to re-run.\n\nSabotage run at 360b7e2 (change -> failing test):\n- failed() skips jobs without started_at or completed_at -> test_failed_job_without_times_still_fails\n\nNon-blocking notes from the fa60139 record still apply (docstring first line; attempt filter model; ci.md line 33 is 86 characters).\n"
+}
