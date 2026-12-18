@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 17,
+ "author_session": "",
+ "author_model": "",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7qb4G1SFAixhqKMZ3Z",
+ "id": "2026-12-18-rivet-17-toolchain-pin-mismatch",
+ "kind": "logic-bug",
+ "severity": "low",
+ "how": "new-test",
+ "summary": "Dependabot moved the Dockerfile build image to rust:1.100.1 but RUSTUP_TOOLCHAIN and rust-toolchain.toml stayed 1.97.0, so rustup auto-installs 1.97.0 at every image build and the new compiler is never used. CI never builds the Dockerfile and the gate counted it as 2 lines, so it auto-merged. toolchain_pins.rs fails on the merged head.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/26"
+}
