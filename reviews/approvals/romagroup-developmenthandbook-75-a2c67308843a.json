@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 75,
+  "head_sha": "a2c67308843afabeba6d19b63627fa7c1a751394",
+  "reviewer": "session_01DUMY7pF1xeYScoBNuUabdJ",
+  "reviewed_at": "2026-12-18T07:18:07Z",
+  "result": "pass",
+  "notes": "Re-review of DevelopmentHandbook PR #75 (pause macOS testing) at a2c6730, reviewer session_01DUMY7pF1xeYScoBNuUabdJ; author session_01DUMY7rmNe3oghEHTsMRMRt. PASS.\n\nEarlier record: romagroup-developmenthandbook-75-2395933c3233.json (changes requested, R75-1: no Claude-Session line, so the gate could not see the author's session). A second record for 2395933 (AgentEvals #226) was closed unmerged as superseded.\n\nNew commit a2c6730 adds `Claude-Session: https://claude.ai/code/session_01DUMY7rmNe3oghEHTsMRMRt` and changes one phrase in standards/ci.md: a paused job is turned off \"with a note on how to turn it back on\". The PR description also ends with the line.\n\nRan at a2c6730: python3 tools/check.py -> OK: 56 pages, 0 problems. python3 -m unittest discover -s tools -> OK (144 tests). Earlier record's test (tools/test_review_pr75.py on the PR branch) -> OK. sessions_of(PR #75) -> {'session_01DUMY7rmNe3oghEHTsMRMRt'}; this reviewer is not in it. This repo squash-merges with COMMIT_MESSAGES, so main's commit will carry the session line.\n\nContent: still pauses macOS testing cleanly and reversibly, deletes no macOS code or tests, keeps Windows and Linux. The new phrase answers the earlier suggestion on how to resume.\n\nSabotage runs (change -> failing test):\n- Delete the bullet or the new \"note on how to turn it back on\" phrase -> no test fails (prose rule; expected).\n- Name a person in it -> check.py fails (names a person).\n- Add a broken link to it -> check.py \"missing file\".\n- Drop the commit's Claude-Session line -> tools/test_review_pr75.py fails.\n\nNits, not blocking: ci.md line 31 is 108 characters (the page wraps near 76); reflow when next touched. Optional humans/how-we-work.md note on the pause.\n\nGate fail-open on a missing author session: DevelopmentHandbook issue #76."
+}
