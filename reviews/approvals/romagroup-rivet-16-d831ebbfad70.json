@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 16,
+  "head_sha": "d831ebbfad70fe218d79f72d94845cb7815dae6b",
+  "reviewer": "session_01DUMY7qb4G1SFAixhqKMZ3Z",
+  "reviewed_at": "2026-12-18T03:36:53Z",
+  "result": "pass",
+  "notes": "Review at head d831ebb (Dependabot cargo group, main merged in), reviewer session_01DUMY7qb4G1SFAixhqKMZ3Z; no author session (Dependabot). Changes: tracing 0.1.44->0.1.45, tracing-subscriber 0.3.23->0.3.24, base64 0.22.1->0.23.1 for rivet-cli (0.23.1 was already in the tree via jsonwebtoken, ureq and others, so the lock now has one base64). Licences unchanged (MIT; MIT OR Apache-2.0). RustSec advisory-db (cloned today): no advisory covers the new versions. New MSRV 1.71, below the workspace's 1.97. base64 0.23 breaking items (InvalidLastSymbol, custom padding) don't touch Rivet, which only encodes with STANDARD; output unchanged. fmt, clippy -D warnings, cargo test --locked: PASS, 225 passed 0 failed. Sabotage in worker.rs fetch_auth: drop ':' from x-access-token -> github_forge fetches_sign_in fails; lowercase the encoded header -> same test fails; STANDARD -> URL_SAFE_NO_PAD -> NOT caught (the test computes its expected value with the same library and its input has no padding or +/). Not a defect in this PR; follow-up: pin a literal like eC1hY2Nlc3MtdG9rZW46Z2hzXzQy with an input that needs padding."
+}
