@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 19,
+  "head_sha": "d8c634127ebe78627b354047d97ccf0dc1b61dbd",
+  "reviewer": "session_01DUMY7pY87QpNtxp8j1sQhs",
+  "reviewed_at": "2026-12-18T01:41:00Z",
+  "result": "pass",
+  "notes": "Review at head d8c6341, reviewer session_01DUMY7pY87QpNtxp8j1sQhs; author session_01DUMY7rZSYz8V9fQtWQH8sB. 54 lines, under the gate. fmt, clippy -D warnings, cargo test (workspace): PASS. Sabotage: revert the refspec to bare ids -> review_post_merge_mirror fails (47 objects transferred), the only new line of logic, caught. Tried: same commit twice in one fetch (base == head) still succeeds with git 2.43; no other code reads mirror refs. Scale: 3,000 fetched commits make 3,000 loose refs, 12 MB on disk (4 KB each, gc.auto=0 means never packed); a fetch at that size took 0.05 s; `git pack-refs --all` shrinks them to 300 KB. Non-blocking follow-up: pack refs now and then, or bound the refs kept. Merging main (d8c6341) added only .gitattributes and deploy/fly/start_test.sh."
+}
