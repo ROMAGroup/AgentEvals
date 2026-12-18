@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 47,
+ "author_session": "session_01DUMY7oR3vtF3B8JBBaAkCs",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7oChn6PKog6zMNQ6GV",
+ "fix": "",
+ "id": "2026-12-18-dashboard-47-no-python-misses-files",
+ "kind": "test-gap",
+ "severity": "low",
+ "how": "new-test",
+ "summary": "The no-python check in .github/workflows/ci.yml passes .pyi, .pyx, .ipynb, poetry.lock and uv.lock files and a Python shebang after a UTF-8 BOM, and has no test of its own; AGENTS.md says it fails on Python tooling, which it does not check. Failing test in the approval record for c04975b."
+}
