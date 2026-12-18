@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/Driftlight",
+ "pr": 19,
+ "author_session": "session_01DUMY7oniRWaM2RFSxV2xdK",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7oqMRG1LeuA99a9noz",
+ "fix": "",
+ "id": "2026-12-18-driftlight-19-stale-match-counts",
+ "kind": "docs-wrong",
+ "severity": "low",
+ "how": "read",
+ "summary": "After #19 a --matches 200 run plays 1000 matches, but .github/workflows/ci.yml, docs/playtest.md and INTERFACES.md still say 800, and playtest/src/lib.rs's module and Config.matches docs leave mash matches out."
+}
