@@ -1,0 +1,10 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 71,
+ "head_sha": "37c1ab5de74797923065ae9139acad0b384fe5cc",
+ "reviewer": "session_01DUMY7rdnyzDBLxVhxatJ7K",
+ "reviewed_at": "2026-12-18T06:22:20Z",
+ "result": "pass",
+ "notes": "Review of DevelopmentHandbook #71 at 37c1ab5. Author session_01DUMY7rMYgpFCZvRde5pNR2; reviewer session_01DUMY7rdnyzDBLxVhxatJ7K; no commit from this session. Earlier records: changes-requested at 2366bdd (AgentEvals #202), pass at 4b58d1c (AgentEvals #207).\n\nSince 4b58d1c: de87ad4 merges main a08e8c8 (Handbook #72) in, and 37c1ab5 rewords the Dashboard note.\n- The merge is clean: its tree cdd0361 is exactly `git merge-tree 4b58d1c a08e8c8`, so no edit inside the merge. Diff against main is still the same 4 files (+16 -9).\n- 37c1ab5 touches only stack-plan.md and other-languages.md (2 sentences).\n\nThe new wording is accurate:\n- 'it blocks merges since this handbook's #72': #72 merged (main a08e8c8); tools/ci_budget.py now fails the run on a needed job's failure, timed_out or cancelled (FAILED, line 41). Dashboard's `budget` job needs no-python, runs with !cancelled(), uses ci-budget.yml@main, whose handbook-ref defaults to main, and 'budget / ci-budget' is a required check on Dashboard main. So a .py file now turns a required check red.\n- 'Dashboard #48 widens what it catches': #48 is still open and only adds file kinds and a test. Correct, and it fixes my non-blocking note from the 889d38a review.\n- other-languages.md 'Dashboard's CI fails on them (the no-python job); SourceControl's will': correct for the same reason.\n- Unchanged and still right: AgentEvals step 1 unticked (#196 open), SourceControl UI step 1 ticked (About #23 merged).\n\nRan at 37c1ab5: tools/check.py OK (56 pages, 0 problems); tools/repo_standard.py . OK; unittest discover -s tools OK. AGENTS.md untouched by this PR (9993 bytes on main).\n\nVerdict: PASS, no findings.\n\nStill open from the #70 review, outside this PR: no stack-plan step to bring Dashboard's screens up to agent-operable-ui.md, and none to point SourceControl's AGENTS.md/BUILD.md away from scui."
+}
