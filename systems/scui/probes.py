@@ -114,7 +114,8 @@ class Window:
 
 
 def busy(ctx, mode, secs=4, backend="cpu"):
-    """CPU ms per frame and fps while `mode` changes the screen every frame."""
+    """CPU ms per frame and fps while `mode` changes the screen every frame,
+    with the run's peak memory, end line and output lines."""
     w = Window(ctx, SCUI_BACKEND=backend, BENCH_MODE=mode, BENCH_SECS=str(secs))
     try:
         w.startup_ms()
@@ -125,7 +126,7 @@ def busy(ctx, mode, secs=4, backend="cpu"):
     if frames == 0:
         raise ProbeFailed("no frames drawn")
     spent = usage.ru_utime + usage.ru_stime - (w.cpu_at_first or 0)
-    return 1000 * spent / frames, frames / float(end["SECS"]), usage.ru_maxrss / 1024, end
+    return 1000 * spent / frames, frames / float(end["SECS"]), usage.ru_maxrss / 1024, end, w.lines
 
 
 @probe("first-frame", "performance",
@@ -193,7 +194,7 @@ def idle_no_redraw(ctx):
        what="scrolling every frame costs under 4 ms of CPU per frame")
 def scroll_cost(ctx):
     need_linux_display()
-    ms, fps, peak, _ = busy(ctx, "anim")
+    ms, fps, peak, _, _ = busy(ctx, "anim")
     # 4 ms: a quarter of a 60 Hz frame, so a slow laptop still keeps up;
     # GPUI spent 15.3 ms per frame on the cloud host.
     return {"ok": ms < 4, "metrics": {"scroll_frame_ms": round(ms, 2), "fps": round(fps, 1),
@@ -204,7 +205,7 @@ def scroll_cost(ctx):
        what="moving the selection every frame costs under 1.5 ms of CPU per frame")
 def select_cost(ctx):
     need_linux_display()
-    ms, fps, peak, _ = busy(ctx, "select")
+    ms, fps, peak, _, _ = busy(ctx, "select")
     # 1.5 ms: a small change should cost about what it changes; GPUI redrew
     # the whole window for 14.1 ms per frame.
     return {"ok": ms < 1.5, "metrics": {"select_frame_ms": round(ms, 2), "fps": round(fps, 1),
@@ -215,16 +216,26 @@ def select_cost(ctx):
        what="with the GPU path off, the window still opens and scrolls on the CPU")
 def no_gpu_needed(ctx):
     need_linux_display()
-    _, fps, _, end = busy(ctx, "anim", secs=2)
+    _, fps, _, end, _ = busy(ctx, "anim", secs=2)
     ok = end["BACKEND"] == "Cpu" and fps >= 30
     return {"ok": ok, "metrics": {"fps": round(fps, 1)},
             "notes": [] if ok else [f"backend {end['BACKEND']}, {fps:.0f} fps"]}
 
 
-@probe("auto-stays-on-cpu", "correctness",
-       what="automatic choice: frames that are already fast never move to the GPU")
+# What listbench logs when its governor asks for the GPU: it either moves
+# ("drawing on the GPU") or the GPU can't be used ("staying on the CPU").
+GPU_ASKED = ("scui: drawing on the GPU", "scui: staying on the CPU")
+
+
+@probe("auto-stays-on-cpu", "correctness", version=2,
+       what="automatic choice: frames that are already fast never ask for the GPU")
 def auto_stays_on_cpu(ctx):
     need_linux_display()
-    _, _, _, end = busy(ctx, "anim", secs=3, backend="auto")
-    ok = end["BACKEND"] == "Cpu"
-    return {"ok": ok, "notes": [] if ok else [f"moved to {end['BACKEND']} with fast frames"]}
+    _, _, _, end, lines = busy(ctx, "anim", secs=3, backend="auto")
+    # Ending on the CPU is not enough: on a machine with no usable GPU the
+    # attempt fails and the run ends on the CPU anyway. Fast frames must not
+    # make the governor ask at all.
+    asked = [ln for ln in lines if ln.startswith(GPU_ASKED)]
+    notes = [f"ended on {end['BACKEND']} with fast frames"] if end["BACKEND"] != "Cpu" else []
+    notes += [f"asked for the GPU with fast frames: {asked[0]}"] if asked else []
+    return {"ok": not notes, "notes": notes}
