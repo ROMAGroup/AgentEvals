@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-18",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 70,
+ "author_session": "session_01DUMY7oR3vtF3B8JBBaAkCs",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rMYgpFCZvRde5pNR2",
+ "id": "2026-12-18-handbook-70-plan-ticks-unmerged-steps",
+ "kind": "docs-wrong",
+ "severity": "medium",
+ "how": "read",
+ "summary": "improvement/stack-plan.md ticks three steps done (AgentEvals Rust list/report, Dashboard's Python CI ban, the Flutter decision) that are still open PRs (AgentEvals #196, Dashboard #47, About #23), and other-languages.md says both repos' CI already fails on Python; improvement runs that take the unticked steps in order will skip them.",
+ "fix": "https://github.com/ROMAGroup/DevelopmentHandbook/pull/71"
+}
