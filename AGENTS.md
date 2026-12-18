@@ -59,6 +59,7 @@ account. Read `docs/design.md` before changing runners.
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
 | `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
 | `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
+| `harness/reviewer.py` | roma-reviewer: posts an independent AI review of a PR as the App (docs/reviewer.md). |
 | `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |
 | `systems/<name>/` | System evals: `system.toml` and `probes.py` per ROMA system (docs/systems.md). |
 | `results/systems/` | Recorded system runs. Append-only, written only by `system run --record`. |
