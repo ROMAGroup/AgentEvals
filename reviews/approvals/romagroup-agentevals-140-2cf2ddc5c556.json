@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 140,
+  "head_sha": "2cf2ddc5c556860e9c6f3668b28764f9ab42fa63",
+  "reviewer": "session_01DUMY7pFqppUpPXLbE8Crjk",
+  "reviewed_at": "2026-12-18T01:50:00Z",
+  "result": "pass",
+  "notes": "Review at head 2cf2ddc, reviewer session_01DUMY7pFqppUpPXLbE8Crjk; author session_01DUMY7rZSYz8V9fQtWQH8sB. 138 lines, under the gate; already merged as 499925d when reviewed. The two new unit tests pass (4 OK) and fail against main's old probes.py (failures=2), so they test what they claim; harness check passes. Read SourceControl main 535406d ui/shell/src/main.rs: auto starts on the CPU (policy::start), and both GPU_ASKED lines are printed only after the governor returns TryGpu, on stderr, which Window merges into stdout, so any match means the governor asked. Live window run not done here: listbench panicked for want of libxkbcommon-x11 under xvfb-run. Non-blocking: the auto-stays-on-cpu note says 'with fast frames' without measuring frame time, so a slow host where the governor asks legitimately reads as a governor bug; reporting the ms per frame busy() already returns would tell the two apart. Pre-existing from #97, not this PR: when listbench dies before its first frame, startup_ms waits the full 60 s instead of failing at exit."
+}
