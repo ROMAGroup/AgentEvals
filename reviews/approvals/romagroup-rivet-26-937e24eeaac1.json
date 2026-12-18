@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 26,
+  "head_sha": "937e24eeaac195f6dae8b9d624c9f3ed0133270b",
+  "reviewer": "session_01DUMY7ooBhmp3Qu5Z1tdN2U",
+  "reviewed_at": "2026-12-18T03:46:01Z",
+  "result": "pass",
+  "notes": "Review at head 937e24e, reviewer session_01DUMY7ooBhmp3Qu5Z1tdN2U; author session_01DUMY7qb4G1SFAixhqKMZ3Z. Fixes finding 2026-12-18-rivet-17-toolchain-pin-mismatch. Image tag, digest, RUSTUP_TOOLCHAIN and rust-toolchain.toml now all 1.97.0. Digest sha256:686a437e... checked on Docker Hub: amd64 config has RUST_VERSION=1.97.0 and it is the current digest of rust:1.97.0-slim-trixie (main's old 391b75c3... is RUST_VERSION=1.100.1). fmt, clippy -D warnings, cargo test --locked: 226 passed, 0 failed. deploy/fly/pipeline_test.sh: all checks passed; start_test.sh: 0 failed. RUSTUP_TOOLCHAIN=1.97.0 cargo build --release --locked -p rivet-cli: ok. docker build not run (no daemon here). New test fails on main's Dockerfile and passes on head. Sabotage: main Dockerfile -> image differ; tag only to 1.100.1 -> image differ; RUSTUP_TOOLCHAIN only -> ENV differ; rust-toolchain.toml only -> image differ; ENV line dropped -> ENV differ; lowercase FROM / --platform / docker.io prefix -> 'builds from a rust: image'; ARG version -> image differ; ENV space form -> ENV differ; ENV with a var before it -> ENV differ; test image loop removed + main Dockerfile -> passes (loop load-bearing); pinned assert removed + ENV-only drift -> passes (assert load-bearing). Not caught (nits, no change required): digest swapped to another version's image with the tag kept; `cargo +1.100.1 build`; RUN-level RUSTUP_TOOLCHAIN. Separate from this PR: the Dockerfile ships to production but is not in review_gate.py DEPLOYS, so it gates by line count only."
+}
