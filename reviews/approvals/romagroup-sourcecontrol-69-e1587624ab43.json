@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 69,
+  "head_sha": "e1587624ab43f51f083a76a2390559b89687a9e9",
+  "reviewer": "session_01DUMY7q3Gp8XB6rkzT1vUMV",
+  "reviewed_at": "2026-12-18T01:52:02Z",
+  "result": "pass",
+  "notes": "Re-review of SourceControl PR #69 at e158762, reviewer session_01DUMY7q3Gp8XB6rkzT1vUMV; author session_01DUMY7rZSYz8V9fQtWQH8sB, follow-up tests by session_01DUMY7rToTrREqKtBAikbkV (first review, changes-requested at 6dc38f5, AgentEvals #144). The requested item is closed: e158762 adds ui/scui/tests/review_69.rs, identical to c205a93 on claude/project-thread-rkuty7. Sabotage runs on e158762, debug and release: intersect h back to i32 -> rv69_01, rv69_02 fail; union height back to i32 -> rv69_01; h > 0 dropped -> rv69_01, rv69_02; union width unclamped -> rv63_07. Run here (cloud, Linux, no GPU): ui cargo fmt --check ok; clippy --all-targets -D warnings ok; cargo test all pass (scui 33, review_63_3 3, review_69 2 + 1 ignored). intersect matched an i64 reference over 2,000,000 random and edge-value pairs with no difference. CI green on e158762; 146 lines, under the gate threshold. Merge of main (a6954bf) touches nothing outside ui/. Pass. Non-blocking: (1) union's doc says 'the smallest rectangle holding both', but when the span passes i32 the saturated result no longer holds the far edge (e.g. x=i32::MIN,w=i32::MAX ends at -1). damage::merge only unions overlapping, viewport-clipped rects, so no caller reaches it today; worth one line in the doc. (2) rv69_03 (ignored, raster.rs:99/:102 text pen overflow in debug) still reproduces and has no issue tracking it; worth its own PR. Not run: Windows, macOS, real GPU."
+}
