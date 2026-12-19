@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 83,
+  "head_sha": "fec7de92441bcde90bd8a1d114c9f4a79b1b3c21",
+  "reviewer": "session_01DUMY7ptE5zvWkf7jEb3YZc",
+  "reviewed_at": "2026-12-18T15:08:20Z",
+  "result": "pass",
+  "notes": "Fourth review of SourceControl PR #83 at fec7de9, reviewer session_01DUMY7ptE5zvWkf7jEb3YZc; author session_01DUMY7oniRWaM2RFSxV2xdK. PASS.\n\nNew since 0dcad8d: one commit, fec7de9. In bracket_end, a `\"` followed by `\"` inside a verbatim string is read as a quote and the string keeps going; the comment now says so; test rv83_5. The code change is the same as the fix in the 0dcad8d record. Branch is up to date with main. Only tests are added; no existing test is changed or weakened, so nothing here is reserved for a person.\n\nEarlier changes-requested tests, run first at fec7de9 (renamed to avoid clashing with the author's names): 108f4a4 record rv83_1 (two markers) -> pass; 9585ba3 record rv83_2 (char literal, verbatim) -> pass; 9585ba3 record rv83_3 (escaped quote) -> pass; 0dcad8d record rv83_5 (`\"\"` then `\\` in a verbatim string) -> pass.\n\nNew attempts to break it, all block at fec7de9: `@\"\"`, `@\"\"\"\"`, `@\"\"\"\"\"\\\"`, `$@\"{1}\"\"\\\"`, `@$\"\"\"\\\"`, a plain string then `@\"b\\\"`, and `[Theory] [InlineData(@\"x\"\"]\"\"\\\")] [Trait(\"k\", \"]Odd(\")]`, each followed by `\"]Odd(\"`, hidden and renamed.\n\nRan at fec7de9: cargo xtask check -> format PASS, lint PASS, tests PASS (145s). cargo xtask fuzz -> PASS (14s). CI at fec7de9: check, audit, ui, repo-standard, ci-budget success.\n\nSabotage runs at fec7de9 (change -> failing test): remove the doubled-quote arm -> rv83_5 (and the 0dcad8d record's test). From the 0dcad8d review, unchanged code still pinned: `$@`/`@$` detection -> rv83_2; no verbatim -> rv83_2; no `\\` escape -> rv83_3; either char-literal arm -> rv83_2; no first-`]` fallback -> rv83_4.\n\nKnown limits, not blocking and unchanged from the last record: a C# 11 raw string behind a second marker, and a string inside an interpolation's braces (`$\"{\"]\"}x\"`), still slip. Neither is a regression against main."
+}

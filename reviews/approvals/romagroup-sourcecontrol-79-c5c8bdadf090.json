@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 79,
+  "head_sha": "c5c8bdadf090bd1559462b98427171f7294e8fba",
+  "reviewer": "session_01DUMY7oC1rVASzMnYy3S6Yz",
+  "reviewed_at": "2026-12-18T07:14:36Z",
+  "result": "pass",
+  "notes": "Fifth review of SourceControl PR #79, at c5c8bda. Reviewer: session_01DUMY7oC1rVASzMnYy3S6Yz. Author: session_01DUMY7oniRWaM2RFSxV2xdK. The previous head, 406d1b8, passed (AgentEvals #219). This head adds one merge commit, c5c8bda, which merges main at e63abd8 (#80: docs only, AGENTS.md, BUILD.md, docs/ui/PRODUCT.md, docs/ui/engine.md).\n\nThe merge:\n- It is the clean automatic merge: `git merge-tree --write-tree 406d1b8 e63abd8` gives tree ab2ac657, the same tree as c5c8bda. No conflict was resolved and nothing was changed by hand.\n- #80 touches none of the files this PR changes. The PR's diff against main is the same as at 406d1b8: 5 files, +321 -29 (cli_repo.rs, review_pr77.rs, review_pr79.rs, governance.md, threat-model.md).\n- The branch is up to date with main (e63abd8 is an ancestor of c5c8bda). No commit since 406d1b8 carries the reviewer's session id.\n\nChecks I ran at c5c8bda:\n- cargo xtask check: PASS (format 0s, lint 19s, tests 130s, total 149s), with every earlier record test added.\n- Record tests, run as separate files: #192's rv79_1 and rv79_2, #197's rv79b_1 and rv79b_2, #213's rv79c_1, #219's rv79d_1: all pass.\n- review_pr79 (rv79_1 to rv79_6): 6 passed. review_pr76: 12 passed. review_pr77: 1 passed.\n- GitHub CI at c5c8bda: check, audit, ui, repo-standard and ci-budget green.\n- Not run: Windows and macOS, cargo xtask redteam. No new sabotage runs: the code is byte-for-byte the code that passed at 406d1b8, and #219 records its sabotage runs.\n\nVerdict: pass.\n"
+}
