@@ -318,12 +318,14 @@ mod tests {
 }
 
 /// Python's `repr()` of a `str`: single quotes unless the text has a `'`
-/// and no `"`; backslash, the quote, `\n`, `\r`, `\t` and non-printable
-/// characters escaped. "Non-printable" here is the C0 and C1 controls,
-/// DEL, U+00A0, U+00AD, the line and paragraph separators and lone
-/// formatting marks Python flags (U+200B to U+200F, U+2028 to U+202E,
-/// U+2060 to U+2064, U+FEFF); other characters print as they are.
+/// and no `"`; backslash, the quote, `\n`, `\r` and `\t` escaped, and every
+/// character `str.isprintable()` rejects (categories C and Z, but the space)
+/// as `\xhh`, `\uhhhh` or `\Uhhhhhhhh`. Unicode versions can differ for
+/// characters one side leaves unassigned.
 pub fn str_repr(s: &str) -> String {
+    static UNPRINTABLE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let unprintable =
+        UNPRINTABLE.get_or_init(|| regex::Regex::new(r"[\p{C}\p{Z}&&[^ ]]").expect("compiles"));
     let q = if s.contains('\'') && !s.contains('"') {
         '"'
     } else {
@@ -331,6 +333,7 @@ pub fn str_repr(s: &str) -> String {
     };
     let mut out = String::with_capacity(s.len() + 2);
     out.push(q);
+    let mut buf = [0u8; 4];
     for c in s.chars() {
         match c {
             '\\' => out.push_str("\\\\"),
@@ -341,13 +344,14 @@ pub fn str_repr(s: &str) -> String {
                 out.push('\\');
                 out.push(c);
             }
-            c if (c as u32) < 0x20 || (0x7f..=0xa0).contains(&(c as u32)) || c == '\u{ad}' => {
-                out.push_str(&format!("\\x{:02x}", c as u32));
+            c if unprintable.is_match(c.encode_utf8(&mut buf)) => {
+                let n = c as u32;
+                out.push_str(&match n {
+                    0..=0xff => format!("\\x{n:02x}"),
+                    0x100..=0xffff => format!("\\u{n:04x}"),
+                    _ => format!("\\U{n:08x}"),
+                });
             }
-            '\u{200b}'..='\u{200f}'
-            | '\u{2028}'..='\u{202e}'
-            | '\u{2060}'..='\u{2064}'
-            | '\u{feff}' => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
     }
@@ -377,6 +381,10 @@ mod repr_tests {
             "'\\x01\\x7f\\x85\\xa0\\xadé'"
         );
         assert_eq!(str_repr("\u{200b}\u{feff}"), "'\\u200b\\ufeff'");
+        assert_eq!(
+            str_repr("a\u{3000}b\u{2066}c\u{e000}d\u{e0001}e\u{1f600}"),
+            "'a\\u3000b\\u2066c\\ue000d\\U000e0001e\u{1f600}'"
+        );
         assert_eq!(list_repr::<&str>(&[]), "[]");
         assert_eq!(list_repr(&["fail: x", "warn: y"]), "['fail: x', 'warn: y']");
     }

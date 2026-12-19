@@ -108,10 +108,13 @@ fn run(mut cmd: Command, timeout: Duration) -> Result<(String, String), String> 
     }
     let out = ro.join().unwrap_or_default();
     let err = re.join().unwrap_or_default();
-    Ok((
-        String::from_utf8_lossy(&out).into_owned(),
-        String::from_utf8_lossy(&err).into_owned(),
-    ))
+    // Python reads a grader's output as text with universal newlines.
+    let text = |b: &[u8]| {
+        String::from_utf8_lossy(b)
+            .replace("\r\n", "\n")
+            .replace('\r', "\n")
+    };
+    Ok((text(&out), text(&err)))
 }
 
 fn sum(re: &Regex, text: &str) -> usize {

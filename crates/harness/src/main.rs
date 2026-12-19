@@ -196,6 +196,19 @@ fn py_int(s: &str) -> Option<i64> {
     Some(if neg { -v } else { v })
 }
 
+/// argparse's test for a dash argument that is a value, not an option
+/// (`^-\d+$|^-\d*\.\d+$`), used while no option looks like a number.
+fn is_negative_number(s: &str) -> bool {
+    let Some(rest) = s.strip_prefix('-') else {
+        return false;
+    };
+    let digits = |t: &str| t.chars().all(|c| c.is_ascii_digit());
+    match rest.split_once('.') {
+        None => !rest.is_empty() && digits(rest),
+        Some((a, b)) => digits(a) && !b.is_empty() && digits(b),
+    }
+}
+
 /// argparse's reading of `selftest`'s arguments, including unambiguous
 /// prefixes (`--ch`) and `--opt=value`.
 fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
@@ -207,16 +220,26 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
     };
     let mut it = rest.iter().peekable();
     let mut only_positional = false;
+    // argparse fills `ids` (nargs="*") from the first run of positionals
+    // only: once an option follows them, later positionals are unrecognized.
+    let mut seen_pos = false;
+    let mut closed = false;
     let mut bad = Vec::new();
     while let Some(a) = it.next() {
-        if only_positional || !a.starts_with('-') || a == "-" {
-            o.ids.push(a.clone());
+        if only_positional || !a.starts_with('-') || a == "-" || is_negative_number(a) {
+            if closed {
+                bad.push(a.clone());
+            } else {
+                seen_pos = true;
+                o.ids.push(a.clone());
+            }
             continue;
         }
         if a == "--" {
             only_positional = true;
             continue;
         }
+        closed |= seen_pos;
         let (name, inline) = match a.split_once('=') {
             Some((n, v)) if n.starts_with("--") => (n, Some(v.to_string())),
             _ => (a.as_str(), None),
@@ -239,7 +262,7 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
         let value = match inline {
             Some(v) => v,
             None => match it.peek() {
-                Some(v) if !v.starts_with('-') || py_int(v).is_some() => {
+                Some(v) if !v.starts_with('-') || is_negative_number(v) => {
                     it.next().expect("peeked").clone()
                 }
                 _ => {

@@ -49,7 +49,11 @@ impl TempDir {
                 })
                 .collect();
             let dir = std::env::temp_dir().join(format!("agentevals-{name}"));
-            match fs::create_dir(&dir) {
+            // Owner-only, as Python's mkdtemp makes it.
+            let mut b = fs::DirBuilder::new();
+            #[cfg(unix)]
+            std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
+            match b.create(&dir) {
                 Ok(()) => return Ok(TempDir(dir)),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
                 Err(e) => return Err(format!("{}: {e}", dir.display())),

@@ -101,6 +101,11 @@ prints or its exit code:
   enter it.
 - If a Python grader reports more failures and errors than tests it ran,
   the pass count is 0 here; Python's goes below zero.
+- The integrity patterns are Python's text, but the two regex engines
+  differ on a few characters: Python's `\s` also matches U+001C to U+001F,
+  and `\w` and `\b` differ for some marks and digits. So `import\x1cos`
+  is flagged by Python and not here (not valid Python, so no way around
+  the check).
 
 `selftest` is not faster: on this repo's 5 evals both take 1.2 to 1.6 s
 (3 runs each, 2026-12-19), nearly all of it `cargo test` and `unittest`

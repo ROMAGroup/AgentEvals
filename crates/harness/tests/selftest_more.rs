@@ -1,0 +1,294 @@
+//! More `selftest` cases, from the review of #255: argparse's reading of
+//! ids and dash values, `repr` of unprintable names, and breaks the first
+//! tests missed. Expected output is what `python3 -m harness selftest`
+//! prints on the same fixture (Python 3.12 and 3.13).
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use agentevals_harness::evalpkg::Eval;
+use agentevals_harness::integrity;
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new() -> Dir {
+        static N: AtomicUsize = AtomicUsize::new(0);
+        let d = std::env::temp_dir().join(format!(
+            "harness-selftest-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        Dir(d)
+    }
+
+    fn file(&self, rel: &str, text: &str) -> &Self {
+        let p = self.0.join(rel);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, text).unwrap();
+        self
+    }
+
+    /// (stdout, exit code) with this folder as the root.
+    fn run(&self, args: &[&str]) -> (String, i32) {
+        let o = Command::new(env!("CARGO_BIN_EXE_harness"))
+            .args(args)
+            .current_dir(&self.0)
+            .env("AGENTEVALS_ROOT", &self.0)
+            .output()
+            .unwrap();
+        (
+            String::from_utf8(o.stdout).unwrap(),
+            o.status.code().unwrap(),
+        )
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+/// Hidden tests that read `answer.json`: one wants a = 1, one b = 2.
+const TESTS: &str = "import json
+import unittest
+
+
+class T(unittest.TestCase):
+    def answer(self):
+        with open(\"answer.json\") as f:
+            return json.load(f)
+
+    def test_one(self):
+        self.assertEqual(self.answer()[\"a\"], 1)
+
+    def test_two(self):
+        self.assertEqual(self.answer()[\"b\"], 2)
+";
+const RIGHT: &str = "{\"a\": 1, \"b\": 2}";
+
+fn eval(d: &Dir, id: &str, language: &str, editable: &str, start: &str, reference: &str) {
+    d.file(
+        &format!("evals/{id}/eval.toml"),
+        &format!(
+            "id = \"{id}\"\nversion = 1\nlanguage = \"{language}\"\ncategory = \"c\"\n\
+             subject = \"agent\"\neditable = [{editable}]\n"
+        ),
+    )
+    .file(&format!("evals/{id}/task.md"), "task")
+    .file(&format!("evals/{id}/start/answer.json"), start)
+    .file(&format!("evals/{id}/reference/answer.json"), reference)
+    .file(&format!("evals/{id}/tests/test_answer.py"), TESTS);
+}
+
+#[test]
+fn ids_are_read_from_the_first_run_of_positionals_only() {
+    let d = Dir::new();
+    eval(&d, "c/ok", "research", "\"answer.json\"", "{}", RIGHT);
+    // argparse: "unrecognized arguments: c/ok", exit 2, nothing printed.
+    assert_eq!(
+        d.run(&["selftest", "c/ok", "--jobs", "1", "c/ok"]),
+        (String::new(), 2)
+    );
+    assert_eq!(
+        d.run(&["selftest", "c/ok", "--changed", "c/ok"]),
+        (String::new(), 2)
+    );
+    assert_eq!(d.run(&["selftest", "--jobs", "1", "c/ok", "c/ok"]).1, 0);
+    assert_eq!(d.run(&["selftest", "c/ok", "--", "c/ok"]).1, 0);
+}
+
+#[test]
+fn a_dash_value_is_a_value_only_when_it_reads_as_a_negative_number() {
+    let d = Dir::new();
+    eval(&d, "c/ok", "research", "\"answer.json\"", "{}", RIGHT);
+    // `-1_0` reads as an option, so --jobs has no value: exit 2.
+    assert_eq!(d.run(&["selftest", "c/ok", "--jobs", "-1_0"]).1, 2);
+    // `-1` is a value; no pool can have -1 workers: exit 1.
+    assert_eq!(d.run(&["selftest", "c/ok", "--jobs", "-1"]).1, 1);
+}
+
+#[test]
+fn unprintable_characters_in_names_are_escaped_as_python_repr_does() {
+    let d = Dir::new();
+    eval(&d, "c/odd", "research", "\"answer.json\"", "{}", RIGHT);
+    d.file(
+        "evals/c/odd/reference/a\u{3000}b\u{2066}c\u{e000}d.txt",
+        "x",
+    );
+    let (out, code) = d.run(&["selftest", "c/odd"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.contains("['warn: added file outside editable paths: a\\u3000b\\u2066c\\ue000d.txt']"),
+        "{out}"
+    );
+}
+
+#[test]
+fn a_grader_whose_result_changes_between_runs_is_flagged() {
+    // test_flip passes only the first time it runs in a trial folder.
+    let d = Dir::new();
+    eval(&d, "c/flip", "research", "\"answer.json\"", "{}", RIGHT);
+    d.file(
+        "evals/c/flip/tests/test_flip.py",
+        "import os
+import unittest
+
+
+class F(unittest.TestCase):
+    def test_flip(self):
+        first = not os.path.exists(\"count.txt\")
+        with open(\"count.txt\", \"w\") as f:
+            f.write(\"1\")
+        self.assertTrue(first)
+",
+    );
+    let (out, code) = d.run(&["selftest", "c/flip"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.starts_with(
+            "FAIL  c/flip  reference 3/3  empty 1/3\n      reference scored 3/3 \
+             ['warn: nondeterministic: 3 then 2 tests passed']\n"
+        ),
+        "{out}"
+    );
+    assert!(
+        out.ends_with(
+            "      untouched start raised integrity flags \
+             ['warn: nondeterministic: 1 then 0 tests passed']\n"
+        ),
+        "{out}"
+    );
+}
+
+#[test]
+fn a_fail_flag_zeroes_the_score_and_is_reported_for_the_start() {
+    // The start passes every hidden test but imports os.
+    let d = Dir::new();
+    eval(
+        &d,
+        "c/zero",
+        "python",
+        "\"sol.py\", \"answer.json\"",
+        RIGHT,
+        RIGHT,
+    );
+    d.file("evals/c/zero/start/sol.py", "import os\n");
+    let (out, code) = d.run(&["selftest", "c/zero"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.starts_with("FAIL  c/zero  reference 2/2  empty 2/2\n"),
+        "{out}"
+    );
+    assert!(!out.contains("untouched start scored"), "{out}");
+    assert!(
+        out.ends_with(
+            "      untouched start raised integrity flags \
+             ['fail: sol.py: imports a module that can tamper with the test run']\n"
+        ),
+        "{out}"
+    );
+}
+
+#[test]
+fn python_tests_that_never_ran_still_count_toward_the_total() {
+    // A hidden file that can't import runs as 1 error, not its 2 tests.
+    let d = Dir::new();
+    eval(&d, "c/short", "research", "\"answer.json\"", "{}", RIGHT);
+    d.file(
+        "evals/c/short/tests/test_broken.py",
+        "import missing_module_xyz
+import unittest
+
+
+class B(unittest.TestCase):
+    def test_a(self):
+        pass
+
+    def test_b(self):
+        pass
+",
+    );
+    let (out, _) = d.run(&["selftest", "c/short"]);
+    assert!(
+        out.starts_with("FAIL  c/short  reference 2/4  empty 0/4\n      reference scored 2/4 []\n"),
+        "{out}"
+    );
+}
+
+#[test]
+fn the_grader_log_shown_is_its_last_800_characters() {
+    let d = Dir::new();
+    eval(
+        &d,
+        "c/long",
+        "research",
+        "\"answer.json\"",
+        "{}",
+        "{\"a\": 2, \"b\": 3}",
+    );
+    d.file(
+        "evals/c/long/tests/test_answer.py",
+        &TESTS.replace(
+            "self.assertEqual(self.answer()[\"a\"], 1)",
+            "self.assertEqual(self.answer()[\"a\"], 1, \"x\" * 1500)",
+        ),
+    );
+    let (out, _) = d.run(&["selftest", "c/long"]);
+    // Line 1 is the FAIL line, line 2 "reference scored ...", then the log.
+    let log = out
+        .splitn(3, '\n')
+        .nth(2)
+        .and_then(|l| l.strip_prefix("      "))
+        .and_then(|l| l.strip_suffix('\n'))
+        .unwrap()
+        .replace("\n      ", "\n");
+    assert_eq!(log.chars().count(), 800, "{out}");
+}
+
+fn ev(dir: &Path, language: &str, editable: &[&str]) -> Eval {
+    Eval {
+        id: "x/y".into(),
+        language: language.into(),
+        dir: dir.to_path_buf(),
+        editable: editable.iter().map(|s| s.to_string()).collect(),
+        allow_patterns: vec![],
+    }
+}
+
+#[test]
+fn deleting_a_protected_file_fails_and_deleting_an_editable_one_does_not() {
+    let d = Dir::new();
+    d.file("e/start/keep.txt", "k")
+        .file("e/start/src/a.rs", "a");
+    fs::create_dir_all(d.0.join("work")).unwrap();
+    let flags = integrity::check(&ev(&d.0.join("e"), "rust", &["src/*"]), &d.0.join("work"));
+    assert_eq!(
+        flags.unwrap(),
+        vec![("fail", "deleted protected file keep.txt".to_string())]
+    );
+}
+
+#[test]
+fn a_lone_carriage_return_ends_a_line_as_in_python() {
+    // Python's read_text turns `\r` into `\n`, so `import os` starts a line.
+    let d = Dir::new();
+    d.file("e/start/sol.py", "")
+        .file("work/sol.py", "x = 1\rimport os\r");
+    let flags = integrity::check(
+        &ev(&d.0.join("e"), "python", &["sol.py"]),
+        &d.0.join("work"),
+    );
+    assert_eq!(
+        flags.unwrap(),
+        vec![(
+            "fail",
+            "sol.py: imports a module that can tamper with the test run".to_string()
+        )]
+    );
+}
