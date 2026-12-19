@@ -292,3 +292,77 @@ fn a_lone_carriage_return_ends_a_line_as_in_python() {
         )]
     );
 }
+
+/// Hidden tests with a third one that checks the trial folder's mode.
+#[cfg(unix)]
+#[test]
+fn the_trial_folder_takes_the_mode_of_the_folder_copied_into_it() {
+    use std::os::unix::fs::PermissionsExt;
+    // Python's copytree ends with copystat: the trial folder grades with
+    // reference/'s mode (start/'s for the empty run), not mkdtemp's 0700.
+    let d = Dir::new();
+    eval(&d, "c/mode", "research", "\"answer.json\"", "{}", RIGHT);
+    d.file(
+        "evals/c/mode/tests/test_mode.py",
+        "import os
+import unittest
+
+
+class M(unittest.TestCase):
+    def test_mode(self):
+        self.assertEqual(oct(os.stat(\".\").st_mode & 0o777), \"0o751\")
+",
+    );
+    for sub in ["start", "reference"] {
+        fs::set_permissions(
+            d.0.join("evals/c/mode").join(sub),
+            fs::Permissions::from_mode(0o751),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        d.run(&["selftest", "c/mode"]),
+        ("ok    c/mode  reference 3/3  empty 1/3\n".to_string(), 0)
+    );
+}
+
+#[test]
+fn a_negative_number_is_an_eval_id_as_in_argparse() {
+    // No option looks like a number, so argparse reads "-1" as an id:
+    // "No eval at .../evals/-1", exit 1 (not "unrecognized", exit 2).
+    let d = Dir::new();
+    eval(&d, "c/ok", "research", "\"answer.json\"", "{}", RIGHT);
+    assert_eq!(d.run(&["selftest", "-1"]), (String::new(), 1));
+    assert_eq!(
+        d.run(&["selftest", "-1", "--jobs", "1"]),
+        (String::new(), 1)
+    );
+}
+
+#[test]
+fn a_lone_carriage_return_in_grader_output_ends_a_line() {
+    // Python reads the grader's output with universal newlines.
+    let d = Dir::new();
+    eval(
+        &d,
+        "c/cr",
+        "research",
+        "\"answer.json\"",
+        "{}",
+        "{\"a\": 2, \"b\": 2}",
+    );
+    d.file(
+        "evals/c/cr/tests/test_answer.py",
+        &TESTS.replace(
+            "self.assertEqual(self.answer()[\"a\"], 1)",
+            "self.assertEqual(self.answer()[\"a\"], 1, \"left\\rright\")",
+        ),
+    );
+    let (out, code) = d.run(&["selftest", "c/cr"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.contains("AssertionError: 2 != 1 : left\n      right\n"),
+        "{out:?}"
+    );
+    assert!(!out.contains('\r'), "{out:?}");
+}

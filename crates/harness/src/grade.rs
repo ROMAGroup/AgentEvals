@@ -56,6 +56,11 @@ pub fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
             fs::copy(&src, &dst).map_err(|err| format!("{}: {err}", src.display()))?;
         }
     }
+    // copytree ends with copystat: `to` takes `from`'s mode.
+    let perms = fs::metadata(from)
+        .map_err(|e| format!("{}: {e}", from.display()))?
+        .permissions();
+    fs::set_permissions(to, perms).map_err(|e| format!("{}: {e}", to.display()))?;
     Ok(())
 }
 
