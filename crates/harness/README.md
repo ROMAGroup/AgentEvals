@@ -36,7 +36,7 @@ in `.github/workflows/check.yml`).
 | `report --regressions` | yes | byte-identical |
 | `run`, `selftest`, `check`, `prs`, `defects`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
 
-Dependencies: `serde_json` only (reads result files; `float_roundtrip` so
+Dependencies: `serde_json` only (reads result files; `arbitrary_precision` so
 floats parse exactly as Python's `json` does). `list` reads no file.
 
 ## Startup
@@ -56,8 +56,9 @@ For scale, `python3 -c pass` is 9.8 ms: the interpreter alone is ten times
 the whole Rust command. Data: this repo's 5 evals and 9 result files.
 
 ## Known differences
-Only on inputs the harness never writes; each is an error or a quirk, not a
-different table:
+Only on inputs the harness never writes. Most are an error on one side; the
+first (with Python 3.11) and the last three can change what a command
+prints or its exit code:
 - Python 3.11 skips a broken symlink named `eval.toml`; 3.12 and 3.13 list
   it, and so does this port. CI's Python is 3.12. 3.11's `sum()` also lacks
   the compensated summation 3.12+ uses (this port uses 3.12's).
@@ -74,3 +75,12 @@ different table:
 - `sd` squares with `x * x`; Python calls `pow(x, 2)`. glibc's `pow` is
   within 0.52 ulp, so the two could differ in the last bit, far below the
   two decimals printed.
+- Scores so large their squares overflow (`[1e200, -1e200]`): Python's
+  `pow` raises `OverflowError`, so `report` exits 1 with a traceback; this
+  port prints `sd` as `inf` and exits 0.
+- Integer scores past 2^53: both add them exactly, but Python divides the
+  exact sum once, while this port rounds the sum to a float and then
+  divides, so `mean`, and with it `sd`, can differ in the last bit.
+- Integers past 64 bits (above) are read as floats here, so where one is
+  printed as a value, Python prints the integer and this port prints a
+  float such as `1e+23`.
