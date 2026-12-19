@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 255,
+  "head_sha": "6443d32a4e82263eb7f851b0a46c87342669033b",
+  "reviewer": "session_01DUMY7qxuQUerxejRjMweXT",
+  "reviewed_at": "2026-12-19T17:14:48Z",
+  "result": "pass",
+  "notes": "Re-review of AgentEvals PR #255 at 6443d32, reviewer session_01DUMY7qxuQUerxejRjMweXT; author session_01DUMY7okcBS7cuVHvm4XfZE. Pass.\n\nChanges since 54e8a5a: copy_tree now gives the destination the source folder's permissions after copying (Python's copystat), and selftest_more.rs gains 3 tests. The merge of main (17295e7) brings in only reviews/ files.\n\nEarlier records: the 9 tests from the 3ab2ea2 record (tests/review.rs) and the 3 from the 54e8a5a record (tests/review2.rs) all pass on 6443d32, run from the records' notes. On the head: cargo fmt --check and clippy -D warnings clean; cargo test 5 unit + 25 + 12 integration ok; parity.sh 57/57 identical (Python 3.13.18); python3 -m harness check passed; CI green. My break script: argparse interleaving, -1_0, repr of U+3000/U+2066 names all match Python now; `import\\x1cos` still differs, as the README documents (not valid Python).\n\nSabotage runs on 6443d32, every one caught by the PR's own tests (break -> failing test, all in tests/selftest_more.rs): copystat in copy_tree removed; `|| is_negative_number(a)` removed; universal newlines in grade::run removed; `closed |= seen_pos` removed; dash-value peek back to py_int; \"deleted protected file\" flag removed; nondeterministic re-grade ignored; Python `total < expected` branch removed; lone \\r not normalized before scanning; untouched start's flags line removed; fail flag no longer zeroing the score; log tail 800 -> 900.\n\nNote, not blocking: if an eval's start/ or reference/ folder is read-only, the trial folder becomes read-only too. Python then fails the copy the same way, but Rust's TempDir drop can't remove the folder and leaves it in the temp folder, where Python's TemporaryDirectory retries after chmod. Eval authors control those folders, so it's unlikely."
+}
