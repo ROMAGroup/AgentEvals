@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 86,
+  "head_sha": "608c002f8a85df56a45d37153ff4764f3debbff7",
+  "reviewer": "session_01DUMY7pjdQiyAkmuRofuDKe",
+  "reviewed_at": "2026-12-19T16:50:00Z",
+  "result": "changes-requested",
+  "notes": "Re-review of SourceControl PR #86 at 608c002, reviewer session_01DUMY7pjdQiyAkmuRofuDKe; author session session_01DUMY7pCJFyQQGHhPhjNCt7. CHANGES REQUESTED again: neither finding from the record at 3c8879f (romagroup-sourcecontrol-86-3c8879fe1da8.json) is fixed.\n\nWhat changed since 3c8879f: one commit, 608c002, docs/ui/engine.md only (+4/-3). It answers the About #24 review (AgentEvals #259): the memory budget is no longer said to be raised by the studio lead, and the 70-thread budget is now attributed to the agents. Both new sentences are accurate against the decision task's notes. Nothing else changed.\n\nStill open (must fix):\n- R86-1 docs/ui/engine.md line 5 still says 'The Flutter UI meets the budgets in Flutter's budgets below'. The table under it shows first frame (438-681 ms vs 250) and idle CPU (0.3-1.35% vs 0.1%) missing. Fix: 'must meet'.\n- R86-2 docs/ui/engine.md line 47 still says 'Scrolling, selection moving | as scui's below'. scui's table is above this section. Fix: 'as scui's above', or give the numbers (under 4 ms scrolling, under 1.5 ms selection).\n\nRan at 608c002: python3 DevelopmentHandbook/tools/repo_standard.py . -> OK, 0 problems. Re-ran the earlier record's failing checks by reading lines 5 and 47 at 608c002: both still present.\n\nRe-review: a head that changes only these two lines (and merges main) can pass on reading the diff and repo_standard."
+}
