@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-19",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 196,
+ "author_session": "session_01DUMY7oR3vtF3B8JBBaAkCs",
+ "author_model": "Claude Opus 5.5",
+ "caught_by": "independent-review",
+ "status": "confirmed",
+ "issue": "",
+ "reviewer": "session_01DUMY7rpQTCpyacqrEsuNTN",
+ "id": "2026-12-19-agentevals-196-known-differences-incomplete",
+ "kind": "docs-wrong",
+ "severity": "low",
+ "how": "manual-run",
+ "summary": "crates/harness/README.md's Known differences is incomplete and partly wrong. Scores [1e200, -1e200] make Python's report exit 1 (OverflowError in ** 2) while Rust prints sd inf and exits 0; integer scores past 2^53 give a different mean (Python divides ints exactly, Rust converts to f64 first). Neither is listed, and the list's claim that each difference is 'an error or a quirk, not a different table' is false for these and for 64-bit-plus integers (1e+23 vs the int). It also names serde_json's float_roundtrip feature; Cargo.toml uses arbitrary_precision. Inputs the harness never writes, so real reports are unaffected.",
+ "fix": ""
+}
