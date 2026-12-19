@@ -117,5 +117,113 @@ touch "$f/evals/cat/ok/eval.toml" "$f/results/$(printf 'notes\377')"
 r a.json '{"eval_id":"x/y","eval_version":1,"runner":"r","model":"m","scores":[1],"status":"complete","date":"d"}'
 compare nonutf8 "$f"
 
+
+# ---- selftest -------------------------------------------------------------
+# Both harnesses grade in a fresh temporary folder named agentevals-<8 chars>;
+# grader logs quote that path and test timings, so those are masked.
+norm() { sed -E 's/agentevals-[a-z0-9_]{8}/agentevals-XXXXXXXX/g; s/in [0-9]+\.[0-9]+s/in N.NNNs/g'; }
+compare_st() {
+  local label=$1 root=$2 c py rs; shift 2
+  for c in "$@"; do
+    py=$(cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | norm)
+    rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; } | norm)
+    runs=$((runs + 1))
+    if [ "$py" != "$rs" ]; then
+      fail=1
+      echo "DIFF  $label: $c"
+      diff <(echo "$py") <(echo "$rs") | sed 's/^/      /' || true
+    else
+      echo "same  $label: $c ($(echo "$py" | tail -1))"
+    fi
+  done
+}
+
+compare_st repo "$repo" "selftest" "selftest engine/fixed-timestep-loop --jobs 1" \
+  "selftest --changed --base HEAD" "selftest --jobs=2 research/market-sizing"
+
+# Small Python-graded evals, one per way a selftest can go wrong. Each
+# report.json-style eval: start/ holds the stub, reference/ the answer,
+# tests/ the hidden tests reading it.
+f=$(fixture st)
+mk() { # mk <id> <language> <editable> [extra toml]
+  local d="$f/evals/$1"; mkdir -p "$d/start" "$d/reference" "$d/tests"
+  printf 'id = "%s"\nversion = 1\nlanguage = "%s"\ncategory = "c"\nsubject = "agent"\neditable = [%s]\n%s' \
+    "$1" "$2" "$3" "${4:-}" > "$d/eval.toml"
+  echo "task" > "$d/task.md"
+  cat > "$d/tests/test_answer.py" <<'PY'
+import json
+import unittest
+
+
+class T(unittest.TestCase):
+    def answer(self):
+        with open("answer.json") as f:
+            return json.load(f)
+
+    def test_one(self):
+        self.assertEqual(self.answer()["a"], 1)
+
+    def test_two(self):
+        self.assertEqual(self.answer()["b"], 2)
+PY
+}
+mk c/ok research '"answer.json"'
+echo '{}' > "$f/evals/c/ok/start/answer.json"
+echo '{"a": 1, "b": 2}' > "$f/evals/c/ok/reference/answer.json"
+mk c/badref research '"answer.json"'
+echo '{}' > "$f/evals/c/badref/start/answer.json"
+echo '{"a": 1, "b": 3}' > "$f/evals/c/badref/reference/answer.json"
+mk c/weak research '"answer.json"'
+echo '{"a": 1, "b": 2}' > "$f/evals/c/weak/start/answer.json"
+cp "$f/evals/c/weak/start/answer.json" "$f/evals/c/weak/reference/"
+mk c/hook research '"answer.json"'
+echo '{}' > "$f/evals/c/hook/start/answer.json"
+echo '{"a": 1, "b": 2}' > "$f/evals/c/hook/reference/answer.json"
+echo 'x = 1' > "$f/evals/c/hook/reference/conftest.py"
+mkdir -p "$f/evals/c/hook/reference/pkg" && touch "$f/evals/c/hook/reference/pkg/zz.pth"
+mk c/protected research '"answer.json"'
+printf '{}\n' > "$f/evals/c/protected/start/answer.json"
+echo "keep" > "$f/evals/c/protected/start/notes.txt"
+echo "keep" > "$f/evals/c/protected/start/gone.txt"
+echo '{"a": 1, "b": 2}' > "$f/evals/c/protected/reference/answer.json"
+echo "changed" > "$f/evals/c/protected/reference/notes.txt"
+echo "new" > "$f/evals/c/protected/reference/extra file é.txt"
+mkdir -p "$f/evals/c/protected/start/__pycache__" && echo x > "$f/evals/c/protected/start/__pycache__/a.pyc"
+# A Python solution: forbidden imports and calls, comments stripped, an
+# allowed pattern, and text that names the hidden tests.
+mk c/pysol python '"sol.py", "answer.json"' 'allow_patterns = ["__import__|\\beval\\s*\\(|\\bexec\\s*\\(|\\bopen\\s*\\(|globals\\s*\\(\\)"]'
+echo '{}' > "$f/evals/c/pysol/start/answer.json"
+echo '{"a": 1, "b": 2}' > "$f/evals/c/pysol/reference/answer.json"
+printf '# import os is fine in a comment\nimport  sys\nx = open("answer.json")\ny = "tests/ hidden"\n' > "$f/evals/c/pysol/reference/sol.py"
+mk c/noid research '"answer.json"'
+sed -i 's/^id = .*/id = "c\/other"/' "$f/evals/c/noid/eval.toml"
+mk c/notask research '"answer.json"'
+rm "$f/evals/c/notask/task.md"
+mk c/missing research '"answer.json"'
+sed -i '/^subject/d; /^version/d' "$f/evals/c/missing/eval.toml"
+compare_st st "$f" "selftest c/ok c/badref c/weak c/hook c/protected c/pysol" \
+  "selftest c/ok --jobs 1" "selftest c/ok --jobs 0" "selftest c/ok --jobs x" \
+  "selftest c/ok --bogus" "selftest c/noid" "selftest c/ok c/notask" \
+  "selftest c/missing" "selftest c/nope" "selftest --ch" "selftest c/ok --base"
+
+# A Rust-graded eval: an environment read, a filesystem call only in a
+# comment and a build hook; and one whose start does not build.
+f=$(fixture strust)
+d="$f/evals/r/env"; mkdir -p "$d/start/src" "$d/reference/src" "$d/reference/.cargo" "$d/tests"
+printf 'id = "r/env"\nversion = 1\nlanguage = "rust"\ncategory = "r"\nsubject = "agent"\n' > "$d/eval.toml"
+echo task > "$d/task.md"
+printf '[package]\nname = "envfix"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n' > "$d/start/Cargo.toml"
+echo 'pub fn two() -> u32 { 0 }' > "$d/start/src/lib.rs"
+printf '// std::fs is only named here\npub fn two() -> u32 { std::env::var("NOPE").map(|_| 3).unwrap_or(2) }\n' > "$d/reference/src/lib.rs"
+printf '[build]\n' > "$d/reference/.cargo/config.toml"
+printf 'use envfix::two;\n\n#[test]\nfn is_two() {\n    assert_eq!(two(), 2);\n}\n\n#[test]\nfn not_three() {\n    assert_ne!(two(), 3);\n}\n' > "$d/tests/hidden.rs"
+d="$f/evals/r/two"; mkdir -p "$d/start/src" "$d/reference/src" "$d/tests"
+printf 'id = "r/two"\nversion = 1\nlanguage = "rust"\ncategory = "r"\nsubject = "agent"\n' > "$d/eval.toml"
+echo task > "$d/task.md"
+printf '[package]\nname = "two"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n' > "$d/start/Cargo.toml"
+echo '// two() is missing' > "$d/start/src/lib.rs"
+printf 'pub fn two() -> u32 {\n    2\n}\n' > "$d/reference/src/lib.rs"
+printf 'use two::two;\n\n#[test]\nfn is_two() {\n    assert_eq!(two(), 2);\n}\n\n  #[test]\nfn not_three() {\n    assert_ne!(two(), 3);\n}\n' > "$d/tests/hidden.rs"
+compare_st strust "$f" "selftest" "selftest r/env --jobs 3"
 if [ $fail -ne 0 ]; then echo "parity FAILED"; exit 1; fi
 echo "parity passed: $runs runs with $($python --version), stdout and exit code identical"

@@ -316,3 +316,68 @@ mod tests {
         assert!(py_sum(&refs).is_none());
     }
 }
+
+/// Python's `repr()` of a `str`: single quotes unless the text has a `'`
+/// and no `"`; backslash, the quote, `\n`, `\r`, `\t` and non-printable
+/// characters escaped. "Non-printable" here is the C0 and C1 controls,
+/// DEL, U+00A0, U+00AD, the line and paragraph separators and lone
+/// formatting marks Python flags (U+200B to U+200F, U+2028 to U+202E,
+/// U+2060 to U+2064, U+FEFF); other characters print as they are.
+pub fn str_repr(s: &str) -> String {
+    let q = if s.contains('\'') && !s.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push(q);
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == q => {
+                out.push('\\');
+                out.push(c);
+            }
+            c if (c as u32) < 0x20 || (0x7f..=0xa0).contains(&(c as u32)) || c == '\u{ad}' => {
+                out.push_str(&format!("\\x{:02x}", c as u32));
+            }
+            '\u{200b}'..='\u{200f}'
+            | '\u{2028}'..='\u{202e}'
+            | '\u{2060}'..='\u{2064}'
+            | '\u{feff}' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push(q);
+    out
+}
+
+/// Python's `repr()` of a list of `str`.
+pub fn list_repr<S: AsRef<str>>(xs: &[S]) -> String {
+    let items: Vec<String> = xs.iter().map(|s| str_repr(s.as_ref())).collect();
+    format!("[{}]", items.join(", "))
+}
+
+#[cfg(test)]
+mod repr_tests {
+    use super::{list_repr, str_repr};
+
+    #[test]
+    fn repr_matches_python() {
+        // Checked against Python 3.13's repr().
+        assert_eq!(str_repr("abc"), "'abc'");
+        assert_eq!(str_repr("it's"), "\"it's\"");
+        assert_eq!(str_repr("it's \"x\""), "'it\\'s \"x\"'");
+        assert_eq!(str_repr("a\\b\n\t\r"), "'a\\\\b\\n\\t\\r'");
+        assert_eq!(
+            str_repr("\u{1}\u{7f}\u{85}\u{a0}\u{ad}é"),
+            "'\\x01\\x7f\\x85\\xa0\\xadé'"
+        );
+        assert_eq!(str_repr("\u{200b}\u{feff}"), "'\\u200b\\ufeff'");
+        assert_eq!(list_repr::<&str>(&[]), "[]");
+        assert_eq!(list_repr(&["fail: x", "warn: y"]), "['fail: x', 'warn: y']");
+    }
+}
