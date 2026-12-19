@@ -13,9 +13,9 @@ const COMMANDS: [&str; 12] = [
     "list", "run", "selftest", "check", "report", "prs", "defects", "system", "learn", "audit",
     "sessions", "frame",
 ];
-const PORTED: [&str; 2] = ["list", "report"];
+const PORTED: [&str; 3] = ["list", "report", "selftest"];
 
-const USAGE: &str = "usage: harness [-h] {list,report} ...";
+const USAGE: &str = "usage: harness [-h] {list,report,selftest} ...";
 
 const HELP: &str = "usage: harness [-h] <command> [args]
 
@@ -26,9 +26,12 @@ ported:
   list                  every eval id
   report [--regressions]
                         results table, or exit 1 on a drop beyond noise
+  selftest [ids] [--changed] [--base REF] [--jobs N]
+                        each grader passes the reference and fails the
+                        untouched start
 
 not ported yet (run with python3 -m harness <command>):
-  run, selftest, check, prs, defects, system, learn, audit, sessions, frame
+  run, check, prs, defects, system, learn, audit, sessions, frame
 
 The repository root is AGENTEVALS_ROOT, or the nearest folder above the
 working directory that holds crates/harness/Cargo.toml.
@@ -98,12 +101,24 @@ fn main() -> ExitCode {
     if rest.iter().any(|a| is_help(a)) {
         match cmd.as_str() {
             "list" => print!("usage: harness list [-h]\n\nevery eval id, one per line\n"),
+            "selftest" => print!("{SELFTEST_HELP}"),
             _ => print!(
                 "usage: harness report [-h] [--regressions]\n\n\
                  results table; --regressions exits 1 on a drop beyond noise\n"
             ),
         }
         return ExitCode::SUCCESS;
+    }
+    if cmd == "selftest" {
+        let opts = match selftest_args(rest) {
+            Ok(o) => o,
+            Err(e) => return e,
+        };
+        let root = match root() {
+            Ok(r) => r,
+            Err(e) => return fail(e),
+        };
+        return selftest(&root, opts);
     }
     let mut regressions = false;
     for a in rest {
@@ -136,4 +151,174 @@ fn main() -> ExitCode {
         },
     }
     ExitCode::SUCCESS
+}
+
+const SELFTEST_HELP: &str =
+    "usage: harness selftest [-h] [--changed] [--base BASE] [--jobs JOBS] [ids ...]
+
+each grader must give the reference full marks with no integrity flags and
+give the untouched start a low score
+
+positional arguments:
+  ids
+
+options:
+  -h, --help   show this help message and exit
+  --changed    only evals changed vs --base
+  --base BASE  (default: origin/main)
+  --jobs JOBS  evals checked at once (default: 4)
+";
+
+struct SelftestOpts {
+    ids: Vec<String>,
+    changed: bool,
+    base: String,
+    jobs: i64,
+}
+
+/// Python's `int()` of a command-line value: surrounding spaces, a sign and
+/// underscores between digits are fine.
+fn py_int(s: &str) -> Option<i64> {
+    let t = s.trim();
+    let (neg, digits) = match t.strip_prefix('-') {
+        Some(d) => (true, d),
+        None => (false, t.strip_prefix('+').unwrap_or(t)),
+    };
+    if digits.is_empty()
+        || digits.starts_with('_')
+        || digits.ends_with('_')
+        || digits.contains("__")
+        || !digits.chars().all(|c| c.is_ascii_digit() || c == '_')
+    {
+        return None;
+    }
+    let v: i64 = digits.replace('_', "").parse().ok()?;
+    Some(if neg { -v } else { v })
+}
+
+/// argparse's test for a dash argument that is a value, not an option
+/// (`^-\d+$|^-\d*\.\d+$`), used while no option looks like a number.
+fn is_negative_number(s: &str) -> bool {
+    let Some(rest) = s.strip_prefix('-') else {
+        return false;
+    };
+    let digits = |t: &str| t.chars().all(|c| c.is_ascii_digit());
+    match rest.split_once('.') {
+        None => !rest.is_empty() && digits(rest),
+        Some((a, b)) => digits(a) && !b.is_empty() && digits(b),
+    }
+}
+
+/// argparse's reading of `selftest`'s arguments, including unambiguous
+/// prefixes (`--ch`) and `--opt=value`.
+fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
+    let mut o = SelftestOpts {
+        ids: Vec::new(),
+        changed: false,
+        base: "origin/main".into(),
+        jobs: 4,
+    };
+    let mut it = rest.iter().peekable();
+    let mut only_positional = false;
+    // argparse fills `ids` (nargs="*") from the first run of positionals
+    // only: once an option follows them, later positionals are unrecognized.
+    let mut seen_pos = false;
+    let mut closed = false;
+    let mut bad = Vec::new();
+    while let Some(a) = it.next() {
+        if only_positional || !a.starts_with('-') || a == "-" || is_negative_number(a) {
+            if closed {
+                bad.push(a.clone());
+            } else {
+                seen_pos = true;
+                o.ids.push(a.clone());
+            }
+            continue;
+        }
+        if a == "--" {
+            only_positional = true;
+            continue;
+        }
+        closed |= seen_pos;
+        let (name, inline) = match a.split_once('=') {
+            Some((n, v)) if n.starts_with("--") => (n, Some(v.to_string())),
+            _ => (a.as_str(), None),
+        };
+        let hits: Vec<&str> = ["--changed", "--base", "--jobs"]
+            .into_iter()
+            .filter(|l| is_opt(name, l))
+            .collect();
+        let Some(&opt) = hits.first().filter(|_| hits.len() == 1) else {
+            bad.push(a.clone());
+            continue;
+        };
+        if opt == "--changed" {
+            if inline.is_some() {
+                return Err(usage_error("argument --changed: ignored explicit argument"));
+            }
+            o.changed = true;
+            continue;
+        }
+        let value = match inline {
+            Some(v) => v,
+            None => match it.peek() {
+                Some(v) if !v.starts_with('-') || is_negative_number(v) => {
+                    it.next().expect("peeked").clone()
+                }
+                _ => {
+                    return Err(usage_error(&format!(
+                        "argument {opt}: expected one argument"
+                    )));
+                }
+            },
+        };
+        if opt == "--base" {
+            o.base = value;
+        } else {
+            match py_int(&value) {
+                Some(n) => o.jobs = n,
+                None => {
+                    return Err(usage_error(&format!(
+                        "argument --jobs: invalid int value: '{value}'"
+                    )));
+                }
+            }
+        }
+    }
+    if !bad.is_empty() {
+        return Err(usage_error(&format!(
+            "unrecognized arguments: {}",
+            bad.join(" ")
+        )));
+    }
+    Ok(o)
+}
+
+fn selftest(root: &std::path::Path, o: SelftestOpts) -> ExitCode {
+    use agentevals_harness::{evalpkg, selftest};
+    let ids = if !o.ids.is_empty() {
+        o.ids
+    } else if o.changed {
+        match evalpkg::changed_ids(root, &o.base) {
+            Ok(ids) => ids,
+            Err(e) => return fail(e),
+        }
+    } else {
+        match evals::all_ids(&root.join("evals")) {
+            Ok(ids) => ids,
+            Err(e) => return fail(e),
+        }
+    };
+    if ids.is_empty() {
+        out("No changed evals.");
+        return ExitCode::SUCCESS;
+    }
+    if o.jobs <= 0 {
+        return fail("max_workers must be greater than 0".into());
+    }
+    match selftest::run_all(root, &ids, o.jobs as usize, |r| out(&selftest::lines(r))) {
+        Ok(0) => ExitCode::SUCCESS,
+        Ok(_) => ExitCode::from(1),
+        Err(e) => fail(e),
+    }
 }

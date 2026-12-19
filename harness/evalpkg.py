@@ -49,9 +49,14 @@ def all_ids():
     return sorted(p.parent.relative_to(EVALS).as_posix() for p in EVALS.glob("*/*/eval.toml"))
 
 
+# Paths whose change can alter every eval's result: the Python harness, its
+# Rust port (crates/harness, which CI's selftest will run) and CI.
+AFFECT_ALL = ("harness/", "crates/harness/", ".github/")
+
+
 def changed_ids(base="origin/main"):
     """Evals touched since `base`, including uncommitted changes. Harness and CI
-    workflow changes affect every eval, so they return all."""
+    workflow changes affect every eval, so they return all (AFFECT_ALL)."""
     def git(*args):
         # -z: NUL-separated and unquoted, so names with spaces or non-ASCII
         # characters keep their path (git otherwise quotes them).
@@ -62,7 +67,7 @@ def changed_ids(base="origin/main"):
         return all_ids()  # unknown base: be safe
     files = set(committed) | set(git("diff", "--name-only", "HEAD") or []) \
         | set(git("ls-files", "--others", "--exclude-standard") or [])
-    if any(f.startswith(("harness/", ".github/")) for f in files):
+    if any(f.startswith(AFFECT_ALL) for f in files):
         return all_ids()
     ids = set()
     for f in files:

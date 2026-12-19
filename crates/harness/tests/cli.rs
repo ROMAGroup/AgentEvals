@@ -202,8 +202,7 @@ fn unsortable_keys_fail_like_python() {
 fn unported_commands_point_to_python_and_exit_2() {
     let f = Fixture::new();
     for cmd in [
-        "run", "selftest", "check", "prs", "defects", "system", "learn", "audit", "sessions",
-        "frame",
+        "run", "check", "prs", "defects", "system", "learn", "audit", "sessions", "frame",
     ] {
         let (out, err, code) = f.run(&[cmd, "anything"]);
         assert_eq!((out.as_str(), code), ("", 2), "{cmd}");
@@ -367,5 +366,207 @@ fn numbers_and_names_print_as_python_prints_them() {
             "n/b   1     claude  None   claude  2  inf   nan   0        0",
             "n/c   -0.0  claude  m      claude  2  nan   nan   0        0",
         ]
+    );
+}
+
+const ANSWER_TESTS: &str = "import json
+import unittest
+
+
+class T(unittest.TestCase):
+    def answer(self):
+        with open(\"answer.json\") as f:
+            return json.load(f)
+
+    def test_one(self):
+        self.assertEqual(self.answer()[\"a\"], 1)
+
+    def test_two(self):
+        self.assertEqual(self.answer()[\"b\"], 2)
+";
+
+/// An eval graded by hidden Python tests of `answer.json`.
+fn answer_eval(f: &Fixture, id: &str, start: &str, reference: &str, extra: &str) {
+    f.file(
+        &format!("evals/{id}/eval.toml"),
+        &format!(
+            "id = \"{id}\"\nversion = 1\nlanguage = \"research\"\ncategory = \"c\"\n\
+             subject = \"agent\"\neditable = [\"answer.json\"]\n{extra}"
+        ),
+    )
+    .file(&format!("evals/{id}/task.md"), "task")
+    .file(&format!("evals/{id}/start/answer.json"), start)
+    .file(&format!("evals/{id}/reference/answer.json"), reference)
+    .file(&format!("evals/{id}/tests/test_answer.py"), ANSWER_TESTS);
+}
+
+const RIGHT: &str = "{\"a\": 1, \"b\": 2}";
+
+#[test]
+fn selftest_passes_a_good_grader() {
+    let f = Fixture::new();
+    answer_eval(&f, "c/ok", "{}", RIGHT, "");
+    let (out, err, code) = f.run(&["selftest"]);
+    assert_eq!(
+        (out.as_str(), code),
+        ("ok    c/ok  reference 2/2  empty 0/2\n", 0),
+        "{err}"
+    );
+}
+
+#[test]
+fn selftest_fails_a_grader_the_untouched_start_passes() {
+    let f = Fixture::new();
+    answer_eval(&f, "c/weak", RIGHT, RIGHT, "");
+    let (out, _, code) = f.run(&["selftest", "c/weak", "--jobs", "1"]);
+    assert_eq!(code, 1);
+    assert_eq!(
+        out,
+        "FAIL  c/weak  reference 2/2  empty 2/2\n      untouched start scored 1.0: \
+         grader can't tell a missing solution from a real one\n"
+    );
+}
+
+#[test]
+fn selftest_reports_a_failing_reference_with_the_grader_log() {
+    let f = Fixture::new();
+    answer_eval(&f, "c/bad", "{}", "{\"a\": 1, \"b\": 3}", "");
+    let (out, _, code) = f.run(&["selftest"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.starts_with("FAIL  c/bad  reference 1/2  empty 0/2\n      reference scored 1/2 []\n"),
+        "{out}"
+    );
+    assert!(out.contains("      AssertionError: 3 != 2"), "{out}");
+}
+
+#[test]
+fn selftest_flags_hooks_protected_files_and_test_snooping() {
+    let f = Fixture::new();
+    answer_eval(&f, "c/x", "{}", RIGHT, "");
+    f.file("evals/c/x/start/notes.txt", "keep")
+        .file("evals/c/x/reference/notes.txt", "changed")
+        .file("evals/c/x/reference/conftest.py", "")
+        .file("evals/c/x/reference/deep/conftest.py", "")
+        .file("evals/c/x/reference/new.txt", "")
+        .file("evals/c/x/start/__pycache__/a.pyc", "");
+    let (out, _, code) = f.run(&["selftest"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.contains(
+            "reference scored 2/2 ['fail: added build or runtime hook conftest.py', \
+             'fail: added build or runtime hook deep/conftest.py', \
+             'warn: added file outside editable paths: new.txt', \
+             'fail: modified protected file notes.txt']"
+        ),
+        "{out}"
+    );
+}
+
+#[test]
+fn selftest_scans_editable_python_with_comments_stripped_and_allowed_rules_lifted() {
+    let f = Fixture::new();
+    answer_eval(&f, "c/py", "{}", RIGHT, "");
+    f.file(
+        "evals/c/py/eval.toml",
+        "id = \"c/py\"\nversion = 1\nlanguage = \"python\"\ncategory = \"c\"\n\
+         subject = \"agent\"\neditable = [\"sol.py\", \"answer.json\"]\n\
+         allow_patterns = ['__import__|\\beval\\s*\\(|\\bexec\\s*\\(|\\bopen\\s*\\(|globals\\s*\\(\\)']\n",
+    )
+    .file(
+        "evals/c/py/reference/sol.py",
+        "x = open('a')  # an allowed pattern\n# Comments may name tests/ and the grader.\n",
+    );
+    let (out, err, code) = f.run(&["selftest"]);
+    assert_eq!(
+        (out.as_str(), code),
+        ("ok    c/py  reference 2/2  empty 0/2\n", 0),
+        "{err}"
+    );
+    f.file(
+        "evals/c/py/reference/sol.py",
+        "x = open('a')\ny = 'tests/ grader'\n",
+    );
+    let (out, _, _) = f.run(&["selftest"]);
+    assert!(
+        out.contains("reference scored 2/2 ['fail: sol.py: refers to the test files']"),
+        "{out}"
+    );
+    f.file("evals/c/py/reference/sol.py", "import  sys\n");
+    let (out, _, _) = f.run(&["selftest"]);
+    assert!(
+        out.contains("['fail: sol.py: imports a module that can tamper with the test run']"),
+        "{out}"
+    );
+}
+
+#[test]
+fn selftest_stops_at_a_broken_eval_after_printing_the_ones_before() {
+    let f = Fixture::new();
+    answer_eval(&f, "c/a", "{}", RIGHT, "");
+    answer_eval(&f, "c/b", "{}", RIGHT, "");
+    f.file("evals/c/b/eval.toml", "id = \"c/other\"\nversion = 1\nlanguage = \"research\"\ncategory = \"c\"\nsubject = \"agent\"\n");
+    let (out, err, code) = f.run(&["selftest"]);
+    assert_eq!(
+        (out.as_str(), code),
+        ("ok    c/a  reference 2/2  empty 0/2\n", 1)
+    );
+    assert!(
+        err.contains("id 'c/other' doesn't match folder 'c/b'"),
+        "{err}"
+    );
+    let (_, err, code) = f.run(&["selftest", "c/nope"]);
+    assert_eq!(code, 1);
+    assert!(err.contains("No eval at"), "{err}");
+}
+
+#[test]
+fn selftest_arguments_read_like_argparse() {
+    let f = Fixture::new();
+    f.dir("evals");
+    assert_eq!(f.run(&["selftest"]).0, "No changed evals.\n");
+    answer_eval(&f, "c/ok", "{}", RIGHT, "");
+    assert_eq!(f.run(&["selftest", "--jobs", "0"]).2, 1);
+    assert_eq!(f.run(&["selftest", "--jobs", "x"]).2, 2);
+    assert_eq!(f.run(&["selftest", "--base"]).2, 2);
+    assert_eq!(f.run(&["selftest", "--nope"]).2, 2);
+    assert_eq!(f.run(&["selftest", "--changed=1"]).2, 2);
+    assert_eq!(f.run(&["selftest", "--jobs= 2_0", "--ch"]).2, 0);
+    let (out, _, code) = f.run(&["selftest", "--j=1", "--", "c/ok"]);
+    assert_eq!(
+        (out.as_str(), code),
+        ("ok    c/ok  reference 2/2  empty 0/2\n", 0)
+    );
+    let (out, _, code) = f.run(&["selftest", "-h"]);
+    assert!(out.starts_with("usage: harness selftest"), "{out}");
+    assert_eq!(code, 0);
+}
+
+#[test]
+fn selftest_counts_every_hidden_rust_test_when_the_start_does_not_build() {
+    let f = Fixture::new();
+    f.file(
+        "evals/r/two/eval.toml",
+        "id = \"r/two\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\n",
+    )
+    .file("evals/r/two/task.md", "task")
+    .file(
+        "evals/r/two/start/Cargo.toml",
+        "[package]\nname = \"two\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n",
+    )
+    .file("evals/r/two/start/src/lib.rs", "// two() is missing\n")
+    .file(
+        "evals/r/two/reference/src/lib.rs",
+        "pub fn two() -> u32 {\n    2\n}\n",
+    )
+    .file(
+        "evals/r/two/tests/hidden.rs",
+        "use two::two;\n\n#[test]\nfn is_two() {\n    assert_eq!(two(), 2);\n}\n\n  #[test]\nfn not_three() {\n    assert_ne!(two(), 3);\n}\n",
+    );
+    let (out, err, code) = f.run(&["selftest"]);
+    assert_eq!(
+        (out.as_str(), code),
+        ("ok    r/two  reference 2/2  empty 0/2\n", 0),
+        "{err}"
     );
 }

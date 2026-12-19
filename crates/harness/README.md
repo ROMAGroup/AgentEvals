@@ -11,6 +11,7 @@ with the same exit code; `parity.sh` checks that.
 cargo build --release --manifest-path crates/harness/Cargo.toml
 crates/harness/target/release/harness list
 crates/harness/target/release/harness report [--regressions]
+crates/harness/target/release/harness selftest [ids] [--changed] [--base REF] [--jobs N]
 ```
 It finds the repo root from the working directory (the nearest folder above
 it with `crates/harness/Cargo.toml`), or from `AGENTEVALS_ROOT`. A command
@@ -25,7 +26,11 @@ cargo build --release && ./parity.sh   # PYTHON=python3.12 to pick the interpret
 `parity.sh` runs every ported command with both implementations on this
 repo and on edge-case fixtures (hidden and non-ASCII names, int/float/bool
 values, superseded and isolated runs, a real regression, bad JSON, unsortable
-keys) and diffs stdout and exit code. CI runs all of it (`rust-harness` job
+keys; for `selftest`, Python- and Rust-graded evals with a failing
+reference, a weak grader, build hooks, protected and extra files, forbidden
+code with comments stripped and an allowed pattern, broken packages and bad
+arguments) and diffs stdout and exit code, with temporary folder names and
+test timings masked. CI runs all of it (`rust-harness` job
 in `.github/workflows/check.yml`).
 
 ## Status
@@ -34,10 +39,13 @@ in `.github/workflows/check.yml`).
 | `list` | yes | byte-identical |
 | `report` | yes | byte-identical |
 | `report --regressions` | yes | byte-identical |
-| `run`, `selftest`, `check`, `prs`, `defects`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
+| `selftest` | yes | identical stdout and exit code; temp paths and test timings in grader logs differ |
+| `run`, `check`, `prs`, `defects`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
 
-Dependencies: `serde_json` only (reads result files; `arbitrary_precision` so
-floats parse exactly as Python's `json` does). `list` reads no file.
+Dependencies: `serde_json` (reads result files; `arbitrary_precision` so
+numbers parse exactly as Python's `json` does), `toml` (reads `eval.toml`)
+and `regex` (the integrity checks, with the same patterns as Python).
+`list` reads no file.
 
 ## Startup
 Wall time of the whole process, 20 runs after 3 warm-ups, output to
@@ -84,3 +92,21 @@ prints or its exit code:
 - Integers past 64 bits (above) are read as floats here, so where one is
   printed as a value, Python prints the integer and this port prints a
   float such as `1e+23`.
+
+`selftest` differs only here:
+- Python graders (Python and research evals) run under `PYTHON`, or
+  `python3`; the Python harness uses its own interpreter.
+- A symlink to a folder inside an eval's `start/` or a trial folder is not
+  entered when the integrity check lists files; Python 3.12's `rglob` may
+  enter it.
+- If a Python grader reports more failures and errors than tests it ran,
+  the pass count is 0 here; Python's goes below zero.
+- The integrity patterns are Python's text, but the two regex engines
+  differ on a few characters: Python's `\s` also matches U+001C to U+001F,
+  and `\w` and `\b` differ for some marks and digits. So `import\x1cos`
+  is flagged by Python and not here (not valid Python, so no way around
+  the check).
+
+`selftest` is not faster: on this repo's 5 evals both take 1.2 to 1.6 s
+(3 runs each, 2026-12-19), nearly all of it `cargo test` and `unittest`
+in the graders.

@@ -3,9 +3,14 @@
 //! harness stays the reference until every command is ported.
 #![forbid(unsafe_code)]
 
+pub mod evalpkg;
 pub mod evals;
+pub mod fnmatch;
+pub mod grade;
+pub mod integrity;
 pub mod pyval;
 pub mod results;
+pub mod selftest;
 
 use std::path::{Path, PathBuf};
 

@@ -316,3 +316,76 @@ mod tests {
         assert!(py_sum(&refs).is_none());
     }
 }
+
+/// Python's `repr()` of a `str`: single quotes unless the text has a `'`
+/// and no `"`; backslash, the quote, `\n`, `\r` and `\t` escaped, and every
+/// character `str.isprintable()` rejects (categories C and Z, but the space)
+/// as `\xhh`, `\uhhhh` or `\Uhhhhhhhh`. Unicode versions can differ for
+/// characters one side leaves unassigned.
+pub fn str_repr(s: &str) -> String {
+    static UNPRINTABLE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let unprintable =
+        UNPRINTABLE.get_or_init(|| regex::Regex::new(r"[\p{C}\p{Z}&&[^ ]]").expect("compiles"));
+    let q = if s.contains('\'') && !s.contains('"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push(q);
+    let mut buf = [0u8; 4];
+    for c in s.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c == q => {
+                out.push('\\');
+                out.push(c);
+            }
+            c if unprintable.is_match(c.encode_utf8(&mut buf)) => {
+                let n = c as u32;
+                out.push_str(&match n {
+                    0..=0xff => format!("\\x{n:02x}"),
+                    0x100..=0xffff => format!("\\u{n:04x}"),
+                    _ => format!("\\U{n:08x}"),
+                });
+            }
+            c => out.push(c),
+        }
+    }
+    out.push(q);
+    out
+}
+
+/// Python's `repr()` of a list of `str`.
+pub fn list_repr<S: AsRef<str>>(xs: &[S]) -> String {
+    let items: Vec<String> = xs.iter().map(|s| str_repr(s.as_ref())).collect();
+    format!("[{}]", items.join(", "))
+}
+
+#[cfg(test)]
+mod repr_tests {
+    use super::{list_repr, str_repr};
+
+    #[test]
+    fn repr_matches_python() {
+        // Checked against Python 3.13's repr().
+        assert_eq!(str_repr("abc"), "'abc'");
+        assert_eq!(str_repr("it's"), "\"it's\"");
+        assert_eq!(str_repr("it's \"x\""), "'it\\'s \"x\"'");
+        assert_eq!(str_repr("a\\b\n\t\r"), "'a\\\\b\\n\\t\\r'");
+        assert_eq!(
+            str_repr("\u{1}\u{7f}\u{85}\u{a0}\u{ad}é"),
+            "'\\x01\\x7f\\x85\\xa0\\xadé'"
+        );
+        assert_eq!(str_repr("\u{200b}\u{feff}"), "'\\u200b\\ufeff'");
+        assert_eq!(
+            str_repr("a\u{3000}b\u{2066}c\u{e000}d\u{e0001}e\u{1f600}"),
+            "'a\\u3000b\\u2066c\\ue000d\\U000e0001e\u{1f600}'"
+        );
+        assert_eq!(list_repr::<&str>(&[]), "[]");
+        assert_eq!(list_repr(&["fail: x", "warn: y"]), "['fail: x', 'warn: y']");
+    }
+}

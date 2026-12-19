@@ -16,6 +16,10 @@ path = "src/main.rs"
 # text, so `-0`, `1e400` and floats are read as Python's json module reads
 # them (correctly rounded, via str::parse).
 serde_json = { version = "1", features = ["arbitrary_precision"] }
+# selftest: the integrity checks use the same regular expressions as the
+# Python harness, and eval.toml is TOML.
+regex = "1"
+toml = "0.9"
 
 [profile.release]
 lto = true
