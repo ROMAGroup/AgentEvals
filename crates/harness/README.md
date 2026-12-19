@@ -1,0 +1,76 @@
+# harness (Rust port)
+
+The AgentEvals harness in Rust, so it starts in about a millisecond instead
+of about 80. Being ported command by command; until every command is done,
+the Python harness (`python3 -m harness`) stays the reference and keeps
+working. A ported command prints exactly what Python prints, byte for byte,
+with the same exit code; `parity.sh` checks that.
+
+## Run
+```sh
+cargo build --release --manifest-path crates/harness/Cargo.toml
+crates/harness/target/release/harness list
+crates/harness/target/release/harness report [--regressions]
+```
+It finds the repo root from the working directory (the nearest folder above
+it with `crates/harness/Cargo.toml`), or from `AGENTEVALS_ROOT`. A command
+not ported yet prints one line naming the Python command and exits 2.
+
+## Check
+```sh
+cd crates/harness
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo build --release && ./parity.sh   # PYTHON=python3.12 to pick the interpreter
+```
+`parity.sh` runs every ported command with both implementations on this
+repo and on edge-case fixtures (hidden and non-ASCII names, int/float/bool
+values, superseded and isolated runs, a real regression, bad JSON, unsortable
+keys) and diffs stdout and exit code. CI runs all of it (`rust-harness` job
+in `.github/workflows/check.yml`).
+
+## Status
+| Command | Ported | Parity |
+|---------|--------|--------|
+| `list` | yes | byte-identical |
+| `report` | yes | byte-identical |
+| `report --regressions` | yes | byte-identical |
+| `run`, `selftest`, `check`, `prs`, `defects`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
+
+Dependencies: `serde_json` only (reads result files; `float_roundtrip` so
+floats parse exactly as Python's `json` does). `list` reads no file.
+
+## Startup
+Wall time of the whole process, 20 runs after 3 warm-ups, output to
+`/dev/null`, measured at the same time on the same machine (4-core Intel
+Xeon, Linux, Python 3.13.18 with bytecode cached, Rust 1.97 release build),
+2026-12-18. Process spawn alone (`/bin/true`): 0.77 ms median.
+
+| Command | Python median (min-max) | Rust median (min-max) |
+|---------|------------------------|-----------------------|
+| `--help` | 82.2 ms (81.1-84.6) | 1.02 ms (0.96-1.12) |
+| `list` | 82.2 ms (80.7-84.3) | 1.03 ms (0.98-1.40) |
+| `report` | 84.5 ms (81.7-160.3) | 1.54 ms (1.47-1.74) |
+| `report --regressions` | 84.7 ms (82.7-104.0) | 1.61 ms (1.52-1.76) |
+
+For scale, `python3 -c pass` is 9.8 ms: the interpreter alone is ten times
+the whole Rust command. Data: this repo's 5 evals and 9 result files.
+
+## Known differences
+Only on inputs the harness never writes; each is an error or a quirk, not a
+different table:
+- Python 3.11 skips a broken symlink named `eval.toml`; 3.12 and 3.13 list
+  it, and so does this port. CI's Python is 3.12. 3.11's `sum()` also lacks
+  the compensated summation 3.12+ uses (this port uses 3.12's).
+- Python's `json` accepts `NaN`, `Infinity`, lone surrogate escapes and
+  integers past 64 bits; this port rejects the first three as bad JSON and
+  reads the last as a float. `-0`, `-0.0` and numbers past float range
+  (`1e400`, read as inf) match Python.
+- A list or dict used as a result's `date`, in a group of two or more
+  runs, is an error here; Python sorts lists, and dicts when the dates are
+  equal. Alone in its group any date works, as in Python.
+- A result file ending in `.json`, or an eval folder with an `eval.toml`,
+  whose name is not valid UTF-8 is an error here. Python reads it. Names
+  Python's globs never read may be any bytes in both.
+- `sd` squares with `x * x`; Python calls `pow(x, 2)`. glibc's `pow` is
+  within 0.52 ulp, so the two could differ in the last bit, far below the
+  two decimals printed.
