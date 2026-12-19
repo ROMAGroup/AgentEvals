@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 29,
+  "head_sha": "a02e7451a479c91fc7bc821e6a7015d339b46b1d",
+  "reviewer": "session_01DUMY7pmxKUwdCKR6Kk43e9",
+  "reviewed_at": "2026-12-19T16:57:23Z",
+  "result": "pass",
+  "notes": "Re-review of Rivet PR #29 at a02e745, reviewer session_01DUMY7pmxKUwdCKR6Kk43e9; author session_01DUMY7outmp9AQDcKmJ51zD. PASS.\n\nSince dfc6f7e (changes-requested, R29-1 and R29-2) the only change is one commit adding the reviewer's two tests to crates/rivet-cli/tests/worker.rs, word for word. No code changed.\n\nRan at a02e745: cargo fmt --check, cargo clippy --all-targets -D warnings, cargo test: 247 passed, 0 failed. Both earlier failing-on-sabotage tests pass. rivet passport --base origin/main: 9 files, 19 downstream, 3 unknowns.\n\nDeploy safety unchanged and OK: deploy/ and .github/ untouched; MIGRATIONS and migrations/ change, so pipeline.sh refuses the automatic deploy until the studio lead runs it by hand with migrations=yes. Health checks, rollback and the RIVET_DEPLOY kill switch untouched.\n\nSabotage runs at a02e745 (change -> failing test):\n- drop the deletion early return in branch_pushed -> review_r29_deleting_a_base_branch_is_only_recorded (R29-1 closed)\n- is_base always true -> review_r29_a_push_nothing_targets_fetches_nothing (R29-2 closed)\nThe other seven sabotage runs from the dfc6f7e record touch unchanged code and tests.\n\nEarlier non-blocking suggestions still stand: a failed base-branch warm-up parks the event as dead; pushes has no retention yet; the PR description names a person where the handbook names a role.\n"
+}
