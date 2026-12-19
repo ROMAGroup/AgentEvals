@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 86,
+  "head_sha": "5d9fb12558c68b51b3d1be2dbae9874c28d07d20",
+  "reviewer": "session_01DUMY7pjdQiyAkmuRofuDKe",
+  "reviewed_at": "2026-12-19T16:58:00Z",
+  "result": "pass",
+  "notes": "Re-review of SourceControl PR #86 at 5d9fb12, reviewer session_01DUMY7pjdQiyAkmuRofuDKe; author session session_01DUMY7pCJFyQQGHhPhjNCt7. PASS.\n\nEarlier records: changes requested at 3c8879f and 608c002 (romagroup-sourcecontrol-86-3c8879fe1da8.json, romagroup-sourcecontrol-86-608c002f8a85.json), both for R86-1 and R86-2.\n\nWhat changed since 608c002: one commit, 5d9fb12, docs/ui/engine.md only (+3/-3).\n- R86-1 fixed: line 5 now says the Flutter UI 'is held to the budgets in Flutter's budgets below; it does not meet all of them yet', which matches the table (first frame and idle CPU miss).\n- R86-2 fixed: the scrolling row now says 'as scui's above'; scui's table is above that section.\nNothing else changed. The 608c002 attribution fix (thread budget raised by the agents, memory budget by the lead's decision) still reads correctly.\n\nWhole PR at 5d9fb12: 4 files, +33/-8 against main, docs only, up to date with main. No Python, no code, no secrets, no machine paths. Numbers match the decision task's measurement notes (PC thread range 64 to 65 not verified by me; notes say 64).\n\nRan at 5d9fb12: python3 DevelopmentHandbook/tools/repo_standard.py . -> OK, 0 problems. CI at 5d9fb12: repo-standard, audit, ui, gate success; check still running when I looked (docs-only change, cannot affect it); Rivet passport neutral.\n\nSabotage (docs only, so the only check is repo_standard): breaking the AGENTS.md link to docs/ui/engine.md fails repo_standard; breaking either #flutters-budgets anchor fails nothing. That anchor gap is in the handbook's repo_standard.py, not this PR.\n\nNits left, optional: 'Idle threads | 70' could read 'at most 70'; AGENTS.md line 34 runs past the usual wrap."
+}
