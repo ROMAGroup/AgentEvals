@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 79,
+  "head_sha": "fd00120107f733507183ad860ac5fcd486f544e7",
+  "reviewer": "session_01DUMY7ox31vrqvrHV3BNAgX",
+  "reviewed_at": "2026-12-19T16:50:00Z",
+  "result": "pass",
+  "notes": "Re-review of DevelopmentHandbook PR #79 at fd00120, reviewer session_01DUMY7ox31vrqvrHV3BNAgX; author session_01DUMY7okcBS7cuVHvm4XfZE. PASS.\n\nEarlier record: changes-requested at 7c0d36e (R79-1, R79-2). The only new commit, fd00120, edits improvement/log.md alone.\n\nRan on fd00120: python3 tools/check.py -> OK: 57 pages, 0 problems.\n\nR79-1 fixed: SourceControl #85 and Dashboard #53 are now marked merged (GitHub: 16:35:08Z and 16:35:03Z).\nR79-2 fixed: the 10:07 AM run's entry (session_01DUMY7p2HVUPRbMgTRUk5iy) now holds only its own work: Handbook #77 (tools tests 148 to 156, matching the run's saved notes), the #73 fix (3 red-team findings, 2 fixed, 1 filed as #84), three issues labelled. #81 has its own entry under session_01DUMY7qvptw45RHZwgVYkFW (merged 16:54:06Z, matches); #79 and #83 have their own entry under session_01DUMY7oniRWaM2RFSxV2xdK (merged 07:23:10Z and 15:11:17Z, match; #79's description covers sc why and sc rules and T137; #83's description names C#). The branch cleanup is credited to session_01DUMY7pKbJHxkB8DnEUoQJT on the studio lead's PC; that session is not readable from here, so the id is unverified, only consistent with the project's notes. The PR description now states the same attribution.\n\nLog facts have no automated check; the first review said the same.\n\nSabotage runs on a copy of fd00120, each restored after:\n- '(merged)' removed from the SourceControl #85 line -> check.py still OK (not caught: log facts are unchecked)\n- link ../standards/rivet.md changed to rivett.md -> check.py FAIL (missing file)\n"
+}
