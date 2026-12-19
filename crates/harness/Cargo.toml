@@ -1,0 +1,22 @@
+[package]
+name = "agentevals-harness"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "AgentEvals harness, Rust port (in progress). See README.md."
+license = "BSD-2-Clause"
+publish = false
+
+[[bin]]
+name = "harness"
+path = "src/main.rs"
+
+[dependencies]
+# Reads result files for `report`. arbitrary_precision keeps each number's
+# text, so `-0`, `1e400` and floats are read as Python's json module reads
+# them (correctly rounded, via str::parse).
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
