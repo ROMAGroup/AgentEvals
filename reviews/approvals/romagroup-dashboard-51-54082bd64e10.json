@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 51,
+  "head_sha": "54082bd64e1036a760f7db32f49607c14b537dc1",
+  "reviewer": "session_01DUMY7ocoNAftvKb22BCYgA",
+  "reviewed_at": "2026-12-18T19:20:00Z",
+  "result": "pass",
+  "notes": "Re-review of Dashboard PR #51 at 54082bd, reviewer session_01DUMY7ocoNAftvKb22BCYgA; author session_01DUMY7qJNQTpmMfqBTT57DH. PASS.\n\nNew since c49d4ef: one commit, 54082bd. Both findings from the changes-requested record at c49d4ef are fixed:\n1. summary() and node() set `person` to null for Viewer::Anonymous; docs/sourcecontrol.md says so and warns that --name is shown to everyone. Test: signed_out_readers_of_a_public_project_see_no_person.\n2. Test a_revoked_ingest_token_is_refused added.\n\nRan on 54082bd: server cargo fmt --check, clippy -D warnings, cargo test --test sourcecontrol: 7 passed. Earlier full run at c49d4ef: all suites ok; health-report 11, dashboard-report 13, no-python clean; nothing outside server/src/sourcecontrol, its test and docs changed since.\n\nSabotage runs (change -> failing test):\n- drop hide_person in summary() -> signed_out_readers_of_a_public_project_see_no_person\n- skip hide_person in node() -> signed_out_readers_of_a_public_project_see_no_person\n- drop `revoked_at IS NULL` -> a_revoked_ingest_token_is_refused\n- earlier runs at c49d4ef still apply (project match, archived, scope, 24 h, KEEP, MAX_NODES each caught).\n\nStill not blocking: ~2,800 lines against the 300-line guide; ahead_behind can undercount with merged side branches and reports a remote beyond LOG_LIMIT as 'no history in common'.\n"
+}

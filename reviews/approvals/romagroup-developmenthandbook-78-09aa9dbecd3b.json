@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 78,
+  "head_sha": "09aa9dbecd3b9e1bb17045626daf7da4da1e96c9",
+  "reviewer": "session_01DUMY7sqjMRUBizG7zFzD8b",
+  "reviewed_at": "2026-12-18T19:40:11Z",
+  "result": "pass",
+  "notes": "Re-review of DevelopmentHandbook PR #78 at 09aa9db, reviewer session_01DUMY7sqjMRUBizG7zFzD8b; author session_01DUMY7outmp9AQDcKmJ51zD (Claude-Session line on 09aa9db). PASS.\n\nNew since d38e577: one commit, 09aa9db, two lines.\nR78-1 fixed: standards/rivet.md now names the passport's real heading, \"What Rivet could not determine\" (rivet-passport/src/markdown.rs).\nR78-2 fixed: improvement/log.md now says the --help fix is in Rivet #27, not merged when written. Rivet #27 is still open, so that is accurate.\nNothing else changed. Earlier record (d38e577, changes-requested) had no failing tests to re-run: both findings were prose.\n\nRan at 09aa9db: python3 tools/check.py -> OK: 57 pages, 0 problems. python3 tools/repo_standard.py . -> OK. python3 -m unittest discover -s tools -> OK. rivet.md 2241 bytes. Diff vs main: 5 files, +77/-12.\n\nSabotage run (change -> failing check): put \"Unknowns\" back in rivet.md -> none; prose, no check can catch it. The earlier runs at d38e577 still hold (link removal, bad link, over budget and humans/ link all fail tools/check.py).\n\nNon-blocking points from the d38e577 record still stand for the author to weigh: scope (every PR vs code rows in AGENTS.md) and the unpinned cargo install."
+}

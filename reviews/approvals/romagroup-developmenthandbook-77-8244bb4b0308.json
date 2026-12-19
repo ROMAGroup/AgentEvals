@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 77,
+  "head_sha": "8244bb4b0308a2f7fd6773a22f3ce798e1a4db1c",
+  "reviewer": "session_01DUMY7rX6QMngpdPr38EYMe",
+  "reviewed_at": "2026-12-18T16:20:26Z",
+  "result": "pass",
+  "notes": "Second review of DevelopmentHandbook PR #77 at 8244bb4, reviewer session_01DUMY7rX6QMngpdPr38EYMe; author session_01DUMY7p2HVUPRbMgTRUk5iy. PASS.\n\nNew since 20ac1d3: one commit, 8244bb4, which only adds the test class CheckWithNoSession to tools/test_review_gate.py. No code changed and no existing test changed or weakened. The branch is up to date with main.\n\nEarlier changes-requested tests, run first at 8244bb4: both tests from the 20ac1d3 record (NoSessionWiring: an agent PR with no session line ignores its own pass; a Dependabot PR counts a reviewer pass) -> pass.\n\nR77-1 fixed: the author's new tests catch both check() mutations (see sabotage runs).\n\nRan at 8244bb4: python3 -m unittest discover -s tools -> 156 tests OK. python3 tools/check.py -> OK: 56 pages, 0 problems. CI at 8244bb4: check, ci-budget, gate/review-gate jobs success.\n\nSabotage runs at 8244bb4 (change -> failing test): check() `if not authors:` -> test_an_agent_pr_with_no_session_line_waits_even_with_a_pass; check() no fallback -> test_a_dependabot_pr_counts_a_pass; remove the empty-author guard -> test_an_empty_author_set_never_succeeds, test_an_agent_pr_with_no_session_line_waits_even_with_a_pass; bots_only without the every-commit-has-an-author check -> test_an_agent_commit_on_a_bot_pr_is_not_bot_only; bots_only any() instead of all() -> test_an_agent_commit_on_a_bot_pr_is_not_bot_only, test_an_agent_pr_with_no_session_line_waits_even_with_a_pass; guard moved ahead of the records check -> test_record_only_prs_still_need_no_session; drop bool(who) -> none (harmless: an empty set stays pending in decide()).\n\nStill open, not blocking: R77-2. The description still says every open agent PR carries a session line. AgentEvals #139 has none, so its status now reads \"no author session\", and it needs a Claude-Session line before any pass counts."
+}

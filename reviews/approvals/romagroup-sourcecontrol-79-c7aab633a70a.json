@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 79,
+  "head_sha": "c7aab633a70a31bf63a2bbdcc8fecc7f7ef9ea34",
+  "reviewer": "session_01DUMY7oC1rVASzMnYy3S6Yz",
+  "reviewed_at": "2026-12-18T07:19:27Z",
+  "result": "pass",
+  "notes": "Sixth review of SourceControl PR #79, at c7aab63. Reviewer: session_01DUMY7oC1rVASzMnYy3S6Yz. Author: session_01DUMY7oniRWaM2RFSxV2xdK. The previous heads 406d1b8 and c5c8bda passed (AgentEvals #219, #225). This head adds one merge commit, c7aab63, which merges main at e6b2bc7 (#82: pause the macOS job in .github/workflows/platforms.yml; AGENTS.md and BUILD.md).\n\nThe merge:\n- It is the clean automatic merge: `git merge-tree --write-tree c5c8bda e6b2bc7` gives exactly c7aab63's tree. No conflict was resolved and nothing was changed by hand.\n- #82 touches none of the files this PR changes. The PR's diff against main is unchanged: 5 files, +321 -29.\n- The branch is up to date with main. No commit since c5c8bda carries the reviewer's session id.\n\nChecks I ran at c7aab63:\n- cargo xtask check: PASS (format 0s, lint 11s, tests 121s, total 132s), with every earlier record test added.\n- Record tests, run as separate files: #192's rv79_1 and rv79_2, #197's rv79b_1 and rv79b_2, #213's rv79c_1, #219's rv79d_1: all pass.\n- review_pr79 (rv79_1 to rv79_6): 6 passed. review_pr76: 12 passed. review_pr77: 1 passed.\n- GitHub CI at c7aab63: check, audit, ui and repo-standard green; ci-budget still running when I looked.\n- Not run: Windows and macOS, cargo xtask redteam. No new sabotage runs: the code is byte-for-byte the code that passed at 406d1b8 (#219 records its sabotage runs). Note: after #82 the post-merge platforms run skips macOS, so this PR's link handling (T137) will not be run on macOS at all for now.\n\nVerdict: pass.\n"
+}
