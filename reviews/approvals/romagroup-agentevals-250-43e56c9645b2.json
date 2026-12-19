@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 250,
+  "head_sha": "43e56c9645b2dcb6f60d9e14bc054e722f7e4bd4",
+  "reviewer": "session_01DUMY7rEuphHdpprGCPd2sc",
+  "reviewed_at": "2026-12-19T16:29:30Z",
+  "result": "pass",
+  "notes": "Re-review of AgentEvals PR #250 at 43e56c9, reviewer session_01DUMY7rEuphHdpprGCPd2sc; author session_01DUMY7okcBS7cuVHvm4XfZE. Earlier verdict: changes-requested at 0269831 (romagroup-agentevals-250-026983127a84.json). The new commit changes only crates/harness/README.md and merges cleanly with main.\n\nEarlier finding fixed: the 2^53 bullet now says both add exactly, Python divides the exact sum once, and this port rounds the sum to a float and then divides. That matches pyval::py_sum (exact i128 sum) and results.rs stats() (i as f64 / n as f64). Reran the earlier record's repro on this head: Python mean 730462489822024192.00, Rust 730462489822024064.00. The gap is 128, which is one ulp at that size, so \"can differ in the last bit\" is accurate. The intro now names the first bullet (Python 3.11) too, so the nit is fixed.\n\nChecks on this head: python3 -m harness check -> check passed; cargo test --release (crates/harness) -> 3 + 17 passed; crates/harness/parity.sh -> parity passed, 40 runs, Python 3.13.18. CI check, rust-harness and repo-standard are green; ci-budget was queued when I checked.\n\nSabotage runs: the 2^53 bullet put back to the old wording -> no test fails. Nothing tests README text, which is expected for a docs-only change; noted here, not counted against the PR.\n\nVerdict: pass."
+}
