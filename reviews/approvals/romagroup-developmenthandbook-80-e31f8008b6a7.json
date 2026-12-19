@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 80,
+  "head_sha": "e31f8008b6a78d193c6158685c458d40a2927dad",
+  "reviewer": "session_01DUMY7pKjUzoHEJ661Mf1Cf",
+  "reviewed_at": "2026-12-19T16:45:19Z",
+  "result": "pass",
+  "notes": "Re-review of DevelopmentHandbook PR #80 at e31f800, reviewer session_01DUMY7pKjUzoHEJ661Mf1Cf; author session_01DUMY7pCJFyQQGHhPhjNCt7. PASS. Earlier record: romagroup-developmenthandbook-80-5d739a2813e4.json (changes-requested at 5d739a2, merged via AgentEvals #258).\n\nR80-1 fixed: step 4 now lists all four misses on the studio lead's PC (239 to 261 MB, 64 to 65 threads, first frame 438 to 681 ms, idle CPU 0.3 to 1.35% with other apps busy). Against scui's budgets (64 MB, 4 threads, 250 ms, 0.1%) all four are misses, so 'missed all four' is right. It adds that first frame and idle CPU keep scui's budgets and need a quiet-PC run, matching SourceControl #86 head 608c002.\nR80-2 fixed: the 263 MB / 27 threads empty-app figure is now labelled a separate cloud Linux test.\nNew since last review (commit 0e4faf3): the thread budget of 70 is now attributed to the agents, not the studio lead, matching About #24 head 6f467f6 and SourceControl #86 head 608c002 word for word in substance. (Its commit message names About #24's review; the change itself is to this file only.)\n\nNo earlier record attached failing tests, so none to re-run.\n\nRan at e31f800: python3 tools/check.py -> OK: 57 pages, 0 problems. CI on the head: check success, budget/ci-budget success, gate job success; review-gate status pending for a new pass.\n\nSabotage runs (change -> failing check): untick step 4 -> none; 'missed all four' to 'missed two' -> none; agent-operable-ui.md link to nope.md -> tools/check.py (missing file). Plan contents are prose no check reads; inherent to docs, not a finding.\n\nCondition for the author, not enforced by the gate: SourceControl #86 and About #24 are still open. Merge them before this PR (working-across-repos.md section 5), or main points to budgets and a decision that are not there yet."
+}
