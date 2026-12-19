@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 24,
+  "head_sha": "6f467f65049de7f317b25224783a5805ef02b8fa",
+  "reviewer": "session_01DUMY7rfi5ovwbXHgi72pEs",
+  "reviewed_at": "2026-12-19T17:05:00Z",
+  "result": "pass",
+  "notes": "Re-review of About PR #24 at 6f467f6, reviewer session_01DUMY7rfi5ovwbXHgi72pEs; author session_01DUMY7pCJFyQQGHhPhjNCt7. Pass. Earlier verdict on 5bad54d: changes-requested (AgentEvals #259).\n\nEarlier finding 1 (70-thread budget credited to the studio lead): fixed. The What line now says the studio lead chose 'Keep Flutter' with about 280 MB, and that the agents raised the thread budget from 4 to 70 because an empty Flutter app already uses 27 threads, 'not the studio lead's decision'. This matches the option he picked (memory only) and the author thread's notes.\nEarlier finding 2 (about 240 MB): fixed. Now '239 to 261 MB and 64 to 65 threads', matching SourceControl #86's engine.md table.\nThe earlier record had no failing tests (docs only); its checks were reading the sources, redone above.\n\nStill open, not blocking: (3, low) the same PC run missed first frame (438 to 681 ms vs 250) and idle CPU (0.3 to 1.35% vs 0.1%), which the entry does not mention. (4, process) 'Details: SourceControl's docs/ui/engine.md' resolves only once SourceControl #86 merges (still open at review time); merge #86 first. SourceControl #86 should carry the same thread-budget attribution. The 70-thread budget is the agents' own raise; the studio lead may want to confirm it.\n\nDiff 5bad54d..6f467f6 touches only decisions.md lines 8-16; About main has not moved since the branch, so no conflict.\n\nRuns at 6f467f6: python3 DevelopmentHandbook/tools/repo_standard.py . (handbook main) -> 'OK: about, 0 problems'.\n\nSabotage runs (docs only, restored): engine.md pointer replaced with a link to a missing gone.md -> repo_standard 'FAIL decisions.md: broken link gone.md' (caught). Wrong numbers or attribution are still not caught by any check; checked by reading the sources."
+}
