@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 31,
+  "head_sha": "735f468c9626f77fdad59ccad0d147e36c87e5a6",
+  "reviewer": "session_01DUMY7oyY4FsnYgDQJXJYuj",
+  "reviewed_at": "2026-12-20T14:25:42Z",
+  "result": "pass",
+  "notes": "Re-review at head 735f468, reviewer session_01DUMY7oyY4FsnYgDQJXJYuj; author session_01DUMY7outmp9AQDcKmJ51zD. Earlier records: romagroup-rivet-31-b23e7108b519.json, romagroup-rivet-31-a223d91bfaba.json. All four of their tests are on the branch and pass (review_r31_a_check_counts_once_per_earlier_change, review_r31_running_checks_are_not_counted_as_runs, review_r31_a_failure_wins_over_a_pass_with_the_same_name, review_r31_passports_stored_before_ci_risk_still_read). The new commit only adds the requested test. main has not moved since the branch. fmt, clippy -D warnings, cargo test: PASS (256 passed, 0 failed). No migration, no deploy pipeline change.\n\nSabotage 8 runs, all caught: first result wins -> review_r31_a_failure_wins_over_a_pass_with_the_same_name; last result wins -> same; no collapse -> same and review_r31_a_check_counts_once_per_earlier_change; running counted as pass -> review_r31_running_checks_are_not_counted_as_runs; self not excluded -> history_ranks_checks_that_failed_on_changes_to_the_same_modules; other modules counted -> same; fail-count tiebreak reversed -> equal_rates_rank_more_failures_first_and_any_non_pass_counts; serde(default) on ci_risk removed -> review_r31_passports_stored_before_ci_risk_still_read.\n\nNon-blocking, carried from the first review: one unreadable stored passport fails every analysis in the repo (history is only a lead; consider skipping it with a log line), and docs/performance.md has no number for reading up to 300 passports per analysis."
+}
