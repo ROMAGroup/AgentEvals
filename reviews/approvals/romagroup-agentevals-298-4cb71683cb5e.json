@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 298,
+  "head_sha": "4cb71683cb5e8eb66cc5a23e18a1c23782cdfd49",
+  "reviewer": "session_01DUMY7oio2Qsqj1nMLWzPpa",
+  "reviewed_at": "2026-12-21T21:42:47Z",
+  "result": "pass",
+  "notes": "Review of AgentEvals PR #298 at 4cb7168, reviewer session_01DUMY7oio2Qsqj1nMLWzPpa; author session_01DUMY7rwVMaPP6T5nRmahMP. PASS, one non-blocking finding.\n\nWhat it is: Claude Opus 5.5 becomes 5.6 in two doc examples and three test fixtures (+7/-7). No harness code, eval, grader, result or review record changes. 4cb7168 is 684ea78 plus a merge of main at 4a03782; the diff against main is those 7 lines only.\n\nChecked at 4cb7168: python3 -m harness check passes; all CI checks green. The three places left on 5.5 (docs/scoreboard.md baseline, the market-sizing and platform-terms eval notes) record what ran, so leaving them is right. No other ROMA repo pins 5.5 in config or workflows, as the PR says, except JunkMaxxer, which has its own PR (#6).\n\nSabotage runs (change -> failing test), each restored, bytecode caches cleared:\n- model in the OPUS trailer fixture back to 5.5 -> test_claude_model_from_trailer\n- author_model in the finding() fixture emptied -> NOT CAUGHT\n- model in the session transcript fixture set to \"x\" -> NOT CAUGHT\nThe two not caught are filler values no test asserts on, the same as on main; this PR neither adds nor weakens a check.\n\nFinding 1 (non-blocking): the docs/reviews.md example names a real PR, SourceControl #13. Its commits and its record in reviews/batches/2026-12-12-independent-review-1.json say Claude Opus 5.5, so the example now credits the wrong model. Nothing reads the example. Fix when next in the file: put 5.5 back or use a made-up PR.\n"
+}
