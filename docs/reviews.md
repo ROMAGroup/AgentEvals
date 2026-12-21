@@ -48,7 +48,9 @@ reports how long large PRs waited for a pass and which are waiting now.
 
 `review_kind` is `same-session` when the session that wrote the PR ran the
 review itself, with a fresh subagent (studio lead, 2026-12-21), and those
-records need `notes`. Without the field another session reviewed. Not
+records need `notes` and a file name ending in `-same-session.json`, so
+another session can still file its own verdict on the same head. Without
+the field another session reviewed. Not
 measured yet: whether same-session reviews let more defects through.
 
 In identity mode (`REVIEWER_LOGIN` set, DevelopmentHandbook
