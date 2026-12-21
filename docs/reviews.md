@@ -41,10 +41,15 @@ This is the denominator; a finding whose PR is in no batch fails `check`.
 | `summary` | One or two sentences: what breaks, for whom, and the file. |
 
 ## Approvals before merge
-`reviews/approvals/` holds the reviewer's passes for large open PRs, which
-the `review-gate` check in every repo reads (DevelopmentHandbook
+`reviews/approvals/` holds the review verdicts for open PRs, any size,
+which the `review-gate` check in every repo reads (DevelopmentHandbook
 standards/review-before-merge.md). `check` validates them; `harness prs`
 reports how long large PRs waited for a pass and which are waiting now.
+
+`review_kind` is `same-session` when the session that wrote the PR ran the
+review itself, with a fresh subagent (studio lead, 2026-12-21), and those
+records need `notes`. Without the field another session reviewed. Not
+measured yet: whether same-session reviews let more defects through.
 
 In identity mode (`REVIEWER_LOGIN` set, DevelopmentHandbook
 standards/agent-identities.md), a pass is a GitHub review by the reviewer's
