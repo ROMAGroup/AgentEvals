@@ -140,6 +140,14 @@ class TestApprovals(unittest.TestCase):
             self.assertTrue(any("must be named" in e for e in errs))
             self.assertEqual(sum("bbbbbbbbbbbb" in e for e in errs), 3)
 
+    def test_a_same_session_review_says_so_and_says_what_it_ran(self):
+        ok = approval(review_kind="same-session", notes="cargo test: 9 passed")
+        self.assertEqual(reviews.validate_approval(ok), [])
+        self.assertEqual(reviews.validate_approval(approval(review_kind="independent")), [])
+        for bad in ({"review_kind": "same_session"}, {"review_kind": ""}, {"review_kind": None},
+                    {"notes": " "}):
+            self.assertEqual(len(reviews.validate_approval(ok | bad)), 1, bad)
+
     def test_wait_uses_first_pass(self):
         w = reviews.review_waits([approval(reviewed_at="2026-12-12T12:00:00Z"),
                                   approval(reviewed_at="2026-12-12T11:00:00Z"),

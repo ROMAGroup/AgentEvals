@@ -36,6 +36,7 @@ PR_FIELDS = {"repo": str, "pr": int, "author_session": str, "author_model": str}
 APPROVAL_SCHEMA = "roma.review-approval/1"
 APPROVAL_FIELDS = {"schema": str, "repo": str, "pr": int, "head_sha": str, "reviewer": str,
                    "reviewed_at": str, "result": str, "notes": str}
+REVIEW_KINDS = {"independent", "same-session"}
 
 
 def _check(obj, fields, where):
@@ -116,7 +117,7 @@ def approval_name(a):
 def validate_approval(a, where="approval"):
     """Pre-merge pass records the review gate reads (DevelopmentHandbook
     standards/review-before-merge.md). The gate re-checks them too."""
-    errs = _check(a, APPROVAL_FIELDS, where)
+    errs = _check(a, APPROVAL_FIELDS | ({"review_kind": str} if "review_kind" in a else {}), where)
     if errs:
         return errs
     if a["schema"] != APPROVAL_SCHEMA:
@@ -129,6 +130,13 @@ def validate_approval(a, where="approval"):
         errs.append(f"{where}: `reviewed_at` must be UTC like 2026-12-12T09:30:00Z")
     if "/" not in a["repo"]:
         errs.append(f"{where}: `repo` must be owner/name")
+    # Optional: old records are all by another session. The gate ignores a
+    # pass with a kind it doesn't know, so a typo must fail here.
+    kind = a.get("review_kind", "independent")
+    if kind not in REVIEW_KINDS:
+        errs.append(f"{where}: `review_kind` is {kind!r}; one of {sorted(REVIEW_KINDS)}")
+    if kind == "same-session" and not a["notes"].strip():
+        errs.append(f"{where}: a same-session review needs `notes` on what was run")
     return errs
 
 
