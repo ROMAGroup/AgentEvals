@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 302,
+  "head_sha": "1b117ed9619e6453416401ce81c39a494ac28190",
+  "reviewer": "session_01DUMY7sjgifBB46JfPCnuGQ",
+  "reviewed_at": "2026-12-21T21:48:35Z",
+  "result": "pass",
+  "notes": "PASS. Review of AgentEvals PR #302 at 1b117ed, reviewer session_01DUMY7sjgifBB46JfPCnuGQ; author session_01DUMY7r9inJUCy8gEfgB8wd. Not a record-only PR: it changes harness/reviews.py, its tests and docs/reviews.md. It closes finding 5 of the DevelopmentHandbook #84 review (#297). Merge it before #84.\n\nRan at the head: python3 -m harness check -> check passed. harness.tests.test_reviews -> 16 tests OK. CI check, repo-standard, ci-budget and rust-harness green.\n\nChecked: an author's same-session record and another session's changes-requested for the same head load side by side; each is refused under the other's name; a doubled suffix is refused; a record marked independent keeps the plain name. The gate reads the new name (it takes any .json with the PR's prefix), both on main and in #84. No same-session record exists yet, so nothing needs renaming. approval_name has no other caller, and the Rust harness doesn't read approvals.\n\nSabotage runs (each restored):\n- suffix dropped -> test_a_same_session_review_and_another_sessions_fit_side_by_side\n- suffix always added -> test_a_same_session_review_and_another_sessions_fit_side_by_side, test_good_file_loads\n\nFinding, low, not blocking, fix in the next AgentEvals PR: reviews/approvals/README.md still says 'Never write one for a PR your own session made', gives only the plain file name and says 300+ lines. An agent that follows it would skip its own review record or misname it. It fails safe: check refuses a misnamed file and the gate stays pending.\n\nNote: other sessions still share one name per head, so two of them can't both file a verdict on it. As before this PR."
+}

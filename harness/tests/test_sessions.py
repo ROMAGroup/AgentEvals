@@ -24,7 +24,7 @@ class Script:
         self.n += 1
         tid = f"t{self.n}"
         self.lines.append({"type": "assistant", "timestamp": at(sec), "message": {
-            "id": f"m{self.n}", "model": "claude-opus-5-5", "role": "assistant",
+            "id": f"m{self.n}", "model": "claude-opus-5-6", "role": "assistant",
             "usage": usage or {"input_tokens": 10, "cache_read_input_tokens": 1000,
                                "cache_creation_input_tokens": 0, "output_tokens": 50},
             "content": [{"type": "tool_use", "id": tid, "name": name, "input": inp}]}})
