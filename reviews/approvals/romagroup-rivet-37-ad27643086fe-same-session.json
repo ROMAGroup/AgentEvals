@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 37,
+  "head_sha": "ad27643086fe22a8c8157955591cee3ed4d78afd",
+  "reviewer": "session_01DUMY7qjM5SWVmBm2gLHvaf",
+  "reviewed_at": "2026-12-21T23:56:36Z",
+  "result": "pass",
+  "notes": "Same-session review of Rivet #37: the author session ran it with two fresh subagents, one round each, given the PR and the review page, not the author's reasoning.\n\nRound 1, at f84e2ba: changes requested. (B1) flow.rs matched the gate's job with LIKE, which ignores case, so flow and the passport could disagree on what a gate is; (B2) no test kept a failed gate out of ci_risk. Two wording nits. All fixed, with the reviewer's two tests.\nRound 2, at ad27643: PASS.\n\nRan at the head: cargo test -> 295 passed, 0 failed; clippy -D warnings and fmt clean; pipeline_test.sh passes; CI green.\n\nSabotages, each restored:\n- GLOB -> LIKE -> flow_and_passport_agree_on_what_a_review_gate_is\n- source condition removed, in Rust or in the SQL -> the same test\n- suffix loosened to ends_with(\"review-gate\") -> the same test\n- gate filter off for ci_samples only -> a_failed_review_gate_is_not_ci_history\n- gate filter off in ci_for -> that test and a_pending_review_gate_does_not_hold_back_ci_results\n- status half or check-run half of the rule off, exact match loosened, mcp filtering only Rivet's own check (round 1) -> a_pending_review_gate_does_not_hold_back_ci_results\n- Rivet's own check no longer dropped (round 1) -> agents_read_context_and_report_results_over_mcp\n\nNit, left: ci_reported's doc comment says \"one update per round of CI\" without the caveat design.md now has.\n\nNot checked: the hosted copy; live webhook order.",
+  "review_kind": "same-session"
+}
