@@ -11,7 +11,7 @@ from harness.tests.test_prs import NOW, pr, raw
 
 def finding(id="f1", repo="ROMAGroup/Game", n=1, kind="logic-bug", status="fixed", **kw):
     f = {"schema": reviews.FINDING_SCHEMA, "id": id, "found_on": "2026-12-12",
-         "repo": repo, "pr": n, "author_session": "session_a", "author_model": "Claude Opus 5.5",
+         "repo": repo, "pr": n, "author_session": "session_a", "author_model": "Claude Opus 5.6",
          "kind": kind, "severity": "medium", "caught_by": "independent-review",
          "how": "new-test", "status": status, "summary": "x",
          "fix": "https://github.com/ROMAGroup/Game/pull/9" if status == "fixed" else "",
@@ -23,7 +23,7 @@ def finding(id="f1", repo="ROMAGroup/Game", n=1, kind="logic-bug", status="fixed
 def batch(prs_, id="b1"):
     return {"schema": reviews.BATCH_SCHEMA, "id": id, "reviewed_on": "2026-12-12",
             "reviewer": "session_r",
-            "prs": [{"repo": r, "pr": n, "author_session": s, "author_model": "Claude Opus 5.5"}
+            "prs": [{"repo": r, "pr": n, "author_session": s, "author_model": "Claude Opus 5.6"}
                     for r, n, s in prs_]}
 
 

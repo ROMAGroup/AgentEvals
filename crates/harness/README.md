@@ -12,6 +12,7 @@ cargo build --release --manifest-path crates/harness/Cargo.toml
 crates/harness/target/release/harness list
 crates/harness/target/release/harness report [--regressions]
 crates/harness/target/release/harness selftest [ids] [--changed] [--base REF] [--jobs N]
+crates/harness/target/release/harness defects [--json]
 ```
 It finds the repo root from the working directory (the nearest folder above
 it with `crates/harness/Cargo.toml`), or from `AGENTEVALS_ROOT`. A command
@@ -29,8 +30,10 @@ values, superseded and isolated runs, a real regression, bad JSON, unsortable
 keys; for `selftest`, Python- and Rust-graded evals with a failing
 reference, a weak grader, build hooks, protected and extra files, forbidden
 code with comments stripped and an allowed pattern, broken packages and bad
-arguments) and diffs stdout and exit code, with temporary folder names and
-test timings masked. CI runs all of it (`rust-harness` job
+arguments; for `defects`, every way a ledger file is refused, and a valid
+ledger whose rows merge, tie and hold non-ASCII, big and `-0` values) and
+diffs stdout and exit code, with temporary folder names, test timings and
+bad-JSON wording masked. CI runs all of it (`rust-harness` job
 in `.github/workflows/check.yml`).
 
 ## Status
@@ -40,7 +43,8 @@ in `.github/workflows/check.yml`).
 | `report` | yes | byte-identical |
 | `report --regressions` | yes | byte-identical |
 | `selftest` | yes | identical stdout and exit code; temp paths and test timings in grader logs differ |
-| `run`, `check`, `prs`, `defects`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
+| `defects` | yes | identical stdout and exit code; the wording of a bad-JSON error differs |
+| `run`, `check`, `prs`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
 
 Dependencies: `serde_json` (reads result files; `arbitrary_precision` so
 numbers parse exactly as Python's `json` does), `toml` (reads `eval.toml`)
@@ -106,6 +110,25 @@ prints or its exit code:
   and `\w` and `\b` differ for some marks and digits. So `import\x1cos`
   is flagged by Python and not here (not valid Python, so no way around
   the check).
+
+`defects` differs only here:
+- A ledger file that is not valid JSON, or not UTF-8, is reported on the
+  same line with the same file name, but the words after it are serde's,
+  not Python's (`expected value at line 1 column 1` for
+  `Expecting value: line 1 column 1 (char 0)`). Other read errors than a
+  folder named `*.json` are worded differently too.
+- Unlike result files above, a ledger's integers past 64 bits are kept
+  exact, as Python keeps them (a PR number is compared and printed). But
+  a PR number over 4,300 digits is fine here and an error in Python, whose
+  `str()` refuses ints that long.
+- A lone surrogate escape (`"\ud800"`) in a string is bad JSON here
+  (exit 1), as for result files above; Python reads it, so `--json`
+  prints it and exits 0. `NaN` and nesting past 128 levels are errors on
+  both sides, worded differently.
+
+`defects` starts in 3.4 ms against Python's 139 ms (medians of 20 after 3
+warm-ups, the repo's 90 findings and 24 batches, 2026-12-21; Python was
+slower than in the startup table above on the same machine that day).
 
 `selftest` is not faster: on this repo's 5 evals both take 1.2 to 1.6 s
 (3 runs each, 2026-12-19), nearly all of it `cargo test` and `unittest`
