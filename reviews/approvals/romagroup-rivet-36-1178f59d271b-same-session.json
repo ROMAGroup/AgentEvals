@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 36,
+  "head_sha": "1178f59d271b7bbc6e12719783f8f37fe14f1682",
+  "reviewer": "session_01DUMY7qjM5SWVmBm2gLHvaf",
+  "reviewed_at": "2026-12-21T23:32:03Z",
+  "result": "pass",
+  "notes": "Same-session review of Rivet #36: the author session ran it with two fresh subagents, one round each, given the PR and the review page, not the author's reasoning.\n\nRound 1, at e316382: changes requested. (1) design.md tied a gap to dist/ entry points, but resolve.rs never reads entry points; (2) it said the check run reads CI, not true of the hosted copy yet; (3) INTERFACES.md called MCP planned. All fixed, with three nits.\nRound 2, at 1178f59: PASS. Asked for a corrected description; done.\n\nRan: cargo test at e316382 -> 292 passed, 0 failed, 1 ignored (only docs changed since); rivet mcp answered initialize, tools/list and two calls; repo_standard.py -> 0 problems. Milestones 1 to 7 each have code and tests.\n\nSabotages, in temp copies: M2 results dropped -> ci_results_update_the_passport_once_ci_finishes; M3 risk dropped -> enough_history_raises_confidence; M4 re-run rule off -> failures_are_explained_in_order; M5 emptied -> collisions_between_open_changes_that_share_no_file; M6 median broken -> medians_and_markdown; M7 work results renamed -> agents_read_context_and_report_results_over_mcp; README link broken -> repo_standard.\n\nNot checked: milestone 1 code by sabotage, the hosted copy directly.",
+  "review_kind": "same-session"
+}
