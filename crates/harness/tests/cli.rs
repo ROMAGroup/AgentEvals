@@ -202,7 +202,7 @@ fn unsortable_keys_fail_like_python() {
 fn unported_commands_point_to_python_and_exit_2() {
     let f = Fixture::new();
     for cmd in [
-        "run", "check", "prs", "defects", "system", "learn", "audit", "sessions", "frame",
+        "run", "check", "prs", "system", "learn", "audit", "sessions", "frame",
     ] {
         let (out, err, code) = f.run(&[cmd, "anything"]);
         assert_eq!((out.as_str(), code), ("", 2), "{cmd}");
@@ -569,4 +569,20 @@ fn selftest_counts_every_hidden_rust_test_when_the_start_does_not_build() {
         ("ok    r/two  reference 2/2  empty 0/2\n", 0),
         "{err}"
     );
+}
+
+#[test]
+fn defects_reads_the_ledger_and_refuses_other_arguments() {
+    let f = Fixture::new();
+    let (out, _, code) = f.run(&["defects"]);
+    assert_eq!(code, 0);
+    assert!(out.ends_with("0 defects in 0 reviewed PRs, 0 review batches. Authors with under 10 reviewed PRs are too few to rank.\n"), "{out}");
+    f.file("reviews/findings/x.json", "[]");
+    assert_eq!(
+        f.run(&["defects"]),
+        ("x.json: must be an object\n".into(), String::new(), 1)
+    );
+    let (out, err, code) = f.run(&["defects", "--bogus"]);
+    assert_eq!((out.as_str(), code), ("", 2));
+    assert!(err.contains("unrecognized arguments: --bogus"), "{err}");
 }
