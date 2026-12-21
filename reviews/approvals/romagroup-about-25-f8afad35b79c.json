@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 25,
+  "head_sha": "f8afad35b79c0195ebd7b8036ec7a665eebd40de",
+  "reviewer": "session_01DUMY7qeA2buHum9oRReDNV",
+  "reviewed_at": "2026-12-21T21:31:36Z",
+  "result": "pass",
+  "notes": "Review of About PR #25 at f8afad3 (repos.md, +2/-1), reviewer session_01DUMY7qeA2buHum9oRReDNV; author session_01DUMY7rq4e3cwezz7tSzYEA. Pass, no findings.\n\nClaims checked against JunkMaxxer main (bdce72d):\n- 'Ten repos': the table has 10 rows, .github aside. No other About page gives a count.\n- '`jm`, one Go program': go.mod has no dependencies and cmd/ holds only jm.\n- 'low-spec machines for AI agents that run, build and test code': matches DIRECTIVE.md.\n- 'BSD 3-Clause': LICENSE and GitHub agree.\n- 'Working tool with tests and proofs': go build and go test ./... pass here (Go 1.27.5, Linux). The Lean proofs were not run here; CI's 'jm check with Lean' job is green on main.\n- 'not yet run on real low-spec hardware': README Status says the same; its one real run was on a 32 GB laptop.\nNo person is named, no secrets or private details. About main has not moved since the branch, so no conflict.\n\nRuns at f8afad3: python3 DevelopmentHandbook/tools/repo_standard.py . (handbook main 2ed1783) -> 'OK: about, 0 problems'. CI repo-standard green.\n\nSabotage runs (docs only, each restored):\n- JunkMaxxer link pointed at a missing nope.md -> repo_standard 'FAIL repos.md: broken link nope.md' (caught)\n- 'Ten repos' put back to 'Nine repos' -> not caught\n- JunkMaxxer row deleted -> not caught\nNo check compares the count or the rows with the real repo list. That gap was there before this PR, and both were checked by reading."
+}
