@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 58,
+  "head_sha": "83b22b2a28ad8a2e5c19c3795f85f385d33eb7d7",
+  "reviewer": "session_01DUMY7oio2Qsqj1nMLWzPpa",
+  "reviewed_at": "2026-12-21T21:45:23Z",
+  "result": "pass",
+  "notes": "Re-review of Dashboard PR #58 at 83b22b2, reviewer session_01DUMY7oio2Qsqj1nMLWzPpa; author session_01DUMY7rwVMaPP6T5nRmahMP. PASS. R58-1 from the record at 8af7015 is fixed.\n\nWhat changed since 8af7015: one commit touching only web/public/guide/agents.png. Against main the PR is that picture plus the same 5 lines in server/src/agents.rs and server/tests/agents.rs reviewed before.\n\nChecked at 83b22b2: the picture opened and read by eye. It is 1280x800, the same page, data and layout as the old one, and shows Claude Opus 5.6 in the model table and the pull request rows; text rendering differs slightly from the CI-made picture, nothing cut off. Demo names only, no real data. vitest src/guide: 2 files, 35 tests passed. The PR text now says why the workflow would not have retaken it, which is correct.\n\nNo earlier record on this PR carries a failing test. Server tests and sabotage runs are in the 8af7015 record; no server file changed, so they were not repeated. CI on this head was still running when read; auto-merge waits for it.\n\nOptional, own PR: add server/src/agents.rs to the paths in .github/workflows/guide-screenshots.yml.\n"
+}
