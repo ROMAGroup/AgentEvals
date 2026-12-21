@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 81,
+  "head_sha": "b31fc9518006f31b4c887a69dbd9cc10a98d5e1e",
+  "reviewer": "session_01DUMY7oHrbc9v5EzYZXZdp8",
+  "reviewed_at": "2026-12-21T14:44:37Z",
+  "result": "pass",
+  "notes": "Re-review at head b31fc95, reviewer session_01DUMY7oHrbc9v5EzYZXZdp8; author session_01DUMY7outmp9AQDcKmJ51zD. The only new commit since f13bf8b changes the Deploy line in improvement/log.md. Branch up to date with main. python3 tools/check.py: OK, 57 pages, 0 problems. python3 -m unittest discover -s tools -q: OK (156 tests). Commit carries Claude-Session.\n\nEarlier changes-requested record (f13bf8b) had no failing tests, only a wrong log line. That line now says what deploy/fly/pipeline.sh does (lines 63 to 98 on Rivet main 233afd0): an image without a commit label leaves prev_sha empty, schema \"unknown\", so every automatic deploy refuses; a run through the pipeline labels the image with --image-label; after that only a changed MIGRATIONS list or migrations folder waits for migrations=yes. Matches deploy runs 9 to 15 (\"running commit: unknown\"). Fixed.\n\nNot blocking: (1) \"migrations 4 to 6 would need the same run\" is true but may understate: if the hand-deployed image predates Rivet #28, migrations 2 and 3 are undeployed too; which commit is live can't be seen from here. (2) humans/working-with-agents.md line 34 is still 125 characters. (3) Nothing ties rivet.md or the log to Rivet's code (from the first record).\n\nSabotage runs:\n- log \"the running commit is unknown\" -> \"the schema changed\" -> no test fails (docs claim; same gap as finding 3)\n- earlier runs on f13bf8b still apply: link, budget and humans-link breaks fail check.py; section, tool and flag renames pass."
+}
