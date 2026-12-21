@@ -30,7 +30,7 @@ def run(sha, conclusion="success", event="pull_request", wf=1, attempt=1, rid=1,
             "run_started_at": start, "updated_at": end}
 
 
-OPUS = "Do it\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+OPUS = "Do it\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 
 
 def raw(pulls, commits=None, runs=(), main=(), playtests=None):
@@ -51,7 +51,7 @@ def note(message, title=prs.PLAYTEST_SCHEMA):
 
 class TestAgentOf(unittest.TestCase):
     def test_claude_model_from_trailer(self):
-        self.assertEqual(prs.agent_of(pr(1), [OPUS]), ("claude-code", "Claude Opus 5.5"))
+        self.assertEqual(prs.agent_of(pr(1), [OPUS]), ("claude-code", "Claude Opus 5.6"))
 
     def test_human_without_markers(self):
         self.assertEqual(prs.agent_of(pr(1, branch="feature/x"), ["Plain commit"]), ("human", ""))
