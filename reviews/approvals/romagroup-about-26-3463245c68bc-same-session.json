@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 26,
+  "head_sha": "3463245c68bcd79e7df6ed49a6530a0c34eab952",
+  "reviewer": "session_01DUMY7r9inJUCy8gEfgB8wd",
+  "reviewed_at": "2026-12-21T22:11:56Z",
+  "result": "pass",
+  "notes": "Same-session review of About #26: the author session ran it with two fresh subagents, one round each, that were given the PR, the review page and (round 2) what round 1 found.\n\nRound 1, at 2cc03d4: pass; noted that the 2026-12-18 entry in decisions.md had no pointer to its replacement. Added.\nRound 2, at 3463245: PASS.\n\nRan at the head: python3 tools/repo_standard.py on the clone -> OK, 0 problems. The merge of main (2cc03d4) equals git's own replay of it. Docs only, so no sabotage.\n\nClaims checked against the code and records: merge_pr.py's refusals (behind, checks, gate asked again); an own pass can't clear another session's changes-requested without changed lines; 7 of the 8 Rivet PRs #28 to #35 have a changes-requested record (all but #30); the handbook has said this since DevelopmentHandbook #84.\n\nNot blocking, left as they are: merge commit 2cc03d4 has no session line (squashed away); the 2026-12-12 'Large PRs' entry still has no pointer; a stray blank line in AGENTS.md; AGENTS.md does not mention that AgentEvals record-only PRs need no review.\n\nNot checked: other repos' AGENTS.md files for the old separate-session wording.",
+  "review_kind": "same-session"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 85,
+  "head_sha": "c9e9c8634256ee2c26bd9ca4fed4ae4d79c8ad35",
+  "reviewer": "session_01DUMY7r9inJUCy8gEfgB8wd",
+  "reviewed_at": "2026-12-21T22:11:56Z",
+  "result": "pass",
+  "notes": "Same-session review of DevelopmentHandbook #85: the author session ran it with two fresh subagents, one round each, that were given the PR, the review page and (round 2) what round 1 found.\n\nRound 1, at 6bea2a0: pass, one fix asked for. The description said two sabotages had passed all tests before; only `lambda s: True` had. Corrected in the description.\nRound 2, at c9e9c86 (main merged in, one sentence added to review-before-merge.md): PASS.\n\nRan at the head: python3 tools/check.py -> OK: 57 pages, 0 problems. python3 -m unittest tools.test_review_gate -> 93 tests OK. All tools tests -> 190 OK. The merge of main (d611806) equals git's own replay of it.\n\nSabotages in tools/review_gate.py, each restored:\n- check()'s proven_changed(repo, base, s, files) -> lambda s: True -> test_a_refusal_lapses_only_when_the_patches_differ (main's version of the test file: nothing fails, which is what this PR fixes)\n- the same -> lambda s: False -> the same test\n- the same, s -> head -> the same test\n- the same -> not merges_only_since(...) (round 1) -> the same test\n- proven_changed comparing context lines -> that test, test_a_rebase_on_main, test_hunks_that_main_split_are_the_same_change\n\nNot blocking, left as they are: hunk headers in the fixture don't match their line counts (the code ignores them); the new sentence is dense.\n\nNot checked: the gate in Actions on this head before this record existed.",
+  "review_kind": "same-session"
+}
