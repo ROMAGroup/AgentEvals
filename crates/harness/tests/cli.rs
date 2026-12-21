@@ -586,3 +586,52 @@ fn defects_reads_the_ledger_and_refuses_other_arguments() {
     assert_eq!((out.as_str(), code), ("", 2));
     assert!(err.contains("unrecognized arguments: --bogus"), "{err}");
 }
+
+/// One finding and the batch that reviewed it, with `schema` and the batch
+/// author's model given.
+fn ledger(f: &Fixture, finding_schema: &str, model: &str) {
+    f.file(
+        "reviews/batches/b.json",
+        &format!(
+            r#"{{"schema":"roma.review-batch/1","id":"b","reviewed_on":"d","reviewer":"r","prs":[{{"repo":"o/x","pr":1,"author_session":"s","author_model":"{model}"}}]}}"#
+        ),
+    )
+    .file(
+        "reviews/findings/f.json",
+        &format!(
+            r#"{{"schema":"{finding_schema}","id":"f","found_on":"d","repo":"o/x","pr":1,"author_session":"s","author_model":"m","kind":"ci","severity":"low","caught_by":"ci","how":"read","status":"confirmed","summary":"x","fix":"","issue":"","reviewer":"r"}}"#
+        ),
+    );
+}
+
+#[test]
+fn defects_json_escapes_del_as_python_does() {
+    // json.dumps("m\x7f") is "m\u007f": DEL is escaped though it is ASCII.
+    let f = Fixture::new();
+    ledger(&f, "roma.review-finding/1", r"m\u007f");
+    let (out, _, code) = f.run(&["defects", "--json"]);
+    assert_eq!(code, 0);
+    assert!(out.contains(r#""author_model": "m\u007f""#), "{out:?}");
+}
+
+#[test]
+fn defects_refuses_a_finding_of_another_schema() {
+    let f = Fixture::new();
+    ledger(&f, "roma.review-finding/2", "m");
+    assert_eq!(
+        f.run(&["defects"]),
+        (
+            "f.json: schema must be roma.review-finding/1\n".into(),
+            String::new(),
+            1
+        )
+    );
+}
+
+#[test]
+fn json_is_an_option_of_defects_only() {
+    let f = Fixture::new();
+    let (out, err, code) = f.run(&["report", "--json"]);
+    assert_eq!((out.as_str(), code), ("", 2));
+    assert!(err.contains("unrecognized arguments: --json"), "{err}");
+}

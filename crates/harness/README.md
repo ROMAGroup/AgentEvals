@@ -118,7 +118,13 @@ prints or its exit code:
   `Expecting value: line 1 column 1 (char 0)`). Other read errors than a
   folder named `*.json` are worded differently too.
 - Unlike result files above, a ledger's integers past 64 bits are kept
-  exact, as Python keeps them (a PR number is compared and printed).
+  exact, as Python keeps them (a PR number is compared and printed). But
+  a PR number over 4,300 digits is fine here and an error in Python, whose
+  `str()` refuses ints that long.
+- A lone surrogate escape (`"\ud800"`) in a string is bad JSON here
+  (exit 1), as for result files above; Python reads it, so `--json`
+  prints it and exits 0. `NaN` and nesting past 128 levels are errors on
+  both sides, worded differently.
 
 `defects` starts in 3.4 ms against Python's 139 ms (medians of 20 after 3
 warm-ups, the repo's 90 findings and 24 batches, 2026-12-21; Python was

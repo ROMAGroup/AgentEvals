@@ -437,7 +437,8 @@ fn json_str(s: &str) -> String {
             '\t' => out.push_str("\\t"),
             '\u{8}' => out.push_str("\\b"),
             '\u{c}' => out.push_str("\\f"),
-            c if (c as u32) < 0x20 || (c as u32) > 0x7e && c != '\u{7f}' => {
+            // Python escapes DEL (0x7f) too, as \u007f.
+            c if (c as u32) < 0x20 || (c as u32) > 0x7e => {
                 let mut buf = [0u16; 2];
                 for u in c.encode_utf16(&mut buf) {
                     out.push_str(&format!("\\u{u:04x}"));
@@ -544,7 +545,7 @@ mod tests {
         assert_eq!(json_str("a\"b\\c"), "\"a\\\"b\\\\c\"");
         assert_eq!(
             json_str("\u{1}\u{7f}é😀"),
-            "\"\\u0001\u{7f}\\u00e9\\ud83d\\ude00\""
+            "\"\\u0001\\u007f\\u00e9\\ud83d\\ude00\""
         );
     }
 }

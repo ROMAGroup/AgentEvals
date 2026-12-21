@@ -250,7 +250,8 @@ compare_df none "$(fixture none)" "defects" "defects --json"
 
 # good: a valid ledger with every way rows combine: an empty author is
 # "unknown", repo case differs, a PR in two batches keeps its first author,
-# retracted findings don't count, rates tie at .5 and .125, non-ASCII names,
+# retracted findings don't count, rates tie at .5 and .125, non-ASCII and
+# DEL in names,
 # big and -0 PR numbers, dot-file batches (".json" is its own stem), names
 # wider than the header in characters, and unknown kinds of folder entry.
 f=$(fixture good); mkdir -p "$f/reviews/findings" "$f/reviews/batches"
@@ -262,7 +263,7 @@ pr() { printf '{"repo":"%s","pr":%s,"author_session":"%s","author_model":"%s"}' 
 batch() { # batch <file> <id> <prs json>
   w "batches/$1" "{\"schema\":\"roma.review-batch/1\",\"id\":\"$2\",\"reviewed_on\":\"2026-01-01\",\"reviewer\":\"r\",\"prs\":[$3]}"
 }
-batch b1.json b1 "$(pr o/A 1 s1 'Model é') , $(pr o/a 2 '' m) , $(pr o/b 3 s1 'Model é') , $(pr o/c 123456789012345678901234567890 'sé😀\"\\\\' m2)"
+batch b1.json b1 "$(pr o/A 1 s1 'Model é') , $(pr o/a 2 '' 'm\u007f') , $(pr o/b 3 s1 'Model é') , $(pr o/c 123456789012345678901234567890 'sé😀\"\\\\' m2)"
 batch b2.json b2 "$(pr O/A 1 other other) , $(pr o/d -0 s2 m) , $(pr o/e 5 s2 m) , $(pr o/f 6 s2 m) , $(pr o/g 7 s2 m) , $(pr o/h 8 s2 m) , $(pr o/i 9 s2 m) , $(pr o/j 10 s2 m) , $(pr o/k 11 s2 m)"
 batch .dot.json .dot "$(pr o/z 1 s3 m)"
 batch .json .json "$(pr o/y 1 'séssion-ééééééééééé' 'modèle-éééééééééééé')"
@@ -290,6 +291,7 @@ fd fixless o/x 1 logic-bug high fixed
 fd norepo ox 1 logic-bug high confirmed
 fd values o/x 1 "it's" huge done
 fd orphan o/y 9 ci low confirmed
+w findings/schema2.json '{"schema":"roma.review-finding/2","id":"schema2","found_on":"d","repo":"o/x","pr":1,"author_session":"s","author_model":"m","kind":"ci","severity":"low","caught_by":"ci","how":"read","status":"confirmed","summary":"x","fix":"","issue":"","reviewer":"r"}'
 w findings/types.json '{"schema":"roma.review-finding/1","id":"types","found_on":1,"repo":"o/x","pr":1.0,"author_session":"s","author_model":"m","kind":"ci","severity":"low","caught_by":"ci","how":"read","status":"fixed","summary":"x","fix":"","issue":"","reviewer":"r","zeta":1,"alpha":2}'
 w findings/boolpr.json '{"schema":"x","id":"boolpr","found_on":"d","repo":"o/x","pr":true,"author_session":"s","author_model":"m","kind":"ci","severity":"low","caught_by":"ci","how":"read","status":"confirmed","summary":"x","fix":"","issue":"","reviewer":"r"}'
 w findings/missing.json '{"schema":"roma.review-finding/1"}'
