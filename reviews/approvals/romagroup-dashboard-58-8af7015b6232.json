@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 58,
+  "head_sha": "8af7015b62321677421dfeb9980472681cde650a",
+  "reviewer": "session_01DUMY7oio2Qsqj1nMLWzPpa",
+  "reviewed_at": "2026-12-21T21:42:47Z",
+  "result": "changes-requested",
+  "notes": "Review of Dashboard PR #58 at 8af7015, reviewer session_01DUMY7oio2Qsqj1nMLWzPpa; author session_01DUMY7rwVMaPP6T5nRmahMP. CHANGES REQUESTED: one finding, small. The code change itself is right.\n\nMust fix:\n- R58-1 The guide picture will not be retaken after merge, though the PR says it will. web/public/guide/agents.png shows 'Claude Opus 5.5' in the By agent and model table and in the pull request rows. .github/workflows/guide-screenshots.yml (name: Guide screenshots) runs on a push to main only for web/src/**, web/scripts/guide-shots.mjs, server/src/seed.rs, server/src/health/seed.rs and server/src/sourcecontrol/seed.rs. This PR changes only server/src/agents.rs and server/tests/agents.rs, so merging it starts nothing and the guide keeps showing 5.5 until an unrelated change triggers the workflow. The usage guide rule in AGENTS.md also asks for pictures in the same PR.\n  Fix: run scripts/guide-shots.sh agents, commit web/public/guide/agents.png and correct the PR text.\n  Optional, own PR: add server/src/agents.rs to the workflow's paths, since demo() there feeds seed-demo (server/src/seed.rs line 677).\n\nChecked at 8af7015: cargo fmt --check clean; unit tests matching 'agents' 3 passed; tests/agents.rs 4 passed. CI on the head: server, crates, guide, no-python, repo-standard and ci-budget green, web skipped. No 5.5 Opus text left in the repo. No access rule, auth, CSP or dependency change.\n\nSabotage runs, each restored:\n- demo() model name emptied -> NOT CAUGHT (demo_is_valid accepts it)\n- first model in the board() fixture of tests/agents.rs back to 5.5 -> NOT CAUGHT\nBoth are sample values no test asserts on, the same as on main; not asked for.\n\nNot run: the full server suite and clippy locally (CI ran them).\n\nRe-review: no failing test to carry over. A head that only adds the retaken picture can pass on looking at it.\n"
+}
