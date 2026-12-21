@@ -4,7 +4,7 @@
 //! Commands not ported yet say so and exit 2; run them with Python.
 #![forbid(unsafe_code)]
 
-use agentevals_harness::{evals, find_root, results};
+use agentevals_harness::{evals, find_root, results, reviews};
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -13,9 +13,9 @@ const COMMANDS: [&str; 12] = [
     "list", "run", "selftest", "check", "report", "prs", "defects", "system", "learn", "audit",
     "sessions", "frame",
 ];
-const PORTED: [&str; 3] = ["list", "report", "selftest"];
+const PORTED: [&str; 4] = ["list", "report", "selftest", "defects"];
 
-const USAGE: &str = "usage: harness [-h] {list,report,selftest} ...";
+const USAGE: &str = "usage: harness [-h] {list,report,selftest,defects} ...";
 
 const HELP: &str = "usage: harness [-h] <command> [args]
 
@@ -29,9 +29,10 @@ ported:
   selftest [ids] [--changed] [--base REF] [--jobs N]
                         each grader passes the reference and fails the
                         untouched start
+  defects [--json]      defect rate per author from the review ledger
 
 not ported yet (run with python3 -m harness <command>):
-  run, check, prs, defects, system, learn, audit, sessions, frame
+  run, check, prs, system, learn, audit, sessions, frame
 
 The repository root is AGENTEVALS_ROOT, or the nearest folder above the
 working directory that holds crates/harness/Cargo.toml.
@@ -102,6 +103,10 @@ fn main() -> ExitCode {
         match cmd.as_str() {
             "list" => print!("usage: harness list [-h]\n\nevery eval id, one per line\n"),
             "selftest" => print!("{SELFTEST_HELP}"),
+            "defects" => print!(
+                "usage: harness defects [-h] [--json]\n\n\
+                 defect rate per author session and model from the review ledger\n"
+            ),
             _ => print!(
                 "usage: harness report [-h] [--regressions]\n\n\
                  results table; --regressions exits 1 on a drop beyond noise\n"
@@ -121,9 +126,12 @@ fn main() -> ExitCode {
         return selftest(&root, opts);
     }
     let mut regressions = false;
+    let mut json = false;
     for a in rest {
         if cmd == "report" && is_opt(a, "--regressions") {
             regressions = true;
+        } else if cmd == "defects" && is_opt(a, "--json") {
+            json = true;
         } else {
             return usage_error(&format!("unrecognized arguments: {}", rest.join(" ")));
         }
@@ -137,6 +145,11 @@ fn main() -> ExitCode {
             Ok(ids) => out(&ids.join("\n")),
             Err(e) => return fail(e),
         },
+        "defects" => {
+            let (text, code) = reviews::defects(&root.join("reviews"), json);
+            out(&text);
+            return ExitCode::from(code);
+        }
         _ if regressions => match results::regressions(&root.join("results"), 0.1) {
             Ok(found) if found.is_empty() => out("No regressions."),
             Ok(found) => {
