@@ -15,7 +15,9 @@ path = "src/main.rs"
 # Reads result files for `report`. arbitrary_precision keeps each number's
 # text, so `-0`, `1e400` and floats are read as Python's json module reads
 # them (correctly rounded, via str::parse).
-serde_json = { version = "1", features = ["arbitrary_precision"] }
+# preserve_order keeps an object's keys in file order, as Python's dict
+# does, so `defects` reports unknown fields in the same order.
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
 # selftest: the integrity checks use the same regular expressions as the
 # Python harness, and eval.toml is TOML.
 regex = "1"

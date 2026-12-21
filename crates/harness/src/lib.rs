@@ -10,6 +10,7 @@ pub mod grade;
 pub mod integrity;
 pub mod pyval;
 pub mod results;
+pub mod reviews;
 pub mod selftest;
 
 use std::path::{Path, PathBuf};
