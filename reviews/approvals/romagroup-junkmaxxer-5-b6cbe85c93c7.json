@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 5,
+  "head_sha": "b6cbe85c93c7dde16924b44ed2699931a2bf5ed4",
+  "reviewer": "session_01DUMY7sBBNbFvWEUiSKS5Pm",
+  "reviewed_at": "2026-12-21T21:44:46Z",
+  "result": "pass",
+  "notes": "Re-review of JunkMaxxer PR #5 at head b6cbe85, reviewer session_01DUMY7sBBNbFvWEUiSKS5Pm; author session_01DUMY7rq4e3cwezz7tSzYEA. PASS. The one finding of the changes-requested record at 731f16a is fixed. That record's notes, still valid for the unchanged lines, cover the rest of the PR.\n\nChanged since 731f16a: the platform test step is now `go test -count=1 ./...` with a comment saying why, and a comment in internal/directive/directive.go is rewrapped. The PR body now says that the seal must be made again and that main has no branch protection.\n\nFinding 1 (test results replayed from cache): fixed. In the job logs at this head, ubuntu-22.04, ubuntu-24.04, windows-2022 and windows-2025 each ran 33 packages with 0 `(cached)`; before the fix it was 26, 26, 26 and 23. With a warm cache and only the test program limited to 64 KB file writes (`go test -count=1 -exec <wrapper that runs ulimit -f 64> ./internal/probe`), TestDiskCleansUp and TestRatesStayFiniteOnACoarseClock now run and fail; before, the cached pass hid them.\n\nRan at b6cbe85: gofmt -l . empty, go vet ./... clean, go test -count=1 ./... 33 ok with a warm cache and 0 cached, repo_standard.py 0 problems. CI: every job green, budget included; longest jobs cross-compile 3 of 3 at 225 s and container cost at 212 s, limit 300 s. Not tested: macOS (paused).\n\nNot blocking: cross-compile and container-cost use about three quarters of the time limit, so a slow runner could fail the budget one day.\n\nSabotage runs (change -> failing test):\n- dropping -count=1 -> no test fails; it shows only as `(cached)` in the logs. The comment in the workflow says why the flag is there.\n- the runs in the 731f16a record were on code this push does not change, and still apply."
+}
