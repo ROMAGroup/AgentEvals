@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 83,
+  "head_sha": "3fce2accbb61d2887ad96ddf45f853254ea3728b",
+  "reviewer": "session_01DUMY7omgB1qzR2C2FBVrL7",
+  "reviewed_at": "2026-12-21T21:38:55Z",
+  "result": "pass",
+  "notes": "PASS. Re-review of DevelopmentHandbook PR #83 at 3fce2ac, reviewer session_01DUMY7omgB1qzR2C2FBVrL7; author session_01DUMY7rq4e3cwezz7tSzYEA. Follows changes-requested at 1777cb7. Docs only, 3 files. Branch is on current main (d30609f).\n\nEarlier finding, fixed: standards/other-languages.md no longer says \"every Go target\". It now says JunkMaxxer cross-compiles \"to Windows, macOS, Linux and most other Go targets\". True at JunkMaxxer main bdce72d, unchanged since the first review: 42 of 47 targets give a binary (its CI: 44 built, of which 2 iOS are library packages only; 3 skipped), and the 5 that don't are android/386, android/amd64, android/arm, ios/amd64 and ios/arm64. The earlier reproduction still shows those five; the page no longer claims them.\nBoth nits fixed: the opening rule and humans/areas.md now name Go for JunkMaxxer.\n\nOther changes since 1777cb7: a merge of main (#82, already reviewed). Replaying the merge gives the head's exact tree, so nothing was added in it.\n\nRan at the head: python3 tools/check.py -> OK, 57 pages, 0 problems. python3 -m unittest discover -s tools -> 156 tests OK. python3 tools/repo_standard.py . -> 0 problems. CI check, ci-budget and gate job green; Rivet passport check run neutral.\n\nSabotage runs (each restored):\n- new Go sentence removed from other-languages.md -> no check fails\n- \"most other Go targets\" -> \"every other Go target\" -> no check fails\n- new sentence removed from humans/areas.md -> no check fails\n- broken link in the new sentence -> check.py FAIL (missing file)\nThe first three are prose facts no check covers, verified by hand; not a finding."
+}
