@@ -24,7 +24,7 @@ This is the denominator; a finding whose PR is in no batch fails `check`.
 {"schema": "roma.review-batch/1", "id": "2026-12-12-a", "reviewed_on": "2026-12-12",
  "reviewer": "session_...", "prs": [
   {"repo": "ROMAGroup/SourceControl", "pr": 13, "author_session": "session_...",
-   "author_model": "Claude Opus 5.5"}]}
+   "author_model": "Claude Opus 5.6"}]}
 ```
 `reviews/findings/<id>.json` — one confirmed defect.
 
