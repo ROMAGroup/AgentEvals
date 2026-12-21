@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 307,
+  "head_sha": "4c754d345b108035db9d665edbbfcf675b00826c",
+  "reviewer": "session_01DUMY7qxxP1X1obq49gh5uL",
+  "reviewed_at": "2026-12-21T22:17:44Z",
+  "result": "pass",
+  "notes": "Independent review of AgentEvals #307 at 4c754d3: PASS. One documentation file, reviews/approvals/README.md (+8/-6). The reviewer session wrote none of it.\n\nRead against DevelopmentHandbook standards/review-before-merge.md and tools/review_gate.py on main (d356636), and harness/reviews.py and docs/reviews.md here. Every sentence matches: records cover any size, the review-gate workflow is in all nine other repos checked, the plain name is another session's and the -same-session name goes with review_kind same-session. 'Never write one for a PR your own session made' was wrong since the rule change of 2026-12-21.\n\nRan at the head: python3 -m harness check -> 192 tests OK, review ledger ok, check passed; DevelopmentHandbook tools/repo_standard.py -> OK, 0 problems; the linked page answers 200. CI is green on the head. Rivet's posted passport: 1 file changed, 0 downstream consumers, 0 validation targets. Not run: the passport locally.\n\nTried the README's naming rules on load_approvals with nine inputs: both documented names accepted, alone and side by side for one head; refused: a same-session record without the suffix, the suffix without review_kind, upper case, an 11-character sha, the suffix after .json, malformed JSON.\n\nSabotage of the code the README describes:\n- approval_name drops the -same-session suffix -> test_a_same_session_review_and_another_sessions_fit_side_by_side\n- load_approvals skips the file name check -> test_misnamed_and_malformed_rejected and the test above\nThe README text itself has no test, as other docs here.\n\nFindings: none. nit, optional: docs/reviews.md says same-session is 'when the session that wrote the PR ran the review'; this README's 'a session that wrote any of the PR' is the more exact wording."
+}
