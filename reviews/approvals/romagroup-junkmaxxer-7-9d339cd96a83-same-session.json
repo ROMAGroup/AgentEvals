@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 7,
+  "head_sha": "9d339cd96a83edb12f62fe274696e30bffcd508d",
+  "reviewer": "session_01DUMY7qjM5SWVmBm2gLHvaf",
+  "reviewed_at": "2026-12-21T23:32:03Z",
+  "result": "pass",
+  "notes": "Same-session review of JunkMaxxer #7: the author session ran it with two fresh subagents, one round each, given the PR and the review page, not the author's reasoning.\n\nRound 1, at 4d370eb: pass, one nit: \"lists changed Go files\" is untrue of the Markdown passport, which only counts them. Fixed.\nRound 2, at 9d339cd: PASS.\n\nRan: repo_standard.py -> 0 problems. go vet and go test ./... -> pass (round 1). The only test that reads AGENTS.md checks the directive's quote.\n\nSabotages, in temp copies: broken relative link -> repo_standard \"broken link\"; AGENTS.md over budget -> repo_standard; the directive's quote reworded -> internal/directive test.\n\nNot checked: two CI jobs were still running when round 2 read them; merge_pr.py waits for them.",
+  "review_kind": "same-session"
+}

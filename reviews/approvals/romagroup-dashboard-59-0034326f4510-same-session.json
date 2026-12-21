@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 59,
+  "head_sha": "0034326f4510638060064914e997a6e0eb294895",
+  "reviewer": "session_01DUMY7qjM5SWVmBm2gLHvaf",
+  "reviewed_at": "2026-12-21T23:32:03Z",
+  "result": "pass",
+  "notes": "Same-session review of Dashboard #59: the author session ran it with two fresh subagents, one round each, given the PR and the review page, not the author's reasoning.\n\nRound 1, at ef24f64: pass, one stale line found: guide-screenshots.yml's PR text said \"squash and merge\". Fixed.\nRound 2, at 0034326: PASS. Asked for a corrected description; done.\n\nRan: repo_standard.py -> 0 problems; the workflow's YAML parses and bash -n passes on every run step; CI green, server job included. Every deleted rule was found in the handbook or About.\n\nSabotages, in temp copies: broken link -> repo_standard \"broken link\"; AGENTS.md over budget -> repo_standard; the closing quote of body= removed -> bash -n syntax error.\n\nNot checked: a live run of the screenshots workflow.",
+  "review_kind": "same-session"
+}

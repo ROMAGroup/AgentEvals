@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Website",
+  "pr": 7,
+  "head_sha": "8ac73d2c3fb79d7ec46753c2c0930d71b27e13f9",
+  "reviewer": "session_01DUMY7qjM5SWVmBm2gLHvaf",
+  "reviewed_at": "2026-12-21T23:32:03Z",
+  "result": "pass",
+  "notes": "Same-session review of Website #7: the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning.\n\nRan at the head: repo_standard.py -> 0 problems; 0 commits behind main; only AGENTS.md changed; the passport's counts match the description; both linked handbook pages resolve; CI read, all green but the pending review-gate.\n\nSabotages, in a temp copy: a broken relative link added to AGENTS.md -> repo_standard \"broken link\"; AGENTS.md over 10,000 bytes -> repo_standard budget failure; the rivet.md URL misspelled -> nothing fails (github.com links aren't checked, an existing limit), so the URLs were checked by hand.\n\nEvery deleted rule was found in the handbook's git.md or code-review.md, or in About.\n\nNo findings.",
+  "review_kind": "same-session"
+}

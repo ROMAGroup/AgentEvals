@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 86,
+  "head_sha": "1580773d41fc0d57b5c47c252e332696223b063d",
+  "reviewer": "session_01DUMY7qjM5SWVmBm2gLHvaf",
+  "reviewed_at": "2026-12-21T23:32:03Z",
+  "result": "pass",
+  "notes": "Same-session review of DevelopmentHandbook #86: the author session ran it with two fresh subagents, one round each, given the PR and the review page, not the author's reasoning.\n\nRound 1, at 1b61560: changes requested. (1) rivet.md took missing CI sections as the sign of an old hosted copy, but empty sections are never printed; (2) the log said AgentEvals and Website told agents to merge once CI is green, only Dashboard and SourceControl did; (3) the log said every repo's old text was gone, before AgentEvals' change. All fixed.\nRound 2, at 1580773: PASS. Confirmed in Rivet's main that a pending review-gate status counts as running CI (worker.rs ci_reported, ci_for).\n\nRan: check.py -> OK: 57 pages, 0 problems; tools tests -> 190 OK; repo_standard.py -> 0 problems.\n\nSabotages, in temp copies: broken rivet.md link in code-review.md -> check.py; rivet.md over 4000 bytes -> check.py; review-before-merge.md link renamed -> check.py \"missing file\"; a pointer in the template to a page that doesn't exist -> nothing fails (existing limit).\n\nNot checked: the install time.",
+  "review_kind": "same-session"
+}
