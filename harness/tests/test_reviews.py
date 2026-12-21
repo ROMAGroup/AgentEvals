@@ -145,8 +145,22 @@ class TestApprovals(unittest.TestCase):
         self.assertEqual(reviews.validate_approval(ok), [])
         self.assertEqual(reviews.validate_approval(approval(review_kind="independent")), [])
         for bad in ({"review_kind": "same_session"}, {"review_kind": ""}, {"review_kind": None},
+                    {"review_kind": ["same-session"]},
                     {"notes": " "}):
             self.assertEqual(len(reviews.validate_approval(ok | bad)), 1, bad)
+
+    def test_a_same_session_review_and_another_sessions_fit_side_by_side(self):
+        own = approval(review_kind="same-session", notes="ran it")
+        with tempfile.TemporaryDirectory() as d:
+            self.write(d, "romagroup-x-5-aaaaaaaaaaaa-same-session.json", own)
+            self.write(d, "romagroup-x-5-aaaaaaaaaaaa.json", approval(result="changes-requested"))
+            got, errs = reviews.load_approvals(d)
+            self.assertEqual((len(got), errs), (2, []))
+        with tempfile.TemporaryDirectory() as d:  # each only under its own name
+            self.write(d, "romagroup-x-5-aaaaaaaaaaaa.json", own)
+            self.write(d, "romagroup-x-5-aaaaaaaaaaaa-same-session.json", approval())
+            got, errs = reviews.load_approvals(d)
+            self.assertEqual((got, len(errs)), ([], 2))
 
     def test_wait_uses_first_pass(self):
         w = reviews.review_waits([approval(reviewed_at="2026-12-12T12:00:00Z"),

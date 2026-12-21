@@ -111,7 +111,10 @@ def load(root=REVIEWS):
 
 
 def approval_name(a):
-    return f"{a['repo'].replace('/', '-').lower()}-{a['pr']}-{a['head_sha'][:12]}"
+    """An author's own review has its own name, so it never takes the place
+    of another session's verdict on the same head."""
+    own = "-same-session" if a.get("review_kind") == "same-session" else ""
+    return f"{a['repo'].replace('/', '-').lower()}-{a['pr']}-{a['head_sha'][:12]}{own}"
 
 
 def validate_approval(a, where="approval"):
