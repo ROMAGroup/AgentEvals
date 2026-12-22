@@ -17,6 +17,9 @@ crates/harness/target/release/harness replay verify driftlight-16 agentevals-43 
 crates/harness/target/release/harness replay verify sourcecontrol-28 sourcecontrol-fe82b110
 tools/replay-lab.sh hide     # covers the clones and this repo; run git before or after, not during
 ```
+If this repo isn't at `/home/user/agentevals`, first `export AGENTEVALS_ROOT=` its
+path: otherwise it stays visible to the agents. Run `unhide` from `/`: a shell
+inside a covered folder keeps it from being uncovered.
 
 ## One round
 ```sh
@@ -35,6 +38,9 @@ the one asked for counts for neither.** Then:
 tools/replay-lab.sh end ID ID ...          # before the next round: a later agent must not find these
 tools/replay-lab.sh grade CASE ID ID ...   # do the tests pass?
 ```
+`end` doesn't empty the session's own scratchpad, which subagents share: move
+what they left there out of reach before the next round too.
+
 Never rerun a trial for its result. One stopped by a usage limit or a tool
 failure is listed and left out of the rates.
 
