@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 43,
+  "head_sha": "b926b6fe1e4384dc0f9fb18a51c7dfe8793e8f22",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T20:17:04Z",
+  "result": "pass",
+  "notes": "Pass, second round. The first (0de0a1a) found that a cancelled run's failures stayed beside its green rerun; fixed with a test. fmt, clippy and tests pass. standing() on 5,127 real check runs from 656 commits in 10 ROMA repos: no stale failure shown, none hidden, failing names the same as main's rule on every commit. Migration from versions 0 to 6 with 200,003 rows loses none. 24 sabotages, all caught. Nits: a called job that ran first and is skipped in the rerun keeps the old run beside it; a base check still running is left out of \"agreed\". Not tested: the live database, Windows.",
+  "review_kind": "same-session"
+}
