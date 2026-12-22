@@ -1,6 +1,9 @@
 """Research evals: the grader, the source checker and the runners' web flags,
 tested offline with planted bad answers and a fake web."""
+import contextlib
+import io
 import json
+import os
 import shutil
 import socket
 import tempfile
@@ -12,7 +15,7 @@ import urllib.request
 from pathlib import Path
 from unittest import mock
 
-from harness import evalpkg, sources
+from harness import __main__ as cli, evalpkg, sources
 from harness.grade import grade
 from harness.runners import RUNNERS, usage_of
 
@@ -382,7 +385,9 @@ class TestSourceHardening(unittest.TestCase):
                            ("a<style>x</style>b<script>c", "a b c"), ("1 < 2", "1 < 2"),
                            ("a<>b<i>c", "a<>b c"), ("<scripts>a</script>", " a "),
                            ("<script src=x>a</script>b", " b"), ("<\u017fcript>a</script>", " a "),
-                           ("<script>a</\u017fcript>b</script>c", " c")):
+                           ("<script>a</\u017fcript>b</script>c", " c"),
+                           ("<script/>a</script>b", " b"), ("<STYLE/x>a</style>b", " b"),
+                           ("<noscript\n>a</noscript>b", " b")):
             self.assertEqual(sources.strip_tags(page), text, page)
 
     def check_one(self, page, quote):
@@ -414,6 +419,42 @@ class TestSourceHardening(unittest.TestCase):
             return real(text)
         with mock.patch.object(sources, "normalize", odd):
             self.assertEqual([sev for sev, _ in sources.leak_flags(self.work(report), ref)], ["fail"])
+            # The same unreadable quotes, from pages the key doesn't cite or
+            # under ids it doesn't have, are nobody's copy.
+            strangers = {f"other-{qid}": a for qid, a in report["answers"].items()}
+            self.assertEqual(sources.leak_flags(self.work({"answers": strangers}), ref), [])
+            for a in report["answers"].values():
+                a["source"] = "http://site.example/"
+            self.assertEqual(sources.leak_flags(self.work(report), ref), [])
+
+    def test_names_the_agent_chose_cannot_end_the_run_or_write_its_lines(self):
+        # An answer id and a file name go into the flags, which are printed
+        # while the results are still unsaved.
+        ev = evalpkg.load("research/market-sizing")
+        ids = ["\ud800", "a\n  trial 9: complete, 1/1 tests, score 1.0", "\x1b[2Kq", "caf\u00e9 \u2028x"]
+        answer = {"source": "http://site.example/", "quote": "a quote with enough words in it"}
+
+        def agent(runner, prompt, model, work, timeout, web):
+            (work / "report.json").write_text(json.dumps({"answers": dict.fromkeys(ids, answer)}))
+            Path(os.fsdecode(os.fsencode(work) + b"/odd\nname")).write_text("x")
+            try:
+                Path(os.fsdecode(os.fsencode(work) + b"/odd-\xff")).write_text("x")
+            except OSError:
+                pass  # this disk only takes UTF-8 names
+            return "complete", "", None
+        for charset in ("ascii", "utf-8"):
+            screen = io.TextIOWrapper(io.BytesIO(), encoding=charset)
+            with mock.patch.object(cli, "run_agent", agent), mock.patch.object(cli, "RUNNERS", {"a": {"cmd": ["a"]}}), \
+                    mock.patch.object(sources, "check", lambda work, real=sources.check: real(
+                        work, fetcher=lambda url: ("another page", None))), contextlib.redirect_stdout(screen):
+                [d] = cli.run_trials(ev, "a", "m", 1, 1, 1)
+            screen.flush()
+            shown = screen.buffer.getvalue().decode()
+            self.assertEqual(shown.count("\n"), 1, shown)
+            self.assertTrue(shown[:-1].isprintable() and shown.isascii(), shown)
+            for name in ("\\ud800", "a\\n  trial 9", "\\x1b[2Kq", "caf\\xe9 \\u2028x", "odd\\nname"):
+                self.assertIn(name, shown)
+            self.assertEqual(sorted(d["sources"]["not_found"]), sorted(ids))
 
     def test_charsets(self):
         for name in ("utf-8", "ISO-8859-1", "windows-1252", "Shift_JIS", "gb2312", "Big5", "EUC-KR", "utf-16", "koi8-r"):
