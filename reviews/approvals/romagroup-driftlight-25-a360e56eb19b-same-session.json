@@ -6,6 +6,6 @@
   "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
   "reviewed_at": "2026-12-22T17:46:45Z",
   "result": "pass",
-  "notes": "Same-session review of Driftlight #25 by a fresh subagent given the PR and the review page, not the author's reasoning. One round, at a360e56: pass.\n\nThe dig button now acts when pressed, not on every tick it is held, like the place button. fmt, clippy and all tests pass; the 200-match playtest passes; the recorded replays still match. Sabotage: the old line put back fails the new test in tests/rules.rs. Not tested: a person playing it, Windows, macOS (paused).\n\nNits left open: no test for both buttons pressed together (dig wins, as before), or for a place button held for a second.",
+  "notes": "Same-session review of Driftlight #25 by a fresh subagent given the PR and the review page, not the author's reasoning. One round, at a360e56: pass.\n\nPressing place while dig is still held now places a block; before, it dug a second tile. fmt, clippy and all tests pass; the 200-match playtest passes; the recorded replays still match. Sabotage: the old line put back fails placing_with_dig_still_held_places_and_never_digs in tests/rules.rs. Not tested: a person playing it, Windows, macOS (paused).\n\nNits left open: no test for both buttons pressed together (dig wins, as before), or for a place button held for a second.",
   "review_kind": "same-session"
 }
