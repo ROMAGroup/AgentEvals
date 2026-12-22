@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 104,
+  "head_sha": "5fe777b1bfc480947361c1f090560321e81dc3cf",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T19:12:01Z",
+  "result": "pass",
+  "notes": "Same-session review of SourceControl #104 at 5fe777b: the author session ran it with a fresh subagent, given the commit and the PR text. PASS. Tests only: one file, crates/sc/tests/redteam_vault_lock.rs.\n\nNot weaker, by planted bugs in vault.rs (new test against old):\n- writers that do not share the lock, a rotation that drops the lock before it copies, and an index read before the lock: new fails 20 of 20, old 4 of 4, each;\n- the lock dropped just before the swap, with 3 ms of disk delay: new 10 of 80, old 1 of 24; at full speed new 0 of 100;\n- no clean-up of stale objects, or no second check under the lock: neither test sees it.\nThe cost: far fewer writes in a run (6 against 183 in one run each).\n\nNo hang or flake: 40 of 40 at full speed, 15 of 15 on one core, 10 of 10 on two loaded cores. With disk syncs slowed to 120 ms the new test passes and the old one fails with \"!acked.is_empty()\", as on Windows.\n\nFindings, all low, left for the next change to this file:\n- `seen` is read before the rotation, so a write done just before the swap can satisfy the next round (49 of 180 rounds waited under 100 microseconds). Reading it after the rotation is stricter.\n- `acked.len() >= 6` cannot fail, the loop already guarantees it.\n- \"120 ms (39 s)\" varies: 38 to 218 s, the last with other tests running.\n- on the 120 s panic the writers end with extra PoisonError lines.\n\nRan by the author: `cargo xtask check` PASS (174 s). CI at this head green. Windows: platforms run 51141179645 green at this head. Rivet: 1 file, 0 consumers, 1 validation target (this file, run), 2 unknowns.\nNot checked: macOS (paused).",
+  "review_kind": "same-session"
+}
