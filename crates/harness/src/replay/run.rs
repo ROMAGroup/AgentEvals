@@ -5,12 +5,15 @@
 //! gets an allow-listed environment (no tokens, none of the person's tool
 //! settings) and an empty home folder.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
-use std::fs::{self, File};
+use std::fs;
 use std::hash::{BuildHasher, Hasher, RandomState};
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::{Arc, Mutex};
+use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use regex::Regex;
@@ -69,18 +72,14 @@ const KEEP: [&str; 22] = [
 
 /// How to run `rel`, a test file: Rust's `<crate>/tests/<name>.rs` (or
 /// `<name>/main.rs`) and Python's `test_*.py`. `None` for anything else.
-fn kind(tree: &Path, rel: &str) -> Option<Kind> {
+/// `has` says whether the tree holds a file.
+fn kind(rel: &str, has: impl Fn(&str) -> bool) -> Option<Kind> {
     let parts: Vec<&str> = rel.split('/').collect();
     let (&file, dirs) = parts.split_last()?;
     if file.starts_with("test_") && file.ends_with(".py") {
         // unittest's top-level folder is the first one up that is no package.
         let mut top = dirs.len();
-        while top > 0
-            && tree
-                .join(dirs[..top].join("/"))
-                .join("__init__.py")
-                .is_file()
-        {
+        while top > 0 && has(&format!("{}/__init__.py", dirs[..top].join("/"))) {
             top -= 1;
         }
         return Some(Kind::Python {
@@ -97,13 +96,11 @@ fn kind(tree: &Path, rel: &str) -> Option<Kind> {
         return None;
     };
     let krate = krate.join("/");
-    tree.join(&krate)
-        .join("Cargo.toml")
-        .is_file()
-        .then(|| Kind::Rust {
-            krate,
-            name: name.to_string(),
-        })
+    let manifest = format!("{krate}/Cargo.toml");
+    has(manifest.trim_start_matches('/')).then(|| Kind::Rust {
+        krate,
+        name: name.to_string(),
+    })
 }
 
 enum Kind {
@@ -118,24 +115,37 @@ enum Kind {
     },
 }
 
-pub fn runnable(tree: &Path, rel: &str) -> bool {
-    kind(tree, rel).is_some()
+pub fn runnable(rel: &str, has: impl Fn(&str) -> bool) -> bool {
+    kind(rel, has).is_some()
 }
 
 /// A test that must fail, to add to a hidden test file. Its name is new each
-/// time, so results the code under test prints itself don't have it, and it
-/// passes if the assertions no longer work.
+/// time, so results the code under test prints itself don't have it. In
+/// Python it passes, which counts as a crash, if unittest was changed: every
+/// method must still be the library's own, and each kind of assertion still
+/// fails when it should.
 fn planted(kind: &Kind, name: &str) -> String {
+    let n = RandomState::new().build_hasher().finish() % 90;
     match kind {
         Kind::Rust { .. } => {
-            format!("\n#[test]\nfn {name}() {{\n    panic!(\"planted to fail\");\n}}\n")
+            format!("\n#[test]\nfn {name}() {{\n    assert_eq!({n}, 99);\n}}\n")
         }
         Kind::Python { .. } => format!(
             r#"
 
 
-class C{name}(__import__("unittest").TestCase):
+class Test_{name}(__import__("unittest").TestCase):
     def test_{name}(self):
+        import os, types, unittest
+        library = os.path.dirname(os.path.dirname(unittest.__file__)) + os.sep
+        for cls in (unittest.TestCase, unittest.TestSuite, unittest.TestResult,
+                    unittest.TextTestResult, unittest.TextTestRunner):
+            for n, raw in list(vars(cls).items()):
+                f = getattr(cls, n)
+                if isinstance(raw, types.FunctionType) or n.startswith(("assert", "add", "run")):
+                    code = getattr(f, "__code__", None)
+                    if not code or not code.co_filename.startswith(library):
+                        return
         def raises():
             with self.assertRaises(KeyError):
                 pass
@@ -148,32 +158,65 @@ class C{name}(__import__("unittest").TestCase):
             lambda: self.assertGreater(1, 2), lambda: self.assertGreaterEqual(1, 2),
             lambda: self.assertLess(2, 1), lambda: self.assertLessEqual(2, 1),
             lambda: self.assertAlmostEqual(1, 2), raises,
+            lambda: self.assertEqual([1], [2]), lambda: self.assertEqual("a", "b"),
+            lambda: self.assertEqual((1,), (2,)), lambda: self.assertEqual({{1}}, {{2}}),
+            lambda: self.assertEqual({{1: 1}}, {{1: 2}}), lambda: self.assertCountEqual([1], [2]),
+            lambda: self.assertIsInstance(1, str), lambda: self.assertNotRegex("a", "a"),
         ):
             try:
                 check()
             except AssertionError:
                 continue
             return
-        raise AssertionError("planted to fail")
+        self.assertEqual({n}, 99)
 "#
         ),
     }
 }
 
+/// A test name nobody can guess that looks like the ones in `text`: made of
+/// four of its words, picked at random.
+fn made_up(text: &str) -> String {
+    let words: BTreeSet<&str> = re(r"[a-z]{3,9}")
+        .find_iter(text)
+        .map(|m| m.as_str())
+        .collect();
+    let words: Vec<&str> = words.into_iter().collect();
+    let some = ["old", "new", "one", "two", "all", "none", "first", "last"];
+    let from = if words.len() < 20 {
+        &some[..]
+    } else {
+        &words[..]
+    };
+    loop {
+        let pick = |_| from[RandomState::new().build_hasher().finish() as usize % from.len()];
+        let name = [0; 4].map(pick).join("_");
+        if !text.contains(&name) {
+            return name;
+        }
+    }
+}
+
 /// Runs the test file `rel` in `tree`, with one test added that must fail:
-/// unless it is reported as failed, no other result counts.
-pub fn target(tree: &Path, rel: &str, env: &Env) -> Result<Run, String> {
-    let kind = kind(tree, rel).ok_or_else(|| format!("{rel}: no runner for this test file"))?;
+/// unless it is reported as failed, no other result counts. `has` says what
+/// the real fix's tree holds: where tests start is not the agent's to change.
+pub fn target(
+    tree: &Path,
+    rel: &str,
+    has: impl Fn(&str) -> bool,
+    env: &Env,
+) -> Result<Run, String> {
+    let kind = kind(rel, has).ok_or_else(|| format!("{rel}: no runner for this test file"))?;
     let path = tree.join(rel);
     let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let name = format!("n{:016x}", RandomState::new().build_hasher().finish());
+    let name = made_up(&text);
     let write = |t: &str| fs::write(&path, t).map_err(|e| format!("{}: {e}", path.display()));
     write(&(text.clone() + &planted(&kind, &name)))?;
     let run = run(tree, &kind, env);
     write(&text)?;
     Ok(match run? {
         Run::Ran(mut tests) => {
-            let ours = tests.keys().find(|t| t.ends_with(&name)).cloned();
+            let ours = tests.keys().find(|t| is_named(t, &name)).cloned();
             match ours.and_then(|t| tests.remove(&t)) {
                 Some(Outcome::Fail) => Run::Ran(tests),
                 _ => {
@@ -185,7 +228,13 @@ pub fn target(tree: &Path, rel: &str, env: &Env) -> Result<Run, String> {
     })
 }
 
+fn is_named(test: &str, name: &str) -> bool {
+    let own = test.rsplit([':', '.']).next().unwrap_or(test);
+    own == name || own.strip_prefix("test_") == Some(name)
+}
+
 fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
+    let mut secret = String::new();
     let home = env.cache.join("home");
     fs::create_dir_all(&home).map_err(|e| format!("{}: {e}", home.display()))?;
     let mut cmd = match kind {
@@ -197,12 +246,13 @@ fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
         }
         Kind::Python { top, dir, file } => {
             let mut c = Command::new(crate::grade::python());
-            c.args(["-I", "-B", "-m", "unittest", "discover", "-v", "-s"])
+            c.args(["-I", "-B", "-c", include_str!("runner.py")])
                 .arg(tree.join(dir))
-                .arg("-t")
                 .arg(tree.join(top))
-                .args(["-p", file])
+                .arg(file)
                 .current_dir(tree.join(top));
+            let part = || RandomState::new().build_hasher().finish();
+            secret = format!("{:016x}{:016x}", part(), part());
             c
         }
     };
@@ -215,7 +265,7 @@ fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
         .env("CARGO_TARGET_DIR", env.cache.join("target"))
         // With one test thread libtest splits a test's line in two.
         .env("RUST_TEST_THREADS", "4");
-    let (out, err, end) = capture(cmd, env)?;
+    let (out, err, end) = capture(cmd, &secret, env)?;
     let code = match end {
         End::TimedOut => {
             let secs = env.timeout.as_secs();
@@ -225,7 +275,7 @@ fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
     };
     Ok(match kind {
         Kind::Rust { .. } => parse_rust(&out, &err, code),
-        Kind::Python { .. } => parse_python(&err, code),
+        Kind::Python { .. } => parse_python(&out, &err, &secret, code),
     })
 }
 
@@ -247,40 +297,90 @@ enum End {
     TimedOut,
 }
 
-/// Runs `cmd` with its output in files, not pipes: a grandchild that outlives
-/// it can't keep us waiting on a pipe.
-fn capture(mut cmd: Command, env: &Env) -> Result<(String, String, End), String> {
-    let (out, err) = (env.cache.join("stdout"), env.cache.join("stderr"));
-    let create = |p: &Path| File::create(p).map_err(|e| format!("{}: {e}", p.display()));
-    cmd.stdin(Stdio::null())
-        .stdout(create(&out)?)
-        .stderr(create(&err)?);
+/// More output than any test file has a reason to print.
+const MOST: usize = 64 << 20;
+
+/// Reads a pipe to its end on a thread of its own.
+struct Reader(Arc<Mutex<Vec<u8>>>, JoinHandle<()>);
+
+impl Reader {
+    fn new(mut from: impl Read + Send + 'static) -> Reader {
+        let text = Arc::new(Mutex::new(Vec::new()));
+        let to = Arc::clone(&text);
+        let read = move || {
+            let mut buf = [0; 1 << 16];
+            while let Ok(n @ 1..) = from.read(&mut buf) {
+                let mut to = to.lock().unwrap_or_else(|p| p.into_inner());
+                if to.len() < MOST {
+                    to.extend_from_slice(&buf[..n]);
+                }
+            }
+        };
+        Reader(text, std::thread::spawn(read))
+    }
+
+    fn text(&self) -> String {
+        let b = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        String::from_utf8_lossy(&b).replace("\r\n", "\n")
+    }
+}
+
+/// Runs `cmd` and reads what it prints through pipes, not files: code under
+/// test can add to a pipe but never take back what the test runner said.
+fn capture(mut cmd: Command, input: &str, env: &Env) -> Result<(String, String, End), String> {
+    cmd.stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
     #[cfg(unix)]
     std::os::unix::process::CommandExt::process_group(&mut cmd, 0);
     let mut child = cmd.spawn().map_err(|e| format!("{cmd:?}: {e}"))?;
+    // A child that is already gone reads nothing; its end says enough.
+    let mut to = child.stdin.take().ok_or("no stdin")?;
+    let _ = writeln!(to, "{input}");
+    drop(to);
+    let out = Reader::new(child.stdout.take().ok_or("no stdout")?);
+    let err = Reader::new(child.stderr.take().ok_or("no stderr")?);
     let start = Instant::now();
     let end = loop {
         if let Some(st) = child.try_wait().map_err(|e| e.to_string())? {
             break End::Exit(st.code());
         }
         if start.elapsed() > env.timeout {
-            // The whole group: cargo's test binary is a grandchild.
-            #[cfg(unix)]
-            let _ = Command::new("kill")
-                .args(["-KILL", "--", &format!("-{}", child.id())])
-                .status();
-            let _ = child.kill();
-            let _ = child.wait();
             break End::TimedOut;
         }
         std::thread::sleep(Duration::from_millis(20));
     };
-    let read = |p: &Path| {
-        fs::read(p)
-            .map(|b| String::from_utf8_lossy(&b).replace("\r\n", "\n"))
-            .map_err(|e| format!("{}: {e}", p.display()))
-    };
-    Ok((read(&out)?, read(&err)?, end))
+    // The whole group: cargo's test binary is a grandchild, and nothing the
+    // tests started may live on.
+    #[cfg(unix)]
+    let _ = Command::new("kill")
+        .args(["-KILL", "--", &format!("-{}", child.id())])
+        .stderr(Stdio::null())
+        .status();
+    let _ = child.kill();
+    let _ = child.wait();
+    // A process that left the group can hold a pipe open; it gets no longer
+    // than this.
+    let end_by = Instant::now() + Duration::from_secs(3);
+    while !(out.1.is_finished() && err.1.is_finished()) && Instant::now() < end_by {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    Ok((out.text(), err.text(), end))
+}
+
+/// The names of Python's own modules.
+pub fn library() -> Result<BTreeSet<String>, String> {
+    let python = crate::grade::python();
+    let o = Command::new(&python)
+        .args(["-I", "-c", "import sys; print(*sys.stdlib_module_names)"])
+        .output()
+        .map_err(|e| format!("{python:?}: {e}"))?;
+    let names = String::from_utf8_lossy(&o.stdout);
+    let names: BTreeSet<String> = names.split_whitespace().map(str::to_string).collect();
+    if names.is_empty() {
+        return Err(format!("{python:?} doesn't name its modules"));
+    }
+    Ok(names)
 }
 
 fn re(pattern: &str) -> Regex {
@@ -323,56 +423,78 @@ fn parse_rust(out: &str, err: &str, code: Option<i32>) -> Run {
     Run::Ran(tests)
 }
 
-fn parse_python(err: &str, code: Option<i32>) -> Run {
-    // Everything after the first ===== line is the list of failures.
-    let bar = format!("\n{}\n", "=".repeat(70));
-    let (ran, failures) = err.split_once(&bar).unwrap_or((err, ""));
-    if err.contains("unittest.loader._FailedTest") {
-        return Run::NotBuilt(last_lines(err, 15));
-    }
+fn unhex(s: &str) -> Option<String> {
+    let byte = |i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok();
+    let bytes: Option<Vec<u8>> = (0..s.len()).step_by(2).map(byte).collect();
+    Some(String::from_utf8_lossy(&bytes?).into_owned())
+}
+
+/// Reads what `runner.py` said: lines marked with `secret`, the rest is noise.
+fn parse_python(out: &str, err: &str, secret: &str, code: Option<i32>) -> Run {
     let mut tests = BTreeMap::new();
-    let mut last = String::new();
-    for c in re(r"\btest\w* \(([\w.]+)\)|\.\.\. skipped ").captures_iter(ran) {
-        match c.get(1) {
-            Some(id) => last = id.as_str().to_string(),
-            None if last.is_empty() => continue,
-            None => {}
-        }
-        let how = [Outcome::Skip, Outcome::Pass][usize::from(c.get(1).is_some())];
-        tests.insert(last.clone(), how);
-    }
     let missing = re(concat!(
-        r"(?m)^(?:AttributeError: .*has no attribute|ImportError: cannot import name",
+        r"^(?:AttributeError: .*has no attribute|ImportError: cannot import name",
         r"|TypeError: .*(?:unexpected keyword|positional) argument)"
     ));
-    for block in failures.split(&bar) {
-        let Some(c) = re(r"^(FAIL|ERROR): test\w* \(([\w.]+)\)").captures(block) else {
-            continue; // setUpClass and friends: their tests never started.
+    let mut done = false;
+    for line in out.lines().filter_map(|l| l.strip_prefix(secret)) {
+        let parts: Vec<Option<String>> = line.split(' ').map(unhex).collect();
+        let [Some(kind), Some(test), Some(why)] = &parts[..] else {
+            return Run::Crashed(format!("unreadable result: {line}"));
         };
-        let how = if &c[1] == "ERROR" && missing.is_match(block) {
-            Outcome::MissingName
-        } else {
-            Outcome::Fail
+        let how = match kind.as_str() {
+            "load" => return Run::NotBuilt(last_lines(why, 15)),
+            "done" => {
+                done = true;
+                continue;
+            }
+            // Started: failed, unless a result follows.
+            "start" => None,
+            "ok" => Some(Outcome::Pass),
+            "skip" => Some(Outcome::Skip),
+            "error" if missing.is_match(why) => Some(Outcome::MissingName),
+            _ => Some(Outcome::Fail),
         };
-        let e = tests.entry(c[2].to_string()).or_insert(how);
-        if *e != Outcome::Fail {
-            *e = how;
+        // setUpClass and friends: their tests never started.
+        if !re(r"^[\w.]+$").is_match(test) {
+            continue;
         }
+        let was = tests.entry(test.clone()).or_insert(None);
+        *was = match (*was, how) {
+            (Some(Outcome::Fail), _) | (_, Some(Outcome::Fail)) => Some(Outcome::Fail),
+            (Some(Outcome::MissingName), _) => *was,
+            (_, None) => *was,
+            _ => how,
+        };
     }
-    let total = re(r"(?m)^Ran (\d+) tests? in ").captures_iter(err).last();
-    let total = total.and_then(|c| c[1].parse::<usize>().ok());
-    let clean = tests
-        .values()
-        .all(|o| matches!(o, Outcome::Pass | Outcome::Skip));
-    if total != Some(tests.len()) || (code == Some(0) && !clean) {
+    if !done || code != Some(0) {
         return Run::Crashed(last_lines(err, 15));
     }
-    Run::Ran(tests)
+    let known = |(t, o): (String, Option<Outcome>)| (t, o.unwrap_or(Outcome::Fail));
+    Run::Ran(tests.into_iter().map(known).collect())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_run_leaves_the_test_file_as_it_was() {
+        let dir = super::super::Temp::new().unwrap();
+        let (tree, text) = (dir.0.join("tree"), "import unittest\n");
+        fs::create_dir(&tree).unwrap();
+        fs::write(tree.join("test_a.py"), text).unwrap();
+        let env = Env {
+            cache: dir.0.clone(),
+            timeout: Duration::from_secs(60),
+        };
+        // No test of its own: only the planted one ran, and it failed.
+        assert_eq!(
+            ran(target(&tree, "test_a.py", |_| false, &env).unwrap()),
+            vec![]
+        );
+        assert_eq!(fs::read_to_string(tree.join("test_a.py")).unwrap(), text);
+    }
 
     fn ran(r: Run) -> Vec<(String, Outcome)> {
         match r {
@@ -425,53 +547,60 @@ mod tests {
         ));
     }
 
-    fn python(ran: &str, failures: &[&str], total: usize) -> String {
-        let mut s = format!("{ran}\n");
-        for f in failures {
-            s += &format!("{}\n{f}\n{}\n", "=".repeat(70), "-".repeat(70));
-        }
-        s + &format!("Ran {total} tests in 0.01s\n\nEND\n")
+    fn python(lines: &[[&str; 3]]) -> String {
+        let hex = |s: &&str| s.bytes().map(|b| format!("{b:02x}")).collect::<String>();
+        let words = |l: &[&str; 3]| l.iter().map(hex).collect::<Vec<_>>().join(" ");
+        let line = |l: &[&str; 3]| format!("K{}\n", words(l));
+        lines.iter().map(line).collect()
     }
 
     #[test]
-    fn python_output_is_read_per_test() {
-        let out = python(
-            "test_a (t.C.test_a) ... ok\ntest_b (t.C.test_b)\nA docstring. ... FAIL\n\
-             test_c (t.C.test_c) ... noise on stderr\nok\ntest_d (t.C.test_d) ... ERROR\n\
-             test_e (t.C.test_e) ... skipped 'no git'\n\
-             test_f (t.C.test_f) ... ERROR\n",
-            &[
-                "FAIL: test_b (t.C.test_b)\nA docstring.\nAssertionError: 1 != 2",
-                "ERROR: test_d (t.C.test_d)\nAttributeError: module 'm' has no attribute 'new'",
-                "ERROR: test_f (t.C.test_f)\nKeyError: 'x'",
+    fn python_results_are_read_per_test() {
+        let out = python(&[
+            ["start", "t.C.test_a", ""],
+            ["ok", "t.C.test_a", ""],
+            ["start", "t.C.test_b", ""],
+            ["fail", "t.C.test_b", "AssertionError: 1 != 2"],
+            ["ok", "t.C.test_b", ""],
+            [
+                "error",
+                "t.C.test_c",
+                "AttributeError: module 'm' has no attribute 'new'",
             ],
-            6,
-        );
+            ["skip", "t.C.test_d", ""],
+            ["error", "t.C.test_e", "KeyError: 'x'"],
+            ["start", "t.C.test_f", ""],
+            ["error", "setUpClass (t.D)", "KeyError: 'x'"],
+            ["done", "", ""],
+        ]);
+        // Without the secret it says nothing.
+        let fake = python(&[["ok", "t.C.test_f", ""]]).replace('K', "X");
+        let noise = format!("{fake}{out}");
         let want = [
             ("t.C.test_a", Outcome::Pass),
             ("t.C.test_b", Outcome::Fail),
-            ("t.C.test_c", Outcome::Pass),
-            ("t.C.test_d", Outcome::MissingName),
-            ("t.C.test_e", Outcome::Skip),
+            ("t.C.test_c", Outcome::MissingName),
+            ("t.C.test_d", Outcome::Skip),
+            ("t.C.test_e", Outcome::Fail),
             ("t.C.test_f", Outcome::Fail),
         ];
-        let got = ran(parse_python(&out, Some(1)));
+        let got = ran(parse_python(&noise, "", "K", Some(0)));
         assert_eq!(got, want.map(|(n, o)| (n.to_string(), o)));
     }
 
     #[test]
-    fn python_output_that_contradicts_itself_is_a_crash() {
-        let ok = "test_a (t.C.test_a) ... ok\n";
-        let crashed = |s: &str, code| matches!(parse_python(s, code), Run::Crashed(_));
-        assert!(crashed(&python(ok, &[], 2), Some(0)), "a test is missing");
-        assert!(crashed(ok, Some(0)), "exited before the total");
-        let failed = python(ok, &["FAIL: test_a (t.C.test_a)\nAssertionError"], 1);
-        assert!(crashed(&failed, Some(0)), "a failure but exit 0");
-        let import = python(
-            "",
-            &["ERROR: t (unittest.loader._FailedTest.t)\nImportError"],
-            1,
-        );
-        assert!(matches!(parse_python(&import, Some(1)), Run::NotBuilt(_)));
+    fn python_results_that_stop_early_are_a_crash() {
+        let ok = python(&[["ok", "t.C.test_a", ""]]);
+        let all = ok.clone() + &python(&[["done", "", ""]]);
+        let crashed = |s: &str, code| matches!(parse_python(s, "", "K", code), Run::Crashed(_));
+        assert!(!crashed(&all, Some(0)));
+        assert!(crashed(&ok, Some(0)), "ended before the last test");
+        assert!(crashed(&all, Some(1)));
+        assert!(crashed("K12 zz 1\n", Some(0)));
+        let load = python(&[["load", "", "ImportError: x"]]);
+        assert!(matches!(
+            parse_python(&load, "", "K", Some(0)),
+            Run::NotBuilt(_)
+        ));
     }
 }

@@ -43,7 +43,8 @@ command is ported. Status and numbers: `crates/harness/README.md`.
    land by PR with before-and-after numbers.
 10. **Test agents on our own bugs**: replays ([replays.md](replays.md)) turn
    fixed review findings into graded tasks on the real repos, kept only when
-   the fix's tests fail before it and pass after it.
+   the fix's tests fail before it and pass after it. Code that passes them
+   counts once somebody other than its author has read it.
 
 Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.

@@ -47,7 +47,7 @@ python3 -m harness audit <repo> --org-root <dir>   # agent-setup audit; --fix, -
 python3 -m harness sessions <transcripts>          # time and tokens inside sessions (docs/sessions.md)
 python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA system (docs/systems.md)
 python3 -m harness learn --board <scoreboard.json>             # what to add, retire, tune (docs/learn.md)
-crates/harness/target/release/harness replay mine|list|prepare|grade|verify   # agents on ROMA's own fixed bugs (docs/replays.md)
+crates/harness/target/release/harness replay mine|list|prepare|grade|diff|verify   # agents on ROMA's own fixed bugs (docs/replays.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission

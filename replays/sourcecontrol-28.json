@@ -13,7 +13,10 @@
     "crates/sc/tests/git_bridge.rs"
   ],
   "fixed": [
-    "crates/sc/tests/git_bridge.rs::an_import_onto_a_protected_branch_needs_what_a_push_needs"
+    "crates/sc/tests/git_bridge.rs::an_agent_cannot_import_what_it_may_not_commit",
+    "crates/sc/tests/git_bridge.rs::an_import_onto_a_protected_branch_needs_what_a_push_needs",
+    "crates/sc/tests/git_bridge.rs::rv_4_an_agent_imports_a_denied_change_as_a_new_branch",
+    "crates/sc/tests/git_bridge.rs::rv_4b_an_agent_imports_a_denied_path_on_unrelated_history"
   ],
   "kept": [
     "crates/sc/tests/git_bridge.rs::a_branch_that_moved_here_is_not_overwritten",

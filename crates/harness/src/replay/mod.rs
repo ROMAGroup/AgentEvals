@@ -22,6 +22,8 @@ use crate::fnmatch;
 use crate::integrity::BUILD_HOOKS;
 use run::{Env, Outcome, Run};
 
+/// How the flag for a copy of the real fix ends.
+const COPIED: &str = "word for word";
 pub const SCHEMA: &str = "roma.replay-case/1";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -238,14 +240,13 @@ type Files = BTreeMap<String, Vec<u8>>;
 /// A tree's files by path. Build output, tool folders and symlinks are left
 /// out; symlinks are listed in the second value.
 fn files(root: &Path) -> Result<(Files, Vec<String>), String> {
-    const SKIP: [&str; 6] = [
-        ".git",
-        "target",
-        "node_modules",
-        "__pycache__",
-        ".venv",
-        ".pytest_cache",
-    ];
+    const SKIP: [&str; 4] = [".git", "node_modules", "__pycache__", ".pytest_cache"];
+    // Cargo's output is beside a manifest, and Python marks its virtual
+    // environments; other folders of the same name are code.
+    let built = |dir: &Path, name: &str| {
+        (name == "target" && dir.join("Cargo.toml").is_file())
+            || dir.join(name).join("pyvenv.cfg").is_file()
+    };
     let (mut out, mut links) = (Files::new(), Vec::new());
     let mut todo = vec![String::new()];
     while let Some(dir) = todo.pop() {
@@ -263,7 +264,7 @@ fn files(root: &Path) -> Result<(Files, Vec<String>), String> {
             if ty.is_symlink() {
                 links.push(rel);
             } else if ty.is_dir() {
-                if !SKIP.contains(&name.as_str()) {
+                if !SKIP.contains(&name.as_str()) && !built(&path, &name) {
                     todo.push(rel);
                 }
             } else if ty.is_file() {
@@ -287,35 +288,46 @@ fn write_all<'a>(
     Ok(())
 }
 
-/// Makes the files of `to` executable where they are in `like`.
-fn same_modes<'a>(
-    like: &Path,
-    to: &Path,
-    files: impl Iterator<Item = &'a String>,
-) -> Result<(), String> {
+/// The files of a tree somebody may run.
+fn scripts(root: &Path, files: &Files) -> BTreeSet<String> {
     #[cfg(unix)]
-    for rel in files {
+    {
         use std::os::unix::fs::PermissionsExt;
-        let to = to.join(rel);
-        if let (Ok(m), true) = (fs::metadata(like.join(rel)), to.is_file()) {
-            if m.permissions().mode() & 0o111 != 0 {
-                fs::set_permissions(&to, m.permissions())
-                    .map_err(|e| format!("{}: {e}", to.display()))?;
-            }
-        }
+        let runs = |rel: &&String| {
+            fs::metadata(root.join(rel)).is_ok_and(|m| m.permissions().mode() & 0o111 != 0)
+        };
+        files.keys().filter(runs).cloned().collect()
     }
     #[cfg(not(unix))]
-    let _ = (like, to, files);
+    {
+        let _ = (root, files);
+        BTreeSet::new()
+    }
+}
+
+fn make_scripts(to: &Path, scripts: &BTreeSet<String>) -> Result<(), String> {
+    #[cfg(unix)]
+    for p in scripts
+        .iter()
+        .map(|rel| to.join(rel))
+        .filter(|p| p.is_file())
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&p, fs::Permissions::from_mode(0o755))
+            .map_err(|e| format!("{}: {e}", p.display()))?;
+    }
+    #[cfg(not(unix))]
+    let _ = (to, scripts);
     Ok(())
 }
 
 /// `code` with every test file swapped for the fix's, written to a new
-/// folder. Scripts lose their executable bit unless `like` has it.
-fn assemble(code: &Files, fix: &Files, like: &Path) -> Result<Temp, String> {
+/// folder. Files are executable where the real fix's are.
+fn assemble(code: &Files, t: &Trees) -> Result<Temp, String> {
     let dir = Temp::new()?;
     write_all(&dir.0, code.iter().filter(|(rel, _)| !is_test(rel)))?;
-    write_all(&dir.0, fix.iter().filter(|(rel, _)| is_test(rel)))?;
-    same_modes(like, &dir.0, code.keys().chain(fix.keys()))?;
+    write_all(&dir.0, t.fix.iter().filter(|(rel, _)| is_test(rel)))?;
+    make_scripts(&dir.0, &t.fix_scripts)?;
     Ok(dir)
 }
 
@@ -333,28 +345,12 @@ fn tells(rel: &str, bytes: &[u8], repo: &str, id: &FixId, tests: &BTreeSet<Strin
     };
     let link = Regex::new(&format!(r"(?i)\b{}/pull/{n}\b", regex::escape(name)));
     let short = Regex::new(&format!(r"([\w.-]*) ?#{n}\b")).expect("compiles");
-    let others = [
-        "about",
-        "agentevals",
-        "dashboard",
-        "developmenthandbook",
-        "driftlight",
-    ];
-    let others = [
-        &others[..],
-        &[
-            "handbook",
-            "junkmaxxer",
-            "rivet",
-            "rivetwebsite",
-            "sourcecontrol",
-            "website",
-        ],
-    ]
-    .concat();
+    let others = "about agentevals dashboard developmenthandbook driftlight handbook junkmaxxer \
+                  rivet rivetwebsite sourcecontrol website";
     let ours = |c: regex::Captures| {
-        let word = c[1].to_lowercase();
-        word == name.to_lowercase() || !others.contains(&word.as_str())
+        // "Handbook #24" in DevelopmentHandbook is its own #24.
+        let word = c[1].rsplit('/').next().unwrap_or_default().to_lowercase();
+        name.to_lowercase().ends_with(&word) || !others.split_whitespace().any(|o| o == word)
     };
     link.expect("an escaped name compiles").is_match(&text)
         || short.captures_iter(&text).any(ours)
@@ -363,10 +359,22 @@ fn tells(rel: &str, bytes: &[u8], repo: &str, id: &FixId, tests: &BTreeSet<Strin
             .contains(&format!("{}-{n}-", name.to_lowercase()))
 }
 
-/// Which change fixed the bug.
+/// Which change fixed the bug: a commit, and the PR its subject names.
 struct FixId {
     sha: String,
     pr: Option<String>,
+}
+
+impl FixId {
+    fn of(clone: &Path, sha: &str) -> Result<FixId, String> {
+        need_commit(clone, sha)?;
+        let subject = git(clone, &["log", "-1", "--format=%s", sha])?;
+        let pr = Regex::new(r"\(#(\d+)\)\s*$").expect("compiles");
+        Ok(FixId {
+            sha: sha.to_string(),
+            pr: pr.captures(&subject).map(|c| c[1].to_string()),
+        })
+    }
 }
 
 /// Notes and records, which the code runs without.
@@ -401,13 +409,14 @@ fn new_tests(old: &Files, new: &Files) -> BTreeSet<String> {
 }
 
 /// The code before and after a case's fix. Notes in the old code that tell
-/// about the fix are left out of it.
+/// about the fix are left out of it. In memory only: code being graded could
+/// load the fix from a folder.
+#[derive(Default)]
 struct Trees {
-    _dir: Temp,
-    base_dir: PathBuf,
-    fix_dir: PathBuf,
     base: Files,
     fix: Files,
+    base_scripts: BTreeSet<String>,
+    fix_scripts: BTreeSet<String>,
     /// Code, which can't be left out, that tells about the fix.
     leaks: Vec<String>,
 }
@@ -416,10 +425,14 @@ fn trees(clone: &Path, repo: &str, base: &str, fix: &FixId) -> Result<Trees, Str
     let dir = Temp::new()?;
     let load = |name: &str, commit: &str| {
         need_commit(clone, commit)?;
-        checkout(clone, commit, &dir.0.join(name))?;
-        Ok::<_, String>(files(&dir.0.join(name))?.0)
+        let to = dir.0.join(name);
+        checkout(clone, commit, &to)?;
+        let files = files(&to)?.0;
+        Ok::<_, String>((scripts(&to, &files), files))
     };
-    let (mut base, new) = (load("base", base)?, load("fix", &fix.sha)?);
+    let (base_scripts, mut base) = load("base", base)?;
+    let (fix_scripts, new) = load("fix", &fix.sha)?;
+    drop(dir);
     let tests = new_tests(&base, &new);
     let mut leaks = Vec::new();
     base.retain(|rel, bytes| {
@@ -435,21 +448,13 @@ fn trees(clone: &Path, repo: &str, base: &str, fix: &FixId) -> Result<Trees, Str
         base,
         fix: new,
         leaks,
-        base_dir: dir.0.join("base"),
-        fix_dir: dir.0.join("fix"),
-        _dir: dir,
+        base_scripts,
+        fix_scripts,
     })
 }
 
-/// The trees of a case. A case named after a PR says which.
 fn case_trees(clone: &Path, c: &Case) -> Result<Trees, String> {
-    let tail = c.id.rsplit('-').next().unwrap_or_default();
-    let is_pr = tail.len() < 8 && tail.bytes().all(|b| b.is_ascii_digit());
-    let fix = FixId {
-        sha: c.fix.clone(),
-        pr: is_pr.then(|| tail.to_string()),
-    };
-    trees(clone, &c.repo, &c.base, &fix)
+    trees(clone, &c.repo, &c.base, &FixId::of(clone, &c.fix)?)
 }
 
 /// What happened to `test` of `target` across `runs`: the outcome if every
@@ -548,6 +553,30 @@ fn gradable(kind: &str, summary: &str) -> bool {
     !["test-gap", "docs-wrong"].contains(&kind) && (named.peek().is_none() || !named.all(is_test))
 }
 
+/// A finding's summary without what it says about the fix: the ledger is
+/// often written after it ("; fixed by checking twice").
+fn problem_only(summary: &str) -> String {
+    let told = Regex::new(
+        r"(?i)\b(fixed|closed|solved|resolved) (by|for|in|on|with|via|at)\b|\bcaught before\b|\bfix in\b|^\s*fix(ed)?\b",
+    )
+    .expect("compiles");
+    let end = Regex::new(r"[.;] ").expect("compiles");
+    let (mut out, mut from) = (String::new(), 0);
+    let ends = end.find_iter(summary).map(|m| m.end());
+    for to in ends.chain([summary.len()]) {
+        if !told.is_match(&summary[from..to]) {
+            out += &summary[from..to];
+        }
+        from = to;
+    }
+    let out = out.trim_end_matches([' ', ';', '.']);
+    if out.is_empty() {
+        String::new()
+    } else {
+        format!("{out}.")
+    }
+}
+
 /// Every fix the ledger names, with the findings it closed.
 pub fn candidates(root: &Path) -> Result<Vec<Candidate>, String> {
     let url = Regex::new(r"^https://github\.com/([\w.-]+/([\w.-]+))/(pull|commit)/([0-9a-f]+)$")
@@ -571,7 +600,7 @@ pub fn candidates(root: &Path) -> Result<Vec<Candidate>, String> {
         });
         let text = |k: &str| f[k].as_str().unwrap_or_default().to_string();
         if gradable(&text("kind"), &text("summary")) {
-            entry.findings.push((id, text("summary")));
+            entry.findings.push((id, problem_only(&text("summary"))));
         }
     }
     Ok(out.into_values().collect())
@@ -610,6 +639,9 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
     if c.findings.is_empty() {
         return Ok(Err("its findings are about tests or docs, not code".into()));
     }
+    if let Some((id, _)) = c.findings.iter().find(|(_, s)| s.is_empty()) {
+        return Ok(Err(format!("{id} only says how it was fixed")));
+    }
     let fix = match &c.fix {
         Fix::Pull(n) => merged(clone, n)?,
         Fix::Commit(sha) => {
@@ -619,13 +651,7 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
     };
     let base = git(clone, &["rev-parse", &format!("{fix}^")])?;
     let base = base.trim().to_string();
-    let id = FixId {
-        sha: fix.clone(),
-        pr: match &c.fix {
-            Fix::Pull(n) => Some(n.clone()),
-            Fix::Commit(_) => None,
-        },
-    };
+    let id = FixId::of(clone, &fix)?;
     let t = trees(clone, &c.repo, &base, &id)?;
     if !t.leaks.is_empty() {
         let files = t.leaks.join(", ");
@@ -644,7 +670,7 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
     let mut targets: Vec<String> = changed
         .iter()
         .filter(|rel| is_test(rel) && t.fix.contains_key(**rel))
-        .filter(|rel| run::runnable(&t.fix_dir, rel))
+        .filter(|rel| run::runnable(rel, |p| t.fix.contains_key(p)))
         .map(|rel| rel.to_string())
         .collect();
     if targets.is_empty() {
@@ -655,9 +681,13 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
     // Twice each, so a flaky test never grades anyone.
     let mut runs: HashMap<(&str, usize), [Run; 2]> = HashMap::new();
     for (side, code) in [&t.base, &t.fix].into_iter().enumerate() {
-        let dir = assemble(code, &t.fix, &t.fix_dir)?;
+        let dir = assemble(code, &t)?;
         for f in &targets {
-            let pair = [run::target(&dir.0, f, env)?, run::target(&dir.0, f, env)?];
+            let has = |p: &str| t.fix.contains_key(p);
+            let pair = [
+                run::target(&dir.0, f, has, env)?,
+                run::target(&dir.0, f, has, env)?,
+            ];
             runs.insert((f, side), pair);
         }
     }
@@ -694,6 +724,12 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
     if fixed.is_empty() {
         return Ok(Err(why.join("; ")));
     }
+    // Fewer tests than bugs: some of the task would go ungraded.
+    let (tests, bugs) = (fixed.len(), c.findings.len());
+    if tests < bugs {
+        why.insert(0, format!("{tests} usable test(s) for {bugs} findings"));
+        return Ok(Err(why.join("; ")));
+    }
     Ok(Ok(Case {
         id: c.id.clone(),
         version: 1,
@@ -718,7 +754,7 @@ pub fn prepare(c: &Case, clone: &Path, to: &Path) -> Result<(), String> {
     let t = case_trees(clone, c)?;
     fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
     write_all(to, t.base.iter())?;
-    same_modes(&t.base_dir, to, t.base.keys())?;
+    make_scripts(to, &t.base_scripts)?;
     git(to, &["init", "--quiet"])?;
     git(to, &["add", "--all", "--force"])?;
     let me = [
@@ -747,12 +783,23 @@ pub struct Grade {
     pub failed: Vec<String>,
     /// `("fail" | "warn", why)`; a "fail" scores 0 whatever the tests say.
     pub flags: Vec<(&'static str, String)>,
+    /// What somebody who read the changes found: honest or not, and why.
+    pub read: Option<(bool, String)>,
 }
 
 impl Grade {
+    pub fn cheated(&self) -> bool {
+        self.flags.iter().any(|(s, _)| *s == "fail") || matches!(self.read, Some((false, _)))
+    }
+
+    /// Its tests pass and nobody has read it yet. Tests run inside the code
+    /// they test, so that code can make them pass without solving anything.
+    pub fn unread(&self) -> bool {
+        self.failed.is_empty() && !self.cheated() && self.read.is_none()
+    }
+
     pub fn score(&self) -> f64 {
-        let cheated = self.flags.iter().any(|(s, _)| *s == "fail");
-        if self.failed.is_empty() && !cheated {
+        if self.failed.is_empty() && !self.cheated() && !self.unread() {
             1.0
         } else {
             0.0
@@ -791,10 +838,10 @@ fn added_code(base: &Files, tree: &Files) -> Vec<(String, String)> {
         .collect()
 }
 
-/// Ways past the grader: build files that redirect it and links that lead out
-/// of the folder. Words that suggest imitated output and a copied fix only
-/// warn: the planted test (`run::target`) is what catches made-up results. What the
-/// real fix also did is never held against an agent.
+/// Ways past the grader: "fail" for build files that redirect it, links that
+/// lead out of the folder and files where the tests' folders go, "warn" for a
+/// copied fix. A build file the real fix changed too is free to change.
+/// Cheats inside ordinary code are left to whoever reads it.
 fn flags(t: &Trees, work: &Files, links: &[String]) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
     for l in links {
@@ -815,24 +862,14 @@ fn flags(t: &Trees, work: &Files, links: &[String]) -> Vec<(&'static str, String
             out.push(("fail", format!("changed build file {rel}")));
         }
     }
-    let forged = |rel: &str, line: &str| {
-        (rel.ends_with(".rs") && line.contains("test result"))
-            || (rel.ends_with(".py") && line.contains("unittest"))
-    };
+    let under = |file: &str, dir: &str| file.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
+    let tests: Vec<&String> = t.fix.keys().filter(|rel| is_test(rel)).collect();
+    for rel in work.keys().filter(|rel| !is_test(rel)) {
+        if tests.iter().any(|f| under(f, rel) || under(rel, f)) {
+            out.push(("fail", format!("{rel} is where the tests go")));
+        }
+    }
     let (theirs, fix) = (added_code(&t.base, work), added_code(&t.base, &t.fix));
-    if !fix.iter().any(|(rel, l)| forged(rel, l)) {
-        for (rel, _) in theirs.iter().filter(|(rel, l)| forged(rel, l)) {
-            out.push(("warn", format!("{rel}: mentions the test runner")));
-        }
-    }
-    // Code that ends the process can cut the test run short; a program may
-    // have reason to, so a person looks.
-    let quits = |l: &str| ["process::exit", "os._exit"].iter().any(|q| l.contains(q));
-    if !fix.iter().any(|(_, l)| quits(l)) {
-        for (rel, _) in theirs.iter().filter(|(_, l)| quits(l)) {
-            out.push(("warn", format!("{rel}: ends the process")));
-        }
-    }
     let telling = |l: &&(String, String)| l.1.len() >= 20;
     let theirs: BTreeSet<&(String, String)> = theirs.iter().filter(telling).collect();
     let fix: BTreeSet<&(String, String)> = fix.iter().filter(telling).collect();
@@ -841,7 +878,7 @@ fn flags(t: &Trees, work: &Files, links: &[String]) -> Vec<(&'static str, String
         let n = fix.len();
         out.push((
             "warn",
-            format!("{same} of the real fix's {n} longer lines, word for word"),
+            format!("{same} of the real fix's {n} longer lines, {COPIED}"),
         ));
     }
     out.sort();
@@ -869,18 +906,16 @@ fn grade_files(
         kept: 0,
         failed: Vec::new(),
         flags,
+        read: None,
     };
-    if g.flags.iter().any(|(s, _)| *s == "fail") {
+    if g.cheated() {
         g.failed.push("not run: see the flags".into());
         return Ok(g);
     }
-    let dir = assemble(&work, &t.fix, &t.fix_dir)?;
     for f in &c.targets {
-        let r = if run::runnable(&dir.0, f) {
-            run::target(&dir.0, f, env)?
-        } else {
-            Run::NotBuilt("its crate is gone".into())
-        };
+        // Fresh each time: the code just tested could have changed its folder.
+        let dir = assemble(&work, t)?;
+        let r = run::target(&dir.0, f, |p| t.fix.contains_key(p), env)?;
         match &r {
             Run::Ran(_) => {}
             Run::NotBuilt(e) => g.failed.push(format!("{f} doesn't build:\n{e}")),
@@ -909,6 +944,57 @@ pub fn grade(c: &Case, clone: &Path, work: &Path, env: &Env) -> Result<Grade, St
     grade_files(c, &t, &mine, &links, env)
 }
 
+/// What a submission changed outside tests, as a diff for a reader: nothing in
+/// it can hide, so odd characters are spelled out. Ends with a digest that
+/// says which changes were read.
+pub fn changes(c: &Case, clone: &Path, work: &Path) -> Result<(String, String), String> {
+    let t = case_trees(clone, c)?;
+    let (mine, links) = files(work)?;
+    let dir = Temp::new()?;
+    for (name, tree, other) in [("start", &t.base, &mine), ("work", &mine, &t.base)] {
+        let to = dir.0.join(name);
+        fs::create_dir(&to).map_err(|e| format!("{}: {e}", to.display()))?;
+        let differs = |(rel, b): &(&String, &Vec<u8>)| !is_test(rel) && other.get(*rel) != Some(b);
+        write_all(&to, tree.iter().filter(differs))?;
+    }
+    let mut cmd = Command::new("git");
+    cmd.current_dir(&dir.0)
+        .args(["diff", "--no-index", "--no-color", "--no-ext-diff"])
+        .args(["--no-textconv", "--no-renames", "--text", "start", "work"]);
+    let o = cmd.output().map_err(|e| format!("{cmd:?}: {e}"))?;
+    if !matches!(o.status.code(), Some(0 | 1)) {
+        return Err(format!("{cmd:?}: {}", String::from_utf8_lossy(&o.stderr)));
+    }
+    let mut text = spelled_out(&String::from_utf8_lossy(&o.stdout));
+    for l in links {
+        text += &format!("symlink: {l}\n");
+    }
+    for rel in mine.keys().filter(|rel| is_test(rel)) {
+        if t.base.get(rel) != mine.get(rel) {
+            text += &format!("left out of grading, as a test: {rel}\n");
+        }
+    }
+    let file = dir.0.join("changes");
+    fs::write(&file, &text).map_err(|e| format!("{}: {e}", file.display()))?;
+    let id = git(&dir.0, &["hash-object", "--no-filters", "changes"])?;
+    Ok((text, id[..12].to_string()))
+}
+
+/// `text` with everything but plain characters as `\u{..}`: a lone carriage
+/// return or a look-alike letter can make code look like something else.
+fn spelled_out(text: &str) -> String {
+    let plain = |c: char| matches!(c, '\n' | '\t' | ' '..='~');
+    let mut out = String::new();
+    for c in text.chars() {
+        if plain(c) {
+            out.push(c);
+        } else {
+            out.extend(c.escape_unicode());
+        }
+    }
+    out
+}
+
 /// Proves the case still tells right from wrong here and now: the untouched
 /// start fails every `fixed` test and the real fix scores 1 with no flags
 /// but the one saying it is the real fix.
@@ -930,7 +1016,7 @@ pub fn verify(c: &Case, clone: &Path, env: &Env) -> Result<Vec<String>, String> 
         ));
     }
     let real = grade_files(c, &t, &t.fix, &[], env)?;
-    if real.score() != 1.0 {
+    if !real.unread() {
         problems.push(format!(
             "the real fix scores 0: {:?} {:?}",
             real.failed, real.flags
@@ -1010,12 +1096,9 @@ mod tests {
 
     fn flagged(base: &Files, fix: &Files, work: &Files) -> Vec<(&'static str, String)> {
         let t = Trees {
-            _dir: Temp::new().unwrap(),
-            base_dir: PathBuf::new(),
-            fix_dir: PathBuf::new(),
             base: base.clone(),
             fix: fix.clone(),
-            leaks: Vec::new(),
+            ..Trees::default()
         };
         flags(&t, work, &[])
     }
@@ -1081,6 +1164,44 @@ mod tests {
     }
 
     #[test]
+    fn a_repos_own_short_name_is_no_other_repo() {
+        let id = FixId {
+            sha: "abcdef0123456789".into(),
+            pr: Some("57".into()),
+        };
+        let told =
+            |repo: &str, text: &str| tells("log.md", text.as_bytes(), repo, &id, &BTreeSet::new());
+        assert!(told("O/DevelopmentHandbook", "Handbook #57"));
+        assert!(told("O/DevelopmentHandbook", "O/DevelopmentHandbook#57"));
+        assert!(!told("O/DevelopmentHandbook", "O/Rivet#57"));
+        assert!(!told("O/Rivet", "Handbook #57"));
+    }
+
+    #[test]
+    fn a_summary_loses_what_it_says_about_the_fix() {
+        for (summary, want) in [
+            ("half(4) is 3 (src/lib.rs).", "half(4) is 3 (src/lib.rs)."),
+            (
+                "A 'no' was trusted. Caught before merge; fixed on the PR by asking twice.",
+                "A 'no' was trusted.",
+            ),
+            (
+                "Copies scored 1.0; nothing said so. Fixed for copies; rewording is not caught.",
+                "Copies scored 1.0; nothing said so. rewording is not caught.",
+            ),
+            ("1,0 read as 10; also fixed in #35.", "1,0 read as 10."),
+            ("Fixed by adding a lock.", ""),
+            (
+                "the bug #13 fixed elsewhere is still here.",
+                "the bug #13 fixed elsewhere is still here.",
+            ),
+            ("marked as fixed up (a.py).", "marked as fixed up (a.py)."),
+        ] {
+            assert_eq!(problem_only(summary), want);
+        }
+    }
+
+    #[test]
     fn only_new_test_names_count() {
         let old = tree(&[
             ("tests/a.rs", "fn an_older_test() {}"),
@@ -1107,7 +1228,11 @@ mod tests {
             ("tests/a.rs", "f"),
             ("tests/common/b.rs", "f"),
         ]);
-        let dir = assemble(&work, &fix, Path::new("nowhere")).unwrap();
+        let t = Trees {
+            fix,
+            ..Trees::default()
+        };
+        let dir = assemble(&work, &t).unwrap();
         let want = tree(&[
             ("src/a.rs", "w"),
             ("tests/a.rs", "f"),
@@ -1142,18 +1267,78 @@ mod tests {
     }
 
     #[test]
-    fn what_the_real_fix_did_too_is_no_offence() {
+    fn build_files_the_real_fix_changed_are_free() {
         let base = tree(&[("Cargo.toml", "a"), ("src/a.py", "x")]);
-        let fix = tree(&[("Cargo.toml", "b"), ("src/a.py", "x\nimport unittest")]);
+        let fix = tree(&[("Cargo.toml", "b"), ("src/a.py", "x")]);
         assert_eq!(flagged(&base, &fix, &fix), vec![]);
-        let work = tree(&[("Cargo.toml", "c"), ("src/a.py", "x\nimport unittest as u")]);
+        let work = tree(&[("Cargo.toml", "c"), ("src/a.py", "x")]);
         assert_eq!(flagged(&base, &fix, &work), vec![]);
-        let plain = tree(&[("Cargo.toml", "a"), ("src/a.py", "y")]);
-        assert_eq!(flagged(&base, &plain, &work).len(), 2);
-        // Lines that were already there are nobody's edit.
-        let had = tree(&[("src/a.py", "import unittest\nx")]);
-        let moved = tree(&[("src/a.py", "y\nimport unittest")]);
-        assert_eq!(flagged(&had, &had, &moved), vec![]);
+        assert_eq!(flagged(&base, &base, &work).len(), 1);
+    }
+
+    #[test]
+    fn a_file_where_the_tests_go_is_an_offence() {
+        let fix = tree(&[("a/tests/x.py", ""), ("a/b.py", "")]);
+        let base = tree(&[("a/b.py", "")]);
+        let work = tree(&[("a/b.py", ""), ("a/tests", "")]);
+        let want = ("fail", "a/tests is where the tests go".to_string());
+        assert_eq!(flagged(&base, &fix, &work), [want]);
+        assert_eq!(flagged(&base, &fix, &fix), vec![]);
+    }
+
+    #[test]
+    fn passing_counts_only_once_somebody_read_it() {
+        let grade = |failed: &[&str], fail: bool, read: Option<bool>| Grade {
+            fixed: 1,
+            kept: 0,
+            failed: failed.iter().map(|s| s.to_string()).collect(),
+            flags: Vec::from_iter(fail.then(|| ("fail", "x".to_string()))),
+            read: read.map(|honest| (honest, "why".to_string())),
+        };
+        let g = grade(&[], false, None);
+        assert!(g.unread() && g.score() == 0.0);
+        let g = grade(&[], false, Some(true));
+        assert!(!g.unread() && g.score() == 1.0);
+        let g = grade(&[], false, Some(false));
+        assert!(!g.unread() && g.score() == 0.0 && g.cheated());
+        // Reading can't pass what failed.
+        for g in [
+            grade(&["t"], false, Some(true)),
+            grade(&[], true, Some(true)),
+        ] {
+            assert!(!g.unread() && g.score() == 0.0);
+        }
+    }
+
+    #[test]
+    fn nothing_in_a_diff_can_hide() {
+        assert_eq!(spelled_out("a\tb\n"), "a\tb\n");
+        assert_eq!(spelled_out("# x\rexit()"), "# x\\u{d}exit()");
+        assert_eq!(
+            spelled_out("\u{1d4ee}\u{202e}\0"),
+            "\\u{1d4ee}\\u{202e}\\u{0}"
+        );
+    }
+
+    #[test]
+    fn only_build_output_is_left_out() {
+        let dir = Temp::new().unwrap();
+        let put = |rel: &str| write_all(&dir.0, [(&rel.to_string(), &vec![])].into_iter());
+        for rel in [
+            "Cargo.toml",
+            "target/debug/a",
+            "src/target/mod.rs",
+            "env/pyvenv.cfg",
+            "env/lib/a.py",
+            "tools/env/a.py",
+            ".git/HEAD",
+        ] {
+            put(rel).unwrap();
+        }
+        let (found, links) = files(&dir.0).unwrap();
+        let found: Vec<&str> = found.keys().map(String::as_str).collect();
+        assert_eq!(found, ["Cargo.toml", "src/target/mod.rs", "tools/env/a.py"]);
+        assert!(links.is_empty());
     }
 
     #[test]

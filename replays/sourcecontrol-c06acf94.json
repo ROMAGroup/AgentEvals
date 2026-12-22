@@ -8,7 +8,7 @@
   ],
   "base": "b28846317b2e63f36b5719add471b5cde7801bfb",
   "fix": "c06acf944e81041c21427fa5188f8a2138be1117",
-  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- is_ancestor_fast trusted a fast 'no' when only the endpoints' generations checked out; one deflated middle commit in a tampered commit-graph file made the hub refuse every fast-forward push in every process (crates/sc/src/repo/graph.rs). Caught before merge; fixed on the PR by confirming every 'no' with the walk.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- is_ancestor_fast trusted a fast 'no' when only the endpoints' generations checked out; one deflated middle commit in a tampered commit-graph file made the hub refuse every fast-forward push in every process (crates/sc/src/repo/graph.rs).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
   "targets": [
     "crates/sc/tests/redteam_commit_graph.rs"
   ],

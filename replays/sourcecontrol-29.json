@@ -13,6 +13,7 @@
     "crates/sc/tests/locks.rs"
   ],
   "fixed": [
+    "crates/sc/tests/locks.rs::rv_6_undo_of_an_undo_in_the_hub_brings_back_a_change_over_a_lock",
     "crates/sc/tests/locks.rs::rv_6b_a_branch_at_an_undone_commit_in_the_hub_is_checked_against_locks",
     "crates/sc/tests/locks.rs::t121_a_merge_in_the_shared_repository_is_checked_like_a_push",
     "crates/sc/tests/locks.rs::t121_a_pull_into_the_shared_repository_is_checked_like_a_push"

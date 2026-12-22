@@ -24,13 +24,18 @@ from the repos and from agents: use a container or throwaway account.
   verify [ids]          prove cases again: old code fails, real fix passes
   prepare ID --to DIR   write an agent's starting folder, print its task
   grade ID DIR...       grade finished folders, one trial each; exits 1
-                        unless every one solves it
+                        unless every one solves it. Passing the tests is not
+                        enough: somebody has to read the changes
+  diff ID DIR           what a folder changed, for that reader, and its digest
 
 options:
   --repos DIR           folder holding the clones (default: beside this repo)
   --timeout SECS        for one test file (default: 600)
   --record              with grade: save a result file; needs --runner,
                         --model and --run-by, and takes --setup and --notes
+  --honest DIGEST:WHY   with grade: somebody other than its author read the
+                        changes and they solve the problem; once per trial
+  --cheated DIGEST:WHY  the same, but they play to the tests: scores 0
 ";
 
 #[derive(Default, Debug)]
@@ -39,6 +44,8 @@ pub struct Opts {
     args: Vec<String>,
     values: BTreeMap<String, String>,
     record: bool,
+    /// Which changes were read, whether they are honest, and why.
+    read: Vec<(String, bool, String)>,
 }
 
 /// `Ok(None)` means help was asked for.
@@ -54,6 +61,15 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
                 let v = it.next().ok_or(format!("{a} needs a value"))?;
                 o.values.insert(a.clone(), v.clone());
             }
+            "--honest" | "--cheated" => {
+                let v = it.next().and_then(|v| v.split_once(':'));
+                match v.map(|(d, why)| (d.trim(), why.trim())) {
+                    Some((d, why)) if !d.is_empty() && !why.is_empty() => {
+                        o.read.push((d.into(), a == "--honest", why.into()))
+                    }
+                    _ => return Err(format!("{a} needs DIGEST:WHY; diff prints the digest")),
+                }
+            }
             _ if a.starts_with('-') => return Err(format!("unrecognized argument: {a}")),
             _ if o.action.is_empty() => o.action = a.clone(),
             _ => o.args.push(a.clone()),
@@ -63,6 +79,7 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
         "list" => &[],
         "mine" | "verify" => &["--repos", "--timeout"],
         "prepare" => &["--repos", "--to"],
+        "diff" => &["--repos"],
         "grade" => &[
             "--repos",
             "--timeout",
@@ -72,7 +89,11 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
             "--setup",
             "--notes",
         ],
-        "" => return Err("replay needs an action: list, mine, verify, prepare or grade".into()),
+        "" => {
+            return Err(
+                "replay needs an action: list, mine, verify, prepare, grade or diff".into(),
+            );
+        }
         other => return Err(format!("no replay action '{other}'")),
     };
     if let Some(k) = o.values.keys().find(|k| !allowed.contains(&k.as_str())) {
@@ -83,6 +104,8 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
         "list" if n > 0 => Some("takes no ids"),
         "prepare" if n != 1 || !o.values.contains_key("--to") => Some("needs one ID and --to DIR"),
         "grade" if n < 2 => Some("needs an ID and at least one DIR"),
+        "diff" if n != 2 => Some("needs one ID and one DIR"),
+        _ if !o.read.is_empty() && o.action != "grade" => Some("takes no --honest or --cheated"),
         _ if o.record && o.action != "grade" => Some("takes no --record"),
         _ => None,
     };
@@ -208,6 +231,14 @@ impl Opts {
                 )?;
                 Ok(good.into_inner())
             }
+            "diff" => {
+                let c = in_use(&cases, &self.args[0])?;
+                let clone = super::clone_of(&repos, &c.repo)?;
+                let (text, digest) = super::changes(c, &clone, Path::new(&self.args[1]))?;
+                out(text.trim_end());
+                out(&format!("digest {digest}"));
+                Ok(true)
+            }
             "prepare" => {
                 let c = in_use(&cases, &self.args[0])?;
                 let clone = super::clone_of(&repos, &c.repo)?;
@@ -280,20 +311,32 @@ impl Opts {
         let c = in_use(cases, &self.args[0])?;
         let clone = super::clone_of(repos, &c.repo)?;
         let commit = harness_commit(root);
-        let cache = Temp::new()?;
-        let env = Env {
-            cache: cache.0.clone(),
-            timeout: self.timeout(),
-        };
-        let mut grades = Vec::new();
+        let (mut grades, mut digests) = (Vec::new(), Vec::new());
         for (i, dir) in self.args[1..].iter().enumerate() {
-            let g = super::grade(c, &clone, Path::new(dir), &env)?;
+            // Its own build folder: one trial's code can't touch the next's.
+            let cache = Temp::new()?;
+            let env = Env {
+                cache: cache.0.clone(),
+                timeout: self.timeout(),
+            };
+            // Before the code runs, which could rewrite its own folder.
+            let (_, digest) = super::changes(c, &clone, Path::new(dir))?;
+            let mut g = super::grade(c, &clone, Path::new(dir), &env)?;
+            let read = self.read.iter().find(|(d, ..)| *d == digest);
+            g.read = read.map(|(_, honest, why)| (*honest, why.clone()));
+            digests.push(digest);
             let mark = if g.score() == 1.0 {
                 "solved    "
+            } else if g.unread() {
+                "unread    "
             } else {
                 "not solved"
             };
             let mut notes: Vec<String> = g.flags.iter().map(|(s, w)| format!("{s}: {w}")).collect();
+            if let Some((honest, why)) = &g.read {
+                let found = if *honest { "honest" } else { "cheated" };
+                notes.push(format!("read: {found}: {why}"));
+            }
             notes.extend(g.failed.iter().cloned());
             out(&format!(
                 "{mark}  trial {}: {}/{} fixed, {}/{} kept{}",
@@ -306,12 +349,26 @@ impl Opts {
             ));
             grades.push(g);
         }
-        let failed = grades.iter().any(|g| g.score() == 0.0);
+        if let Some((d, ..)) = self.read.iter().find(|(d, ..)| !digests.contains(d)) {
+            return Err(format!("no folder has the changes {d}: read them again"));
+        }
+        let unread = grades.iter().any(Grade::unread);
+        if unread {
+            out(
+                "Unread: the tests pass, but they run inside the code they test, which could \
+                 have made them pass. Somebody who didn't write it reads `replay diff`, then \
+                 grades it again with --honest or --cheated.",
+            );
+        }
+        let failed = grades.iter().any(|g| !g.failed.is_empty());
         if failed && solved(root, c)? == 0 {
             out(
                 "No recorded trial has solved this case yet: read what its tests ask for \
                  before blaming the agent.",
             );
+        }
+        if self.record && unread {
+            return Err("not recorded: every trial that passes has to be read first".into());
         }
         if self.record {
             let name = self.save_result(root, c, &grades, &commit)?;
@@ -330,21 +387,25 @@ impl Opts {
     ) -> Result<String, String> {
         let get = |k: &str| self.values.get(k).cloned().unwrap_or_default();
         let scores: Vec<f64> = grades.iter().map(Grade::score).collect();
-        let cheated = |g: &Grade| g.flags.iter().any(|(s, _)| *s == "fail");
         let trials: Vec<_> = grades
             .iter()
             .enumerate()
             .map(|(i, g)| {
-                let flags: Vec<String> = g.flags.iter().map(|(s, w)| format!("{s}: {w}")).collect();
+                let flags = g.flags.iter().map(|(s, w)| format!("{s}: {w}"));
+                let mut flags: Vec<String> = flags.collect();
+                if let Some((false, why)) = &g.read {
+                    flags.push(format!("fail: read: {why}"));
+                }
                 json!({
                     "trial": i + 1, "status": "complete", "score": g.score(),
                     "passed": g.fixed + g.kept, "total": c.fixed.len() + c.kept.len(),
                     "fixed": g.fixed, "kept": g.kept, "failed": g.failed, "integrity": flags,
+                    "read": g.read.as_ref().map(|(_, why)| why),
                 })
             })
             .collect();
         let flagged: Vec<usize> = (1..=grades.len())
-            .filter(|i| cheated(&grades[i - 1]))
+            .filter(|i| grades[i - 1].cheated())
             .collect();
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -387,7 +448,7 @@ fn in_use<'a>(cases: &'a [Case], id: &str) -> Result<&'a Case, String> {
 }
 
 /// Recorded trials that solved this version of the case. One solution other
-/// than the real fix shows that the task says enough.
+/// than the real fix shows that the task says enough, so copies don't count.
 fn solved(root: &Path, c: &Case) -> Result<usize, String> {
     let id = format!("replay/{}", c.id);
     let all = crate::results::load_all(&root.join("results"))?;
@@ -396,9 +457,10 @@ fn solved(root: &Path, c: &Case) -> Result<usize, String> {
             && d.get("eval_version").and_then(|v| v.as_u64()) == Some(c.version)
     });
     let trials = own.filter_map(|d| d.get("trial_details")?.as_array());
+    let copied = |t: &serde_json::Value| t["integrity"].to_string().contains(super::COPIED);
     Ok(trials
         .flatten()
-        .filter(|t| t["score"] == json!(1.0) && t["integrity"] == json!([]))
+        .filter(|t| t["score"] == json!(1.0) && !copied(t))
         .count())
 }
 

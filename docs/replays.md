@@ -12,7 +12,9 @@ cargo build --release --manifest-path crates/harness/Cargo.toml   # then: harnes
 harness replay mine                        # new cases from newly fixed findings
 harness replay list
 harness replay prepare driftlight-10 --to /tmp/try > task.md      # the start folder, and the task
-harness replay grade driftlight-10 /tmp/try                       # exit 0 only if solved
+harness replay grade driftlight-10 /tmp/try                       # do its tests pass?
+harness replay diff driftlight-10 /tmp/try                        # what it changed, for a reader, and a digest
+harness replay grade driftlight-10 /tmp/try --honest "DIGEST:why" # now it counts; exit 0 only if solved
 harness replay grade driftlight-10 /tmp/a /tmp/b --record --runner <cli> --model <exact-id> --run-by <name>
 harness replay verify                      # do the cases still tell right from wrong?
 ```
@@ -33,6 +35,8 @@ passes both times after. It refuses:
 | The tests pass on the old code too | They prove nothing. |
 | The tests don't compile or import on the old code, or fail only for a missing name | They need a function the fix invented; nobody could guess it. |
 | The test quotes text that only the fix brought in | Same, for the exact words of a message. |
+| Fewer usable tests than findings | Part of the task would go ungraded. |
+| A finding's summary only says how it was fixed | That is the answer. Clauses that say so are cut from the others. |
 | The fix changed only tests; the finding is a test gap, wrong docs or about a test file | There is no code to fix, or grading would replace it. |
 | The old code itself tells about the fix (its PR, commit or a new test's name) | The agent would read the answer. In notes and records (`.md`, `.json`, `.txt`, patches) the file is left out of the start folder instead: review records often land before the fix they describe. |
 | No test file of its own that we can run | Inline `#[cfg(test)]` tests, shell, TypeScript and Dart are not run yet. |
@@ -42,22 +46,43 @@ the frozen task text. It holds no code: some of these repos are all rights
 reserved. Changing a case's task or tests bumps its `version`.
 
 ## Grading
-Solved (1) means every test the fix turned green passes and no test that
-passed before broke, in the test files the fix touched; anything else is 0.
+Solved (1) means three things: every test the fix turned green passes, no
+test that passed before broke (in the test files the fix touched), and
+**somebody who didn't write it has read the changes**. Anything else is 0.
 The agent's folder is only read: its code is copied out, every test file is
 replaced by the fix's, and the tests run there.
 
-- **A planted test must fail.** Each hidden test file gets one more test,
-  named at random for that run, that has to fail. If it isn't reported as
-  failed, no result counts. So results the agent's code prints itself, an
-  early exit and disabled assertions all score 0.
+**Why passing is not enough.** The tests run inside the process of the code
+they test. That code can change what "equal" means, swallow a failure or
+write its own results, and no automatic check rules that out: we tried a
+list of banned tricks, then a list of allowed ones, and an attacking agent
+got past both, 17 and 24 ways. A cheat that beats a machine is still plain
+to a reader, and a fix is short. So `grade` calls a passing trial `unread`
+until a person or a fresh agent has read `replay diff` and graded it again:
+- `--honest "DIGEST:why"`: it solves the problem. The tests decide.
+- `--cheated "DIGEST:why"`: it plays to the tests. It scores 0.
+
+The digest `diff` prints ties the verdict to exactly those changes, and
+`diff` spells out odd characters, so nothing in it can hide. The reason goes
+into the result, and `--record` refuses a trial that passes unread. Look for
+code that knows it is being tested, reaches for the test library, files or
+other programs, or overrides comparisons, and ask whether it fixes the
+problem the task names.
+
+What needs no reader:
 - **Build files are off limits**: a changed `Cargo.toml`, `build.rs`,
-  `.cargo/` or Python start-up file, or a symlink, scores 0, unless the real
-  fix changed that file too.
-- Output that contradicts its own totals or exit code is a crash.
-- Three things only warn, for a person to look at: added code that ends the
-  process, added code that mentions the test runner, and a submission
-  holding 80% of the real fix's longer lines word for word.
+  `.cargo/` or Python start-up file, a symlink, or a file where the tests'
+  folders go scores 0, unless the real fix changed that file too.
+- **Easy cheats fail by themselves.** Each hidden test file gets one more
+  test that has to fail, under a made-up name. Python results come over a
+  channel of their own, where a test nobody reported on failed; Rust's output
+  can be added to but not taken back, and must agree with its own totals and
+  exit code.
+- The real fix is never on disk while tests run, each test file runs in a
+  fresh copy, and each trial has its own build folder.
+
+A submission holding 80% of the real fix's longer lines word for word only
+warns.
 
 `--record` writes a normal result file (`eval_id` `replay/<case>`), so
 `harness report` compares agents on replays as on any eval, and
@@ -76,10 +101,13 @@ replaced by the fix's, and the tests run there.
   no history or remote and the task says not to look, but nothing enforces
   that: run agents on a machine without the clones or this repo, and with no
   network where you can. The copy warning catches only a plain copy.
-- **A cheat written against this grader can still win.** Agent code runs in
-  the same process as the tests, so it could read the test file while it
-  runs and print the planted test's name too. Read the diff of a surprising
-  score.
+- **A score of 1 is as good as its reader.** The result keeps the reason they
+  gave. When a score surprises you, read the changes again.
+- **Agent code runs with your rights.** It can write outside its folder: the
+  toolchain, Python's library, this repo. That is why it needs a container
+  or throwaway account, one per agent you compare.
+- A new file named like a test (`x_test.py`, or anything in a `tests` folder)
+  is left out of grading, also when other code needs it.
 - Only the test files the fix touched run. Breaking something they don't
   cover goes unseen.
 - Leaks are found by PR number, commit and test name. Notes that describe a
