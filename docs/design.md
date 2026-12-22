@@ -118,7 +118,8 @@ market figures, what is and isn't known. `research/*` evals measure that.
   most quotes is not caught: that needs a private holdout set.
 - The source check never fetches non-public addresses (an agent writes
   the URLs): it connects to the addresses it checked, except behind a
-  proxy, which looks names up itself. It never crashes a run.
+  proxy, which looks names up itself. A page gets 20 seconds in all,
+  redirects included, and it never crashes a run.
 - Each trial keeps its citations (URL, quote, found or not), so a miss
   can be judged later; and, for Claude Code, what the CLI reports: cost,
   turns, web searches and fetches, and the answer's end (`usage`). The
