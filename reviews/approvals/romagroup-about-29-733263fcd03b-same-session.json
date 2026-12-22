@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 29,
+  "head_sha": "733263fcd03b4d38e5deeecd249577c4d193e1e7",
+  "reviewer": "session_01DUMY7pnu85mFGeZML8pe4s",
+  "reviewed_at": "2026-12-22T00:55:48Z",
+  "result": "pass",
+  "notes": "Same-session review of About #29 (one row of repos.md): the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning.\n\nAt 733263f: PASS. Rivet's deploy runs 18 and 19 were automatic and healthy, and run 17 put all seven milestones live. No other About page mentions the old state.\n\nRan at the head: the handbook's tools/repo_standard.py -> 0 problems; CI green.\nSabotage, restored: a broken link in the changed row -> repo_standard.py fails, broken link.\nNit, left: the PR text credits runs 17 to 19 with the milestones; run 17 alone did that, started by hand.",
+  "review_kind": "same-session"
+}

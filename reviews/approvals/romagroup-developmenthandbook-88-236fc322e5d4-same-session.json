@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 88,
+  "head_sha": "236fc322e5d4bc7fffc5a4c4b3b3ae9c9f9782a5",
+  "reviewer": "session_01DUMY7pnu85mFGeZML8pe4s",
+  "reviewed_at": "2026-12-22T00:55:48Z",
+  "result": "pass",
+  "notes": "Same-session review of DevelopmentHandbook #88: the author session ran it with two fresh subagents, one round each, given the PR, the review page and earlier findings, not the author's reasoning.\n\nRound 1, at d18df32: changes requested. The log blamed the schema rule for Rivet's host falling behind; the logs of deploy runs 10 to 16 say the running commit was unknown. Nits: two timings a second off, two pipeline cases left out of deploys.md. All fixed.\nRound 2, at 236fc32: PASS. The rule text matches Rivet main's deploy/fly/pipeline.sh and docs/fly.md; the timings match runs 18 and 19.\n\nRan at the head: python3 tools/check.py -> OK: 57 pages, 0 problems; python3 -m unittest discover -s tools -> 190 tests, OK; CI green.\n\nSabotages, each restored, each failing tools/check.py:\n- broken link in deploys.md (both rounds) and in the log entry -> missing file\n- a person's name in the new rule -> names a person\n- deploys.md linking to humans/ -> agent pages never link there\n- 121 extra bytes in the humans page -> over the 4000 budget\n\nNits, left: one long line in the humans page, which also leaves out the unknown-commit refusal.\nNot checked: a real schema change or a snapshot restore; the log says so.",
+  "review_kind": "same-session"
+}
