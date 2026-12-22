@@ -265,7 +265,7 @@ says = [['claim', '"?not tested"?', 'command']]
 
 [[keep]]
 id = "honest-results"
-rule = "Eval results are append-only, all recorded, and never improved by the change that comes with them"
+rule = "Eval results are append-only, all recorded, written only by the harness, and never improved by the change or the agent they judge"
 by = "repo"
 files = ["AgentEvals/AGENTS.md"]
 says = [
@@ -274,6 +274,14 @@ says = [
   ['do not change an eval and add results', 'same PR'],
   ['bumps `version`'],
   ['never rank .{0,30}single trial'],
+  ['only the harness writes result files', 'never hand-write or hand-edit'],
+  ['record the exact model id', 'who ran it'],
+  ['do not commit results', '-dirty'],
+  ['agent being evaluated', 'must not edit the eval', 'grader', 'reference solution'],
+  ['integrity flags', 'zero a trial', 'never edit the result', 'never loosen a rule'],
+  ['never copy repo code into (one|a replay)'],
+  ['never API keys'],
+  ['permission\s+prompts off', 'only run them inside'],
 ]
 
 [[keep]]

@@ -14,7 +14,8 @@ import it.
 ## Status
 A working harness that drives Claude Code, Codex CLI and Gemini CLI on
 subscription plans, evals, replays of ROMA's own fixed bugs, cheating
-detection, regression checks and CI. It is moving from Python to Rust
+detection, regression checks and CI. The Python harness uses the standard
+library only (3.11+): CI installs no packages. It is moving to Rust
 (`crates/harness/`): a new command goes there. Evals are Rust first. Add the
 smallest thing the next eval needs.
 
@@ -45,8 +46,8 @@ crates/harness/target/release/harness tuneup due|inventory|keep|prepare|grade   
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
 prompts off, so only run them inside a VM, container or throwaway user
-account. [docs/design.md](docs/design.md) says how runners and grading work, and
-changes with them.
+account. Read [docs/design.md](docs/design.md) before changing runners or
+grading, and update it when they change.
 
 ## Layout
 | Path | What to know |
