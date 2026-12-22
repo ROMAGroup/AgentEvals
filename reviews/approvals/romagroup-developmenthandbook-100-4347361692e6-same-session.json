@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 100,
+  "head_sha": "4347361692e687ff816559d42b5af508c169f3c1",
+  "reviewer": "session_01DUMY7qoA1qkF5Vny3f6hmB",
+  "reviewed_at": "2026-12-22T22:32:58Z",
+  "result": "pass",
+  "notes": "Pass, two rounds, docs only. Round 1 (1ea0b4bd): pass; the hold read as if step 3's branch rule and merge settings were on hold too, and 'Claude would lose any repo' was too strong; both fixed and checked in round 2. Checked by running review_gate.check with stubbed data: today's same-session record passes, and with REVIEWER_LOGIN set only the reviewer App's approval does. All 11 repos call the session-id gate. check.py: 60 pages, 0 problems; 219 tool tests pass. Sabotage: README row link broken -> check.py missing file; page over budget -> check.py over the 4000 budget; dead link and a person's name -> check.py. No check guards what the status line says. Not verified: that claude.ai connects one GitHub account at a time (the page hedges it), and whether the Apps exist.",
+  "review_kind": "same-session"
+}
