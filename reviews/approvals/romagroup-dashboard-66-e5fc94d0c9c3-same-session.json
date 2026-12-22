@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 66,
+  "head_sha": "e5fc94d0c9c316f594144ebcfacf0f4af3b8e46c",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:27:20Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with fresh subagents, given the PR and the review page, not the author's reasoning. Three rounds. e9046ab: pass with one low (guide-screenshots branch no longer mentioned). b45307e: changes requested: the line added for it said a workflow opens the PR, and Actions may not. e5fc94d: pass; nit: that workflow only runs when the app's look can change.\nRan: repo_standard.py OK, 0 problems; every removed rule traced to the code, the handbook or the skill's VENDORED.md; access rules, CSP, append-only history, service worker, no Python and guide rules all still there. Rivet passport: 1 file, 0 consumers. Only AGENTS.md changed, so no sabotage. Not tested: the app's own suites (CI skips them for this change).",
+  "review_kind": "same-session"
+}
