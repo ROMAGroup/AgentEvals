@@ -37,6 +37,8 @@ ported:
 new here, no Python version:
   replay                real fixed bugs as graded agent tests
                         (harness replay --help)
+  tuneup                do the agent instructions suit the current model?
+                        (harness tuneup --help)
 
 not ported yet (run with python3 -m harness <command>):
   run, prs, system, learn, audit, sessions, frame
@@ -103,6 +105,20 @@ fn main() -> ExitCode {
         return match agentevals_harness::replay::cli::parse(rest) {
             Ok(None) => {
                 print!("{}", agentevals_harness::replay::cli::HELP);
+                ExitCode::SUCCESS
+            }
+            Ok(Some(o)) => match root().and_then(|r| o.run(&r, &out)) {
+                Ok(true) => ExitCode::SUCCESS,
+                Ok(false) => ExitCode::from(1),
+                Err(e) => fail(e),
+            },
+            Err(e) => usage_error(&e),
+        };
+    }
+    if cmd == "tuneup" {
+        return match agentevals_harness::tuneup::cli::parse(rest) {
+            Ok(None) => {
+                print!("{}", agentevals_harness::tuneup::cli::HELP);
                 ExitCode::SUCCESS
             }
             Ok(Some(o)) => match root().and_then(|r| o.run(&r, &out)) {

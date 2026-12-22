@@ -14,6 +14,7 @@ pub mod replay;
 pub mod results;
 pub mod reviews;
 pub mod selftest;
+pub mod tuneup;
 
 use std::path::{Path, PathBuf};
 

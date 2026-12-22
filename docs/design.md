@@ -45,6 +45,10 @@ command is ported. Status and numbers: `crates/harness/README.md`.
    fixed review findings into graded tasks on the real repos, kept only when
    the fix's tests fail before it and pass after it. Code that passes them
    counts once somebody other than its author has read it.
+11. **Keep the instructions fit for the model**: at each model upgrade,
+   `tuneup` ([model-upgrade.md](model-upgrade.md)) measures what agents read
+   and decide under two versions of ROMA's agent instructions, and checks
+   that no standing decision was lost in the rework.
 
 Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.
