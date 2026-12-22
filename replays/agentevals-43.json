@@ -1,0 +1,28 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-43",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-19-learn-eval-signal"
+  ],
+  "base": "77961407fec2f827139c631dd59eeb171db3e487",
+  "fix": "b81e786d498b00551bea4cf35d06985f962be553",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- harness learn read a `score` key result files don't have and crashed on main; it also pooled eval versions and counted runs as trials (harness/learn.py).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_learn.py"
+  ],
+  "fixed": [
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_eval_signal",
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_eval_signal_reads_recorded_runs"
+  ],
+  "kept": [
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_candidates_from_scoreboard_and_drafts",
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_defects_count_as_bad",
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_predictor_calls_clear_link_only",
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_predictor_needs_enough_bad_prs",
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_probe_signal_keeps_quiet_guards",
+    "harness/tests/test_learn.py::harness.tests.test_learn.LearnTest.test_reviewed_prs_are_the_basis_once_any_exist"
+  ],
+  "retired": ""
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-32",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-28-import-empty-repo"
+  ],
+  "base": "971940d8407dd29de6dbfaef22221c9c821f93c9",
+  "fix": "1ddfd1bab4f80310d253931466650d1aacd4ab96",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- A Git import into an empty repository checked every branch against the empty refs, so all were exempt from the rules, while a push exempts only its first branch: a protected branch could be created from unreviewed commits (crates/sc/src/repo/git.rs import_git).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/git_bridge.rs",
+    "crates/sc/tests/redteam_import_order.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/git_bridge.rs::an_import_into_an_empty_repository_judges_every_branch_after_the_first",
+    "crates/sc/tests/redteam_import_order.rs::ri_3_empty_repository_takes_gits_current_branch_when_main_is_also_imported",
+    "crates/sc/tests/redteam_import_order.rs::ri_5_reimport_is_stable_and_a_refused_import_moves_nothing",
+    "crates/sc/tests/redteam_import_order.rs::ri_6_detached_head_and_branch_subset_still_judge_the_second_branch",
+    "crates/sc/tests/redteam_import_order.rs::ri_7_an_agent_cannot_bring_rules_on_a_later_branch_of_an_empty_import"
+  ],
+  "kept": [
+    "crates/sc/tests/git_bridge.rs::a_branch_that_moved_here_is_not_overwritten",
+    "crates/sc/tests/git_bridge.rs::an_agent_cannot_import_what_it_may_not_commit",
+    "crates/sc/tests/git_bridge.rs::an_import_onto_a_protected_branch_needs_what_a_push_needs",
+    "crates/sc/tests/git_bridge.rs::export_does_not_rewrite_a_git_branch_that_moved_on",
+    "crates/sc/tests/git_bridge.rs::import_again_after_a_policy_change_still_builds_on_what_was_imported",
+    "crates/sc/tests/git_bridge.rs::import_again_brings_only_what_is_new",
+    "crates/sc/tests/git_bridge.rs::round_trip_keeps_every_git_commit_identical",
+    "crates/sc/tests/git_bridge.rs::rv_4_an_agent_imports_a_denied_change_as_a_new_branch",
+    "crates/sc/tests/git_bridge.rs::rv_4b_an_agent_imports_a_denied_path_on_unrelated_history",
+    "crates/sc/tests/git_bridge.rs::rv_5_a_person_import_with_rule_changes_still_works",
+    "crates/sc/tests/git_bridge.rs::skip_private_leaves_private_files_out_and_says_so",
+    "crates/sc/tests/git_bridge.rs::symlinks_and_submodules_are_reported_not_imported",
+    "crates/sc/tests/git_bridge.rs::t110_private_files_are_encrypted_and_never_exported",
+    "crates/sc/tests/git_bridge.rs::t111_a_secret_anywhere_in_git_history_refuses_the_import",
+    "crates/sc/tests/git_bridge.rs::t112_unsafe_paths_in_git_trees_are_refused",
+    "crates/sc/tests/git_bridge.rs::t113_export_cannot_be_steered_by_names_or_messages",
+    "crates/sc/tests/git_bridge.rs::t121_an_import_that_changes_a_locked_file_is_refused",
+    "crates/sc/tests/redteam_import_order.rs::ri_1_protected_branch_created_from_a_commit_an_earlier_imported_branch_just_brought",
+    "crates/sc/tests/redteam_import_order.rs::ri_2_frozen_branch_created_from_commits_an_earlier_imported_branch_brought",
+    "crates/sc/tests/redteam_import_order.rs::ri_4_import_and_push_agree_on_laundering_through_the_first_branch",
+    "crates/sc/tests/redteam_import_order.rs::ri_8_a_locked_file_changed_on_shared_commits_is_refused"
+  ],
+  "retired": ""
+}

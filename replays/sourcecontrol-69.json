@@ -1,0 +1,25 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-69",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-17-sourcecontrol-63-rect-overflow"
+  ],
+  "base": "535406d83977c5e7ad6c14de0230ae1b70049bb5",
+  "fix": "52dc11a7bf43deb868d9ab7a230935ccdf61b6c5",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- Rect::intersect in ui/scui/src/geom.rs subtracts edges in i32 and overflows for a rectangle far to the left: debug builds panic, release builds wrap to a non-empty overlap and Canvas::fill panics indexing past the pixel buffer; Rect::union overflows the same way.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "ui/scui/tests/review_63_3.rs",
+    "ui/scui/tests/review_69.rs"
+  ],
+  "fixed": [
+    "ui/scui/tests/review_63_3.rs::rv63_07_far_apart_rects_do_not_overlap",
+    "ui/scui/tests/review_63_3.rs::rv63_08_far_off_item_is_not_painted_and_does_not_panic",
+    "ui/scui/tests/review_63_3.rs::rv63_09_diff_with_a_far_off_item",
+    "ui/scui/tests/review_69.rs::rv69_01_far_apart_vertically_do_not_overlap",
+    "ui/scui/tests/review_69.rs::rv69_02_far_up_item_is_not_painted_and_diff_ignores_it"
+  ],
+  "kept": [],
+  "retired": ""
+}

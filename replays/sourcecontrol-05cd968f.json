@@ -1,0 +1,24 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-05cd968f",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-17-sourcecontrol-50-rule-forms-in-braces"
+  ],
+  "base": "c9224167b0cc15ed9f3de69000a5b8ea24d9dfdd",
+  "fix": "05cd968fb60f005636699e0b5d301a14a561fd9f",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- The rule-form check #50 added in crates/sc/src/policy.rs looks only at the glob as written, so ./, .. or // inside {a,b} alternatives still passes: `private {./secret,./keys}/**` is accepted, matches no path, and those files are committed public under `public **`.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/review_pr62.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/review_pr62.rs::rv62_04_posix_class_hides_a_dot_alternative",
+    "crates/sc/tests/review_pr62.rs::rv62_06_many_brace_groups_under_the_length_cap_are_refused"
+  ],
+  "kept": [
+    "crates/sc/tests/review_pr62.rs::rv62_02_many_brace_groups_do_not_overflow_the_stack",
+    "crates/sc/tests/review_pr62.rs::rv62_05_unclosed_classes_do_not_take_quadratic_time"
+  ],
+  "retired": ""
+}

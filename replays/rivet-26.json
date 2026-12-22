@@ -1,0 +1,20 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "rivet-26",
+  "version": 1,
+  "repo": "ROMAGroup/Rivet",
+  "findings": [
+    "2026-12-18-rivet-17-toolchain-pin-mismatch"
+  ],
+  "base": "ef35dc72bd9b2e5323165cc4d1d22e1aa4c1cf5e",
+  "fix": "3296346546a1a766bc726e2374dcd39698a137ea",
+  "task": "This folder is a copy of ROMAGroup/Rivet. A review confirmed the problem below in it.\n\n- Dependabot moved the Dockerfile build image to rust:1.100.1 but RUSTUP_TOOLCHAIN and rust-toolchain.toml stayed 1.97.0, so rustup auto-installs 1.97.0 at every image build and the new compiler is never used. CI never builds the Dockerfile and the gate counted it as 2 lines, so it auto-merged. toolchain_pins.rs fails on the merged head.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/rivet-cli/tests/toolchain_pins.rs"
+  ],
+  "fixed": [
+    "crates/rivet-cli/tests/toolchain_pins.rs::release_image_uses_the_tested_toolchain"
+  ],
+  "kept": [],
+  "retired": ""
+}

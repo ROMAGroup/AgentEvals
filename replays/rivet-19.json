@@ -1,0 +1,20 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "rivet-19",
+  "version": 1,
+  "repo": "ROMAGroup/Rivet",
+  "findings": [
+    "2026-12-17-rivet-8-mirror-refetches-history"
+  ],
+  "base": "16259ea40ee39fdcb52845074f8dd7a4ae01ebd7",
+  "fix": "eda7e778489fd0e66c8a9bbd0313757f9b6bc6b1",
+  "task": "This folder is a copy of ROMAGroup/Rivet. A review confirmed the problem below in it.\n\n- fetch_commits in crates/rivet-index/src/mirror.rs fetches commits by id and keeps no refs, so every fetch re-sends the whole history (47 objects for a one-file change); on the 3 GB Fly volume an 80 MB repo fills the disk in about 35 pushes, and a full disk makes webhooks fail with 503.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/rivet-index/tests/review_post_merge_mirror.rs"
+  ],
+  "fixed": [
+    "crates/rivet-index/tests/review_post_merge_mirror.rs::a_second_fetch_transfers_only_the_new_commit"
+  ],
+  "kept": [],
+  "retired": ""
+}

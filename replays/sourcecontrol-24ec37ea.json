@@ -1,0 +1,22 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-24ec37ea",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-43-legacy-old-base"
+  ],
+  "base": "6ed35e325069d4edb44bca8a135d71cd69675b02",
+  "fix": "24ec37ea5ce12cd21b40df0ed623dae79a2c473f",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- check_received_names looked for a new branch's base only among branches whose tip is an ancestor, so on a hub holding a legacy bad name a branch from an older main (and every land behind main) was refused for a name it did not add.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/review_pr43.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/review_pr43.rs::pr43_land_of_a_branch_behind_a_legacy_main_is_not_refused_for_old_names",
+    "crates/sc/tests/review_pr43.rs::pr43_new_branch_from_an_older_legacy_main_is_not_refused_for_old_names",
+    "crates/sc/tests/review_pr43.rs::pr43_the_newest_merge_base_is_the_base"
+  ],
+  "kept": [],
+  "retired": ""
+}

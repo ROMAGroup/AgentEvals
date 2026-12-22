@@ -1,0 +1,31 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-30",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-15-sessions-cost-sum"
+  ],
+  "base": "204f43bdc53e7f803fd6b08cb330359ea4b0e5f4",
+  "fix": "509dbdbe72f5b224963fb25e9a087861623be458",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- Session cost took the maximum across all files instead of summing per-session costs (harness/sessions.py turn_summary).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_sessions.py"
+  ],
+  "fixed": [
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_cost_of_several_sessions_is_their_sum"
+  ],
+  "kept": [
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_a_long_build_is_work_not_waiting",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_causes",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_cli_on_folder",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_idle_gap_is_not_work",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_long_wait_on_a_non_build_tool_is_a_person",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_phases_tokens_errors_retries",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_remote_event_format",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_sidechain_skipped_and_merge",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_streamed_usage_counted_once",
+    "harness/tests/test_sessions.py::harness.tests.test_sessions.TestSessions.test_turn_results"
+  ],
+  "retired": ""
+}

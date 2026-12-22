@@ -1,0 +1,20 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-12",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-6-scoreboard-pipefail"
+  ],
+  "base": "05542f5c3cd1529b6904f03d5c7889537b251066",
+  "fix": "0e0c540f189a7cd46e328c87b8dc8b1ae3bf8009",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- Scoreboard step piped into tee without pipefail, so a scorer crash went green (.github/workflows/scoreboard.yml).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_workflows.py"
+  ],
+  "fixed": [
+    "harness/tests/test_workflows.py::harness.tests.test_workflows.TestWorkflows.test_run_piped_into_tee_fails_when_the_command_fails"
+  ],
+  "kept": [],
+  "retired": ""
+}

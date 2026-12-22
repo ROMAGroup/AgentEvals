@@ -14,6 +14,7 @@ crates/harness/target/release/harness report [--regressions]
 crates/harness/target/release/harness selftest [ids] [--changed] [--base REF] [--jobs N]
 crates/harness/target/release/harness check [--all] [--base REF] [--jobs N]
 crates/harness/target/release/harness defects [--json]
+crates/harness/target/release/harness replay --help   # Rust only, docs/replays.md
 ```
 It finds the repo root from the working directory (the nearest folder above
 it with `crates/harness/Cargo.toml`), or from `AGENTEVALS_ROOT`. A command
@@ -54,6 +55,9 @@ Dependencies: `serde_json` (reads result files; `arbitrary_precision` so
 numbers parse exactly as Python's `json` does), `toml` (reads `eval.toml`)
 and `regex` (the integrity checks, with the same patterns as Python).
 `list` reads no file.
+
+`replay` is new in Rust and has no Python version, so no parity: its tests
+are `tests/replay.rs` and the unit tests in `src/replay/`.
 
 ## Startup
 Wall time of the whole process, 20 runs after 3 warm-ups, output to

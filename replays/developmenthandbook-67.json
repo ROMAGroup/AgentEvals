@@ -1,0 +1,62 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "developmenthandbook-67",
+  "version": 1,
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "findings": [
+    "2026-12-18-developmenthandbook-66-fly-toml-unguarded",
+    "2026-12-18-developmenthandbook-66-rename-skips-deploy-guard"
+  ],
+  "base": "600492dafee3ac5297604b262a3763f8ca492840",
+  "fix": "a71a00835176e4349864c5b6da02d94ab91110ff",
+  "task": "This folder is a copy of ROMAGroup/DevelopmentHandbook. A review confirmed the problem below in it.\n\n- The deploy guard in tools/review_gate.py leaves out the host's config: Rivet's pipeline deploys with fly.toml at the repo root, so a small self-merged change to machine size, count or volumes ships on merge and spends money the studio lead never approved.\n- tools/review_gate.py guarded() reads only a changed file's new name, so a small PR that renames .github/workflows/deploy.yml (or moves deploy/fly/pipeline.sh out of deploy/) while editing it to print the production token self-merges in ledger mode, the only mode in use.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "tools/test_review_gate.py"
+  ],
+  "fixed": [
+    "tools/test_review_gate.py::test_review_gate.DeployGuardHoles.test_renaming_a_deploy_file_away_still_needs_a_pass",
+    "tools/test_review_gate.py::test_review_gate.DeployGuardHoles.test_the_providers_deploy_config_needs_a_pass"
+  ],
+  "kept": [
+    "tools/test_review_gate.py::test_review_gate.Decide.test_changes_requested_fails",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_changes_requested_still_holds_after_merging_main",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_large_pr_waits",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_latest_review_on_head_wins",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_old_pass_holds_only_through_merges",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_own_session_cannot_approve",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_own_session_cannot_approve_however_it_is_written",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_pass_on_head",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_small_pr_passes_without_review",
+    "tools/test_review_gate.py::test_review_gate.DeployGuardHoles.test_check_holds_a_small_deploy_change_in_ledger_mode",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_a_review_by_an_author_never_counts",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_only_the_reviewer_identity_counts",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_small_pr_that_changes_deploy_files_needs_a_pass_in_both_modes",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_small_pr_that_changes_the_gate_or_ci_needs_a_pass",
+    "tools/test_review_gate.py::test_review_gate.MergeKeepsPass.test_a_merge_commit_that_adds_code_needs_another_pass",
+    "tools/test_review_gate.py::test_review_gate.MergeKeepsPass.test_a_merge_that_changes_a_removed_line_needs_another_pass",
+    "tools/test_review_gate.py::test_review_gate.MergeKeepsPass.test_main_editing_a_context_line_keeps_the_pass",
+    "tools/test_review_gate.py::test_review_gate.MergeKeepsPass.test_merging_main_after_main_moved_keeps_the_pass",
+    "tools/test_review_gate.py::test_review_gate.Queue.test_the_queue_as_json_lists_only_waiting_prs_and_nothing_else",
+    "tools/test_review_gate.py::test_review_gate.Records.test_file_prefix_does_not_match_longer_pr_numbers",
+    "tools/test_review_gate.py::test_review_gate.Records.test_missing_field",
+    "tools/test_review_gate.py::test_review_gate.Records.test_valid",
+    "tools/test_review_gate.py::test_review_gate.Records.test_wrong_pr_short_sha_bad_result",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_a_commit_after_the_review_hidden_behind_a_main_merge_resets",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_a_commit_after_the_review_resets",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_a_conflict_resolution_resets",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_a_head_that_moved_meanwhile_cannot_be_told",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_a_pure_main_merge_keeps_the_pass",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_an_edit_slipped_into_the_merge_resets",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_main_moving_next_to_the_pr_change_keeps_the_pass",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_no_clone_means_the_patch_comparison_decides",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_rewritten_history_resets",
+    "tools/test_review_gate.py::test_review_gate.Replay.test_unchanged_head_holds",
+    "tools/test_review_gate.py::test_review_gate.Sessions.test_sessions_from_body_and_trailers",
+    "tools/test_review_gate.py::test_review_gate.Size.test_lock_files_data_and_pictures_do_not_count",
+    "tools/test_review_gate.py::test_review_gate.Size.test_moving_a_file_out_of_an_uncounted_path_counts",
+    "tools/test_review_gate.py::test_review_gate.Sweep.test_one_failing_pr_does_not_stop_the_sweep",
+    "tools/test_review_gate.py::test_review_gate.Workflows.test_the_gate_gets_a_read_only_clone_to_replay_with",
+    "tools/test_review_gate.py::test_review_gate.Workflows.test_the_gate_never_runs_the_prs_own_copy"
+  ],
+  "retired": ""
+}

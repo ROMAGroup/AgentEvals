@@ -1,0 +1,29 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-94",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-17-agentevals-88-measure-reports-harness-size"
+  ],
+  "base": "117a48e68b69155b01cbecbce34cfe28f5bed8ba",
+  "fix": "22da47b5dddba84c486b357f4b5d6658c4c7f259",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- harness/systems.py run_measured reports the harness's own peak memory as a child's peak when the child exits before the first /proc sample: /bin/true read as about 315 MB in 20 of 20 runs while the harness held 300 MB, which can fail or mask memory budgets in system probes.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_systems.py"
+  ],
+  "fixed": [
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_measure_never_reports_the_harness_size_for_a_quick_child"
+  ],
+  "kept": [
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_bad_kind_rejected",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_compare_flags_memory_growth_too",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_compare_flags_slowdowns_on_same_host_only",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_measure_keeps_exit_code_output_and_timeout",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_measure_reports_the_childs_own_peak",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_real_systems_load",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_run_probes_pass_and_fail",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_slowdown_compared_with_last_run_on_this_host_not_the_last_run"
+  ],
+  "retired": ""
+}

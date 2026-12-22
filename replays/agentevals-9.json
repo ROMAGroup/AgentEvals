@@ -1,0 +1,59 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-9",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-6-copilot-bot-skipped"
+  ],
+  "base": "e266e333f7c1b8b8245dacb3461ec4299e79bdba",
+  "fix": "05542f5c3cd1529b6904f03d5c7889537b251066",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- Scoreboard skipped every Bot-user PR before agent detection, so Copilot agent PRs (login Copilot, type Bot) never appeared (harness/prs.py score_repo).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_prs.py"
+  ],
+  "fixed": [
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_copilot_agent_pr_is_scored_not_skipped_as_bot"
+  ],
+  "kept": [
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAgentOf.test_claude_model_from_trailer",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAgentOf.test_codex_branch",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAgentOf.test_human_coauthor_is_not_a_model",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAgentOf.test_human_without_markers",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAgentOf.test_mixed_models",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAgentOf.test_task_from_thread_link",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAggregate.test_empty",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestAggregate.test_rates_and_counts",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestDepth.test_kind_and_size",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestDepth.test_rework_red_minutes_and_time_to_green",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestDepth.test_weekly_and_compare",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestDepth.test_wilson_is_wide_when_small",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytest.test_first_valid_report_wins",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytest.test_malformed_reports_are_not_trusted",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytest.test_other_annotations_are_ignored",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytest.test_reads_the_game_ci_annotation",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytest.test_repos_without_a_playtest",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytest.test_scored_and_counted",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytestCollection.test_a_refused_lookup_is_counted_not_fatal",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytestCollection.test_latest_annotated_playtest_job_is_read",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestPlaytestCollection.test_no_job_costs_one_call",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_bots_skipped_and_unmerged_not_judged",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_clean_merge_holds_up",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_fixup_needs_fix_title_and_trouble_sentence",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_fixup_window",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_mention_without_trouble_is_not_a_fixup",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_merged_red_does_not_hold_up",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_no_ci_is_not_a_failure",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_non_fix_title_is_not_a_fixup",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_number_prefix_not_matched",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_push_runs_on_main_are_not_the_prs",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_recent_merge_not_settled",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_red_then_green_counts_red_run",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_retry_attempt_wins",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_revert_by_sha",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestScore.test_revert_by_title",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestUsage.test_in_records_and_groups",
+    "harness/tests/test_prs.py::harness.tests.test_prs.TestUsage.test_reported_lines"
+  ],
+  "retired": ""
+}

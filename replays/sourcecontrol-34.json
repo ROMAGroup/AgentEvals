@@ -1,0 +1,29 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-34",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-32-import-refused-head"
+  ],
+  "base": "3a3e21408772f96e936098d221603ae57d7cb70b",
+  "fix": "92cce5ec1d2a34e08a299aae94afb8b20825bc04",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- A refused Git import into an empty repository still renamed its current branch, though the PR claims a refused import moves nothing (crates/sc/src/repo/git.rs import_git).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/redteam_import_order.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/redteam_import_order.rs::rv_a_refused_import_into_an_empty_repository_keeps_its_head"
+  ],
+  "kept": [
+    "crates/sc/tests/redteam_import_order.rs::ri_1_protected_branch_created_from_a_commit_an_earlier_imported_branch_just_brought",
+    "crates/sc/tests/redteam_import_order.rs::ri_2_frozen_branch_created_from_commits_an_earlier_imported_branch_brought",
+    "crates/sc/tests/redteam_import_order.rs::ri_3_empty_repository_takes_gits_current_branch_when_main_is_also_imported",
+    "crates/sc/tests/redteam_import_order.rs::ri_4_import_and_push_agree_on_laundering_through_the_first_branch",
+    "crates/sc/tests/redteam_import_order.rs::ri_5_reimport_is_stable_and_a_refused_import_moves_nothing",
+    "crates/sc/tests/redteam_import_order.rs::ri_6_detached_head_and_branch_subset_still_judge_the_second_branch",
+    "crates/sc/tests/redteam_import_order.rs::ri_7_an_agent_cannot_bring_rules_on_a_later_branch_of_an_empty_import",
+    "crates/sc/tests/redteam_import_order.rs::ri_8_a_locked_file_changed_on_shared_commits_is_refused"
+  ],
+  "retired": ""
+}

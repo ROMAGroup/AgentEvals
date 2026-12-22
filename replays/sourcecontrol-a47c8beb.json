@@ -1,0 +1,20 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-a47c8beb",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-43-base-name-order"
+  ],
+  "base": "66fe90dab9227129a3736574a128657eb64f1aad",
+  "fix": "a47c8beb81eaa8f1c404c9f9468a9b6558bd01e0",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- With unrelated merge bases the first base found in branch-name order was used, so the same push was accepted with legacy branch aa-legacy and refused with zz-legacy.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/review2_pr43.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/review2_pr43.rs::r2_merge_with_legacy_branch_zz"
+  ],
+  "kept": [],
+  "retired": ""
+}

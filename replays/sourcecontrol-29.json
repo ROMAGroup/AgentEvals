@@ -1,0 +1,41 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-29",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-18-pull-into-hub-locks"
+  ],
+  "base": "e8bcd3b72cab17d3790a65ffd8d474b585c28f62",
+  "fix": "cb70dcf6d413e0341780b9e5952f3d3e6f9807be",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- Pull and merge run in the repository holding the locks moved branches with no lock check, so a locked file could change there (crates/sc/src/repo.rs pull, merge).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/locks.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/locks.rs::rv_6_undo_of_an_undo_in_the_hub_brings_back_a_change_over_a_lock",
+    "crates/sc/tests/locks.rs::rv_6b_a_branch_at_an_undone_commit_in_the_hub_is_checked_against_locks",
+    "crates/sc/tests/locks.rs::t121_a_merge_in_the_shared_repository_is_checked_like_a_push",
+    "crates/sc/tests/locks.rs::t121_a_pull_into_the_shared_repository_is_checked_like_a_push"
+  ],
+  "kept": [
+    "crates/sc/tests/locks.rs::a_corrupt_lock_table_stops_commits_instead_of_ignoring_locks",
+    "crates/sc/tests/locks.rs::a_person_breaks_a_stale_lock_with_a_reason_and_it_is_logged",
+    "crates/sc/tests/locks.rs::a_remote_of_another_repository_is_refused_for_locks",
+    "crates/sc/tests/locks.rs::lock_blocks_other_peoples_commits_until_unlocked",
+    "crates/sc/tests/locks.rs::lock_is_all_or_nothing",
+    "crates/sc/tests/locks.rs::locks_live_in_the_remote_and_every_clone_sees_them",
+    "crates/sc/tests/locks.rs::locks_survive_reopening",
+    "crates/sc/tests/locks.rs::merging_and_landing_the_holders_work_is_accepted",
+    "crates/sc/tests/locks.rs::notes_are_cleaned_and_capped",
+    "crates/sc/tests/locks.rs::rv_7_cloning_a_hub_with_locks_and_old_changes_still_works",
+    "crates/sc/tests/locks.rs::t117_an_agent_cannot_break_or_commit_through_anothers_lock",
+    "crates/sc/tests/locks.rs::t118_private_and_never_paths_cannot_be_locked",
+    "crates/sc/tests/locks.rs::t119_paths_outside_the_repo_are_refused",
+    "crates/sc/tests/locks.rs::t120_the_locks_log_is_chained_and_edits_are_detected",
+    "crates/sc/tests/locks.rs::t121_a_crafted_merge_through_a_fresh_side_commit_is_refused",
+    "crates/sc/tests/locks.rs::t121_the_remote_refuses_pushed_commits_that_change_a_locked_file",
+    "crates/sc/tests/locks.rs::unrelated_files_commit_while_a_lock_is_held"
+  ],
+  "retired": ""
+}

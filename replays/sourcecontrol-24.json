@@ -1,0 +1,40 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-24",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-10-case-fold-sigma"
+  ],
+  "base": "b4dea38cf359525b2db3e20bb4134ceb3bfc8be6",
+  "fix": "971940d8407dd29de6dbfaef22221c9c821f93c9",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- Name fold used to_lowercase, keeping apart names Windows and macOS treat as one file (ς/σ, ſ/s, µ/μ); such pairs could be committed (crates/sc/src/repo.rs fold_name).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/redteam_agents.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/redteam_agents.rs::ra_5c_case_twins_that_lowercase_keeps_apart_are_accepted",
+    "crates/sc/tests/redteam_agents.rs::rv_9_fold_result_is_not_normalised_again"
+  ],
+  "kept": [
+    "crates/sc/tests/redteam_agents.rs::ra_10_degenerate_land_arguments_are_refused",
+    "crates/sc/tests/redteam_agents.rs::ra_11_governed_branches_refuse_landings",
+    "crates/sc/tests/redteam_agents.rs::ra_12_odd_parents_cannot_rewind_main",
+    "crates/sc/tests/redteam_agents.rs::ra_13_landing_refuses_file_dir_and_case_clashes",
+    "crates/sc/tests/redteam_agents.rs::ra_14_old_history_with_dir_case_twin_stays_readable",
+    "crates/sc/tests/redteam_agents.rs::ra_15_format_2_repository_with_stale_lock_file_still_works",
+    "crates/sc/tests/redteam_agents.rs::ra_16_concurrent_land_push_and_undo_keep_every_landing",
+    "crates/sc/tests/redteam_agents.rs::ra_1_land_on_a_non_bare_remote_moves_a_checked_out_branch",
+    "crates/sc/tests/redteam_agents.rs::ra_2_fast_forward_land_changes_visibility_and_rules",
+    "crates/sc/tests/redteam_agents.rs::ra_3_commit_panics_on_a_name_whose_lowercase_is_longer",
+    "crates/sc/tests/redteam_agents.rs::ra_4_length_changing_lowercase_hides_a_file_dir_clash",
+    "crates/sc/tests/redteam_agents.rs::ra_4b_valid_kelvin_sign_directory_is_refused",
+    "crates/sc/tests/redteam_agents.rs::ra_5_unicode_normalisation_twins_are_accepted",
+    "crates/sc/tests/redteam_agents.rs::ra_5b_land_accepts_normalisation_twin_dir_and_file",
+    "crates/sc/tests/redteam_agents.rs::ra_6_huge_lock_wait_panics",
+    "crates/sc/tests/redteam_agents.rs::ra_7_merge_fast_forward_loses_a_concurrent_commit",
+    "crates/sc/tests/redteam_agents.rs::ra_9_divergent_renames_both_survive_a_landing",
+    "crates/sc/tests/redteam_agents.rs::rv_8_capital_sharp_s_and_sharp_s_land_as_twins"
+  ],
+  "retired": ""
+}

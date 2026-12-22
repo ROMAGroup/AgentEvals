@@ -1,0 +1,43 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-25",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-11-freeze-new-branch"
+  ],
+  "base": "ead60fee8b52afcc2e4347f2de0eed837d9b5d78",
+  "fix": "e8bcd3b72cab17d3790a65ffd8d474b585c28f62",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- Creating a frozen branch at the remote read the freeze from the pushed tip's own .sc-governance, so a client that dropped the freeze line created and unfroze it (crates/sc/src/repo.rs receive_locked).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/redteam_freeze.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/redteam_freeze.rs::rf_6b_new_frozen_branch_with_the_freeze_dropped_from_its_own_rules",
+    "crates/sc/tests/redteam_freeze.rs::rv_1_new_frozen_branch_when_the_hub_head_names_a_missing_branch",
+    "crates/sc/tests/redteam_freeze.rs::rv_2_new_frozen_branch_frozen_only_in_a_non_head_branch"
+  ],
+  "kept": [
+    "crates/sc/tests/redteam_freeze.rs::rf_10_unlisted_approver_wrong_key_and_bad_signature_are_refused",
+    "crates/sc/tests/redteam_freeze.rs::rf_11_governance_changed_in_the_same_push_does_not_help",
+    "crates/sc/tests/redteam_freeze.rs::rf_12_land_onto_a_frozen_branch_is_refused",
+    "crates/sc/tests/redteam_freeze.rs::rf_13_protected_frozen_branch_still_refuses_a_direct_commit",
+    "crates/sc/tests/redteam_freeze.rs::rf_14_freeze_window_edges",
+    "crates/sc/tests/redteam_freeze.rs::rf_15_other_branches_are_not_frozen",
+    "crates/sc/tests/redteam_freeze.rs::rf_16_approval_given_after_a_refused_push_lands",
+    "crates/sc/tests/redteam_freeze.rs::rf_17_junk_records_poison_a_commit_s_approval_file_at_the_remote",
+    "crates/sc/tests/redteam_freeze.rs::rf_18_duplicate_lines_in_one_file_are_stored_once",
+    "crates/sc/tests/redteam_freeze.rs::rf_19_malformed_lines_do_not_travel",
+    "crates/sc/tests/redteam_freeze.rs::rf_1_approver_wrote_a_commit_the_approved_tip_covers",
+    "crates/sc/tests/redteam_freeze.rs::rf_20_records_for_unrelated_commits_do_not_travel",
+    "crates/sc/tests/redteam_freeze.rs::rf_2_approver_approves_own_commit_with_a_hand_signed_record",
+    "crates/sc/tests/redteam_freeze.rs::rf_3_merge_commit_carries_content_the_approval_never_covered",
+    "crates/sc/tests/redteam_freeze.rs::rf_4_old_override_approval_reused_for_a_new_merge_commit",
+    "crates/sc/tests/redteam_freeze.rs::rf_5_approved_tip_covers_unapproved_commits_below_it",
+    "crates/sc/tests/redteam_freeze.rs::rf_6_new_branch_with_a_frozen_name_is_created_during_the_freeze",
+    "crates/sc/tests/redteam_freeze.rs::rf_7_approval_for_another_branch_is_refused",
+    "crates/sc/tests/redteam_freeze.rs::rf_8_plain_approval_is_refused",
+    "crates/sc/tests/redteam_freeze.rs::rf_9_other_commit_or_extra_commit_after_the_approved_one_is_refused"
+  ],
+  "retired": ""
+}

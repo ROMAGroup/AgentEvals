@@ -1,0 +1,37 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "driftlight-16",
+  "version": 1,
+  "repo": "ROMAGroup/Driftlight",
+  "findings": [
+    "2026-12-12-driftlight-13-edge-no-arrow",
+    "2026-12-12-driftlight-13-huge-damage",
+    "2026-12-12-driftlight-13-many-lives",
+    "2026-12-12-driftlight-13-tag-under-bar"
+  ],
+  "base": "3efa1426cce8984480e9923266bf47e85c31a4ad",
+  "fix": "3b4afc0ae388fbe48579857d8e20014f6b8486e7",
+  "task": "This folder is a copy of ROMAGroup/Driftlight. A review confirmed the problem below in it.\n\n- A fighter exactly at the screen edge was off screen but got no arrow, because the off-screen test used strict comparisons (src/render.rs draw_fighter).\n- Damage of 1000% or more ran under the block icon, clipping the % sign (src/render.rs draw_hud).\n- With 20 or more lives (tuning allows 99) P2's life pips drew over P1's, and from about 45 they ran off the canvas (src/render.rs draw_hud).\n- A fighter's name tag was drawn under the status bar and vanished when its head was near the top of the arena (src/render.rs draw_fighter).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "tests/render.rs"
+  ],
+  "fixed": [
+    "tests/render.rs::a_fighter_just_past_the_right_edge_gets_an_arrow",
+    "tests/render.rs::huge_damage_is_drawn_whole",
+    "tests/render.rs::many_lives_never_collide_or_leave_the_bar",
+    "tests/render.rs::name_tags_stay_visible_at_the_top_of_the_arena"
+  ],
+  "kept": [
+    "tests/render.rs::a_fighter_off_screen_gets_a_named_arrow_at_the_edge",
+    "tests/render.rs::attacks_show_a_warning_before_they_hit",
+    "tests/render.rs::both_fighters_are_drawn",
+    "tests/render.rs::canvas_fits_the_arena_and_status_bar",
+    "tests/render.rs::damage_is_drawn_at_double_size",
+    "tests/render.rs::damage_text_is_large_and_grows_hotter",
+    "tests/render.rs::everything_in_the_status_bar_stands_out_from_it",
+    "tests/render.rs::match_end_says_who_won",
+    "tests/render.rs::the_background_has_no_hard_seam",
+    "tests/render.rs::the_result_panel_dims_the_arena_and_sits_in_its_middle"
+  ],
+  "retired": ""
+}

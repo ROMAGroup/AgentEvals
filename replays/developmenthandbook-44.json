@@ -1,0 +1,30 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "developmenthandbook-44",
+  "version": 1,
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "findings": [
+    "2026-12-12-developmenthandbook-41-fork-delete"
+  ],
+  "base": "0541b2f9963314a3856fa0dca441069d5d0937fb",
+  "fix": "55ab39a061def04a04a8367fe811a3d19ee00c3f",
+  "task": "This folder is a copy of ROMAGroup/DevelopmentHandbook. A review confirmed the problem below in it.\n\n- After merging a fork PR the merge tool deleted the base repo's branch with the same name as the fork's head branch (tools/merge_pr.py).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "tools/test_merge_pr.py"
+  ],
+  "fixed": [
+    "tools/test_merge_pr.py::test_merge_pr.Main.test_fork_pr_never_deletes_a_same_named_base_branch"
+  ],
+  "kept": [
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_all_green_may_merge",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_behind_draft_or_closed_is_refused",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_failed_or_running_check_is_refused",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_green_gate_job_with_pending_gate_status_is_refused",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_missing_gate_status_is_refused",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_no_checks_yet_is_refused",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_only_the_newest_status_per_context_counts",
+    "tools/test_merge_pr.py::test_merge_pr.Blockers.test_same_second_statuses_take_the_newest",
+    "tools/test_merge_pr.py::test_merge_pr.Main.test_branch_in_the_same_repo_is_deleted"
+  ],
+  "retired": ""
+}

@@ -41,6 +41,9 @@ command is ported. Status and numbers: `crates/harness/README.md`.
    which PR traits predict trouble, which evals and probes still carry
    signal, and which real failures have no eval yet. It proposes; changes
    land by PR with before-and-after numbers.
+10. **Test agents on our own bugs**: replays ([replays.md](replays.md)) turn
+   fixed review findings into graded tasks on the real repos, kept only when
+   the fix's tests fail before it and pass after it.
 
 Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.
@@ -326,6 +329,10 @@ well-known problems strong models will likely ace, so expect them to prove the
 harness works, not to separate top models.
 
 ## Open questions
+- Run replays from a runner (`run` is still Python); today a person or agent
+  carries the prepared folder.
+- Score reviewers, not only authors: the replays are a set of proven bugs a
+  reviewer should catch.
 - Harder evals that need the real engine's code once it exists.
 - Token counts per run: parse them from each CLI's JSON output.
 - Multi-agent workflow and skill A/B runs are not supported by the harness yet.
