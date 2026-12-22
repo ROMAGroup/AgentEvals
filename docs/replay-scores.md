@@ -1,8 +1,9 @@
 # Replay scores: Claude models on ROMA's own bugs
 
 How Claude models did on [replays](replays.md). This page was written, up to
-"Results", before any scored trial ran, with one change after round three,
-marked below; the results came after.
+"Results", before any scored trial ran. Four things changed later, each marked
+where it stands: the set was cut after the pilot, and the bugs, the token
+measure and the number of readers after round three. The results came last.
 
 ## Models
 Claude Opus 5.6 (`claude-opus-5-6`) and Claude Fable 5.2
@@ -70,7 +71,8 @@ more after them whatever they show. Every trial so far stays in the record.
   listed and left out of the rates; one that looked up the fix is listed as
   invalid. None is rerun for its result.
 - A fresh reader per case gets that case's changes, passing and failing, in
-  random order, and isn't told models or test results.
+  random order, and isn't told models or test results. **Changed when the
+  reading began:** three readers shared the seven cases, to use less.
 
 ## Judging
 - Solve rate over all trials, with the difference tested by a permutation
@@ -78,6 +80,8 @@ more after them whatever they show. Every trial so far stays in the record.
   model; otherwise "can't tell them apart".
 - Time, tool calls and tokens per trial, as the session reports them. Tokens
   are the size an agent's context reached, not all it was billed for.
+  **Changed after round three:** the plan took them for everything read again
+  on each step, until the numbers showed they weren't, and tool calls were new.
 
 ## Results
 Run 2026-12-22. **On these five bugs the two can't be told apart.**
@@ -102,10 +106,12 @@ p = 1.0. In the pilot both models solved both bugs, once each.
   they read, though they weren't told which half.
 - **Speed:** no difference (Fable took 1.01 times as long, p = 0.95). Four to
   eight agents shared four cores, so times only compare within this page.
-- **Context:** Fable's grew 0.43 times as much as Opus's beyond the session's
-  own 196,000 tokens (p < 0.001). Each step reads all of it again and both
-  took about 10 steps, so this is no saving in usage. Billed tokens weren't
-  visible.
+- **Context:** Fable's ended smaller, at 221,000 tokens on average against
+  254,000 (p < 0.001, on the measure changed after round three). Both started
+  near the same size: a one-command test agent ended at 196,639 for Fable and
+  196,575 for Opus. Each step
+  reads all of it again and both took about 10 steps, so this is no clear
+  saving in usage. Billed tokens weren't visible.
 - **Tests:** Opus added tests in all 19 trials, Fable in 15. Nobody asked for
   them, and this was noticed afterwards, so treat it as a hint.
 
@@ -117,8 +123,12 @@ p = 1.0. In the pilot both models solved both bugs, once each.
 - One Fable trial on `sourcecontrol-fe82b110` saw part of another agent's fix
   in a process list. It says its own was already written, and its last edit of
   the code came 13 minutes before it finished. Leaving it out changes nothing.
-- Web tools couldn't be blocked, only forbidden. Shell commands were logged:
-  none was seen reaching GitHub or the hidden clones.
-  Very short commands can be missed.
-- Before the last 14 trials a cleanup moved `/tmp` away by mistake. It was
-  made again before any agent started, and no trial failed over it.
+- **What agents opened is mostly their word.** GitHub was blocked in their
+  shells: `curl` and `gh` were refused before the pilot, and `gh` again as
+  round four began. Web tools were only forbidden. A log of shell commands was
+  meant to check them, but it skipped any command whose process number had
+  been used before, so it thinned out from round one (09:30) and stopped at
+  10:21, before round five. What it holds shows no agent reaching GitHub or
+  the clones. It never saw files opened with an agent's own read tool.
+- Before the last 14 trials a cleanup moved `/tmp` away by mistake. A new
+  one was there when the agents ran, and no trial failed over it.

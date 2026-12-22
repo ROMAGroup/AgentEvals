@@ -30,6 +30,11 @@ jobs:
       - name: Harness unit tests and grader selftest (all evals)
         if: github.event_name != 'pull_request'
         run: python3 -m harness check --all
+      - name: Replay lab script (needs root, so the unit tests above skip it)
+        run: |
+          set -o pipefail  # or tee hides a failure
+          sudo env "PATH=$PATH" python3 -m unittest -v harness.tests.test_replay_lab 2>&1 | tee lab.log
+          if grep -q skipped lab.log; then echo "The tests were skipped."; exit 1; fi
       - name: Regressions in committed results
         run: python3 -m harness report --regressions
       - name: Results are append-only
