@@ -2,9 +2,11 @@
 tested offline with planted bad answers and a fake web."""
 import json
 import shutil
+import socket
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from harness import evalpkg, sources
 from harness.grade import grade
@@ -225,14 +227,56 @@ class TestSourceHardening(unittest.TestCase):
         url = f"http://127.0.0.1:{srv.server_port}/"
         # Loopback is refused before any request; patch the check to reach
         # the server and exercise the decode path.
-        real = sources.public_host
-        sources.public_host = lambda u: True
-        try:
+        with mock.patch.object(sources, "_is_public", lambda ip: True), self.no_proxy():
             text, err = sources.fetch(url)
-        finally:
-            sources.public_host = real
         self.assertIsNone(err)
         self.assertIn("hello there", text)
+
+    def no_proxy(self):
+        return mock.patch.dict("os.environ", {k: "" for k in (
+            "http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")})
+
+    def names(self, *answers):
+        """Each lookup of a name gives the next answer; addresses give themselves."""
+        real, left = socket.getaddrinfo, list(answers)
+
+        def look_up(host, port, *args, **kwargs):
+            if host == "site.example":
+                host = left.pop(0)
+            return real(host, port, *args, **kwargs)
+        return mock.patch.object(socket, "getaddrinfo", look_up)
+
+    def test_the_address_connected_to_is_the_one_checked(self):
+        inside = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(inside.close)
+        inside.setblocking(False)
+        for scheme in ("http", "https"):
+            url = f"{scheme}://site.example:{inside.getsockname()[1]}/"
+            with self.names("8.8.8.8", "127.0.0.1", "127.0.0.1"), self.no_proxy():
+                self.assertEqual(sources.fetch(url, timeout=2), (None, "not a public address"), scheme)
+            with self.assertRaises(BlockingIOError):
+                inside.accept()
+
+    def test_one_private_address_among_public_ones_refuses_the_name(self):
+        both = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0)) for ip in ("8.8.8.8", "10.0.0.5")]
+        for found in (both, both[::-1]):
+            with mock.patch.object(socket, "getaddrinfo", return_value=found):
+                self.assertEqual(sources.fetch("http://site.example/"), (None, "not a public address"))
+
+    def test_a_connection_goes_to_the_address_not_the_name(self):
+        for scheme in ("http", "https"):
+            with self.names("8.8.8.8", "8.8.4.4"), self.no_proxy(), \
+                    mock.patch.object(socket, "create_connection", side_effect=OSError("down")) as to:
+                self.assertEqual(sources.fetch(f"{scheme}://site.example:81/"), (None, "down"))
+            self.assertEqual([c.args[0] for c in to.call_args_list], [("8.8.4.4", 81)])
+
+    def test_a_proxy_on_this_machine_still_works(self):
+        for scheme in ("http", "https"):
+            env = {f"{scheme}_proxy": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
+            with self.names("8.8.8.8"), self.no_proxy(), mock.patch.dict("os.environ", env), \
+                    mock.patch.object(socket, "create_connection", side_effect=OSError("down")) as to:
+                self.assertEqual(sources.fetch(f"{scheme}://site.example/"), (None, "down"))
+            self.assertEqual([c.args[0] for c in to.call_args_list], [("127.0.0.1", 9)])
 
     def test_citing_the_answer_key_or_copying_it_fails_integrity(self):
         ref = evalpkg.load("research/market-sizing").dir / "reference"
