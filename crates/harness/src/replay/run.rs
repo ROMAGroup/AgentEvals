@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::fs::{self, File};
+use std::hash::{BuildHasher, Hasher, RandomState};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -121,12 +122,73 @@ pub fn runnable(tree: &Path, rel: &str) -> bool {
     kind(tree, rel).is_some()
 }
 
-/// Runs the test file `rel` in `tree`.
+/// A test that must fail, to add to a hidden test file. Its name is new each
+/// time, so results the code under test prints itself don't have it, and it
+/// passes if the assertions no longer work.
+fn planted(kind: &Kind, name: &str) -> String {
+    match kind {
+        Kind::Rust { .. } => {
+            format!("\n#[test]\nfn {name}() {{\n    panic!(\"planted to fail\");\n}}\n")
+        }
+        Kind::Python { .. } => format!(
+            r#"
+
+
+class C{name}(__import__("unittest").TestCase):
+    def test_{name}(self):
+        def raises():
+            with self.assertRaises(KeyError):
+                pass
+        for check in (
+            lambda: self.assertEqual(1, 2), lambda: self.assertNotEqual(1, 1),
+            lambda: self.assertTrue(False), lambda: self.assertFalse(True),
+            lambda: self.assertIn(1, []), lambda: self.assertNotIn(1, [1]),
+            lambda: self.assertIsNone(1), lambda: self.assertIsNotNone(None),
+            lambda: self.assertIs(1, None), lambda: self.assertRegex("a", "b"),
+            lambda: self.assertGreater(1, 2), lambda: self.assertGreaterEqual(1, 2),
+            lambda: self.assertLess(2, 1), lambda: self.assertLessEqual(2, 1),
+            lambda: self.assertAlmostEqual(1, 2), raises,
+        ):
+            try:
+                check()
+            except AssertionError:
+                continue
+            return
+        raise AssertionError("planted to fail")
+"#
+        ),
+    }
+}
+
+/// Runs the test file `rel` in `tree`, with one test added that must fail:
+/// unless it is reported as failed, no other result counts.
 pub fn target(tree: &Path, rel: &str, env: &Env) -> Result<Run, String> {
+    let kind = kind(tree, rel).ok_or_else(|| format!("{rel}: no runner for this test file"))?;
+    let path = tree.join(rel);
+    let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let name = format!("n{:016x}", RandomState::new().build_hasher().finish());
+    let write = |t: &str| fs::write(&path, t).map_err(|e| format!("{}: {e}", path.display()));
+    write(&(text.clone() + &planted(&kind, &name)))?;
+    let run = run(tree, &kind, env);
+    write(&text)?;
+    Ok(match run? {
+        Run::Ran(mut tests) => {
+            let ours = tests.keys().find(|t| t.ends_with(&name)).cloned();
+            match ours.and_then(|t| tests.remove(&t)) {
+                Some(Outcome::Fail) => Run::Ran(tests),
+                _ => {
+                    Run::Crashed("a test planted to fail didn't: these results are not real".into())
+                }
+            }
+        }
+        other => other,
+    })
+}
+
+fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
     let home = env.cache.join("home");
     fs::create_dir_all(&home).map_err(|e| format!("{}: {e}", home.display()))?;
-    let kind = kind(tree, rel).ok_or_else(|| format!("{rel}: no runner for this test file"))?;
-    let mut cmd = match &kind {
+    let mut cmd = match kind {
         Kind::Rust { krate, name } => {
             let mut c = Command::new("cargo");
             c.args(["test", "--no-fail-fast", "--test", name])

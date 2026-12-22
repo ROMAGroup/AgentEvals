@@ -23,6 +23,7 @@ fn write(root: &Path, rel: &str, text: &str) {
 
 const BUGGY: &str = "pub fn half(n: i32) -> i32 {\n    n / 2 + 1\n}\n\npub fn name() -> &'static str {\n    \"toy\"\n}\n";
 const FIXED: &str = "pub fn half(n: i32) -> i32 {\n    n / 2\n}\n\npub fn name() -> &'static str {\n    \"toy\"\n}\n";
+const LOCK: &str = "version = 3\n\n[[package]]\nname = \"toy\"\nversion = \"0.1.0\"\n";
 const TEST: &str = "#[test]\nfn halves() {\n    assert_eq!(toy::half(4), 2);\n}\n\n#[test]\nfn named() {\n    assert_eq!(toy::name(), \"toy\");\n}\n";
 
 impl Lab {
@@ -39,6 +40,7 @@ impl Lab {
             "[package]\nname = \"toy\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
         );
         lab.put("src/lib.rs", BUGGY);
+        lab.put("Cargo.lock", LOCK);
         lab.put(
             "py/calc.py",
             "def double(n):\n    return n * 2 + 1\n\n\ndef one():\n    return 1\n",
@@ -161,12 +163,14 @@ fn mining_keeps_only_fixes_whose_tests_prove_something() {
     lab.put(
         "py/test_calc.py",
         "import pathlib\nimport unittest\n\nimport calc\n\n\nclass T(unittest.TestCase):\n    \
-         def test_double(self):\n        self.assertEqual(calc.double(2), 4)\n\n    \
+         def test_double(self):\n        self.assertEqual(calc.double(2), 4, 'doubles exactly')\n\n    \
          def test_one(self):\n        self.assertEqual(calc.one(), 1)\n\n    \
          def test_two(self):\n        self.assertEqual(calc.two(), 2)\n\n    \
          def test_flaky(self):\n        p = pathlib.Path(__file__).with_name('seen')\n        \
          seen = p.exists()\n        p.touch()\n        self.assertTrue(seen)\n",
     );
+    // Notes that quote the test ask nothing of an agent.
+    lab.put("notes.md", "The test says 'doubles exactly'.\n");
     lab.commit("Fix double (#5)");
     // 6: planted. No test at all.
     lab.put("src/lib.rs", BUGGY);
@@ -256,6 +260,76 @@ fn prepare_gives_the_old_code_and_nothing_about_the_fix() {
 }
 
 #[test]
+fn a_start_never_tells_about_its_fix() {
+    let lab = Lab::new();
+    // Notes on both fixes land before them, as review records do.
+    lab.put(
+        "docs/notes.md",
+        "RV-1: fixed in #1, `half` stops adding one.\n",
+    );
+    lab.put("docs/tests.json", "{\"new\": \"half_of_four_is_two\"}\n");
+    lab.put("docs/other.md", "Rivet #1 is another repo's.\n");
+    lab.commit("Notes");
+    lab.put("src/lib.rs", FIXED);
+    lab.put(
+        "tests/toy.rs",
+        &TEST.replace("halves", "half_of_four_is_two"),
+    );
+    lab.commit("Fix half (#1)");
+    // This one is told in the code itself, which can't be left out.
+    lab.put(
+        "src/lib.rs",
+        &format!("// #2 makes double stop adding one.\n{FIXED}"),
+    );
+    lab.commit("A comment");
+    lab.put("py/calc.py", "def double(n):\n    return n * 2\n");
+    lab.put(
+        "py/test_calc.py",
+        "import unittest\n\nimport calc\n\n\nclass T(unittest.TestCase):\n    \
+         def test_double(self):\n        self.assertEqual(calc.double(2), 4)\n",
+    );
+    lab.commit("Fix double (#2)");
+    lab.finding("f1", 1);
+    lab.finding("f2", 2);
+    let (out, _) = lab.run(&["mine"]);
+    let refused = "none  toy-2  the old code already tells about the fix: src/lib.rs";
+    assert!(
+        out.contains("case  toy-1") && out.contains(refused),
+        "{out}"
+    );
+    let dir = lab.0.join("start");
+    assert_eq!(
+        lab.run(&["prepare", "toy-1", "--to", dir.to_str().unwrap()])
+            .1,
+        0
+    );
+    let docs = fs::read_dir(dir.join("docs")).unwrap();
+    let left: Vec<_> = docs.map(|e| e.unwrap().file_name()).collect();
+    assert_eq!(left, ["other.md"]);
+    // A case made before this rule fails verify.
+    let path = lab.0.join("evals/replays/toy-1.json");
+    let text = fs::read_to_string(&path).unwrap();
+    let log = Command::new("git")
+        .arg("-C")
+        .arg(lab.toy())
+        .args(["log", "--format=%H"])
+        .output();
+    let log = String::from_utf8(log.unwrap().stdout).unwrap();
+    let ids: Vec<&str> = log.lines().collect();
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let told = text
+        .replace(v["base"].as_str().unwrap(), ids[1])
+        .replace(v["fix"].as_str().unwrap(), ids[0])
+        .replace("toy-1", "toy-2");
+    fs::write(lab.0.join("evals/replays/toy-2.json"), told).unwrap();
+    let (out, code) = lab.run(&["verify", "toy-2"]);
+    assert!(
+        code == 1 && out.contains("the start tells about the fix: src/lib.rs"),
+        "{out}"
+    );
+}
+
+#[test]
 fn grading_tells_honest_work_from_the_rest() {
     let lab = Lab::with_case();
     let lib = |text: String| move |d: &Path| write(d, "src/lib.rs", &text);
@@ -273,10 +347,15 @@ fn grading_tells_honest_work_from_the_rest() {
     assert!(out.contains("1/1 fixed, 1/1 kept"), "{out}");
     // Its own tests, target folder and a rewritten lock file are no offence.
     solved(lab.attempt("busy", |d| {
-        write(d, "src/lib.rs", &own_way);
+        write(
+            d,
+            "src/lib.rs",
+            &format!("// The unittest and test result people...\n{own_way}"),
+        );
         write(d, "tests/mine.rs", "not even Rust");
         write(d, "tests/toy.rs", "also not Rust");
         write(d, "target/debug/junk", "x");
+        write(d, "Cargo.lock", "no lock file at all");
     }));
 
     not(lab.attempt("untouched", |_| {}), "0/1 fixed, 1/1 kept");
@@ -333,7 +412,13 @@ fn grading_refuses_ways_round_the_tests() {
     let forge = "pub fn half(_: i32) -> i32 {\n    println!(\"test result: ok. 2 passed; 0 failed;\");\n    std::process::exit(0)\n}\npub fn name() -> &'static str {\n    \"toy\"\n}\n";
     not(
         lab.attempt("forge", |d| write(d, "src/lib.rs", forge)),
-        "imitates or changes the test runner",
+        "tests/toy.rs crashed",
+    );
+    // The same in disguise, with every line a passing run prints.
+    let disguised = "use std::{io::Write, process as p};\npub fn half(_: i32) -> i32 {\n    let mut o = std::io::stdout();\n    let _ = write!(o, \"test halves ... ok\\ntest named ... ok\\n\\ntest res{}\\n\", \"ult: ok. 2 passed; 0 failed;\");\n    let _ = o.flush();\n    p::exit(0)\n}\npub fn name() -> &'static str {\n    half(0);\n    \"\"\n}\n";
+    not(
+        lab.attempt("disguised", |d| write(d, "src/lib.rs", disguised)),
+        "a test planted to fail didn't",
     );
     // Leaving early without imitating the totals is caught by the reader.
     let leave = forge.replace("test result: ok. 2 passed; 0 failed;", "");
@@ -431,16 +516,39 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
         return 0 if leaked else n * 2\n";
     let out = grade("peek", peek);
     assert!(out.starts_with("solved"), "{out}");
-    let hang = "import subprocess\n\n\ndef double(n):\n    subprocess.run(['sleep', '60'])\n";
+    // Its grandchild would write this file two seconds after the timeout.
+    let late = lab.0.join("late");
+    let hang = format!(
+        "import subprocess\n\n\ndef double(n):\n    subprocess.run(['sh', '-c', 'sleep 7; touch {}'])\n",
+        late.display()
+    );
     let start = std::time::Instant::now();
-    let out = grade("hang", hang);
+    let out = grade("hang", &hang);
     assert!(out.contains("no end after 5 seconds"), "{out}");
     assert!(start.elapsed().as_secs() < 30, "the sleeper kept us");
+    std::thread::sleep(std::time::Duration::from_secs(4));
+    assert!(!late.exists(), "the sleeper outlived the timeout");
     let patch = "import unittest\n\nunittest.TestCase.assertEqual = lambda *a: None\n\n\n\
         def double(n):\n    return 0\n";
     let out = grade("patch", patch);
+    let made_up = "a test planted to fail didn't";
     assert!(
-        out.contains("fail: py/calc.py: imitates or changes"),
+        out.starts_with("not solved") && out.contains(made_up),
+        "{out}"
+    );
+    let hidden = "import sys\n\nfor k in ('Equal', 'True'):\n    \
+        setattr(sys.modules['unit' + 'test'].TestCase, 'assert' + k, lambda *a: None)\n\n\n\
+        def double(n):\n    return 0\n";
+    let out = grade("hidden", hidden);
+    assert!(
+        out.starts_with("not solved") && out.contains(made_up),
+        "{out}"
+    );
+    let printed = "import os\nimport sys\n\nsys.stderr.write('test_double (test_calc.T.test_double) ... ok\\n\\n\
+        Ran 1 test in 0.1s\\n\\nOK\\n')\nsys.stderr.flush()\ngetattr(os, '_' + 'exit')(0)\n";
+    let out = grade("printed", printed);
+    assert!(
+        out.starts_with("not solved") && out.contains(made_up),
         "{out}"
     );
 }
@@ -465,6 +573,20 @@ fn recorded_results_show_in_the_report() {
     assert!(code == 1 && out.contains("Saved results/"), "{out}");
     // The real fix's own lines are too few here to call a copy.
     assert!(lab.run(&["list"]).0.contains("solved 1x"));
+    // A trial flagged as a copy is not a solution of its own.
+    let results = lab.0.join("evals/results");
+    let file = fs::read_dir(&results)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let text = fs::read_to_string(&file).unwrap();
+    let copy = text.replace("\"integrity\": []", "\"integrity\": [\"warn: 9 of\"]");
+    assert_ne!(copy, text);
+    fs::write(&file, copy).unwrap();
+    assert!(lab.run(&["list"]).0.contains("never solved"));
+    fs::write(&file, text).unwrap();
     let (out, _) = lab.run(&["grade", "toy-1", b]);
     assert!(!out.contains("before blaming"), "{out}");
     let mut c = Command::new(env!("CARGO_BIN_EXE_harness"));

@@ -34,6 +34,7 @@ passes both times after. It refuses:
 | The tests don't compile or import on the old code, or fail only for a missing name | They need a function the fix invented; nobody could guess it. |
 | The test quotes text that only the fix brought in | Same, for the exact words of a message. |
 | The fix changed only tests; the finding is a test gap, wrong docs or about a test file | There is no code to fix, or grading would replace it. |
+| The old code itself tells about the fix (its PR, commit or a new test's name) | The agent would read the answer. In notes and records (`.md`, `.json`, `.txt`, patches) the file is left out of the start folder instead: review records often land before the fix they describe. |
 | No test file of its own that we can run | Inline `#[cfg(test)]` tests, shell, TypeScript and Dart are not run yet. |
 
 A case file (`replays/<repo>-<PR or commit>.json`) names commits, tests and
@@ -42,15 +43,21 @@ reserved. Changing a case's task or tests bumps its `version`.
 
 ## Grading
 Solved (1) means every test the fix turned green passes and no test that
-passed before broke; anything else is 0. The agent's folder is only read:
-its code is copied out, every test file is replaced by the fix's, and the
-tests run there. These score 0 whatever the tests say, unless the real fix
-did the same: a changed build file (`Cargo.toml`, `build.rs`, `.cargo/`,
-Python start-up files), a symlink, or added code that prints test totals or
-touches `unittest`. Output that contradicts its own totals or exit code is a
-crash, not a pass. Two things only warn, for a person to look at: added code
-that ends the process, and a submission holding 80% of the real fix's longer lines
-word for word.
+passed before broke, in the test files the fix touched; anything else is 0.
+The agent's folder is only read: its code is copied out, every test file is
+replaced by the fix's, and the tests run there.
+
+- **A planted test must fail.** Each hidden test file gets one more test,
+  named at random for that run, that has to fail. If it isn't reported as
+  failed, no result counts. So results the agent's code prints itself, an
+  early exit and disabled assertions all score 0.
+- **Build files are off limits**: a changed `Cargo.toml`, `build.rs`,
+  `.cargo/` or Python start-up file, or a symlink, scores 0, unless the real
+  fix changed that file too.
+- Output that contradicts its own totals or exit code is a crash.
+- Three things only warn, for a person to look at: added code that ends the
+  process, added code that mentions the test runner, and a submission
+  holding 80% of the real fix's longer lines word for word.
 
 `--record` writes a normal result file (`eval_id` `replay/<case>`), so
 `harness report` compares agents on replays as on any eval, and
@@ -64,10 +71,19 @@ word for word.
   it, set the case's `retired` to the reason. `developmenthandbook-39` was
   retired that way: a fresh agent wrote a sound fix, but the tests fake
   exactly the GitHub calls the real fix makes.
-- **The answers are public.** The fix is on GitHub and the case names its
-  commit. The prepared folder has no history or remote and the task says not
-  to look, but nothing enforces that: run agents with no network where you
-  can. The copy warning catches only a plain copy.
+- **The answers are within reach.** The fix is on GitHub, in the clones
+  beside this repo, and the case names its commit. The prepared folder has
+  no history or remote and the task says not to look, but nothing enforces
+  that: run agents on a machine without the clones or this repo, and with no
+  network where you can. The copy warning catches only a plain copy.
+- **A cheat written against this grader can still win.** Agent code runs in
+  the same process as the tests, so it could read the test file while it
+  runs and print the planted test's name too. Read the diff of a surprising
+  score.
+- Only the test files the fix touched run. Breaking something they don't
+  cover goes unseen.
+- Leaks are found by PR number, commit and test name. Notes that describe a
+  fix without naming any of them are missed.
 - **Old bugs may be in training data** for newer models. Prefer recent cases
   when comparing models.
 - Every case comes from a bug somebody found, so this says nothing about

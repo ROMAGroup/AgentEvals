@@ -13,8 +13,6 @@
     "crates/sc/tests/redteam_freeze.rs"
   ],
   "fixed": [
-    "crates/sc/tests/redteam_freeze.rs::rf_6b_new_frozen_branch_with_the_freeze_dropped_from_its_own_rules",
-    "crates/sc/tests/redteam_freeze.rs::rv_1_new_frozen_branch_when_the_hub_head_names_a_missing_branch",
     "crates/sc/tests/redteam_freeze.rs::rv_2_new_frozen_branch_frozen_only_in_a_non_head_branch"
   ],
   "kept": [

@@ -13,8 +13,7 @@
     "crates/sc/tests/redteam_agents.rs"
   ],
   "fixed": [
-    "crates/sc/tests/redteam_agents.rs::ra_5c_case_twins_that_lowercase_keeps_apart_are_accepted",
-    "crates/sc/tests/redteam_agents.rs::rv_9_fold_result_is_not_normalised_again"
+    "crates/sc/tests/redteam_agents.rs::ra_5c_case_twins_that_lowercase_keeps_apart_are_accepted"
   ],
   "kept": [
     "crates/sc/tests/redteam_agents.rs::ra_10_degenerate_land_arguments_are_refused",
