@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 64,
+  "head_sha": "34d8ea9a53ea9c9072b6c2da7f35af655ea6ed84",
+  "reviewer": "session_01DUMY7pwnA1QLAN8ZiENB29",
+  "reviewed_at": "2026-12-22T16:59:35Z",
+  "result": "pass",
+  "notes": "Same-session review of Dashboard #64, two rounds, each run by the author session with a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1 (968cd6b), pass with two low findings: no test failed when the new check was loosened so that a seat on no body counted as still the old body's; the description cited org-model.md for a rule that is in About's decisions.md and Dashboard's docs/architecture.md. Both fixed: test a_drafted_removal_cant_empty_a_seat_that_left_every_body, and the description.\n\nRound 2 (34d8ea9), pass, no new findings. Nits left open: a seat on no body gets the outcome text \"the seat moved to another body\", the same wording as the appoint check from #61; the new test checks the status and the holder, not that text.\n\nPaths read: every write to position_terms and positions.body_id. The appoint and remove branches of motions::apply are the only motion-driven term writes, and both now check the body. Removals still pass when the seat stayed, moved away and back, or was renamed.\n\nRan at 34d8ea9 on Linux: cargo fmt --check and clippy --all-targets -D warnings clean; cargo test 69 unit, 39 api, 21 others, 0 failed. Rivet passport: 3 files, 24 consumers, 12 validation targets, all covered by the server suite. Not tested: the web app (unchanged), a production database, simultaneous requests, Windows, macOS.\n\nSabotage, change -> failing test: check off -> a_drafted_removal_cant_empty_a_seat_that_moved_to_another_body and a_drafted_removal_cant_empty_a_seat_that_left_every_body; always refuse -> bodies_vote_on_motions_that_change_their_own_seats; comparison inverted -> all three; seat on no body let through -> ..._that_left_every_body; only a seat on no body refused -> ..._that_moved_to_another_body; and in round 1: query returns no body -> bodies_vote_on_motions_that_change_their_own_seats; refusal recorded as passed, message changed -> ..._that_moved_to_another_body.",
+  "review_kind": "same-session"
+}
