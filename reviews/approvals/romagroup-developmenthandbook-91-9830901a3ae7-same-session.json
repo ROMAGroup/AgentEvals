@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 91,
+  "head_sha": "9830901a3ae75285bcff60c1197120591e34a574",
+  "reviewer": "session_01DUMY7r5zo4mFX7hMXfHPAe",
+  "reviewed_at": "2026-12-22T06:43:45Z",
+  "result": "pass",
+  "notes": "One round, by a fresh subagent of the author session, at 9830901: pass.\nRan: tools/check.py (57 pages, 0 problems); tool tests (190, OK); Rivet passport (2 files, 0 consumers).\nChecked against source: AgentEvals #321 and its two records; 93 parity runs; AgentEvals check.yml still runs python3 -m harness check; SourceControl #92 and its three records; rv_22, rv_23 and rv_24 each failing in the Windows logs without its fix (runs 50964329863, 50973051405, 50976098444); 6 of 42 recounted from runs 50981806833 and 50983784467; issues #91 and #93.\nSabotages: broken link in log.md -> check.py missing file; link to humans/ in stack-plan.md -> check.py refuses it; a wrong number and a longer stack-plan.md -> nothing failed (no tool checks prose, improvement/ has no budget).\nnits left: \"6 of 42 Windows runs of main\" were repeats of that one test on main's code, not platforms runs; \"three renames\" could say directory renames.\nNot checked: speed numbers and the 11 sabotages were not re-run.",
+  "review_kind": "same-session"
+}
