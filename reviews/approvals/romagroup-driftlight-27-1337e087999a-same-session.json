@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Driftlight",
+  "pr": 27,
+  "head_sha": "1337e087999a582feb81c7bde9ce8b054a630764",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T20:03:30Z",
+  "result": "pass",
+  "notes": "Pass, first round. fmt, clippy and all tests pass, recorded replays included; the tuning test fails on main's code, the button test covers existing behaviour. Odd tuning files (equal, zero, fractional, CRLF) load or are refused as they should. 8 sabotages, 7 caught; the other swaps the two values in the message. Nits: fractional block counts are compared before rounding, which errs on the safe side. Not run: Windows.",
+  "review_kind": "same-session"
+}
