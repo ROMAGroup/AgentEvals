@@ -4,7 +4,11 @@ import json
 import shutil
 import socket
 import tempfile
+import threading
+import time
 import unittest
+import urllib.error
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -210,7 +214,6 @@ class TestSourceHardening(unittest.TestCase):
     def test_fetch_never_raises(self):
         # An unknown charset used to raise LookupError and lose the whole run.
         import http.server
-        import threading
 
         class Bogus(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
@@ -277,6 +280,154 @@ class TestSourceHardening(unittest.TestCase):
                     mock.patch.object(socket, "create_connection", side_effect=OSError("down")) as to:
                 self.assertEqual(sources.fetch(f"{scheme}://site.example/"), (None, "down"))
             self.assertEqual([c.args[0] for c in to.call_args_list], [("127.0.0.1", 9)])
+
+    def test_an_https_proxy_carries_http_pages(self):
+        env = {"http_proxy": "https://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
+        with self.names("8.8.8.8"), self.no_proxy(), mock.patch.dict("os.environ", env), \
+                mock.patch.object(socket, "create_connection", side_effect=OSError("down")) as to:
+            self.assertEqual(sources.fetch("http://site.example/"), (None, "down"))
+        self.assertEqual([c.args[0] for c in to.call_args_list], [("127.0.0.1", 9)])
+
+    def test_a_dead_address_falls_back_to_the_next(self):
+        both = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0)) for ip in ("8.8.8.8", "8.8.4.4")]
+        with mock.patch.object(socket, "getaddrinfo", return_value=both), self.no_proxy(), \
+                mock.patch.object(socket, "create_connection", side_effect=OSError("down")) as to:
+            self.assertEqual(sources.fetch("http://site.example/"), (None, "down"))
+        self.assertEqual([c.args[0][0] for c in to.call_args_list], ["8.8.8.8", "8.8.4.4"])
+
+    def test_a_redirect_is_checked_too(self):
+        # Behind a proxy this check is the only one.
+        req = urllib.request.Request("http://8.8.8.8/")
+        go = lambda to: sources._PublicOnly().redirect_request(req, None, 302, "", {}, to)
+        self.assertEqual(go("https://8.8.4.4/x").full_url, "https://8.8.4.4/x")
+        for to in ("http://127.0.0.1/", "http://169.254.169.254/", "ftp://8.8.8.8/", "file:///etc/hostname"):
+            with self.assertRaises(urllib.error.URLError, msg=to):
+                go(to)
+
+    def test_which_addresses_are_public(self):
+        for ip in ("8.8.8.8", "2606:4700::1111", "::ffff:8.8.8.8", "64:ff9b::808:808"):
+            self.assertTrue(sources._is_public(ip), ip)
+        for ip in ("10.0.0.5", "224.0.0.1", "::1", "::ffff:10.0.0.5", "64:ff9b::a9fe:a9fe", "64:ff9b::7f00:1",
+                   "::127.0.0.1", "fec0::1", "fe80::1%eth0", "ff0e::1", "2002:7f00:1::1", "64:ff9b:1::a00:5"):
+            self.assertFalse(sources._is_public(ip), ip)
+
+    def slow_site(self, start, then):
+        """A site that sends `start`, then `then` again and again, slowly."""
+        site = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(site.close)
+
+        def serve():
+            conn, _ = site.accept()
+            with conn:
+                try:
+                    conn.sendall(start)
+                    while True:
+                        conn.sendall(then)
+                        time.sleep(0.05)
+                except OSError:
+                    pass
+        threading.Thread(target=serve, daemon=True).start()
+        return f"http://127.0.0.1:{site.getsockname()[1]}/"
+
+    def test_a_slow_page_is_given_up_at_the_time_limit(self):
+        for start, then in ((b"HTTP/1.1 200 OK\r\n\r\n", b"x"),
+                            (b"HTTP/1.1 200 OK\r\nContent-Length: 999999\r\n\r\n", b"x"),
+                            (b"HTTP/1.1 200 OK\r\nX-Slow: ", b"x"), (b"HTTP/1.1", b" ")):
+            with mock.patch.object(sources, "_is_public", lambda ip: True), self.no_proxy():
+                began = time.monotonic()
+                self.assertEqual(sources.fetch(self.slow_site(start, then), timeout=0.5), (None, "timed out"), start)
+            self.assertLess(time.monotonic() - began, 5)
+
+    def test_a_finished_fetch_leaves_no_timer_and_no_socket(self):
+        a, b = socket.socketpair()
+        b.settimeout(5)
+        with b:
+            with sources._TimeLimit(60) as limit:
+                limit.watch(a).close()
+            self.assertTrue(limit._timer.finished.is_set())
+            self.assertEqual(b.recv(1), b"", "the other side sees it closed")
+
+    def test_silent_addresses_share_the_time_limit(self):
+        many = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (f"8.8.{i}.8", 0)) for i in range(12)]
+
+        def silent(address, timeout, source):
+            time.sleep(timeout)
+            raise TimeoutError("timed out")
+        began = time.monotonic()
+        with mock.patch.object(socket, "getaddrinfo", return_value=many), self.no_proxy(), \
+                mock.patch.object(socket, "create_connection", silent):
+            self.assertEqual(sources.fetch("http://site.example/", timeout=0.3), (None, "timed out"))
+        self.assertLess(time.monotonic() - began, 2)
+
+    def test_every_connection_is_under_the_time_limit(self):
+        for scheme in ("http", "https"):
+            for proxy in ("", "http://127.0.0.1:9"):
+                env = {f"{scheme}_proxy": proxy, "no_proxy": "", "NO_PROXY": ""}
+                with self.names("8.8.8.8", "8.8.8.8"), self.no_proxy(), mock.patch.dict("os.environ", env), \
+                        mock.patch.object(socket, "create_connection") as to, \
+                        mock.patch.object(sources._TimeLimit, "watch", side_effect=OSError("watched")):
+                    self.assertEqual(sources.fetch(f"{scheme}://site.example/", timeout=7), (None, "watched"))
+                self.assertLessEqual(to.call_args.args[1], 7)
+
+    def test_a_connection_made_after_the_time_limit_is_closed(self):
+        with sources._TimeLimit(60) as limit:
+            limit._end()
+            a, b = socket.socketpair()
+            with b, self.assertRaises(TimeoutError):
+                limit.watch(a)
+            self.assertEqual(a.fileno(), -1)
+
+    def test_tags_are_dropped_and_what_they_mark_is_kept(self):
+        for page, text in (("a<b>c</b>d", "a c d"), ("a<script>x<b>y</SCRIPT>d", "a d"),
+                           ("a<style>x</style>b<script>c", "a b c"), ("1 < 2", "1 < 2"),
+                           ("a<>b<i>c", "a<>b c"), ("<scripts>a</script>", " a "),
+                           ("<script src=x>a</script>b", " b"), ("<\u017fcript>a</script>", " a "),
+                           ("<script>a</\u017fcript>b</script>c", " c")):
+            self.assertEqual(sources.strip_tags(page), text, page)
+
+    def check_one(self, page, quote):
+        report = {"answers": {"q": {"source": "http://site.example/", "quote": quote}}}
+        return sources.check(self.work(report), fetcher=lambda url: (page, None))
+
+    def test_no_page_or_quote_ends_the_run(self):
+        quote = "a quote with enough words in it"
+        for odd in ("<\u017fcript>x</script>", "<\u017ftyle>", "&#" + "9" * 5000 + ";", "&#" + "0" * 5000 + "65"):
+            self.assertEqual(self.check_one(f"{odd} {quote}", quote)["verified"], 1, odd[:20])
+            self.assertEqual(self.check_one("x", f"{odd} {quote}")["not_found"], ["q"], odd[:20])
+        with mock.patch.object(sources, "strip_tags", side_effect=KeyError("odd")):
+            r = self.check_one("x", quote)
+        self.assertEqual((r["errors"], r["unreachable"], r["not_found"]), ({"q": "could not be read: KeyError"}, 1, []))
+        (deep := self.work({})).joinpath("report.json").write_text("[" * 200_000)
+        self.assertEqual(sources.citations(deep), [])
+
+    def test_a_quote_that_cannot_be_read_does_not_hide_a_copy(self):
+        ref = evalpkg.load("research/market-sizing").dir / "reference"
+        report = json.loads((ref / "report.json").read_text())
+        for a in report["answers"].values():
+            a["quote"] = "ODD " + a["quote"]
+        self.assertEqual(sources.leak_flags(self.work(report), ref), [])
+        real = sources.normalize
+
+        def odd(text):
+            if text.startswith("ODD"):
+                raise KeyError(text)
+            return real(text)
+        with mock.patch.object(sources, "normalize", odd):
+            self.assertEqual([sev for sev, _ in sources.leak_flags(self.work(report), ref)], ["fail"])
+
+    def test_charsets(self):
+        for name in ("utf-8", "ISO-8859-1", "windows-1252", "Shift_JIS", "gb2312", "Big5", "EUC-KR", "utf-16", "koi8-r"):
+            self.assertEqual(sources.decode("a quote".encode(name), name), "a quote", name)
+        self.assertEqual(sources.decode("caf\u00e9".encode("latin-1"), "latin1"), "caf\u00e9")
+        for name in ("punycode", "idna", "unicode_escape", "zlib", "utf-7", "bogus-xyz", "a\0b", ""):
+            self.assertEqual(sources.decode(b"a-\\x41 +AGE-", name), "a-\\x41 +AGE-", name)
+
+    def test_a_page_of_open_tags_is_read_in_bounded_time(self):
+        # 128 KB of these took 8.5 s, and four times that for twice as much.
+        for part in ("<script>", "<", "<style><noscript>", "<>"):
+            began = time.monotonic()
+            sources.normalize(part * (2_000_000 // len(part)))
+            self.assertLess(time.monotonic() - began, 10, part)
 
     def test_citing_the_answer_key_or_copying_it_fails_integrity(self):
         ref = evalpkg.load("research/market-sizing").dir / "reference"
