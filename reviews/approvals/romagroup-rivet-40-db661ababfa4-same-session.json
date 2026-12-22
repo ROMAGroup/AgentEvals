@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 40,
+  "head_sha": "db661ababfa468c9ec1a68ed02f889cb728e1f5c",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T19:13:06Z",
+  "result": "pass",
+  "notes": "Pass after seven rounds; this one covered the changes since 4691499 and spot-checked the rest. fmt, clippy and tests pass. Against the TypeScript parser on 18,249 real JS/TS files: 0 of 267,106 declarations main has right are lost, 277 gained. 45 sabotages, 34 caught; ten of the rest are caught by a test the reviewer wrote, added in the next Rivet PR. Nits: a type named readonly/keyof after typeof or extends; a class field in a file without semicolons runs into the next method, under a name that was wrong before too. Not run: Windows.",
+  "review_kind": "same-session"
+}
