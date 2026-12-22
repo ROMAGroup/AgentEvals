@@ -74,6 +74,7 @@ harness tuneup grade --key /srv/key.json --from /work/t
 - `--arm none=none` shows what the model does with no instructions. A rule
   that arm keeps every time may still matter: it is few trials, and the cost
   of the one miss counts.
+  With two versions beside it, `none` is shown and not compared.
 - Start-up reading comes from the files' access times, so grade before
   anything else reads the folders, and on Linux.
 - Every trial counts, refusals and crashes too. Never rerun one for its score.

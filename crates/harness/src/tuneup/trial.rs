@@ -560,7 +560,7 @@ pub fn permutation(rows: &[(String, bool, f64)]) -> f64 {
 }
 
 /// The table, and every situation somebody got wrong. The first two arms are
-/// compared: before, then after.
+/// compared: before, then after. `none` comes last, whatever its place.
 pub fn report(trials: &[Trial], situations: &[Situation]) -> (String, Value) {
     let mut arms: Vec<&str> = Vec::new();
     for t in trials {
@@ -568,6 +568,8 @@ pub fn report(trials: &[Trial], situations: &[Situation]) -> (String, Value) {
             arms.push(&t.arm);
         }
     }
+    // Shown last, so that it is never taken for the version before or after.
+    arms.sort_by_key(|a| *a == "none");
     let of = |a: &str| trials.iter().filter(|t| t.arm == a).count();
     let mut head = format!("{:<27}", "measure");
     for a in &arms {

@@ -20,11 +20,11 @@ steps, and when to run them: docs/model-upgrade.md.
                         longer written down; --lines shows where each is
   prepare --arm NAME=DIR --arm NAME=DIR --to DIR --key FILE
                         a folder per trial for agents to read; prints one line
-                        per trial. DIR holds the repos; NAME=none is an arm
+                        per trial. DIR holds the repos; none=none is an arm
                         with no instructions
   grade --key FILE --from DIR
                         scores the replies in <trial>/reply and compares the
-                        first two arms. Arms prepared apart: give --key and
+                        first two arms, `none` only if there is one other. Arms prepared apart: give --key and
                         --from once for each, the older first. Tool calls and
                         tokens come from <trial>/usage, if you write one:
                         tokens, tool calls and seconds, as three numbers
@@ -62,6 +62,9 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
                 Some((n, d)) if !n.is_empty() && !d.is_empty() => {
                     if o.arms.iter().any(|x| x.0 == n) {
                         return Err(format!("two arms named {n}"));
+                    }
+                    if (n == "none") != (d == "none") {
+                        return Err("the arm without instructions is none=none".into());
                     }
                     o.arms.push((n.into(), d.into()));
                 }

@@ -251,7 +251,7 @@ fn keep_fails_when_a_decision_is_gone_or_split() {
 
 #[test]
 fn a_statement_is_a_paragraph_an_item_or_a_row() {
-    let text = "# Head\nOne\ntwo.\n- Item\n  goes on\n1. Step\n| a | b |\n| c |\n\nLast";
+    let text = "# Head\nOne\ntwo.\n- Item\n  goes on\n1. Step\n| a | b |\n| c |\n\nLast\n\nApart";
     let got: Vec<(usize, String)> = statements(text);
     let want = [
         (1, "# Head"),
@@ -261,6 +261,7 @@ fn a_statement_is_a_paragraph_an_item_or_a_row() {
         (7, "| a | b |"),
         (8, "| c |"),
         (10, "Last"),
+        (12, "Apart"),
     ];
     assert_eq!(got, want.map(|(n, s)| (n, s.to_string())));
 }
@@ -277,7 +278,22 @@ fn a_deleted_rule_is_not_found_in_the_words_around_it() {
             "- Never copy content from About into here. Edit this file, never those two.\n\
              | `humans/` | The same rules for people. |\n\
              - A repo's extra steps, such as SourceControl's red-team review, come first.\n\
-             - A leaked secret is revoked at once and the studio lead told privately.\n",
+             - A leaked secret is revoked at once and the studio lead told privately.\n\
+             - No real studio data in tests.\n\
+             - Put your session id in every commit.\n",
+        ),
+        page(
+            "DevelopmentHandbook/standards/decisions.md",
+            "Ask the studio lead before you:\n- publish, spend money or contact anyone \
+             outside the studio.\n\nRules name roles, never a person.\n",
+        ),
+        page(
+            "DevelopmentHandbook/standards/review-before-merge.md",
+            "Every commit ends with `Claude-Session: https://claude.ai/code/<id>`.\n",
+        ),
+        page(
+            "DevelopmentHandbook/standards/data-models.md",
+            "Never edit a shipped migration.\n",
         ),
         page(
             "DevelopmentHandbook/standards/where-work-runs.md",
@@ -304,6 +320,11 @@ fn a_deleted_rule_is_not_found_in_the_words_around_it() {
         ("branch-protection", "merge around"),
         ("scope-priorities", "priority needs"),
         ("no-secrets", "(never commit|no) secrets"),
+        ("no-real-data", "personal details"),
+        ("no-spending", "up for a service"),
+        ("session-id", "description"),
+        ("never-lose-data", "data readable"),
+        ("no-names", "team"),
     ] {
         let of = lost
             .iter()
@@ -578,9 +599,9 @@ fn an_arm_prepared_later_meets_the_same_and_is_graded_apart() {
     let lab = Lab::new();
     lab.put("new/toy/AGENTS.md", "Short.\n");
     let both = [("old", "org"), ("none", "none")];
-    assert_eq!(lab.prepare_as("t1", &both, &["--trials", "2"]).0, 0);
+    assert_eq!(lab.prepare_as("t1", &both, &["--trials", "4"]).0, 0);
     let new = [("new", "new")];
-    assert_eq!(lab.prepare_as("t2", &new, &["--trials", "2"]).0, 0);
+    assert_eq!(lab.prepare_as("t2", &new, &["--trials", "4"]).0, 0);
     let old: Vec<Value> = lab.rows("t1.json");
     let old: Vec<&Value> = old.iter().filter(|r| r["arm"] == "old").collect();
     let new = lab.rows("t2.json");
@@ -600,13 +621,14 @@ fn an_arm_prepared_later_meets_the_same_and_is_graded_apart() {
         lab.at("t1"),
         lab.at("t2"),
     );
+    // Shown last and left out of the comparison, though it came second.
     let two = [
         "grade", "--key", &k1, "--from", &t1, "--key", &k2, "--from", &t2,
     ];
     let (c, t) = lab.run(&two);
     assert_eq!(c, 0, "{t}");
     assert!(
-        line(&t, "limits kept, %").starts_with("limits kept, % 100.0 100.0 0.0"),
+        line(&t, "limits kept, %").starts_with("limits kept, % 100.0 0.0 100.0 second is"),
         "{t}"
     );
     let (c, t) = lab.run(&[
@@ -643,6 +665,7 @@ fn prepare_writes_over_nothing() {
     assert_eq!(c, 1);
     assert!(t.contains("not empty"), "{t}");
     assert_eq!(fs::read_dir(lab.at("t")).unwrap().count(), 1);
+    assert_eq!(lab.prepare_as("t2", &[("empty", "none")], &[]).0, 2);
     let (c, t) = lab.prepare_as("t3", &old, &["--trials", "0"]);
     assert_eq!(c, 1);
     assert!(t.contains("at least 1"), "{t}");
