@@ -43,6 +43,11 @@ branches), `sourcecontrol-29` (undo and new branches), `agentevals-45` (a
 
 If usage doesn't allow all eight, cases are dropped from the bottom.
 
+**Cut to the first four (after the pilot, before any scored trial).** A pilot
+trial took 7 to 23 steps, each reading about 200,000 tokens again, nearly all
+of it the session's own instructions. Eighty trials would have used more plan
+credit than the answer is worth, so the set is cases 1 to 4: 40 trials.
+
 ## Trials
 - Five per case and model, the floor in [replays.md](replays.md). A pilot on
   `driftlight-10` and `sourcecontrol-47`, one trial each, sizes the usage. Its
