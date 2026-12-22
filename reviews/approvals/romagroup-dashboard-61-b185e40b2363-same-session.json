@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 61,
+  "head_sha": "b185e40b23634bcbdf43e99a79b994bce8d2a48e",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T14:01:35Z",
+  "result": "pass",
+  "notes": "Same-session review of Dashboard #61, three rounds, each run by the author session with a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1 (9bea745), changes requested: a reset link for a plain member of a body let a seat-holder vote herself into a seat that grants more, and removing voters or changing the quorum did the same; no test for archived seats; docs and code disagreed on taking permissions away. All fixed in 9511ca8.\n\nRound 2 (9511ca8), changes requested, each with a failing test: a vote filled a seat after it moved to another body; stepping down first allowed taking the studio lead's casting vote; an own committee could elect its member studio lead. Fixed in b185e40.\n\nRound 3 (b185e40), pass. Three low findings: a body that has not voted yet and whose seats grant less can still be filled directly and elect the lead (main allows it too; now under Limits); the lead seat's edit form offers moves the server refuses; one sentence of the description was out of date (corrected).\n\nRan: cargo fmt --check, clippy -D warnings, cargo test (api 32 passed, 1 ignored, which is #44's), web check, build, audit, 83 tests passed. Not tested: a browser (CI's guide-pictures opens the pages), Rivet's passport locally.\n\nSabotage, change -> failing test: seat_body check off -> a_seat_that_moved_isnt_filled_by_the_old_bodys_vote; seat_body always refuses -> bodies_vote_on_motions; lead guard off on move or appoint, on in-place edits, current bodies only, empty loop -> choosing_the_studio_lead_needs_a_role_that_could_fill_every_body; move guard on every seat -> a_seat_that_moved; appoint guard on every seat -> guarding_a_body; web lead rule off or on every seat -> grants.test.ts; can_pass_on counts seats, create, update and appoint using ensure_holds, ensure_can_seat dropped -> powers_held_through_a_seat_can_be_used_but_not_passed_on; web `body_id === null` removed -> nothing fails (nit).",
+  "review_kind": "same-session"
+}
