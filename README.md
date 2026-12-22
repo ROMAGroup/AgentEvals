@@ -32,6 +32,8 @@ with permission prompts off and can touch anything your account can.
 ## Layout
 - `harness/`: run loop, graders, cheating detection, results tools, runners.
 - `evals/`: one folder per eval. Start from `evals/_template/`.
+- `replays/`: ROMA's own fixed bugs as graded agent tests
+  ([docs/replays.md](docs/replays.md)).
 - `results/`: one JSON record per run, append-only.
 - `docs/design.md`: how the system works and why.
 - `AGENTS.md`: instructions for AI agents working in this repo. `CLAUDE.md`

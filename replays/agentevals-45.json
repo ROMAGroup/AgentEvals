@@ -1,0 +1,21 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-45",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-19-probe-barrier"
+  ],
+  "base": "607594bfa139e6c42af88d4a3999af1451686246",
+  "fix": "f5a050551d8c35ff494334774f62de6b50ed4091",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- Parallel probes used a barrier with no timeout, so one failing worker hung the whole system run (systems/sourcecontrol/probes.py).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_sourcecontrol_probes.py"
+  ],
+  "fixed": [
+    "harness/tests/test_sourcecontrol_probes.py::harness.tests.test_sourcecontrol_probes.ConcurrencyProbesTest.test_parallel_land_worker_failure_is_reported_not_a_hang",
+    "harness/tests/test_sourcecontrol_probes.py::harness.tests.test_sourcecontrol_probes.ConcurrencyProbesTest.test_race_same_file_worker_failure_is_reported_not_a_hang"
+  ],
+  "kept": [],
+  "retired": ""
+}

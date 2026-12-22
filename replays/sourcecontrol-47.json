@@ -1,0 +1,34 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-47",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-36-inflated-range-land"
+  ],
+  "base": "7b5b0d4075abfc2e227b6fa5ad7d541dad372ea0",
+  "fix": "17f784585f693e369af381d18443c3ae49cc552b",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- try_range stops before reading the edge that exposes inflated generations in a tampered commit-graph file, so an old agent commit below the merge base is judged as new and agent-deny refuses a clean land every time (graph.rs try_range, repo.rs check_merge). Recorded changes-requested at da47a40, but merged unfixed after a pass that covered only a main merge.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/redteam_commit_graph.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/redteam_commit_graph.rs::issue_46_inflated_range_does_not_void_a_valid_approval_in_evidence",
+    "crates/sc/tests/redteam_commit_graph.rs::review2_inflated_range_refuses_a_clean_landing"
+  ],
+  "kept": [
+    "crates/sc/tests/redteam_commit_graph.rs::review_deflated_middle_commit_keeps_landings_fast_forward",
+    "crates/sc/tests/redteam_commit_graph.rs::review_deflated_middle_commit_refuses_every_fast_forward_push",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_1_max_generation_in_the_file_does_not_panic",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_2_oversized_file_is_appended_to_by_the_whole_history_each_run",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_3_a_poisoned_file_is_never_repaired",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_4_inflated_old_tip_refuses_every_fast_forward_push",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_4b_contradicted_cache_is_removed",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_5_missing_ancient_commit_blocks_pushes_that_never_needed_it",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_6_octopus_and_duplicate_parents_agree_with_reachability",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_7_random_wrong_generations_never_change_the_outcome",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_8_append_after_a_torn_tail_starts_a_new_line",
+    "crates/sc/tests/redteam_commit_graph.rs::rg2_9_file_near_the_cap_costs_little_per_command"
+  ],
+  "retired": ""
+}

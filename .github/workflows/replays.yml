@@ -1,0 +1,65 @@
+name: replays
+# Proves the replay cases (docs/replays.md) still tell right from wrong: the
+# old code fails each case and the real fix passes it. A PR that touches the
+# replay code or a case checks two small repos; every week all of them, to
+# catch a toolchain or dependency change that broke a case.
+on:
+  schedule:
+    - cron: "41 10 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "replays/**"
+      - "crates/harness/src/replay/**"
+      - "crates/harness/Cargo.*"
+      - ".github/workflows/replays.yml"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(github.event_name == 'pull_request' && '["Driftlight", "DevelopmentHandbook"]' || '["Driftlight", "DevelopmentHandbook", "AgentEvals", "Dashboard", "Rivet", "SourceControl"]') }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: self
+      - uses: actions/checkout@v7
+        with:
+          repository: ROMAGroup/${{ matrix.repo }}
+          path: repos/${{ matrix.repo }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: self/crates/harness
+      - name: Build the harness
+        run: cargo build --locked --release --manifest-path self/crates/harness/Cargo.toml
+      - name: Old code fails, real fix passes
+        working-directory: self
+        shell: bash
+        env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          prefix=$(tr '[:upper:]' '[:lower:]' <<< "$REPO")
+          mapfile -t ids < <(basename -s .json replays/"$prefix"-*.json)
+          crates/harness/target/release/harness replay verify "${ids[@]}" --repos ../repos
+  budget:
+    # Fails a PR run that breaks the time budgets (handbook: speed.md). The
+    # weekly run is slow work, kept out of PRs for that reason.
+    needs: [verify]
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ROMAGroup/DevelopmentHandbook/.github/workflows/ci-budget.yml@main

@@ -1,0 +1,38 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "driftlight-10",
+  "version": 1,
+  "repo": "ROMAGroup/Driftlight",
+  "findings": [
+    "2026-12-12-driftlight-1-wall-snap"
+  ],
+  "base": "8dd93a6f354188f85ef0c6394bdd8c4a99d56e97",
+  "fix": "7c2adb2d8bb0d5f170adda50062036aa9f2cb367",
+  "task": "This folder is a copy of ROMAGroup/Driftlight. A review confirmed the problem below in it.\n\n- f32 wall snap left the fighter's box overlapping walls in columns 7 and 127, so it hung on the wall instead of falling (src/world.rs move_fighter).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "tests/rules.rs"
+  ],
+  "fixed": [
+    "tests/rules.rs::a_fighter_pushed_against_a_wall_still_falls"
+  ],
+  "kept": [
+    "tests/rules.rs::bad_data_is_rejected_with_a_reason",
+    "tests/rules.rs::bots_finish_a_match",
+    "tests/rules.rs::cannot_place_inside_a_fighter_or_without_blocks",
+    "tests/rules.rs::data_files_load",
+    "tests/rules.rs::dig_takes_dirt_and_place_puts_it_back",
+    "tests/rules.rs::dodging_avoids_hits",
+    "tests/rules.rs::fighters_land_on_the_floor_and_stay_there",
+    "tests/rules.rs::fingerprint_covers_hidden_state",
+    "tests/rules.rs::holding_a_button_acts_once",
+    "tests/rules.rs::jumps_are_limited_until_landing",
+    "tests/rules.rs::knock_out_costs_a_life_and_respawns",
+    "tests/rules.rs::knockback_grows_with_damage",
+    "tests/rules.rs::last_life_lost_ends_the_match",
+    "tests/rules.rs::light_attack_hits_once_and_adds_damage",
+    "tests/rules.rs::out_of_reach_misses",
+    "tests/rules.rs::same_inputs_replay_exactly",
+    "tests/rules.rs::walls_stop_movement"
+  ],
+  "retired": ""
+}

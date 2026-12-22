@@ -17,7 +17,8 @@ This file is the single source of truth for agent instructions in this repo.
 
 ## Status
 Working harness that drives Claude Code, Codex CLI and Gemini CLI on
-subscription plans, three Rust evals, cheating detection, regression checks and
+subscription plans, three Rust evals, replays of ROMA's own
+fixed bugs, cheating detection, regression checks and
 CI. Do not build a framework ahead of need: add the smallest thing the next
 eval requires. Harness is standard-library Python 3.11+; evals are Rust first,
 other languages allowed (Python is supported today).
@@ -46,6 +47,7 @@ python3 -m harness audit <repo> --org-root <dir>   # agent-setup audit; --fix, -
 python3 -m harness sessions <transcripts>          # time and tokens inside sessions (docs/sessions.md)
 python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA system (docs/systems.md)
 python3 -m harness learn --board <scoreboard.json>             # what to add, retire, tune (docs/learn.md)
+crates/harness/target/release/harness replay mine|list|prepare|grade|diff|verify   # agents on ROMA's own fixed bugs (docs/replays.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -61,6 +63,7 @@ account. Read `docs/design.md` before changing runners.
 | `evals/<category>/<id>/` | One eval package. Copy `evals/_template/`. |
 | `results/` | One JSON file per run, written by the harness. Append-only. |
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
+| `replays/` | One case per real fixed bug, written by `harness replay mine` (docs/replays.md). Never copy repo code into one. |
 | `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
 | `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
 | `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |

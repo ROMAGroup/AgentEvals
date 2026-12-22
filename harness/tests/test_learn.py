@@ -1,6 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from harness import learn
 
@@ -90,6 +92,18 @@ class LearnTest(unittest.TestCase):
         self.assertIn("fixed up by #8", srcs["R#6"]["summary"])
         d = learn.draft(srcs["R#5"], tempfile.mkdtemp())
         self.assertIn("Source: R#5", (Path(d) / "eval.md").read_text())
+
+    def test_a_replayed_finding_is_covered_and_its_neighbours_are_not(self):
+        findings = [{"id": i, "status": "fixed", "repo": "O/R", "pr": 1, "kind": "logic-bug",
+                     "severity": "low", "summary": i} for i in ("a", "b", "c")]
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(learn, "REPLAYS", Path(d)), \
+                mock.patch.object(learn.reviews, "load", return_value=(findings, [], [])):
+            (Path(d) / "r-2.json").write_text(json.dumps({"findings": ["a"], "retired": ""}))
+            (Path(d) / "r-3.json").write_text(json.dumps({"findings": ["c"], "retired": "x"}))
+            got = {c["summary"]: c["covered"] for c in learn.candidates()[0]
+                   if c["from"].startswith("review finding")}
+        self.assertEqual(got, {"a": True, "b": False, "c": False})
 
     def test_probe_signal_keeps_quiet_guards(self):
         for row in learn.probe_signal():

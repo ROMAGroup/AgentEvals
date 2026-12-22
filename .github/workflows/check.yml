@@ -75,6 +75,8 @@ jobs:
         run: cargo build --locked --release
       - name: Parity with the Python harness
         run: ./parity.sh
+      - name: Replay cases are well-formed and name real findings
+        run: ./target/release/harness replay list
   budget:
     # Fails a run that breaks the time budgets (handbook: speed.md).
     needs: [repo-standard, check, rust-harness]

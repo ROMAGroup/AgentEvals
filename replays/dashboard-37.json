@@ -1,0 +1,43 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "dashboard-37",
+  "version": 1,
+  "repo": "ROMAGroup/Dashboard",
+  "findings": [
+    "2026-12-12-dashboard-33-body-seat-move"
+  ],
+  "base": "5985b95b245c49ae999ee54d025a73d898d7d01b",
+  "fix": "40fcaaffb68a8f580633a8bc3702855a3e647c84",
+  "task": "This folder is a copy of ROMAGroup/Dashboard. A review confirmed the problem below in it.\n\n- Moving a held position into or out of a voting body skipped the motion-only rule, so an admin could seat a voting member with no motion (server/src/routes/positions.rs update).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "server/tests/api.rs"
+  ],
+  "fixed": [
+    "server/tests/api.rs::a_voting_bodys_seats_cant_change_by_moving_positions"
+  ],
+  "kept": [
+    "server/tests/api.rs::admins_cannot_lock_the_studio_out",
+    "server/tests/api.rs::bodies_vote_on_motions_that_change_their_own_seats",
+    "server/tests/api.rs::calendar_feed_is_private_and_revocable",
+    "server/tests/api.rs::concurrent_edits_are_detected",
+    "server/tests/api.rs::custom_roles_grant_exactly_their_permissions",
+    "server/tests/api.rs::everything_needs_a_session",
+    "server/tests/api.rs::export_leaves_out_secrets",
+    "server/tests/api.rs::first_run_setup_needs_the_code_and_only_works_once",
+    "server/tests/api.rs::info_types_validate_their_fields",
+    "server/tests/api.rs::invites_and_reset_links_are_single_use",
+    "server/tests/api.rs::lists_show_each_monitors_newest_readings_oldest_first",
+    "server/tests/api.rs::login_logout_and_rate_limit",
+    "server/tests/api.rs::monitors_goals_comments_and_history",
+    "server/tests/api.rs::nobody_grants_through_a_position_what_they_lack",
+    "server/tests/api.rs::one_entry_downloads_as_ics_with_the_same_access_rules",
+    "server/tests/api.rs::positions_add_permissions_while_held_and_keep_every_term",
+    "server/tests/api.rs::regulations_change_only_by_passed_motions_and_keep_every_version",
+    "server/tests/api.rs::responses_carry_security_headers_and_cookie_flags",
+    "server/tests/api.rs::roles_limit_what_people_can_do",
+    "server/tests/api.rs::team_only_entries_stay_inside_the_team",
+    "server/tests/api.rs::validation_rejects_unsafe_or_broken_input",
+    "server/tests/api.rs::writes_need_the_csrf_header_and_same_origin"
+  ],
+  "retired": ""
+}

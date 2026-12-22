@@ -1,0 +1,25 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-46",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-19-compare-host"
+  ],
+  "base": "f5a050551d8c35ff494334774f62de6b50ed4091",
+  "fix": "82d12fcc76309acc2588b01c108d8f84514c491b",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- System-run slowdown check compared with the last run anywhere, so one run on another host disabled it for good (harness/systems.py cmd_system).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_systems.py"
+  ],
+  "fixed": [
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_slowdown_compared_with_last_run_on_this_host_not_the_last_run"
+  ],
+  "kept": [
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_bad_kind_rejected",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_compare_flags_slowdowns_on_same_host_only",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_real_systems_load",
+    "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_run_probes_pass_and_fail"
+  ],
+  "retired": ""
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-27",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-15-stale-link-punct"
+  ],
+  "base": "80650a4e634b5dbe0b9ff9759605a04f45673251",
+  "fix": "204f43bdc53e7f803fd6b08cb330359ea4b0e5f4",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- Stale-repo check kept trailing punctuation and .git in repo names, giving false stale-repo warnings (harness/audit.py check_stale_repo_links).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_audit.py"
+  ],
+  "fixed": [
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_stale_repo_link_ending_a_sentence"
+  ],
+  "kept": [
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_bare_url_drops_trailing_punctuation",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_broken_links",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_ci_findings_and_fix",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_ci_parity",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_ci_parity_sees_inline_on_pr_workflows",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_clean_repo_scores_100",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_command_head",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_context_follows_mandatory_links_across_repos",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_context_over_budget",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_doc_accuracy",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_duplicate_rule_across_always_read_files",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_full_suite_only_warns_fast_loop",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_heavy_hook_and_open_permissions",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_init_builds_a_setup_that_passes_and_never_overwrites",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_inline_on_pr_workflows_are_checked",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_missing_agents_md_fails",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_no_ci_warns",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_placeholders_but_not_owner_todos_or_code",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_stale_repo_links",
+    "harness/tests/test_audit.py::harness.tests.test_audit.TestAudit.test_stub_must_import"
+  ],
+  "retired": ""
+}

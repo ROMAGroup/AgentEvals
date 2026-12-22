@@ -1,0 +1,44 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-68",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-17-sourcecontrol-62-class-spelled-dots"
+  ],
+  "base": "52dc11a7bf43deb868d9ab7a230935ccdf61b6c5",
+  "fix": "5dea12842ac3c423be73a29c2a0fa0bf24d41067",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- check_rule_form in crates/sc/src/policy.rs splits alternatives on / without reading [...] classes, so private rules like [.]/secret/**, secret/[.]/** and secret[/]** are accepted, match no path, and leave the named files Public.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/redteam_pr68.rs",
+    "crates/sc/tests/review2_pr62.rs",
+    "crates/sc/tests/review2_pr68.rs",
+    "crates/sc/tests/review3_pr68.rs",
+    "crates/sc/tests/review4_pr68.rs",
+    "crates/sc/tests/review_pr68.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/redteam_pr68.rs::rt68_01_class_padded_with_an_unstorable_character",
+    "crates/sc/tests/redteam_pr68.rs::rt68_01b_never_rules_for_unstorable_names_still_work",
+    "crates/sc/tests/redteam_pr68.rs::rt68_01c_negated_class_that_leaves_only_a_dot",
+    "crates/sc/tests/redteam_pr68.rs::rt68_05_class_that_can_only_match_outside_ascii_is_refused",
+    "crates/sc/tests/redteam_pr68.rs::rt68_07_forms_that_can_match_no_stored_path_are_refused",
+    "crates/sc/tests/review2_pr62.rs::rv2_62_01_dots_and_slashes_spelled_as_classes_match_nothing",
+    "crates/sc/tests/review2_pr68.rs::rv2_68_01_the_form_check_reads_the_rule_before_nfc",
+    "crates/sc/tests/review2_pr68.rs::rv2_68_02_a_range_spanning_the_kelvin_sign_is_not_k",
+    "crates/sc/tests/review3_pr68.rs::rv3_68_01_a_never_class_padded_with_nul",
+    "crates/sc/tests/review3_pr68.rs::rv3_68_02_a_combining_mark_right_after_a_class",
+    "crates/sc/tests/review3_pr68.rs::rv3_68_fuzz_short",
+    "crates/sc/tests/review4_pr68.rs::rv4_68_01_case_folded_negated_class_without_nul",
+    "crates/sc/tests/review4_pr68.rs::rv4_68_02_negated_class_leaving_a_dot_without_nul",
+    "crates/sc/tests/review4_pr68.rs::rv4_68_03_nfc_before_class_reading_without_nul",
+    "crates/sc/tests/review4_pr68.rs::rv4_68_04_negated_class_leaving_only_non_ascii_without_nul",
+    "crates/sc/tests/review_pr68.rs::rv68_01_negated_class_left_only_with_a_dot_after_case_folding"
+  ],
+  "kept": [
+    "crates/sc/tests/redteam_pr68.rs::rt68_03_unclosed_classes_in_many_alternatives_are_refused_quickly",
+    "crates/sc/tests/redteam_pr68.rs::rt68_04_trailing_dash_counts",
+    "crates/sc/tests/redteam_pr68.rs::rt68_06_many_classes_are_read_quickly"
+  ],
+  "retired": ""
+}

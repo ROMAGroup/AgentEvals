@@ -31,7 +31,9 @@ python3 -m harness learn --board board.json --draft drafts/   # starting folders
    slow, quiet performance or platform probe is moved to a weekly run.
 4. **Which real failures have no eval yet?** Review findings, reverted or
    fixed-up PRs, merged PRs with a failing playtest, and failing probes.
-   An eval or probe covers one by naming it: `Source: Repo#12`.
+   An eval or probe covers one by naming it: `Source: Repo#12`; a replay
+   ([replays.md](replays.md)) covers the findings it lists. Run
+   `harness replay mine` first: it makes the case itself.
    `--draft` writes a starting folder for each; a person or agent reduces
    it to a small task with hidden tests and opens a PR.
 

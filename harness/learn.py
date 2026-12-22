@@ -26,6 +26,7 @@ from .evalpkg import ROOT
 from .prs import wilson
 
 EVALS = ROOT / "evals"
+REPLAYS = ROOT / "replays"
 MIN_BAD = 5        # fewer bad PRs than this: no trait can be called predictive
 MIN_TRIALS = 10    # fewer trials than this: no verdict on an eval's signal
 
@@ -139,15 +140,24 @@ def covered():
     return set(re.findall(r"[Ss]ource\s*[:=]\s*\"?([\w.-]+#\d+|[\w.-]+/[\w.-]+)", text))
 
 
+def replayed():
+    """Findings that are replay cases: `harness replay` (Rust, docs/replays.md)
+    grades agents on them."""
+    cases = [json.loads(p.read_text()) for p in REPLAYS.glob("*.json")]
+    return {f for c in cases if not c["retired"] for f in c["findings"]}
+
+
 def candidates(board=None):
     out = []
+    cases = replayed()
     findings, _, errs = reviews.load()
     for f in findings:
         if f["status"] in ("retracted",):
             continue
         repo = f["repo"].split("/")[-1]
         out.append({"source": f"{repo}#{f['pr']}", "from": f"review finding {f['id']}",
-                    "kind": f["kind"], "severity": f["severity"], "summary": f["summary"]})
+                    "kind": f["kind"], "severity": f["severity"], "summary": f["summary"],
+                    "replayed": f["id"] in cases})
     for p in (board or {}).get("prs", []):
         repo = p["repo"].split("/")[-1]
         why = []
@@ -173,7 +183,8 @@ def candidates(board=None):
     uniq = {}
     for c in out:
         # A failing probe is its own pinned case; what it needs is a fix in the system.
-        c["covered"] = c["source"] in seen or c["from"] == "system probe"
+        c["covered"] = (c.pop("replayed", False) or c["source"] in seen
+                        or c["from"] == "system probe")
         uniq.setdefault((c["source"], c["summary"]), c)
     return list(uniq.values()), errs
 
@@ -233,7 +244,7 @@ def cmd_learn(a):
         for c in cands:
             if c["from"] == "system probe":
                 print(f"Failing probe, fix it in the system: {c['source']}: {c['summary'][:120]}")
-        print(f"Real failures not yet covered by an eval or probe: {len(new)}")
+        print(f"Real failures not yet covered by an eval, replay or probe: {len(new)}")
         for c in new:
             print(f"  {c['source']}  [{c['from']}, {c['kind']}]  {c['summary'][:120]}")
         if errs:

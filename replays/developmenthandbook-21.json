@@ -1,0 +1,58 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "developmenthandbook-21",
+  "version": 1,
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "findings": [
+    "2026-12-12-developmenthandbook-7-budget-inline-on"
+  ],
+  "base": "7883fea48c078f439e9880ebf220e4dd0f6ffe2d",
+  "fix": "8bbea042edc5ff49f6019b70ffa96e0e5b804b2b",
+  "task": "This folder is a copy of ROMAGroup/DevelopmentHandbook. A review confirmed the problem below in it.\n\n- repo_standard missed inline pull_request triggers and accepted any text naming ci-budget.yml (even a comment) as the budget job (tools/repo_standard.py).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "tools/test_tools.py"
+  ],
+  "fixed": [
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_a_comment_naming_the_budget_job_is_not_the_job",
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_inline_pull_request_triggers_need_the_budget_job"
+  ],
+  "kept": [
+    "tools/test_tools.py::test_tools.Api.test_a_client_error_is_not_retried",
+    "tools/test_tools.py::test_tools.Api.test_a_dropped_connection_is_retried",
+    "tools/test_tools.py::test_tools.Api.test_a_server_error_is_retried_then_raised",
+    "tools/test_tools.py::test_tools.Api.test_jobs_are_read_across_pages_for_the_given_attempt",
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_after_merge_workflows_pass",
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_no_workflows_folder_passes",
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_pull_request_jobs_with_the_budget_job_pass",
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_pull_request_jobs_without_the_budget_job_fail",
+    "tools/test_tools.py::test_tools.BudgetJobRequired.test_workflows_that_only_call_shared_jobs_pass",
+    "tools/test_tools.py::test_tools.CiBudget.test_failed_jobs_are_still_measured",
+    "tools/test_tools.py::test_tools.CiBudget.test_fast_run_passes_and_ignores_itself",
+    "tools/test_tools.py::test_tools.CiBudget.test_job_exactly_at_budget_passes",
+    "tools/test_tools.py::test_tools.CiBudget.test_job_outside_needs_fails",
+    "tools/test_tools.py::test_tools.CiBudget.test_long_run_fails_even_when_every_job_fits",
+    "tools/test_tools.py::test_tools.CiBudget.test_matrix_and_called_jobs_are_measured_and_only_this_job_is_skipped",
+    "tools/test_tools.py::test_tools.CiBudget.test_much_slower_than_usual_warns_but_passes",
+    "tools/test_tools.py::test_tools.CiBudget.test_overlapping_jobs_are_counted_once",
+    "tools/test_tools.py::test_tools.CiBudget.test_report_ends_with_a_verdict",
+    "tools/test_tools.py::test_tools.CiBudget.test_rerun_measures_only_the_jobs_that_ran_again",
+    "tools/test_tools.py::test_tools.CiBudget.test_skipped_jobs_are_not_measured",
+    "tools/test_tools.py::test_tools.CiBudget.test_slow_job_fails",
+    "tools/test_tools.py::test_tools.CiBudget.test_slowest_step_is_named",
+    "tools/test_tools.py::test_tools.CiBudget.test_small_or_noisy_slowdowns_do_not_warn",
+    "tools/test_tools.py::test_tools.CiBudget.test_time_waiting_for_a_runner_between_jobs_is_not_counted",
+    "tools/test_tools.py::test_tools.ContextBudget.test_agents_file_at_the_limit_passes",
+    "tools/test_tools.py::test_tools.ContextBudget.test_agents_file_over_the_limit_fails",
+    "tools/test_tools.py::test_tools.ContextBudget.test_size_is_counted_in_bytes_not_characters",
+    "tools/test_tools.py::test_tools.HumansApart.test_a_link_into_humans_is_found",
+    "tools/test_tools.py::test_tools.HumansApart.test_other_links_and_backticked_paths_pass",
+    "tools/test_tools.py::test_tools.HumansApart.test_the_handbook_keeps_humans_apart",
+    "tools/test_tools.py::test_tools.NoPeople.test_a_role_passes",
+    "tools/test_tools.py::test_tools.NoPeople.test_a_team_member_fails_in_any_case",
+    "tools/test_tools.py::test_tools.NoPeople.test_only_whole_words_count",
+    "tools/test_tools.py::test_tools.NoPeople.test_the_handbook_names_no_one",
+    "tools/test_tools.py::test_tools.RepoNoPeople.test_a_name_in_a_doc_fails_and_the_roster_is_allowed",
+    "tools/test_tools.py::test_tools.RepoNoPeople.test_a_roster_below_the_root_is_not_allowed"
+  ],
+  "retired": ""
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "developmenthandbook-40",
+  "version": 1,
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "findings": [
+    "2026-12-12-developmenthandbook-28-cr-after-merge"
+  ],
+  "base": "a2ffac4a561db3b3af2b84e43c79fe6d52c5e495",
+  "fix": "472d395cfab33b75f3bc578f041d526473d171b7",
+  "task": "This folder is a copy of ROMAGroup/DevelopmentHandbook. A review confirmed the problem below in it.\n\n- Review gate skipped changes-requested records and took an older pass once main was merged in (tools/review_gate.py decide).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "tools/test_review_gate.py"
+  ],
+  "fixed": [
+    "tools/test_review_gate.py::test_review_gate.Decide.test_changes_requested_still_holds_after_merging_main"
+  ],
+  "kept": [
+    "tools/test_review_gate.py::test_review_gate.Decide.test_changes_requested_fails",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_large_pr_waits",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_latest_review_on_head_wins",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_old_pass_holds_only_through_merges",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_own_session_cannot_approve",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_own_session_cannot_approve_however_it_is_written",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_pass_on_head",
+    "tools/test_review_gate.py::test_review_gate.Decide.test_small_pr_passes_without_review",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_a_review_by_an_author_never_counts",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_only_the_reviewer_identity_counts",
+    "tools/test_review_gate.py::test_review_gate.IdentityMode.test_small_pr_that_changes_the_gate_or_ci_needs_a_pass",
+    "tools/test_review_gate.py::test_review_gate.Records.test_file_prefix_does_not_match_longer_pr_numbers",
+    "tools/test_review_gate.py::test_review_gate.Records.test_missing_field",
+    "tools/test_review_gate.py::test_review_gate.Records.test_valid",
+    "tools/test_review_gate.py::test_review_gate.Records.test_wrong_pr_short_sha_bad_result",
+    "tools/test_review_gate.py::test_review_gate.Sessions.test_sessions_from_body_and_trailers",
+    "tools/test_review_gate.py::test_review_gate.Size.test_lock_files_data_and_pictures_do_not_count",
+    "tools/test_review_gate.py::test_review_gate.Size.test_moving_a_file_out_of_an_uncounted_path_counts",
+    "tools/test_review_gate.py::test_review_gate.Workflows.test_the_gate_never_runs_the_prs_own_copy"
+  ],
+  "retired": ""
+}

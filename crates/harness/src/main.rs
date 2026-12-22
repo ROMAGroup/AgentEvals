@@ -34,6 +34,10 @@ ported:
                         selftest of the changed evals
   defects [--json]      defect rate per author from the review ledger
 
+new here, no Python version:
+  replay                real fixed bugs as graded agent tests
+                        (harness replay --help)
+
 not ported yet (run with python3 -m harness <command>):
   run, prs, system, learn, audit, sessions, frame
 
@@ -95,6 +99,20 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let rest = &args[1..];
+    if cmd == "replay" {
+        return match agentevals_harness::replay::cli::parse(rest) {
+            Ok(None) => {
+                print!("{}", agentevals_harness::replay::cli::HELP);
+                ExitCode::SUCCESS
+            }
+            Ok(Some(o)) => match root().and_then(|r| o.run(&r, &out)) {
+                Ok(true) => ExitCode::SUCCESS,
+                Ok(false) => ExitCode::from(1),
+                Err(e) => fail(e),
+            },
+            Err(e) => usage_error(&e),
+        };
+    }
     if !COMMANDS.contains(&cmd.as_str()) {
         return usage_error(&format!("argument cmd: invalid choice: '{cmd}'"));
     }

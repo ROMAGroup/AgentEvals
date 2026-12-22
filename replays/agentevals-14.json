@@ -1,0 +1,24 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "agentevals-14",
+  "version": 1,
+  "repo": "ROMAGroup/AgentEvals",
+  "findings": [
+    "2026-12-12-agentevals-4-changed-ids-quoted"
+  ],
+  "base": "6e095645902f3a89d124b615f2c406d7cb5f8de7",
+  "fix": "81b0488e8f9dc5a0118f1523ddc92df3533e4fff",
+  "task": "This folder is a copy of ROMAGroup/AgentEvals. A review confirmed the problem below in it.\n\n- changed_ids split git output on whitespace; git-quoted non-ASCII paths mapped to no eval, so a PR changing them skipped that eval's selftest (harness/evalpkg.py).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "harness/tests/test_evalpkg.py"
+  ],
+  "fixed": [
+    "harness/tests/test_evalpkg.py::harness.tests.test_evalpkg.TestEvalPackages.test_changed_file_with_non_ascii_name_selects_its_eval"
+  ],
+  "kept": [
+    "harness/tests/test_evalpkg.py::harness.tests.test_evalpkg.TestEvalPackages.test_every_eval_loads",
+    "harness/tests/test_evalpkg.py::harness.tests.test_evalpkg.TestEvalPackages.test_ids_use_forward_slashes",
+    "harness/tests/test_evalpkg.py::harness.tests.test_evalpkg.TestEvalPackages.test_template_is_not_an_eval"
+  ],
+  "retired": ""
+}

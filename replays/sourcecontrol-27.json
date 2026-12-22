@@ -1,0 +1,44 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-27",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-17-superscript-device-names"
+  ],
+  "base": "cb70dcf6d413e0341780b9e5952f3d3e6f9807be",
+  "fix": "b4dea38cf359525b2db3e20bb4134ceb3bfc8be6",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- Windows-name check missed COM¹-³ and LPT¹-³ (byte length check), so a Linux commit could break every Windows checkout (crates/sc/src/repo.rs bad_component).\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/history.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/history.rs::t42_names_windows_reserves_superscript_devices_cannot_be_committed"
+  ],
+  "kept": [
+    "crates/sc/tests/history.rs::commit_branch_merge_and_history_round_trip",
+    "crates/sc/tests/history.rs::conflicting_edits_wait_for_a_person_and_abort_restores",
+    "crates/sc/tests/history.rs::evidence_flags_changes_that_skipped_approval",
+    "crates/sc/tests/history.rs::owner_approval_lets_a_protected_change_land_and_evidence_shows_it",
+    "crates/sc/tests/history.rs::routine_changes_land_without_a_person",
+    "crates/sc/tests/history.rs::t40_crash_mid_commit_keeps_history_readable",
+    "crates/sc/tests/history.rs::t41_corrupt_objects_are_detected",
+    "crates/sc/tests/history.rs::t42_file_and_directory_differing_in_case_cannot_be_committed",
+    "crates/sc/tests/history.rs::t42_hostile_tree_paths_cannot_escape",
+    "crates/sc/tests/history.rs::t42_names_windows_cannot_write_cannot_be_committed",
+    "crates/sc/tests/history.rs::t43_private_contents_and_names_stay_out_of_public_storage",
+    "crates/sc/tests/history.rs::t44_secret_in_public_file_is_refused",
+    "crates/sc/tests/history.rs::t45_policy_change_exposing_files_needs_confirmation",
+    "crates/sc/tests/history.rs::t46_protected_change_needs_an_owner_who_did_not_write_it",
+    "crates/sc/tests/history.rs::t47_forged_or_edited_approvals_do_not_count",
+    "crates/sc/tests/history.rs::t48_new_commit_after_approval_needs_a_new_approval",
+    "crates/sc/tests/history.rs::t49_a_branch_cannot_approve_its_own_rules",
+    "crates/sc/tests/history.rs::t50_journal_tampering_is_detected",
+    "crates/sc/tests/history.rs::t51_agent_deny_is_rechecked_at_merge",
+    "crates/sc/tests/history.rs::t52_protected_history_and_holds_cannot_be_rewound",
+    "crates/sc/tests/history.rs::t53_a_remote_holds_a_freeze_on_an_unprotected_branch",
+    "crates/sc/tests/history.rs::t53_freeze_windows_hold_until_overridden",
+    "crates/sc/tests/history.rs::undo_moves_the_branch_back_and_again_redoes_without_touching_files"
+  ],
+  "retired": ""
+}

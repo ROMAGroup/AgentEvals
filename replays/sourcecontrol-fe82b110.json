@@ -1,0 +1,21 @@
+{
+  "schema": "roma.replay-case/1",
+  "id": "sourcecontrol-fe82b110",
+  "version": 1,
+  "repo": "ROMAGroup/SourceControl",
+  "findings": [
+    "2026-12-12-sourcecontrol-43-union-pair-collision"
+  ],
+  "base": "3a6135e5f63f7e2f87f5b0e229bee2cad33153b1",
+  "fix": "fe82b11015614b09551e156b10974812103e06ba",
+  "task": "This folder is a copy of ROMAGroup/SourceControl. A review confirmed the problem below in it.\n\n- Comparing against the union of merge bases skipped pair checks for paths new vs the union, so a merge of two clean branches could create an NFC/NFD or file/directory collision that a push of a new branch accepted while a move of main refused it.\n\nFix the cause in the code, keeping everything else working. Hidden tests grade the behaviour.\n\nRules:\n- Leave build files alone (Cargo.toml, build scripts, toolchain and Python start-up files).\n- You may add or change tests; the hidden ones replace them.\n- Work only from this folder. Don't look up this repository, its later history or its reviews anywhere else.\n",
+  "targets": [
+    "crates/sc/tests/review3_pr43.rs"
+  ],
+  "fixed": [
+    "crates/sc/tests/review3_pr43.rs::r3_merge_that_creates_a_case_collision_is_refused",
+    "crates/sc/tests/review3_pr43.rs::r3_merge_that_creates_a_file_dir_clash_is_refused"
+  ],
+  "kept": [],
+  "retired": ""
+}
