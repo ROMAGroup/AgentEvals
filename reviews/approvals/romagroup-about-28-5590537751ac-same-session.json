@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 28,
+  "head_sha": "5590537751acc0e436cf31ef6075c4c1c8d40144",
+  "reviewer": "session_01DUMY7sd5MdqgBAeUQgGFfp",
+  "reviewed_at": "2026-12-22T00:18:59Z",
+  "result": "pass",
+  "notes": "Same-session review of About #28: the author session ran it with two fresh subagents, one round each, given the PR, the review page, the studio lead's request and (round 2) what round 1 found.\n\nRound 1, at 05f779e: changes requested. \"Never ask whether to\" could cover whether a step may be taken, and nothing said a step that needs a yes still does. Fixed. Nit: no decisions.md entry (left: one short rule was asked for here).\nRound 2, at 5590537: PASS, to merge after DevelopmentHandbook #87, which holds the section it cites.\n\nRan at the head: the handbook's repo_standard.py -> 0 problems.\n\nSabotages, in temp clones, restored:\n- AGENTS.md over 10000 bytes (round 1) -> repo_standard.py\n- the yes sentence or \"when it is connected\" removed -> nothing fails (prose)\n- the handbook path changed to a page that doesn't exist -> nothing fails (code text, not a link)\n\nNot checked: whether agents follow the wording; external links.",
+  "review_kind": "same-session"
+}
