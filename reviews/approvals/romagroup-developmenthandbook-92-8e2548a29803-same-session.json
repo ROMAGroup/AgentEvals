@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 92,
+  "head_sha": "8e2548a29803f68c10bf47b15d5f21c66edb0afe",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T18:11:31Z",
+  "result": "pass",
+  "notes": "Same-session review of DevelopmentHandbook #92, three rounds, each by a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1 (fa2624a), changes requested: bold, italics or HTML right after a bare address was taken as part of it, so good links failed. Fixed; test_text_around_a_bare_address_is_not_part_of_it.\nRound 2 (12904e7), changes requested: that stripping also applied inside (...) and <...>, so a link to a heading `__init__` failed and a broken `AGENTS.md_` passed. Fixed; test_a_link_with_brackets_is_read_exactly.\nRound 3 (8e2548a), pass. check.py OK (57 pages); 211 unit tests OK; repo_standard --org on all repos: 102 links followed, 0 broken; the shared workflow's layout rehearsed with real clones, passing, and failing once a link is misspelt. The merge of main (#93) keeps both sides. Not tested: the shared workflow running on GitHub, since repos call it from main; its first runs are read after the merge. Rivet passport: 0 downstream consumers, 2 validation targets, both run.\n\nNits left open: an HTML href link has no test; a path segment over 255 characters gives a traceback instead of a FAIL line; links in angle brackets with a space, setext headings and `<a name>` anchors are read as broken (none in our repos); ci.md no longer says that About's team.md may name people (repo_standard.py's docstring does).\n\nSabotage: 55 breaks, 52 caught by the OrgLinks tests; the other three are the untested `\"`, a cosmetic `!`, and a stray file named like a repo.",
+  "review_kind": "same-session"
+}

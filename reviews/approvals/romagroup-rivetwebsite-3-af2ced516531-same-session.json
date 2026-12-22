@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/RivetWebsite",
+  "pr": 3,
+  "head_sha": "af2ced5165313d4e91f5a9ab795a743215883c18",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:27:20Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with fresh subagents, given the PR and the review page, not the author's reasoning. One round: pass, no findings on the change (its description claimed keep.toml covers this repo; corrected). The rule on keys and server addresses is kept.\nRan: repo_standard.py OK, 0 problems. Rivet passport: 1 file, 0 consumers. Only AGENTS.md changed, so no sabotage.",
+  "review_kind": "same-session"
+}

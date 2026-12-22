@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 9,
+  "head_sha": "adbd92ef9e5ee4aa47593086bb57c313d1330f87",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:27:20Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with fresh subagents, given the PR and the review page, not the author's reasoning. Three rounds. 524e285: changes requested (never purging the OS cache had become 'ask first'; the deletion rule was too strict; daemon eviction ambiguous; risk not named). 6219289: pass with nits (uncommitted files inside the checkout; one change per bench; user-level settings). adbd92e: pass, nits fixed.\nRan: go vet ./... clean, go test ./internal/directive ok, repo_standard.py OK; directive text and lock 3e5725b8c617 unchanged. Rivet passport: 1 file, 0 consumers.\nSabotage: one directive word changed in AGENTS.md -> internal/directive fails; a line added to CLAUDE.md -> internal/directive fails.",
+  "review_kind": "same-session"
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 100,
+  "head_sha": "8c24f1cecc2798ecddf875e0fc4d807585eeca40",
+  "reviewer": "session_01DUMY7sfZgB44jKNDN8dscc",
+  "reviewed_at": "2026-12-22T18:00:02Z",
+  "result": "pass",
+  "notes": "Independent review of SourceControl #100, third round, at 8c24f1c, reviewer session_01DUMY7sfZgB44jKNDN8dscc; author session_01DUMY7pnKe4E6m6DDvcRNgm. PASS. Since the pass at 02467f7 the only commit is a merge of main, which brings in #97. Nothing is left to fix.\n\nThe merge is not a plain one. Replayed here, it conflicts in one place, and the author changed two:\n- gov.rs, the fields of `Governance`: `GlobSet` for `tests` and `holdout` from this PR, and #97's `files` and `main_steers`. Right, and nothing of either side is lost.\n- docs/governance.md, the note on `owner` lines: now about one file, and \"A branch's own file cannot do that to `main`'s owners\". True, tried below.\nEvery other file is what Git merges by itself, and the PR's other changed lines are those of 02467f7.\n\nThe two changes together: `rules_add_to_main` was run with `owner ** bob` as the branch's own owner line (main's ann is still needed), and with `protect **`, `owner ** bob`, `agent-deny * **`, `holdout **`, `tests **` and a pair of owner lines added to the test that merged rules are never weaker than either file. All 33 pass. These were trial edits, not asked of the author.\n\nRivet: the deployed Change Passport is for this head, against the new main (4 files, 82 consumers, 78 validation targets, 3 unknowns), and was used. It no longer names #97; #96 is the one possible collision left (it merged cleanly in round 1, not tried again).\n\nRan (Linux): `cargo xtask check` PASS (format, lint, tests; 220 s). CI's Linux jobs are green. platforms.yml (Windows) was green at 02467f7 and still running on this head when this was recorded; it needs to be green here before merging. macOS not tested (paused). The sabotage runs of round 2 stand: `path_glob`, `owners_of`'s order and their tests are the same.\n\nnit, from round 2: the passport counts in the PR are those of the first head."
+}

@@ -48,6 +48,7 @@ python3 -m harness sessions <transcripts>          # time and tokens inside sess
 python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA system (docs/systems.md)
 python3 -m harness learn --board <scoreboard.json>             # what to add, retire, tune (docs/learn.md)
 crates/harness/target/release/harness replay mine|list|prepare|grade|diff|verify   # agents on ROMA's own fixed bugs (docs/replays.md)
+crates/harness/target/release/harness tuneup due|inventory|keep|prepare|grade      # do the agent instructions suit the current model? (docs/model-upgrade.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -65,6 +66,7 @@ account. Read `docs/design.md` before changing runners.
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
 | `replays/` | One case per real fixed bug, written by `harness replay mine` (docs/replays.md). Never copy repo code into one. |
 | `tools/replay-lab.sh` | Runs replay trials with the answers out of reach (docs/replay-run.md). Scores: docs/replay-scores.md. |
+| `tuneup/` | What model upgrades are measured with: `situations.toml`, and `keep.toml`, the decisions a rework may not lose (docs/model-upgrade.md). |
 | `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
 | `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
 | `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |
