@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 89,
+  "head_sha": "1656c2ecfada73ce213102c7606fcc73f403a291",
+  "reviewer": "session_01DUMY7qN5uK2AVd7zvkcVpp",
+  "reviewed_at": "2026-12-22T03:51:32Z",
+  "result": "pass",
+  "notes": "Same-session review, by a fresh subagent given the PR, the review page and the request, not the author's reasoning.\n\nRound 1, head 270e962: changes requested.\n1. Medium: the text said a restarted Rivet deploy repeats every check. pipeline.sh exits 0 with \"nothing to do\" when the Machine already carries that commit's label. Reproduced with the pipeline_test.sh stubs: fly deploy errored after switching the image (exit 1), and the restart gave exit 0 with no health probe on an unhealthy build.\n2. Low: improvement/directive.md still said nothing deploys except by merging.\n3. Low: unclear whether a refusal with a passing cause may be retried unchanged.\n4. Nit: the human page dropped a line on reviewing deploy files without the PR saying so.\n\nRound 2, head 1656c2e, another fresh subagent: pass; 1 to 3 confirmed fixed, 4 is now in the PR body. Every stop before the `deploying` line leaves the image alone. Low, not blocking: the text does not say to tell the studio lead when the log asks for the kill switch.\nRan: tools/check.py (57 pages, 0 problems), unittest discover -s tools (190 tests, OK), pipeline_test.sh in Rivet (all checks passed).\nSabotages: broken links in decisions.md and directive.md, bad anchor, person's name, page over budget -> tools/check.py. Reversing the meaning of a rule (never -> may, no -> yes) -> nothing; it is prose.\nNot tested: a real restart on GitHub or Fly.",
+  "review_kind": "same-session"
+}
