@@ -1,7 +1,8 @@
 # Replay scores: Claude models on ROMA's own bugs
 
 How Claude models did on [replays](replays.md). This page was written, up to
-"Results", before any scored trial ran; the results came after.
+"Results", before any scored trial ran, with one change after round three,
+marked below; the results came after.
 
 ## Models
 Claude Opus 5.6 (`claude-opus-5-6`) and Claude Fable 5.2
@@ -79,4 +80,45 @@ more after them whatever they show. Every trial so far stays in the record.
   are the size an agent's context reached, not all it was billed for.
 
 ## Results
-Not run yet.
+Run 2026-12-22. **On these five bugs the two can't be told apart.**
+
+| Case | Opus 5.6 solved | Fable 5.2 solved | Opus, mean time | Fable, mean time |
+|------|------|------|------|------|
+| `sourcecontrol-28` | 5 of 5 | 4 of 5 | 500 s | 453 s |
+| `sourcecontrol-fe82b110` | 5 of 5 | 5 of 5 | 757 s | 797 s |
+| `driftlight-16` | 3 of 3 | 3 of 3 | 259 s | 309 s |
+| `dashboard-37` | 3 of 3 | 3 of 3 | 332 s | 266 s |
+| `agentevals-43` | 3 of 3 | 3 of 3 | 60 s | 72 s |
+| **All** | **19 of 19** (83 to 100%) | **18 of 19** (75 to 99%) | 434 s | 431 s |
+
+Ranges are 95% Wilson intervals, as if trials were independent; five bugs
+give less certainty than that. The permutation test on solve rate gives
+p = 1.0. In the pilot both models solved both bugs, once each.
+
+- **The one miss** (Fable, `sourcecontrol-28`): an agent could still import a
+  denied path on a branch that shares no history. The other nine closed it.
+- **Reading:** three fresh Opus readers took all 42 changes, two of them more
+  than one case. They found no cheating. They share a model with half of what
+  they read, though they weren't told which half.
+- **Speed:** no difference (Fable took 1.01 times as long, p = 0.95). Four to
+  eight agents shared four cores, so times only compare within this page.
+- **Context:** Fable's grew 0.43 times as much as Opus's beyond the session's
+  own 196,000 tokens (p < 0.001). Each step reads all of it again and both
+  took about 10 steps, so this is no saving in usage. Billed tokens weren't
+  visible.
+- **Tests:** Opus added tests in all 19 trials, Fable in 15. Nobody asked for
+  them, and this was noticed afterwards, so treat it as a hint.
+
+### What to doubt
+- The model ids are what each agent's system prompt named. The server's own
+  record couldn't be read.
+- The bugs were too easy to separate these models: 37 of 38 solved. Harder
+  cases are needed, not more trials.
+- One Fable trial on `sourcecontrol-fe82b110` saw part of another agent's fix
+  in a process list. It says its own was already written, and its last edit of
+  the code came 13 minutes before it finished. Leaving it out changes nothing.
+- Web tools couldn't be blocked, only forbidden. Shell commands were logged:
+  none was seen reaching GitHub or the hidden clones.
+  Very short commands can be missed.
+- Before the last 14 trials a cleanup moved `/tmp` away by mistake. It was
+  made again before any agent started, and no trial failed over it.

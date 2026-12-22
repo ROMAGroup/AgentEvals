@@ -7,6 +7,7 @@ first: what a case is, how it is graded and why every pass needs a reader.
 `tools/replay-lab.sh` does the steps that must not differ. It needs Linux,
 root, `unshare`, `iptables` and a **throwaway container**: it
 covers the clones and blocks GitHub for the whole machine until `unhide`.
+The first 28 trials used separate scripts for the same steps.
 
 ## Setup
 Clone the repos beside this one with full history (`git fetch --unshallow`),
