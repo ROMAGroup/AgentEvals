@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 31,
+  "head_sha": "ef1d20a213b08562dbb1a4dc3e74c6140d5668d6",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T16:32:16Z",
+  "result": "pass",
+  "notes": "Same-session review of About #31 (docs only), three rounds, each run by the author session with a fresh subagent.\n\nRound 1 (f4dd5c4), changes requested: a move motion's threshold was missing, the diagram left out moving a body, the replaced rule was not named, \"a person\" for Person, the Handbook's data-models.md was missing under Affects. Fixed.\n\nRound 2 (90ca351), changes requested: \"while it is open the place it leads to stays where it is\" was false, since that place's own motion can move it; \"a Body above it\" was ambiguous; moving to the top was missing. Fixed.\n\nRound 3 (ef1d20a), pass, no findings. The page matches Dashboard main (#61: only role permissions can be passed on) and Dashboard #62. repo_standard.py: 0 problems.\n\nNot tested: the studio lead's delegation quoted in the description. No sabotage runs: docs only.",
+  "review_kind": "same-session"
+}
