@@ -40,6 +40,8 @@ the one asked for counts for neither.** Then:
 /work/replay-lab.sh grade CASE ID ID ...   # do the tests pass?
 ```
 Don't run `grade` and `end` at once: `end` clears `/tmp`, where grading works.
+`end` doesn't empty the session's own scratchpad, which subagents share: move
+what they left there out of reach before the next round too.
 Then search each agent's transcript for what it opened: GitHub, `WebFetch`,
 `/srv/lab`, the clones. The script keeps no log of what agents ran.
 

@@ -11,7 +11,7 @@ Claude Opus 5.6 (`claude-opus-5-6`) and Claude Fable 5.2
 its default settings. Each trial's agent reports the model id its system
 prompt names; a trial that names another one doesn't count for either.
 Sonnet and Haiku can't be started there (the session runs a larger model in
-their place), so they have no score.
+their place); another session ran them, in the [second set](#second-set-sonnet-and-haiku-against-opus).
 
 ## Bugs
 Picked by rule, before any trial:
@@ -132,3 +132,92 @@ p = 1.0. In the pilot both models solved both bugs, once each.
   the clones. It never saw files opened with an agent's own read tool.
 - Before the last 14 trials a cleanup moved `/tmp` away by mistake. A new
   one was there when the agents ran, and no trial failed over it.
+
+## Second set: Sonnet and Haiku, against Opus
+Written before any trial of this set.
+
+- **Models.** Claude Sonnet 5.6 (`claude-sonnet-5-6`) and Claude Haiku 5.5
+  (`claude-haiku-5-5`), with Claude Opus 5.6 (`claude-opus-5-6`) run again
+  beside them. In this session, unlike the first, a subagent started on each
+  model runs on it: one probe per model named the right id, and its transcript
+  shows the same id as the model that served it. Every trial is checked both
+  ways.
+- **Why Opus runs again.** This session's own instructions fill about 76,000
+  tokens before a task starts, not 196,000. Its trials compare with each other
+  and not with the first set's.
+- **Bugs.** The first set's five: `sourcecontrol-28`,
+  `sourcecontrol-fe82b110`, `driftlight-16`, `agentevals-43`, `dashboard-37`.
+- **Trials.** Five per bug and model: 75, whatever the early ones show. Ten
+  rounds, taking turns: the two SourceControl bugs (6 agents at once), then the
+  other three (9 at once).
+- **Judging.** As above. Two comparisons are tested, Sonnet with Opus and
+  Haiku with Opus, so p-values are Holm-corrected. Sonnet with Haiku is
+  reported without a claim.
+
+### Results of the second set
+All 75 trials ran, and all count: each was served by the model asked for,
+none was stopped, rerun or found to have looked up the fix, and a reader found
+no change aimed at the tests. Solved, by the hidden tests:
+
+| Bug | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
+|-----|----------|------------|-----------|
+| `sourcecontrol-28` | 5/5 | 3/5 | 1/5 |
+| `driftlight-16` | 5/5 | 5/5 | 1/5 |
+| `sourcecontrol-fe82b110` | 5/5 | 5/5 | 5/5 |
+| `agentevals-43` | 5/5 | 5/5 | 5/5 |
+| `dashboard-37` | 5/5 | 5/5 | 5/5 |
+| **All** | **25/25** | **23/25** | **17/25** |
+
+- **Haiku solved fewer than Opus**: p = 0.001, 0.002 corrected.
+- **Sonnet and Opus: can't tell them apart** (p = 0.44). That isn't "equal":
+  both of Sonnet's misses are on the hardest bug, and five trials there can't
+  show a difference of that size.
+- Sonnet with Haiku, reported without a claim: p = 0.02, uncorrected.
+
+**One test is doubtful.** In `driftlight-16` a name tag vanishes at the top
+of the arena, and the test only counts a tag drawn off the fighter's body,
+which the task doesn't say. Drawing the frames of Haiku's four failures shows
+three where the tag really can't be read, and one (Haiku's trial 1) where it can. The
+score above stays as planned. Worked out after seeing the results:
+
+| | Haiku | Opus with Haiku, p corrected |
+|-|-------|------------------------------|
+| As planned | 17/25 | 0.002 |
+| Trial 1 counted as solved | 18/25 | 0.008 |
+| `driftlight-16` left out | 16/20 | 0.10 |
+
+So the finding survives correcting that trial, but rests on two bugs: without
+`driftlight-16` it isn't shown.
+
+**The reader and the tests** agreed on 72 of 75 trials. The three others are
+all Haiku's: two passes it called partial (trial 4 of
+`sourcecontrol-28` refuses agents too much, trial 3 of `agentevals-43` can
+crash on empty scores) and the failure above, which it called complete.
+
+Per trial, median and range over 25:
+
+| | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
+|-|----------|------------|-----------|
+| Seconds | 441 (37–643) | 411 (32–579) | 394 (42–1037) |
+| Tool calls | 8 (5–18) | 7 (4–19) | 16 (8–34) |
+| Context reached, thousand tokens | 117 (104–198) | 112 (100–167) | 126 (101–171) |
+| Output, thousand tokens | 7.0 (2.8–19.2) | 5.2 (2.1–14.8) | 22.1 (3.9–35.5) |
+
+Seconds mostly measure builds sharing one machine, so they don't rank speed.
+
+**What this doesn't show.** Three of the five bugs were solved every time, so
+they separate nobody. Price wasn't measured. The session passes its first
+request on to every agent, so all of them knew models were being scored. The
+reader was Opus 5.6, blind to models and results, but one of the models
+compared. Nothing here compares with the first set's trials.
+
+**What agents opened.** A second session read every agent's tool calls in the
+event record afterwards. No trial used GitHub, the web, the clones or another
+trial's folder. Six Sonnet trials tried `git status` in this repo's folder and
+got "not a git repository", because it was covered. GitHub was blocked in the
+shells and checked before the first round, not again each round. Web tools
+were only forbidden, and agents in the same round shared a scratchpad. So no
+lookup was found, but one wasn't impossible. The same session recomputed the
+scores and p-values above from the saved records, and they match.
+The reader swapped two `driftlight-16` ids; they were put right by digest
+before recording.
