@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 39,
+  "head_sha": "68e15675b7ca4e60a2ded63ba5d5102bd08550f0",
+  "reviewer": "session_01DUMY7qN5uK2AVd7zvkcVpp",
+  "reviewed_at": "2026-12-22T03:51:32Z",
+  "result": "pass",
+  "notes": "Same-session review, by a fresh subagent given the PR, the review page and the request, not the author's reasoning.\n\nRound 1, head c904ee5: pass with a nit: the reason \"skip the pipeline's checks\" was wrong for running pipeline.sh by hand. Fixed.\n\nRound 2, head 68e1567, another fresh subagent: pass. Low, not blocking: no test pins the wording of the `deployed <commit>` log line that agents now read.\nRan: handbook tools/repo_standard.py (rivet, 0 problems), deploy/fly/pipeline_test.sh (all checks passed).\nSabotages: broken AGENTS.md link in fly.md, person's name, AGENTS.md over budget -> repo_standard.py; `deploying` line deleted from the pipeline -> pipeline_test.sh. `deployed` line reworded, wrong cross-repo URL, migrations yes -> no in the prose -> nothing.\nNot run: a Rust build; docs only.",
+  "review_kind": "same-session"
+}
