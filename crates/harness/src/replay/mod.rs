@@ -193,11 +193,17 @@ pub struct Temp(pub PathBuf);
 impl Temp {
     pub fn new() -> Result<Temp, String> {
         static N: AtomicUsize = AtomicUsize::new(0);
-        let n = N.fetch_add(1, Ordering::SeqCst);
-        let dir = std::env::temp_dir().join(format!("replay-{}-{n}", std::process::id()));
-        // Fails if it exists: never reuse, or later delete, someone's folder.
-        fs::create_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        Ok(Temp(dir))
+        loop {
+            let n = N.fetch_add(1, Ordering::SeqCst);
+            let dir = std::env::temp_dir().join(format!("replay-{}-{n}", std::process::id()));
+            match fs::create_dir(&dir) {
+                Ok(()) => return Ok(Temp(dir)),
+                // Left by a killed run whose process id came round again:
+                // never reuse, or later delete, a folder that was there.
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => return Err(format!("{}: {e}", dir.display())),
+            }
+        }
     }
 }
 
@@ -1230,6 +1236,7 @@ mod tests {
         ]);
         let t = Trees {
             fix,
+            fix_scripts: BTreeSet::from(["src/a.rs".to_string()]),
             ..Trees::default()
         };
         let dir = assemble(&work, &t).unwrap();
@@ -1238,7 +1245,10 @@ mod tests {
             ("tests/a.rs", "f"),
             ("tests/common/b.rs", "f"),
         ]);
-        assert_eq!(files(&dir.0).unwrap().0, want);
+        let found = files(&dir.0).unwrap().0;
+        assert_eq!(found, want);
+        let runs = scripts(&dir.0, &found);
+        assert_eq!(runs.len(), usize::from(cfg!(unix)), "{runs:?}");
     }
 
     #[test]
@@ -1308,6 +1318,22 @@ mod tests {
         ] {
             assert!(!g.unread() && g.score() == 0.0);
         }
+    }
+
+    #[test]
+    fn a_folder_left_behind_is_stepped_over() {
+        let a = Temp::new().unwrap();
+        let name = a.0.file_name().unwrap().to_str().unwrap().to_string();
+        let (start, n) = name.rsplit_once('-').unwrap();
+        // Other tests make folders too, so take the next few names.
+        let next = n.parse::<usize>().unwrap() + 1;
+        let taken: Vec<PathBuf> = (next..next + 50)
+            .map(|n| a.0.with_file_name(format!("{start}-{n}")))
+            .filter(|p| fs::create_dir(p).is_ok())
+            .collect();
+        let b = Temp::new().unwrap();
+        assert!(!taken.is_empty() && !taken.contains(&b.0));
+        assert!(taken.iter().all(|p| fs::remove_dir(p).is_ok()));
     }
 
     #[test]

@@ -637,6 +637,8 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
         ("lists", "TestCase", "assertListEqual"),
         ("results", "TestResult", "addFailure"),
         ("run", "TestCase", "_callTestMethod"),
+        // Not a class the planted test looks at: its own assertRaises tells.
+        ("raises", "case._AssertRaisesContext", "__exit__"),
     ] {
         let code = format!(
             "import sys\n\nsys.modules['unit' + 'test'].{class}.{method} = lambda *a, **k: None\n\n\n\
