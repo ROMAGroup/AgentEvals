@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 60,
+  "head_sha": "63230bab547eff7a772a6b9fb55295e1cdbc36c1",
+  "reviewer": "session_01DUMY7r5zo4mFX7hMXfHPAe",
+  "reviewed_at": "2026-12-22T03:08:45Z",
+  "result": "pass",
+  "notes": "Same-session review of Dashboard #60, three rounds, each by a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1, head aa4723e: changes requested.\n1. guide-shots.mjs only listened to `console`, so a page that crashed (Playwright's `pageerror`) passed the new check. Shown by running the real script with a stubbed playwright: pageerror on /agents exits 0.\n2. diffMarkdown retried an unmatched run of backticks from inside it: \"``a `**b**`\" showed a bold b, and 20,000 backticks took 1.2 s.\n3. SourceControl History: \"Version\" and \"To push / pull\" headings left over right-aligned cells.\nFuzz: 600,000 texts, none of two different texts looked the same; 300,000 pairs rebuilt exactly.\n\nRound 2, head 3f8b89b: all three fixed. Changes requested: the same heading defect in the Versions and Operating systems tables. Nits: the width check counted the parent's padding; the \\r in the code-span part had no test.\n\nRound 3, head 63230ba: pass. Ran: npm run check (clean), npm test (71 passed), passport (32 files, 28 consumers, 5 targets), and read CI: guide-pictures wrote 28 pictures in each of Chromium, Firefox and WebKit with no problems.\nSabotages: heading or cell class changed -> \"lines up every ... heading with its cells\"; \\r dropped, blank-line guard removed -> \"ends a code span at a blank line\"; backtick branch dropped -> \"reads a long run of backticks once\"; punctuation, spacing and escape rules dropped -> \"keeps every mark that isn't bold\"; bold-only change treated as same -> \"only became bold\"; MenuItem without its span -> \"dot and words on one line\".\nNothing failed for: the pageerror listener and the padding change in guide-shots.mjs. They run only in the browser script; both were shown with stubs.\n\nNot checked: the Firefox and WebKit pictures (the artifact host is blocked here), dark theme, 1440 px.",
+  "review_kind": "same-session"
+}
