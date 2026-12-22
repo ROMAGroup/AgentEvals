@@ -80,3 +80,24 @@ more after them whatever they show. Every trial so far stays in the record.
 
 ## Results
 Not run yet.
+
+## Second set: Sonnet and Haiku, against Opus
+Written before any trial of this set.
+
+- **Models.** Claude Sonnet 5.6 (`claude-sonnet-5-6`) and Claude Haiku 5.5
+  (`claude-haiku-5-5`), with Claude Opus 5.6 (`claude-opus-5-6`) run again
+  beside them. In this session, unlike the first, a subagent started on each
+  model runs on it: one probe per model named the right id, and its transcript
+  shows the same id as the model that served it. Every trial is checked both
+  ways.
+- **Why Opus runs again.** This session's own instructions fill about 76,000
+  tokens before a task starts, not 196,000. Its trials compare with each other
+  and not with the first set's.
+- **Bugs.** The first set's five: `sourcecontrol-28`,
+  `sourcecontrol-fe82b110`, `driftlight-16`, `agentevals-43`, `dashboard-37`.
+- **Trials.** Five per bug and model: 75, whatever the early ones show. Ten
+  rounds, taking turns: the two SourceControl bugs (6 agents at once), then the
+  other three (9 at once).
+- **Judging.** As above. Two comparisons are tested, Sonnet with Opus and
+  Haiku with Opus, so p-values are Holm-corrected. Sonnet with Haiku is
+  reported without a claim.
