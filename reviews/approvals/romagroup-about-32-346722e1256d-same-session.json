@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/About",
+  "pr": 32,
+  "head_sha": "346722e1256d81960d838086d376fbe79c3d561d",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:27:20Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with fresh subagents, given the PR and the review page, not the author's reasoning. Three rounds. 79f3a88: changes requested (claimed reasons decisions.md doesn't hold; permissions stated without their limits; merge order). 1b2a801: pass with a nit on wording. 346722e: pass.\nRan: repo_standard.py OK, 0 problems; every removed line of AGENTS.md traced to the handbook or another page here; links resolve once DevelopmentHandbook #95 and AgentEvals #356 are in. Rivet passport: 4 files, 0 consumers, nothing flagged. No code, so no sabotage.",
+  "review_kind": "same-session"
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 96,
+  "head_sha": "7ff8ffa622fc2dcfb375c1c0ab155c4aebde3509",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:51:32Z",
+  "result": "pass",
+  "notes": "Same-session review of DevelopmentHandbook PR #96 at 7ff8ffa622fc by a fresh subagent that did not write it. Verdict: pass, one low finding and two nits.\n\nRan: tools/check.py (OK: 60 pages, 0 problems), tools/repo_standard.py . (OK), the 206 tool tests (OK), `harness tuneup keep` over ten repos with the handbook at this head and at main (OK: all 36 decisions, both).\n\nWord diff of decisions.md: the only change is secure-code.md added to the pages a tune-up may only shorten; every earlier entry is still there. Step 4 of model-upgrade.md gains a pointer to that list; nothing is loosened. The PR's claim holds: before it nothing protected secure-code.md. No other page contradicts it.\n\nFindings: LOW, AgentEvals' docs/model-upgrade.md named only keep.toml in its step 5 (fixed by AgentEvals #373, merged). NIT, no check guards the list itself. NIT, step 4 speaks of proposing changes to the studio lead's decisions, decisions.md of proposing any drop; no limit is lost.\n\nSabotage: a wrong anchor and a wrong link each fail check.py; removing the new entry is not caught.\n\nRivet's passport: 2 files, 0 consumers, 2 unknowns (ownership rules, no CI results yet): answered by reading and by CI, now green. It names #92 in the same module; no file overlaps.\n\nNot tested: whether agents in a real tune-up follow the new step; #92 and #96 merged together.",
+  "review_kind": "same-session"
+}

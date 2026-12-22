@@ -5,34 +5,27 @@ multi-agent workflows and agent skills do studio work (games first), compares
 models across providers, scores real PRs, tests systems such as SourceControl
 directly, and learns from real failures what to test next.
 
-Org context: read https://github.com/ROMAGroup/About/blob/main/AGENTS.md first.
-How to work: https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/AGENTS.md
-Every PR: run Rivet's change passport first ([rivet.md](https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/standards/rivet.md)), then
-review it with a fresh subagent, record the verdict and merge with the handbook's
-`tools/merge_pr.py` ([review-before-merge.md](https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/standards/review-before-merge.md)).
-Design and reasoning: [docs/design.md](docs/design.md).
-
-This file is the single source of truth for agent instructions in this repo.
-`CLAUDE.md` and `GEMINI.md` only import it. Edit this file, never those two.
+How ROMA works: read
+https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/AGENTS.md first. It is
+enough to start, and says when to open more. This file adds to it.
+Only this file holds agent instructions here; `CLAUDE.md` and `GEMINI.md`
+import it.
 
 ## Status
-Working harness that drives Claude Code, Codex CLI and Gemini CLI on
-subscription plans, three Rust evals, replays of ROMA's own
-fixed bugs, cheating detection, regression checks and
-CI. Do not build a framework ahead of need: add the smallest thing the next
-eval requires. Harness is standard-library Python 3.11+; evals are Rust first,
-other languages allowed (Python is supported today).
+A working harness that drives Claude Code, Codex CLI and Gemini CLI on
+subscription plans, evals, replays of ROMA's own fixed bugs, cheating
+detection, regression checks and CI. The Python harness uses the standard
+library only (3.11+): CI installs no packages. It is moving to Rust
+(`crates/harness/`): a new command goes there. Evals are Rust first. Add the
+smallest thing the next eval needs.
 
-## Fast loop for agents working here
-1. Make the change.
-2. `python3 -m harness selftest <eval-id>` after touching one eval (seconds).
-3. `python3 -m harness check` before every PR: harness unit tests plus
-   selftest of changed evals. `--all` checks every eval. CI runs the same
-   on a PR and `--all` on `main`.
-4. Paste the last lines of `check` in the PR. A PR without a passing check is
-   not ready for review.
-Never claim something works without running it. If a check fails, fix the
-cause; never weaken a test, grader or integrity rule to get green.
+## Check your work
+```sh
+python3 -m harness selftest <eval-id>   # one eval, seconds
+python3 -m harness check                # before every PR: unit tests and changed evals; --all for every eval
+(cd crates/harness && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test)   # after Rust changes
+```
+Paste the last lines of `check` in the PR.
 
 ## Running evals
 ```sh
@@ -48,30 +41,24 @@ python3 -m harness sessions <transcripts>          # time and tokens inside sess
 python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA system (docs/systems.md)
 python3 -m harness learn --board <scoreboard.json>             # what to add, retire, tune (docs/learn.md)
 crates/harness/target/release/harness replay mine|list|prepare|grade|diff|verify   # agents on ROMA's own fixed bugs (docs/replays.md)
+crates/harness/target/release/harness tuneup due|inventory|keep|prepare|grade      # do the agent instructions suit the current model? (docs/model-upgrade.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
 prompts off, so only run them inside a VM, container or throwaway user
-account. Read `docs/design.md` before changing runners.
+account. Read [docs/design.md](docs/design.md) before changing runners or
+grading, and update it when they change.
 
 ## Layout
-| Path | What goes there |
-|------|-----------------|
-| `harness/` | Run loop, graders, integrity checks, results tools, runners. |
-| `harness/tests/` | Unit tests for the harness, including planted cheats. |
-| `crates/harness/` | Rust port of the harness, in progress; its commands print what Python prints (its README.md). |
-| `evals/<category>/<id>/` | One eval package. Copy `evals/_template/`. |
-| `results/` | One JSON file per run, written by the harness. Append-only. |
-| `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
-| `replays/` | One case per real fixed bug, written by `harness replay mine` (docs/replays.md). Never copy repo code into one. |
-| `tools/replay-lab.sh` | Runs replay trials with the answers out of reach (docs/replay-run.md). Scores: docs/replay-scores.md. |
-| `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
-| `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
-| `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |
-| `systems/<name>/` | System evals: `system.toml` and `probes.py` per ROMA system (docs/systems.md). |
-| `results/systems/` | Recorded system runs. Append-only, written only by `system run --record`. |
-| `harness/learn.py` | Learning loop: predictors, eval and probe signal, eval drafts (docs/learn.md). |
-| `docs/design.md` | How the system works and why. Update it when the design changes. |
+| Path | What to know |
+|------|--------------|
+| `harness/`, `crates/harness/` | The harness in Python, and its Rust port; ported commands print what Python prints. |
+| `evals/<category>/<id>/` | One eval. Copy `evals/_template/`. |
+| `results/`, `results/systems/` | Append-only, one JSON per run, written only by the harness. |
+| `replays/` | One case per real fixed bug, written by `harness replay mine`. Never copy repo code into one. |
+| `reviews/` | Review records and confirmed defects, hand-written ([docs/reviews.md](docs/reviews.md)). |
+| `systems/<name>/` | Tests of a ROMA system ([docs/systems.md](docs/systems.md)). |
+| `tuneup/` | Situations and standing decisions for model upgrades ([docs/model-upgrade.md](docs/model-upgrade.md)). |
 
 ## Adding an eval
 1. Copy `evals/_template/` to `evals/<category>/<id>/`. Ids are kebab-case and
@@ -113,9 +100,3 @@ account. Read `docs/design.md` before changing runners.
   If a flag is a false positive, fix the rule in its own PR with a unit test,
   then re-run with `--supersedes`. Never edit the result. Never loosen a rule
   to rescue a score.
-- Say what was not measured. "Not tested" is better than a guess.
-
-## Before you open a PR
-- Keep changes small and in scope.
-- Update `docs/design.md` if you changed how the system works.
-- Note open questions in the PR description instead of guessing.

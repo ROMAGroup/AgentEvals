@@ -45,6 +45,10 @@ command is ported. Status and numbers: `crates/harness/README.md`.
    fixed review findings into graded tasks on the real repos, kept only when
    the fix's tests fail before it and pass after it. Code that passes them
    counts once somebody other than its author has read it.
+11. **Keep the instructions fit for the model**: at each model upgrade,
+   `tuneup` ([model-upgrade.md](model-upgrade.md)) measures what agents read
+   and decide under two versions of ROMA's agent instructions, and checks
+   that no standing decision was lost in the rework.
 
 Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.
@@ -114,7 +118,8 @@ market figures, what is and isn't known. `research/*` evals measure that.
   most quotes is not caught: that needs a private holdout set.
 - The source check never fetches non-public addresses (an agent writes
   the URLs): it connects to the addresses it checked, except behind a
-  proxy, which looks names up itself. It never crashes a run.
+  proxy, which looks names up itself. A page gets 20 seconds in all,
+  redirects included, and it never crashes a run.
 - Each trial keeps its citations (URL, quote, found or not), so a miss
   can be judged later; and, for Claude Code, what the CLI reports: cost,
   turns, web searches and fetches, and the answer's end (`usage`). The
