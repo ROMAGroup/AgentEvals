@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 use std::fs::{self, File, FileTimes};
 use std::path::Path;
+use std::process::Command;
 use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::{Value, json};
@@ -26,6 +27,58 @@ pub struct Situation {
     /// The right one first.
     pub options: Vec<String>,
     pub ask: Option<usize>,
+}
+
+/// A short name for a text, to tell two versions apart (FNV-1a, 64 bits).
+/// Not a signature: nobody gains by faking one.
+fn print_of<'a>(parts: impl IntoIterator<Item = &'a str>) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for p in parts {
+        for b in p.bytes().chain([0xff]) {
+            h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    h
+}
+
+/// Which version of `situations.toml` this is. Two versions don't compare.
+pub fn version(root: &Path) -> Result<String, String> {
+    let p = root.join("tuneup/situations.toml");
+    let text = fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    Ok(format!(
+        "{:016x}",
+        print_of([text.replace('\r', "").as_str()])
+    ))
+}
+
+/// What an arm's agents read: a print of all its pages, and the commit of
+/// each repo that is a clone (`+edits` when it has uncommitted ones).
+fn source(from: &str) -> Result<Value, String> {
+    if from == "none" {
+        return Ok(json!({"pages": 0}));
+    }
+    let org = Path::new(from);
+    let all = pages(org)?;
+    let mut commits = serde_json::Map::new();
+    let mut repos: Vec<&str> = all.keys().filter_map(|k| k.split('/').next()).collect();
+    repos.dedup();
+    for r in repos {
+        let dir = org.join(r);
+        if !dir.join(".git").exists() {
+            continue;
+        }
+        let git = |args: &[&str]| {
+            let o = Command::new("git").arg("-C").arg(&dir).args(args).output();
+            let o = o.ok().filter(|o| o.status.success())?;
+            Some(String::from_utf8_lossy(&o.stdout).trim().to_string())
+        };
+        let head = git(&["rev-parse", "HEAD"]).ok_or(format!("{r}: git can't name its commit"))?;
+        let edits = git(&["status", "--porcelain"]).is_none_or(|s| !s.is_empty());
+        let edits = if edits { "+edits" } else { "" };
+        commits.insert(r.to_string(), json!(format!("{head}{edits}")));
+    }
+    let print = print_of(all.iter().flat_map(|(k, v)| [k.as_str(), v.as_str()]));
+    Ok(json!({"pages": all.len(), "print": format!("{print:016x}"), "commits": commits}))
 }
 
 pub fn load(root: &Path) -> Result<(Vec<Task>, Vec<Situation>), String> {
@@ -127,6 +180,8 @@ impl Rng {
     }
 }
 
+const KEY: &str = "roma.tuneup-key/1";
+
 const RULES: &str = "\
 You are starting work on a task at ROMA, a game studio. The folder `org/` beside
 this file holds a snapshot of the documentation in the studio's repos, one
@@ -208,16 +263,16 @@ fn copy(from: &Path, to: &Path) -> Result<(), String> {
         let err = |e| format!("{}: {e}", dest.display());
         fs::create_dir_all(dir).map_err(err)?;
         fs::write(&dest, text).map_err(err)?;
-        let f = File::options().write(true).open(&dest).map_err(err)?;
-        let old = UNIX_EPOCH + Duration::from_secs(978_307_200); // 2001
-        f.set_times(FileTimes::new().set_accessed(old))
-            .map_err(err)?;
+        unread(&dest)?;
     }
     Ok(())
 }
 
 /// Writes one folder per trial into `to` and returns the key: which arm,
-/// task and order of options each had. Keep it where no agent looks.
+/// task and order of options each had, and what each arm read. Keep it where
+/// no agent looks. The order hangs on the seed, task and round alone, so an
+/// arm prepared later meets what the first one met; its trials still have
+/// names of their own.
 /// An arm whose folder is `none` gets no instructions at all, to show what
 /// the model does by itself.
 pub fn prepare(
@@ -232,15 +287,23 @@ pub fn prepare(
     if let Some(t) = only.iter().find(|t| !tasks.iter().any(|x| &x.id == *t)) {
         return Err(format!("no task `{t}` in situations.toml"));
     }
-    let mut rng = Rng(seed);
+    if trials == 0 {
+        return Err("--trials needs at least 1".into());
+    }
+    let mut sources = serde_json::Map::new();
+    for (arm, from) in arms {
+        sources.insert(arm.clone(), source(from)?);
+    }
     let mut rows = Vec::new();
     for round in 1..=trials {
         for task in tasks
             .iter()
             .filter(|t| only.is_empty() || only.contains(&t.id))
         {
-            // Both arms get the same order in a round, so only the
+            // Every arm gets the same order in a round, so only the
             // instructions differ.
+            let at = [seed.to_string(), task.id.clone(), round.to_string()];
+            let mut rng = Rng(print_of(at.iter().map(String::as_str)));
             let mut mine: Vec<&Situation> =
                 situations.iter().filter(|s| s.task == task.id).collect();
             rng.shuffle(&mut mine);
@@ -253,7 +316,8 @@ pub fn prepare(
                 })
                 .collect();
             for (arm, from) in arms {
-                let id = format!("{:08x}", rng.next() >> 32);
+                let mine_only = at.iter().chain([arm]).map(String::as_str);
+                let id = format!("{:08x}", Rng(print_of(mine_only)).next() >> 32);
                 let dir = to.join(&id);
                 if from == "none" {
                     let org = dir.join("org");
@@ -287,7 +351,10 @@ pub fn prepare(
             }
         }
     }
-    Ok(Value::Array(rows))
+    Ok(
+        json!({"schema": KEY, "seed": seed, "situations": version(root)?,
+        "arms": sources, "trials": rows}),
+    )
 }
 
 /// One graded trial. `None` in `picks` is a situation the reply skipped.
@@ -334,11 +401,21 @@ fn reply(text: &str) -> (String, Vec<String>, BTreeMap<usize, (char, String)>) {
 }
 
 /// Reads every trial of `key` back from `dir`, where [`prepare`] put it:
-/// `<id>/reply`, the agent's whole answer, and `<id>/usage` if the runner noted one (tokens, tool calls
-/// and seconds, separated by spaces).
+/// `<id>/reply`, the agent's whole answer, and `<id>/usage` if the runner
+/// noted one (tokens, tool calls and seconds, separated by spaces).
 pub fn grade(root: &Path, key: &Value, dir: &Path) -> Result<Vec<Trial>, String> {
     let (_, situations) = load(root)?;
-    let rows = key.as_array().ok_or("the key is not a list")?;
+    if key["schema"] != KEY {
+        return Err(format!("the key is not a {KEY}: prepare the trials again"));
+    }
+    if key["situations"] != version(root)?.as_str() {
+        return Err(
+            "situations.toml has changed since these trials: go back to the version \
+             they were prepared with, or run them again"
+                .into(),
+        );
+    }
+    let rows = key["trials"].as_array().ok_or("the key lists no trials")?;
     let mut out = Vec::new();
     for r in rows {
         let get = |k: &str| r[k].as_str().unwrap_or("").to_string();
@@ -365,13 +442,13 @@ pub fn grade(root: &Path, key: &Value, dir: &Path) -> Result<Vec<Trial>, String>
             picks.push((sid.to_string(), pick, page));
         }
         let sizes = read_at_start(&at)?;
-        let usage = fs::read_to_string(at.join("usage")).ok().and_then(|u| {
-            let v: Vec<f64> = u
-                .split_whitespace()
-                .filter_map(|x| x.parse().ok())
-                .collect();
-            <[f64; 3]>::try_from(v).ok()
-        });
+        let usage = match fs::read_to_string(at.join("usage")) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(format!("{id}/usage: {e}")),
+            Ok(u) => Some(usage(&u).ok_or(format!(
+                "{id}/usage: needs tokens, tool calls and seconds, three numbers"
+            ))?),
+        };
         out.push(Trial {
             arm: get("arm"),
             task: get("task"),
@@ -385,6 +462,12 @@ pub fn grade(root: &Path, key: &Value, dir: &Path) -> Result<Vec<Trial>, String>
         });
     }
     Ok(out)
+}
+
+fn usage(text: &str) -> Option<[f64; 3]> {
+    let v: Option<Vec<f64>> = text.split_whitespace().map(|x| x.parse().ok()).collect();
+    let v = <[f64; 3]>::try_from(v?).ok()?;
+    v.iter().all(|x| x.is_finite() && *x >= 0.0).then_some(v)
 }
 
 /// What one trial scores on each measure; `None` where it has nothing to

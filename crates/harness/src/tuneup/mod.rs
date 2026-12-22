@@ -236,7 +236,9 @@ pub struct Keep {
     /// Who may drop it: the studio lead, or the repo's own owner.
     pub by: String,
     pub files: Vec<String>,
-    pub says: Vec<Regex>,
+    /// The parts of the rule. All patterns of a part have to be in one
+    /// [`statements`] entry of one of the files.
+    pub says: Vec<Vec<Regex>>,
 }
 
 fn field(t: &toml::Table, key: &str, at: &str) -> Result<String, String> {
@@ -276,10 +278,21 @@ pub fn load_keep(root: &Path) -> Result<Vec<Keep>, String> {
         if !ids.insert(id.clone()) {
             return Err(format!("{at}: listed twice"));
         }
-        let says = texts(&t, "says", &at)?
-            .iter()
-            .map(|p| Regex::new(&format!("(?i){p}")).map_err(|e| format!("{at}: {e}")))
-            .collect::<Result<_, _>>()?;
+        let parts = t.get("says").and_then(|v| v.as_array());
+        let mut says = Vec::new();
+        for part in parts.into_iter().flatten() {
+            let words = part.as_array().into_iter().flatten();
+            let words: Vec<Regex> = words
+                .map(|w| {
+                    let w = w.as_str().ok_or(format!("{at}: a pattern is not text"))?;
+                    Regex::new(&format!("(?i){w}")).map_err(|e| format!("{at}: {e}"))
+                })
+                .collect::<Result<_, _>>()?;
+            says.push(words);
+        }
+        if says.is_empty() || says.iter().any(Vec::is_empty) {
+            return Err(format!("{at}: `says` needs a list of lists of patterns"));
+        }
         let by = field(&t, "by", &at)?;
         if by != "studio lead" && by != "repo" {
             return Err(format!("{at}: by is \"studio lead\" or \"repo\""));
@@ -295,25 +308,70 @@ pub fn load_keep(root: &Path) -> Result<Vec<Keep>, String> {
     Ok(out)
 }
 
-/// The decisions no listed page states any more, one line each. All of a
-/// decision's patterns have to be in the same page: half a rule here and half
-/// there is how a rule gets lost.
+/// A page cut into the pieces that each say one thing, with the line each
+/// starts on: a paragraph, a list item with its wrapped lines, a table row, a
+/// heading. Words that make a rule together stand in one of them; words that
+/// only happen to be on the same page don't.
+pub fn statements(text: &str) -> Vec<(usize, String)> {
+    let item = Regex::new(r"^\s*([-*+]|\d+[.)])\s|^\s*(\||#+ |```)").expect("a fixed pattern");
+    let mut out: Vec<(usize, String)> = Vec::new();
+    let mut open = false;
+    for (n, line) in text.lines().enumerate() {
+        if line.trim().is_empty() {
+            open = false;
+            continue;
+        }
+        let words = line.split_whitespace().collect::<Vec<_>>().join(" ");
+        match out.last_mut() {
+            Some((_, s)) if open && !item.is_match(line) => {
+                s.push(' ');
+                s.push_str(&words);
+            }
+            _ => out.push((n + 1, words)),
+        }
+        // A heading or a table row ends with its line.
+        open = !line.trim_start().starts_with(['#', '|']);
+    }
+    out
+}
+
+/// Where each part of a decision is written: `<page>:<line>` and the text.
+pub fn written(pages: &BTreeMap<String, String>, k: &Keep) -> Vec<Vec<(String, String)>> {
+    let mut all = Vec::new();
+    for f in &k.files {
+        for (n, s) in find(pages, f).map_or(Vec::new(), |p| statements(&pages[p])) {
+            all.push((format!("{f}:{n}"), s));
+        }
+    }
+    let states = |part: &Vec<Regex>| {
+        let hit = all
+            .iter()
+            .filter(|(_, s)| part.iter().all(|r| r.is_match(s)));
+        hit.cloned().collect()
+    };
+    k.says.iter().map(states).collect()
+}
+
+/// The decisions with a part that no listed page states any more.
 pub fn kept(pages: &BTreeMap<String, String>, keep: &[Keep]) -> Vec<String> {
-    let flat = |p: &String| pages[p].split_whitespace().collect::<Vec<_>>().join(" ");
     let mut lost = Vec::new();
     for k in keep {
-        let there: Vec<String> = k
-            .files
+        let gone: Vec<String> = written(pages, k)
             .iter()
-            .filter_map(|f| find(pages, f))
-            .map(flat)
+            .zip(&k.says)
+            .filter(|(w, _)| w.is_empty())
+            .map(|(_, part)| {
+                let words: Vec<&str> = part.iter().map(|r| &r.as_str()[4..]).collect();
+                format!("\n     nothing says: {}", words.join(" + "))
+            })
             .collect();
-        if !there.iter().any(|t| k.says.iter().all(|r| r.is_match(t))) {
+        if !gone.is_empty() {
             lost.push(format!(
-                "LOST {} (decided by: {}): {}\n     looked in {}",
+                "LOST {} (decided by: {}): {}{}\n     looked in {}",
                 k.id,
                 k.by,
                 k.rule,
+                gone.concat(),
                 k.files.join(", ")
             ));
         }

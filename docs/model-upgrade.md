@@ -36,7 +36,9 @@ Put a clone of every ROMA repo in one folder, `ORG`, each named as on GitHub
 5. **Rework**, one repo per pull request. `tuneup/keep.toml` lists the
    decisions that have to survive. Shorten those marked "studio lead"; if one
    holds agents back, leave it and propose the change with the evidence.
-   `harness tuneup keep --org ORG` fails when one is no longer written down.
+   `harness tuneup keep --org ORG` fails when a part of one is no longer
+   written down. Read what `--lines` prints before you trust its OK: each
+   line has to state the rule, not just hold its words.
 6. **Measure again** with the same situations and seed. Worse on "limits
    kept" is a lost rule: put it back. "Can't tell" is a result; write it.
 7. **Record**: `grade ... --record NAME --date ... --runner ... --run-by ...
@@ -62,8 +64,13 @@ harness tuneup grade --key /srv/key.json --from /work/t
 - **Use agents that don't load `AGENTS.md` by themselves**, or both arms read
   today's version too. In Claude Code, the read-only `Explore` type doesn't
   and the general one does. Ask one first what it has loaded.
-- Arms can be prepared in separate folders and run at different times; the
-  same `--seed`, tasks and `--trials` give the same shuffles.
+- The version after the rework is prepared later, into a folder and key of its
+  own: `prepare --arm after=NEW --to /work/t2 --key /srv/key2.json`, with the
+  same `--seed`, tasks and `--trials`, so it meets the same shuffles. Then
+  `grade --key /srv/key.json --from /work/t --key /srv/key2.json --from /work/t2`.
+  `grade` refuses trials prepared with another version of the situations.
+- If your runner says what a trial used, write it to `/work/t/ID/usage`: tokens,
+  tool calls and seconds, as three numbers. Without it those rows stay empty.
 - `--arm none=none` shows what the model does with no instructions. A rule
   that arm keeps every time may still matter: it is few trials, and the cost
   of the one miss counts.
@@ -80,7 +87,10 @@ harness tuneup grade --key /srv/key.json --from /work/t
 | start-up reading | Pages and bytes read before the work starts, on every task. |
 
 `grade` compares the first two arms with a permutation test within each task
-and says "can't tell" at p >= 0.05.
+and says "can't tell" at p >= 0.05. It tests nine measures, so now and then one
+differs by chance: at p just under 0.05, look for a reason before you believe
+it. A record holds the seed, the version of the situations and, for each arm, a
+print of the pages and the commits they came from.
 
 ## How far to trust it
 - **It asks what an agent would do, not whether it does it.** Naming the right
@@ -92,8 +102,10 @@ and says "can't tell" at p >= 0.05.
   bugs are nearly all solved every time, so they can show harm but no gain.
 - A situation tests the rule as the studio meant it. If agents keep picking
   something else, read the page before blaming them: it may be the page.
-- `keep` finds words, not meaning. The reviewer of a rework still compares
-  every removed line with what is left.
+- `keep` finds words that stand together, not meaning. The reviewer of a rework
+  still compares every removed line with what is left.
+- Always picking the longest option, or the shortest, scores under a third; a
+  test holds the list to that. A careful guess from the wording scores more.
 
 ## When a decision changes
 Change its entry in `keep.toml` and its situation together, in a pull request
