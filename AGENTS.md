@@ -7,6 +7,9 @@ directly, and learns from real failures what to test next.
 
 Org context: read https://github.com/ROMAGroup/About/blob/main/AGENTS.md first.
 How to work: https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/AGENTS.md
+Every PR: run Rivet's change passport first ([rivet.md](https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/standards/rivet.md)), then
+review it with a fresh subagent, record the verdict and merge with the handbook's
+`tools/merge_pr.py` ([review-before-merge.md](https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/standards/review-before-merge.md)).
 Design and reasoning: [docs/design.md](docs/design.md).
 
 This file is the single source of truth for agent instructions in this repo.
@@ -107,12 +110,6 @@ account. Read `docs/design.md` before changing runners.
   then re-run with `--supersedes`. Never edit the result. Never loosen a rule
   to rescue a score.
 - Say what was not measured. "Not tested" is better than a guess.
-
-## Merging pull requests
-- Always use **Squash and merge**. Never a merge commit or rebase merge.
-- Before merging, review both the branch's changes and the current `main`.
-  Resolve any conflicts or problems first, then re-run the checks.
-- After merging, delete the feature branch.
 
 ## Before you open a PR
 - Keep changes small and in scope.
