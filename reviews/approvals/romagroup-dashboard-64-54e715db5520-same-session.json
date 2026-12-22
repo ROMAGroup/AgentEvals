@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 64,
+  "head_sha": "54e715db5520adbf6e316ed4e68cd18c86defa0f",
+  "reviewer": "session_01DUMY7pwnA1QLAN8ZiENB29",
+  "reviewed_at": "2026-12-22T17:23:48Z",
+  "result": "pass",
+  "notes": "Same-session review of Dashboard #64, round 3, run by the author session with a fresh subagent given the PR and the review page, not the author's reasoning. Rounds 1 and 2 are in the record for 34d8ea9; the server code has not changed since.\n\nNew since 34d8ea9: the guide-pictures CI job runs its browsers in Playwright's container image instead of installing them (ci.yml, scripts/guide-shots.sh). Reason: slow installs broke the 5-minute job budget twice on this PR (issue #65).\n\nPass. The check was not weakened: old job (157849063179) and new job (157865863310) each took the same 28 pictures in each of chromium, firefox and webkit, 84 files uploaded; job time 539 s before, 166 s after; budget is green.\n\nOne low finding, left open: if the browser's name stopped reaching the container, guide-shots.mjs would open Chromium three times and pass. The current line is right and the log names each engine. Nits left open: the header says GUIDE_DOCKER works only with GUIDE_OUT, the switch is GUIDE_BROWSERS; GUIDE_DOCKER=0 turns it on; guide-screenshots.yml on main still installs with apt.\n\nRan: the script with stand-in docker, npm, cargo and node and the real demo server: default mode, three browsers without Docker, a space and a relative path in GUIDE_OUT, GUIDE_OUT missing (exit 1), first browser failing with and without Docker (exit 1). Not tested: real Docker locally (CI's run is the evidence), what the pictures show, an unreachable Microsoft registry, Windows, macOS.\n\nSabotage, change -> what fails: wrong or empty image version -> the script exits 1; output folder or password not passed -> the real script fails (by reading). Not caught by anything: a browser's failure swallowed in shots, `failed=` dropped, a browser removed from ci.yml (the last two were true before this PR), the browser's name not passed (the finding).",
+  "review_kind": "same-session"
+}
