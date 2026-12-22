@@ -1,7 +1,7 @@
 //! The first two parts of `check`: the harness unit tests and the review
 //! ledger. The third is `selftest`.
 
-use std::path::Path;
+use std::path::{Path, absolute};
 use std::process::Command;
 
 use crate::grade::python;
@@ -19,6 +19,9 @@ sys.exit(0 if ok else 1)
 /// Runs the Python harness's unit tests, which guard the reference until
 /// the port is complete. Their output goes straight to this process's own.
 pub fn unit_tests(root: &Path) -> Result<bool, String> {
+    // The child runs in `root` and is given paths under it, so a relative
+    // root would be applied twice.
+    let root = &absolute(root).map_err(|e| format!("{}: {e}", root.display()))?;
     let tests = root.join("harness/tests");
     if !tests.is_dir() {
         return Err(format!("no unit tests at {}", tests.display()));
@@ -26,7 +29,7 @@ pub fn unit_tests(root: &Path) -> Result<bool, String> {
     let py = python();
     Command::new(&py)
         .args(["-c", UNIT_TESTS])
-        .args([tests.as_path(), root])
+        .args([&tests, root])
         .current_dir(root)
         .status()
         .map(|s| s.success())

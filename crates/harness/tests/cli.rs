@@ -735,3 +735,36 @@ fn check_runs_the_unit_tests_from_the_repo_root() {
     let (out, err, code) = run_in(&elsewhere.0, &["check", "--all"], Some(&f.0));
     assert_eq!((out.as_str(), code), (OK_CHECK, 0), "{err}");
 }
+
+#[test]
+fn check_works_from_a_root_given_as_a_relative_path() {
+    let f = checkable("import os; self.assertTrue(os.path.isdir('evals'))");
+    let nested = f.0.join("evals");
+    for (cwd, root) in [
+        (f.0.parent().unwrap(), Path::new(f.0.file_name().unwrap())),
+        (nested.as_path(), Path::new("..")),
+        (f.0.as_path(), Path::new(".")),
+    ] {
+        let (out, err, code) = run_in(cwd, &["check", "--all"], Some(root));
+        assert_eq!((out.as_str(), code), (OK_CHECK, 0), "{root:?}: {err}");
+    }
+}
+
+#[test]
+fn check_refuses_a_double_dash_but_selftest_takes_it() {
+    let f = checkable("pass");
+    for (args, extra) in [
+        (&["check", "--"][..], "--"),
+        (&["check", "--all", "--"], "--"),
+        (&["check", "--", "--all"], "-- --all"),
+    ] {
+        let (out, err, code) = f.run(args);
+        assert_eq!((out.as_str(), code), ("", 2), "{args:?}");
+        assert!(
+            err.ends_with(&format!("unrecognized arguments: {extra}\n")),
+            "{err}"
+        );
+    }
+    let (_, err, code) = f.run(&["selftest", "--"]);
+    assert_eq!(code, 0, "{err}");
+}

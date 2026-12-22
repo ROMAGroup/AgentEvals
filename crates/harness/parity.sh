@@ -316,7 +316,8 @@ tests() { # tests <root> <body of the one test>
 compare_df repo "$repo" "check --base HEAD"
 f=$(fixture ck); tests "$f" 'print("said by a test")'
 compare_df ck "$f" "check" "check --all" "check --al --jobs=2" "check --base" "check --bogus" \
-  "check c/ok" "check --all=1" "check -1" "check --jobs x" "check --jobs 0"
+  "check c/ok" "check --all=1" "check -1" "check --jobs x" "check --jobs 0" \
+  "check --" "check --all --" "check -- --all" "check --jobs 2 -- x"
 tests "$f" 'self.fail()'
 compare_df ck-tests-fail "$f" "check"
 rm "$f"/harness/tests/test_it.py

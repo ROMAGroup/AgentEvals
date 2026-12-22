@@ -280,6 +280,10 @@ fn selftest_args(rest: &[String], check: bool) -> Result<SelftestOpts, ExitCode>
         }
         if a == "--" {
             only_positional = true;
+            if check {
+                // No positionals to end: argparse reports the dashes too.
+                bad.push(a.clone());
+            }
             continue;
         }
         closed |= seen_pos;
