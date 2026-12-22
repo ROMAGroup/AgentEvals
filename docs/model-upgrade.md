@@ -36,6 +36,9 @@ Put a clone of every ROMA repo in one folder, `ORG`, each named as on GitHub
 5. **Rework**, one repo per pull request. `tuneup/keep.toml` lists the
    decisions that have to survive. Shorten those marked "studio lead"; if one
    holds agents back, leave it and propose the change with the evidence.
+   The list isn't all of them: the handbook's
+   [decisions.md](https://github.com/ROMAGroup/DevelopmentHandbook/blob/main/standards/decisions.md)
+   says what else a tune-up may only shorten.
    `harness tuneup keep --org ORG` fails when a part of one is no longer
    written down. Read what `--lines` prints before you trust its OK: each
    line has to state the rule, not just hold its words.
