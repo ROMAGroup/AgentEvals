@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 108,
+  "head_sha": "68767e13be1c5f6fd0ecf68fbcbf9d7e556f15a2",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T21:54:07Z",
+  "result": "pass",
+  "notes": "Same-session review by three fresh subagents. At 8fcdf79: changes, because the audit job lacked the new cache key (121 s against 28 s on main) and the PR text named the wrong last binary; both fixed. At 384e519: pass; the order cannot lose, repeat or hide a test binary, and the profile keeps debug assertions and overflow checks on. Then CI failed t90 at that head, a timing test the new order runs beside the big-file tests, and it was changed to take its times in turns. At this head: pass. With a full history walk put back t90 fails 4 of 4 idle and 2 of 2 under load; of 120 landings on the clean head none walked the history, and a busy disk alone made spikes of 20 to 118 ms. Low, open: t90 could miss a walk that affects only some landings, as before in part; a misspelt name in the list of longest binaries only loses its place.",
+  "review_kind": "same-session"
+}
