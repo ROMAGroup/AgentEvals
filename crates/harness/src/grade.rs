@@ -161,7 +161,7 @@ fn grade_rust(eval: &Eval, work: &Path) -> Result<(usize, usize, String), String
 }
 
 /// The interpreter for Python graders: `PYTHON`, or `python3`.
-fn python() -> String {
+pub fn python() -> String {
     std::env::var("PYTHON").unwrap_or_else(|_| "python3".into())
 }
 

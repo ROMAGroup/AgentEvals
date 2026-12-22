@@ -366,3 +366,20 @@ fn a_lone_carriage_return_in_grader_output_ends_a_line() {
     );
     assert!(!out.contains('\r'), "{out:?}");
 }
+
+#[test]
+fn check_fails_when_only_a_grader_does() {
+    let d = Dir::new();
+    d.file("harness/tests/__init__.py", "");
+    // A grader that gives the untouched start full marks.
+    eval(&d, "c/weak", "research", "\"answer.json\"", RIGHT, RIGHT);
+    let (out, code) = d.run(&["check", "--all"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.starts_with(
+            "== harness unit tests\n== review ledger\nok\n== grader selftest\nFAIL  c/weak"
+        ),
+        "{out}"
+    );
+    assert!(out.ends_with("\ncheck FAILED\n"), "{out}");
+}

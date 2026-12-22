@@ -229,7 +229,8 @@ compare_st strust "$f" "selftest" "selftest r/env --jobs 3"
 # The review ledger (docs/reviews.md). Python's and serde's words for bad
 # JSON differ (README, Known differences), so lines for files named bad*
 # keep only the file name.
-jmask() { sed -E 's/^(bad[^:]*\.json): .*/\1: <unreadable>/'; }
+# `check` on this repo prints commit ids a unit test makes up as it runs.
+jmask() { sed -E 's/^(bad[^:]*\.json): .*/\1: <unreadable>/; s/\([0-9a-f]{9} to [0-9a-f]{9}\)/(SHA to SHA)/'; }
 compare_df() {
   local label=$1 root=$2 c py rs; shift 2
   for c in "$@"; do
@@ -304,5 +305,68 @@ batch b.json b "$(pr o/x 1 s m) , 5 , {\"repo\":\"o/q\"} , {\"repo\":\"o/q\",\"p
 w batches/schema.json '{"schema":"roma.review-batch/2","id":"schema","reviewed_on":"d","reviewer":"r","prs":[]}'
 w batches/noprs.json '{"schema":"roma.review-batch/1","id":"noprs","reviewed_on":"d","reviewer":"r","prs":{}}'
 compare_df errs "$f" "defects" "defects --json"
+
+# ---- check ----------------------------------------------------------------
+# Its own harness/tests (a copy of the real ones would run them once per
+# fixture), so each part can pass, fail or stop the run by itself.
+tests() { # tests <root> <body of the one test>
+  rm -rf "$1/harness/tests"; mkdir -p "$1/harness/tests"; touch "$1/harness/tests/__init__.py"
+  printf 'import unittest\n\n\nclass T(unittest.TestCase):\n    def test_it(self):\n        %s\n' "$2" > "$1/harness/tests/test_it.py"
+}
+compare_df repo "$repo" "check --base HEAD"
+f=$(fixture ck); tests "$f" 'print("said by a test")'
+compare_df ck "$f" "check" "check --all" "check --al --jobs=2" "check --base" "check --bogus" \
+  "check c/ok" "check --all=1" "check -1" "check --jobs x" "check --jobs 0" \
+  "check --" "check --all --" "check -- --all" "check --jobs 2 -- x"
+tests "$f" 'self.fail()'
+compare_df ck-tests-fail "$f" "check"
+rm "$f"/harness/tests/test_it.py
+compare_df ck-no-tests "$f" "check"
+rm -rf "$f/harness/tests"
+compare_df ck-no-folder "$f" "check"
+
+# approvals: a good one of each kind, then each way one is refused.
+f=$(fixture ap); tests "$f" 'pass'; mkdir -p "$f/reviews/approvals/dir"
+sha=0123456789abcdef0123456789abcdef01234567
+ap() { # ap <file> <repo> <pr> <sha> <at> <result> <notes> [more]
+  printf '{"schema":"roma.review-approval/1","repo":"%s","pr":%s,"head_sha":"%s","reviewer":"r","reviewed_at":"%s","result":"%s","notes":"%s"%s}\n' \
+    "$2" "$3" "$4" "$5" "$6" "$7" "${8:-}" > "$f/reviews/approvals/$1"
+}
+t=2026-12-12T09:30:00Z
+ap o-x-1-0123456789ab.json O/X 1 $sha $t pass ""
+ap o-x-2-0123456789ab.json O/X 2 $sha $t changes-requested n ',"review_kind":"independent"'
+ap o-x-3-0123456789ab-same-session.json O/X 3 $sha $t pass n ',"review_kind":"same-session"'
+ap é-ß-4-0123456789ab.json É/ß 4 $sha ٢026-12-12T09:30:00Z pass ""
+echo "read me" > "$f/reviews/approvals/README.md"
+rmdir "$f/reviews/approvals/dir"
+compare_df approvals-good "$f" "check"
+mkdir -p "$f/reviews/approvals/dir"
+ap wrong-name.json o/x 1 $sha $t pass ""
+ap o-x-5-0123456789ab.json o/x 5 $sha $t pass n ',"review_kind":"same-session"'
+ap o-x-6-0123456789ab-same-session.json o/x 6 $sha $t pass '\u001c \u00a0' ',"review_kind":"same-session"'
+ap o-x-7.json o/x 7 $sha $t pass n ",\"review_kind\":\"it's\""
+ap o-x-8.json o/x 8 $sha $t pass n ',"review_kind":null,"extra":1'
+ap o-x-9.json ox 9 0123 2026-12-12 maybe n
+ap o-x-10.json o/x 10 ${sha^^} "$t\\n" pass n
+ap o-x-11.json o/x 11 "$sha\\n" $t pass n
+ap o-x-12.json o/x 1.5 $sha $t pass n
+ap .o-x-13.json o/x 13 $sha $t pass n
+ap o-x-14-0123456789ab.txt o/x 14 $sha $t pass n
+echo '{"schema":"roma.review-approval/1"}' > "$f/reviews/approvals/fields.json"
+echo '[]' > "$f/reviews/approvals/list.json"
+echo '{' > "$f/reviews/approvals/bad.json"
+sed -i 's/approval\/1/approval\/2/' "$f/reviews/approvals/o-x-9.json"
+mkdir -p "$f/reviews/findings"; echo '[]' > "$f/reviews/findings/first.json"
+compare_df approvals-bad "$f" "check"
+
+# The grader part: one eval passes, one fails, and one can't be loaded.
+f=$tmp/st; tests "$f" 'pass'
+mkdir -p "$tmp/keep"; for e in noid notask missing hook protected pysol weak; do mv "$f/evals/c/$e" "$tmp/keep/"; done
+compare_st ck-graders "$f" "check --all"
+rm -rf "$f/evals/c/badref"
+compare_st ck-graders-ok "$f" "check --all" "check" "check --all --jobs 0"
+mv "$tmp/keep/notask" "$f/evals/c/"
+compare_st ck-broken-eval "$f" "check --all"
+
 if [ $fail -ne 0 ]; then echo "parity FAILED"; exit 1; fi
 echo "parity passed: $runs runs with $($python --version), stdout and exit code identical"
