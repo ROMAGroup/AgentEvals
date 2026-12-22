@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Driftlight",
+  "pr": 26,
+  "head_sha": "e4ec3207ec8aa7ce126e16fb7d323fc837eb6741",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:27:20Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with fresh subagents, given the PR and the review page, not the author's reasoning. One round: pass, no findings. Determinism, replay and tuning rules kept word for word; what was cut is in the handbook's areas/game-system.md and game-assets.md.\nRan: repo_standard.py OK, 0 problems; headless --seed 1 runs; CI green. Rivet passport: 1 file, 0 consumers, same module as #25, no conflict. Only AGENTS.md changed, so no sabotage.",
+  "review_kind": "same-session"
+}

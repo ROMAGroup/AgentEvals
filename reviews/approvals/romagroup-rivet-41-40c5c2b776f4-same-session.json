@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Rivet",
+  "pr": 41,
+  "head_sha": "40c5c2b776f437c30ddf73c078b4a3dea285e2be",
+  "reviewer": "session_01DUMY7rJrDSiFQeeoHetNhy",
+  "reviewed_at": "2026-12-22T18:27:20Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with fresh subagents, given the PR and the review page, not the author's reasoning. One round: pass, no findings. Every removed line of AGENTS.md traced: keys, webhook secret, deploy token, production, RIVET_DEPLOY, no hand deploys, migrations=yes and never running analysed code are all kept; the refusal to drop a shipped migration is real (deploy/fly/pipeline.sh:113-115). The layout table is in each crate's Cargo.toml.\nRan: repo_standard.py OK, 0 problems; CI green. Rivet passport: 1 file, 0 consumers. Only AGENTS.md changed, so no sabotage.",
+  "review_kind": "same-session"
+}
