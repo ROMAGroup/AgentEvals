@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 90,
+  "head_sha": "53df70b49d0a1b936afc7187c1d6b2d3928d0594",
+  "reviewer": "session_01DUMY7r5zo4mFX7hMXfHPAe",
+  "reviewed_at": "2026-12-22T03:19:25Z",
+  "result": "pass",
+  "notes": "Same-session review of SourceControl #90, two rounds, each by a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1, head 3925097: changes requested.\n1. ctx_switches: a thread that ends between open and read gives ESRCH and failed the whole run (1 of 180 on an app churning threads); reads_this_process flaked 44 of 9,000 times under load.\n2. CPU time of children the app waited for was dropped, where wait4 counts it: Python 16.7 ms per frame, Rust 6.0, on an app whose child burns 0.5 s.\n3. 18 sabotages of the measured values failed no test.\n4. no-python.sh passed when git lists no files.\nOld and new tools ran side by side on a C app with 17 behaviours; otherwise the same outcomes, values within noise.\n\nRound 2, head 53df70b: pass. Ran: cargo test -p uibench (18 passed), fmt and clippy clean, no-python-test.sh (all cases pass), passport (0 consumers, 5 targets), CI green.\nSabotages: ESRCH or NotFound case dropped -> ctx_switches_skips_threads_that_end; wrong child fields -> stat_counts_fields_after_the_last_paren; child ticks not added, first-frame CPU not subtracted, factors 1000, 100, 1024 or tick dropped, wakeups swapped, idle sleep removed, startup + 1000, Drop or SIGKILL removed, stderr or eof ignored -> runs_protocol_apps; both exits in no-python.sh -> no-python-test.sh.\nNothing failed for: peak max -> min, the first-frame-only guard, alone(), the 20-line cap, the settle sleep.\nFlakiness: 15 of 15 runs passed up to 12 busy loops on 4 cores; 0 of 3 at 16 (a 5 s test timeout).\n\nNot run: listbench or GPUI (no libxkbcommon-x11 here).",
+  "review_kind": "same-session"
+}
