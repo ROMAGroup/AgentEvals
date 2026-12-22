@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 87,
+  "head_sha": "e6d471bef328cb140b3771a542f3d302f972159c",
+  "reviewer": "session_01DUMY7sd5MdqgBAeUQgGFfp",
+  "reviewed_at": "2026-12-22T00:18:59Z",
+  "result": "pass",
+  "notes": "Same-session review of DevelopmentHandbook #87: the author session ran it with two fresh subagents, one round each, given the PR, the review page, the studio lead's request and (round 2) what round 1 found.\n\nRound 1, at adfc8a2: changes requested. (1) AGENTS.md rule 6 had neither \"when connected\" nor any limit; (2) humans/working-with-agents.md let any reader's task or naming count, not only the studio lead's; (3) Rivet's docs/rivetga-setup.md says agents never change org settings, with no issue open there. 1 and 2 fixed. 3 is left as it is: out of this task, listed in the description and reported to the studio lead. Nits: how-we-work.md left the rule out (added); the description doesn't give the exact model (left).\nRound 2, at e6d471b: PASS. One nit: AGENTS.md is exactly at its 10000-byte budget.\n\nRan at the head: tools/check.py -> OK: 57 pages, 0 problems; repo_standard.py . -> 0 problems; the five tools test modules in parallel -> 190 tests OK.\n\nSabotages, in temp clones, restored:\n- where-work-runs.md link broken in AGENTS.md, areas/agents.md, onboarding.md -> check.py and repo_standard.py\n- deploys.md link broken in where-work-runs.md -> both\n- the new anchor wrong, or its heading renamed -> check.py\n- AGENTS.md over 10000 bytes -> repo_standard.py\n- where-work-runs.md over 4000 bytes -> check.py\n- \"when connected\", the yes limit, the deploys or the secrets sentence removed or inverted -> nothing fails (prose no tool checks)\n\nNot checked: whether agents follow the wording; Chrome itself; external links.",
+  "review_kind": "same-session"
+}
