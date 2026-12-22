@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 67,
+  "head_sha": "2f668c554d9ba7bcb1680490ddc6bb668db6069f",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T20:37:57Z",
+  "result": "pass",
+  "notes": "Pass, second round. The first (1f791c5) found that a long sync blocked Disconnect past the 30 s request limit and that a cut-off sync doubled an event; both fixed with tests. fmt, clippy and 147 tests pass; all 11 new tests fail with main's google.rs. Probed through the real 30 s limit with a slow fake Google, a panic in the sync and a cut-off waiter: nothing doubled or stuck. 17 sabotages, 13 caught; tests for the rest are in a follow-up issue. Nits: the pull loop doesn't make way, and an insert that takes over 20 s is sent again. Not tested: a real Google account.",
+  "review_kind": "same-session"
+}
