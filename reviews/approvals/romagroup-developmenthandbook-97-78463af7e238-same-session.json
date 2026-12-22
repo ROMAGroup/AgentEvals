@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 97,
+  "head_sha": "78463af7e238aed82c5a567d79a6c640c840f437",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T19:27:33Z",
+  "result": "pass",
+  "notes": "Pass, second round. The first (6fe107b) found that the tool's own pasted refusal counted as an answer and that a line of counts hid the real one; both fixed with tests. 219 tool tests and check.py pass, also with today's main merged in. Dry runs on seven real PRs and a wait loop on a fake clock behave as described. 40 sabotages, 38 caught; the two others are a deadline and a message, tests to follow. Not tested: updating a real record branch.",
+  "review_kind": "same-session"
+}
