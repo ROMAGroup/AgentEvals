@@ -57,7 +57,7 @@ account. Read `docs/design.md` before changing runners.
 |------|-----------------|
 | `harness/` | Run loop, graders, integrity checks, results tools, runners. |
 | `harness/tests/` | Unit tests for the harness, including planted cheats. |
-| `crates/harness/` | Rust port of the harness, in progress: `list` and `report` so far, byte-identical to Python (its README.md). |
+| `crates/harness/` | Rust port of the harness, in progress; its commands print what Python prints (its README.md). |
 | `evals/<category>/<id>/` | One eval package. Copy `evals/_template/`. |
 | `results/` | One JSON file per run, written by the harness. Append-only. |
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
