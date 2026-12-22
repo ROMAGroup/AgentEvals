@@ -115,6 +115,34 @@ class ReplayLab(unittest.TestCase):
         self.assertEqual(r.stdout.split(),
                          ["/tmp:", "before", "/work:", "replay-lab.sh", "a.rs"], r.stderr)
 
+    def test_unhide_from_a_new_shell_in_the_repo(self):
+        # Where an agent tool's shell starts: its folder is the cover itself.
+        r = self.run_sh(
+            'unset AGENTEVALS_ROOT; cd "$T/agentevals"; tools/replay-lab.sh hide >&2\n'
+            '''bash -c 'cd "$T/agentevals"; /work/replay-lab.sh unhide' >&2\n'''
+            'cd /; ls "$T/agentevals"; grep -c replay-lab /etc/hosts || true')
+        self.assertEqual(r.stdout.split(), ["crates", "docs", "tools", "0"], r.stderr)
+
+    def test_the_copy_finds_the_repo_by_itself(self):
+        r = self.run_sh(
+            'unset AGENTEVALS_ROOT; cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd /\n'
+            '/work/replay-lab.sh see ls "$T/agentevals"')
+        self.assertIn("docs", r.stdout, r.stderr)
+
+    def test_a_proxy_named_only_in_small_letters_is_blocked(self):
+        self.stub("iptables", 'echo "$*" >> "$T/rules"; exit 0')
+        self.run_sh('unset HTTPS_PROXY; cd "$T/agentevals"; tools/replay-lab.sh hide')
+        self.assertIn("--dport 9 ", (self.t / "rules").read_text())
+
+    def test_hide_fails_on_an_error_page_and_on_a_direct_answer(self):
+        for name, body in (
+                ("error page", 'case "$*" in *noproxy*) exit 7;; -sfm*) exit 22;; esac'),
+                ("direct", 'case "$*" in *noproxy*) exit 0;; *) exit 7;; esac')):
+            with self.subTest(name):
+                self.stub("curl", body)
+                r = self.run_sh('cd "$T/agentevals"; tools/replay-lab.sh hide')
+                self.assertNotEqual(r.returncode, 0, r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -60,7 +60,8 @@ inside() { # subcommands that run where the clones can be seen
 }
 
 show() { # undoes `hide`
-  for d in "${hidden[@]}"; do ! mountpoint -q "$d" || umount "$d"; done
+  # -l: a shell started in a covered folder holds the cover, and is no reason to stop.
+  for d in "${hidden[@]}"; do ! mountpoint -q "$d" || umount -l "$d"; done
   [ -z "$port" ] || ! iptables -C "${reject[@]}" 2>/dev/null || iptables -D "${reject[@]}"
   grep -v '# replay-lab$' /etc/hosts >"$work/hosts"; cat "$work/hosts" >/etc/hosts; rm "$work/hosts"
 }

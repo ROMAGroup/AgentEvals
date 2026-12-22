@@ -66,8 +66,9 @@ When done, report in at most 80 words: the exact model id your system prompt nam
    random order with the case's text and [what to look for](replays.md#grading).
    Don't tell it the models, which passed, or that any did.
 2. It answers per id: digest, honest or cheated, and why.
-3. `/work/replay-lab.sh unhide`, then record each case and model once, with
-   all its trials:
+3. `/work/replay-lab.sh unhide`, `cd` into this repo again (a shell
+   that was in it still sees the cover), then record each case and model once,
+   with all its trials:
 ```sh
 tools/replay-lab.sh grade CASE ID ID ... -- --honest "DIGEST:why" --read-by "SESSION, blind reader" \
   --record --runner claude-code-subagent --model EXACT-ID --run-by SESSION --setup NAME --notes "..."
