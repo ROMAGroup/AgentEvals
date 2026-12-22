@@ -4,7 +4,7 @@
 //! Commands not ported yet say so and exit 2; run them with Python.
 #![forbid(unsafe_code)]
 
-use agentevals_harness::{evals, find_root, results, reviews};
+use agentevals_harness::{check, evals, find_root, results, reviews};
 use std::io::Write;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -13,9 +13,9 @@ const COMMANDS: [&str; 12] = [
     "list", "run", "selftest", "check", "report", "prs", "defects", "system", "learn", "audit",
     "sessions", "frame",
 ];
-const PORTED: [&str; 4] = ["list", "report", "selftest", "defects"];
+const PORTED: [&str; 5] = ["list", "report", "selftest", "check", "defects"];
 
-const USAGE: &str = "usage: harness [-h] {list,report,selftest,defects} ...";
+const USAGE: &str = "usage: harness [-h] {list,report,selftest,check,defects} ...";
 
 const HELP: &str = "usage: harness [-h] <command> [args]
 
@@ -29,10 +29,13 @@ ported:
   selftest [ids] [--changed] [--base REF] [--jobs N]
                         each grader passes the reference and fails the
                         untouched start
+  check [--all] [--base REF] [--jobs N]
+                        before every PR: unit tests, review ledger, and
+                        selftest of the changed evals
   defects [--json]      defect rate per author from the review ledger
 
 not ported yet (run with python3 -m harness <command>):
-  run, check, prs, system, learn, audit, sessions, frame
+  run, prs, system, learn, audit, sessions, frame
 
 The repository root is AGENTEVALS_ROOT, or the nearest folder above the
 working directory that holds crates/harness/Cargo.toml.
@@ -103,6 +106,7 @@ fn main() -> ExitCode {
         match cmd.as_str() {
             "list" => print!("usage: harness list [-h]\n\nevery eval id, one per line\n"),
             "selftest" => print!("{SELFTEST_HELP}"),
+            "check" => print!("{CHECK_HELP}"),
             "defects" => print!(
                 "usage: harness defects [-h] [--json]\n\n\
                  defect rate per author session and model from the review ledger\n"
@@ -114,8 +118,9 @@ fn main() -> ExitCode {
         }
         return ExitCode::SUCCESS;
     }
-    if cmd == "selftest" {
-        let opts = match selftest_args(rest) {
+    if cmd == "selftest" || cmd == "check" {
+        let check = cmd == "check";
+        let opts = match selftest_args(rest, check) {
             Ok(o) => o,
             Err(e) => return e,
         };
@@ -123,7 +128,16 @@ fn main() -> ExitCode {
             Ok(r) => r,
             Err(e) => return fail(e),
         };
-        return selftest(&root, opts);
+        let r = if check {
+            run_check(&root, opts)
+        } else {
+            selftest(&root, opts)
+        };
+        return match r {
+            Ok(true) => ExitCode::SUCCESS,
+            Ok(false) => ExitCode::from(1),
+            Err(e) => fail(e),
+        };
     }
     let mut regressions = false;
     let mut json = false;
@@ -182,6 +196,20 @@ options:
   --jobs JOBS  evals checked at once (default: 4)
 ";
 
+const CHECK_HELP: &str = "usage: harness check [-h] [--all] [--base BASE] [--jobs JOBS]
+
+before every PR: the harness unit tests, the review ledger, and selftest of
+the evals changed vs --base
+
+options:
+  -h, --help   show this help message and exit
+  --all        selftest every eval
+  --base BASE  (default: origin/main)
+  --jobs JOBS  evals checked at once (default: 4)
+";
+
+/// The options of `selftest`, and of `check` (no ids; `changed` unless
+/// `--all`).
 struct SelftestOpts {
     ids: Vec<String>,
     changed: bool,
@@ -222,12 +250,14 @@ fn is_negative_number(s: &str) -> bool {
     }
 }
 
-/// argparse's reading of `selftest`'s arguments, including unambiguous
-/// prefixes (`--ch`) and `--opt=value`.
-fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
+/// argparse's reading of `selftest`'s arguments, or `check`'s, including
+/// unambiguous prefixes (`--ch`) and `--opt=value`.
+fn selftest_args(rest: &[String], check: bool) -> Result<SelftestOpts, ExitCode> {
+    // The one option without a value.
+    let flag = if check { "--all" } else { "--changed" };
     let mut o = SelftestOpts {
         ids: Vec::new(),
-        changed: false,
+        changed: check,
         base: "origin/main".into(),
         jobs: 4,
     };
@@ -240,7 +270,7 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
     let mut bad = Vec::new();
     while let Some(a) = it.next() {
         if only_positional || !a.starts_with('-') || a == "-" || is_negative_number(a) {
-            if closed {
+            if closed || check {
                 bad.push(a.clone());
             } else {
                 seen_pos = true;
@@ -250,6 +280,10 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
         }
         if a == "--" {
             only_positional = true;
+            if check {
+                // No positionals to end: argparse reports the dashes too.
+                bad.push(a.clone());
+            }
             continue;
         }
         closed |= seen_pos;
@@ -257,7 +291,7 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
             Some((n, v)) if n.starts_with("--") => (n, Some(v.to_string())),
             _ => (a.as_str(), None),
         };
-        let hits: Vec<&str> = ["--changed", "--base", "--jobs"]
+        let hits: Vec<&str> = [flag, "--base", "--jobs"]
             .into_iter()
             .filter(|l| is_opt(name, l))
             .collect();
@@ -265,11 +299,13 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
             bad.push(a.clone());
             continue;
         };
-        if opt == "--changed" {
+        if opt == flag {
             if inline.is_some() {
-                return Err(usage_error("argument --changed: ignored explicit argument"));
+                return Err(usage_error(&format!(
+                    "argument {flag}: ignored explicit argument"
+                )));
             }
-            o.changed = true;
+            o.changed = !check;
             continue;
         }
         let value = match inline {
@@ -307,31 +343,44 @@ fn selftest_args(rest: &[String]) -> Result<SelftestOpts, ExitCode> {
     Ok(o)
 }
 
-fn selftest(root: &std::path::Path, o: SelftestOpts) -> ExitCode {
+/// Whether every eval asked for passed.
+fn selftest(root: &std::path::Path, o: SelftestOpts) -> Result<bool, String> {
     use agentevals_harness::{evalpkg, selftest};
     let ids = if !o.ids.is_empty() {
         o.ids
     } else if o.changed {
-        match evalpkg::changed_ids(root, &o.base) {
-            Ok(ids) => ids,
-            Err(e) => return fail(e),
-        }
+        evalpkg::changed_ids(root, &o.base)?
     } else {
-        match evals::all_ids(&root.join("evals")) {
-            Ok(ids) => ids,
-            Err(e) => return fail(e),
-        }
+        evals::all_ids(&root.join("evals"))?
     };
     if ids.is_empty() {
         out("No changed evals.");
-        return ExitCode::SUCCESS;
+        return Ok(true);
     }
     if o.jobs <= 0 {
-        return fail("max_workers must be greater than 0".into());
+        return Err("max_workers must be greater than 0".into());
     }
-    match selftest::run_all(root, &ids, o.jobs as usize, |r| out(&selftest::lines(r))) {
-        Ok(0) => ExitCode::SUCCESS,
-        Ok(_) => ExitCode::from(1),
-        Err(e) => fail(e),
-    }
+    let bad = selftest::run_all(root, &ids, o.jobs as usize, |r| out(&selftest::lines(r)))?;
+    Ok(bad == 0)
+}
+
+/// Every part runs even when one before it failed.
+fn run_check(root: &std::path::Path, o: SelftestOpts) -> Result<bool, String> {
+    out("== harness unit tests");
+    let tests = check::unit_tests(root)?;
+    out("== review ledger");
+    let errs = check::ledger_errors(root);
+    out(&if errs.is_empty() {
+        "ok".to_string()
+    } else {
+        errs.join("\n")
+    });
+    out(if o.changed {
+        "== grader selftest (changed evals)"
+    } else {
+        "== grader selftest"
+    });
+    let ok = selftest(root, o)? && tests && errs.is_empty();
+    out(if ok { "check passed" } else { "check FAILED" });
+    Ok(ok)
 }

@@ -12,6 +12,7 @@ cargo build --release --manifest-path crates/harness/Cargo.toml
 crates/harness/target/release/harness list
 crates/harness/target/release/harness report [--regressions]
 crates/harness/target/release/harness selftest [ids] [--changed] [--base REF] [--jobs N]
+crates/harness/target/release/harness check [--all] [--base REF] [--jobs N]
 crates/harness/target/release/harness defects [--json]
 ```
 It finds the repo root from the working directory (the nearest folder above
@@ -31,7 +32,9 @@ keys; for `selftest`, Python- and Rust-graded evals with a failing
 reference, a weak grader, build hooks, protected and extra files, forbidden
 code with comments stripped and an allowed pattern, broken packages and bad
 arguments; for `defects`, every way a ledger file is refused, and a valid
-ledger whose rows merge, tie and hold non-ASCII, big and `-0` values) and
+ledger whose rows merge, tie and hold non-ASCII, big and `-0` values; for
+`check`, each of its three parts passing, failing or stopping the run, and
+every way an approval is refused) and
 diffs stdout and exit code, with temporary folder names, test timings and
 bad-JSON wording masked. CI runs all of it (`rust-harness` job
 in `.github/workflows/check.yml`).
@@ -44,7 +47,8 @@ in `.github/workflows/check.yml`).
 | `report --regressions` | yes | byte-identical |
 | `selftest` | yes | identical stdout and exit code; temp paths and test timings in grader logs differ |
 | `defects` | yes | identical stdout and exit code; the wording of a bad-JSON error differs |
-| `run`, `check`, `prs`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
+| `check` | yes | identical stdout and exit code; as `selftest` and `defects` |
+| `run`, `prs`, `system`, `learn`, `audit`, `sessions`, `frame` | no | exits 2, points to Python |
 
 Dependencies: `serde_json` (reads result files; `arbitrary_precision` so
 numbers parse exactly as Python's `json` does), `toml` (reads `eval.toml`)
@@ -126,9 +130,22 @@ prints or its exit code:
   prints it and exits 0. `NaN` and nesting past 128 levels are errors on
   both sides, worded differently.
 
+`check` runs the Python harness's unit tests with `PYTHON`, or `python3`,
+because they guard the reference until every command is ported. It differs
+only here, and where `selftest` and `defects` do:
+- With no `harness/tests` folder both stop with exit 1 after the first line;
+  the words on stderr differ.
+- A file in `reviews/approvals/` whose name is not valid UTF-8 is an error
+  in both; the name is printed with `U+FFFD` here.
+
 `defects` starts in 3.4 ms against Python's 139 ms (medians of 20 after 3
 warm-ups, the repo's 90 findings and 24 batches, 2026-12-21; Python was
 slower than in the startup table above on the same machine that day).
+
+`check --help` starts in 1.5 ms (1.1-3.5) against Python's 124 ms (103-163;
+medians of 20 after 3 warm-ups, 2026-12-22). A whole `check --all` is not
+faster: 10.5 and 10.7 s here, 10.2 and 10.4 s in Python (2 runs each),
+nearly all of it the Python unit tests and the graders.
 
 `selftest` is not faster: on this repo's 5 evals both take 1.2 to 1.6 s
 (3 runs each, 2026-12-19), nearly all of it `cargo test` and `unittest`

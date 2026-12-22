@@ -1,10 +1,10 @@
 //! The review ledger, as `harness/reviews.py` reads it: findings, review
-//! batches, their checks, and `defects`. Approvals come with `check`.
+//! batches, approvals, their checks, and `defects`.
 
 use crate::pyval::{float_repr, list_repr, str_repr};
 use serde_json::{Map, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const FINDING_SCHEMA: &str = "roma.review-finding/1";
 const BATCH_SCHEMA: &str = "roma.review-batch/1";
@@ -290,6 +290,132 @@ pub fn load(root: &Path) -> Ledger {
         }
     }
     l
+}
+
+const APPROVAL_SCHEMA: &str = "roma.review-approval/1";
+const APPROVAL_FIELDS: [(&str, Ty); 9] = [
+    ("schema", Str),
+    ("repo", Str),
+    ("pr", Int),
+    ("head_sha", Str),
+    ("reviewer", Str),
+    ("reviewed_at", Str),
+    ("result", Str),
+    ("notes", Str),
+    // Optional, so only checked where it is given.
+    ("review_kind", Str),
+];
+const REVIEW_KINDS: [&str; 2] = ["independent", "same-session"];
+
+/// `approval_name`: the file name the gate looks up, less `.json`.
+fn approval_name(a: &Map<String, Value>) -> String {
+    let own = match a.get("review_kind") {
+        Some(k) if k == "same-session" => "-same-session",
+        _ => "",
+    };
+    format!(
+        "{}-{}-{}{own}",
+        s(a, "repo").replace('/', "-").to_lowercase(),
+        int(a, "pr"),
+        s(a, "head_sha").chars().take(12).collect::<String>()
+    )
+}
+
+/// `str.strip() == ""`: Python also strips U+001C to U+001F.
+fn blank(text: &str) -> bool {
+    text.chars()
+        .all(|c| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
+}
+
+/// Python's `\d`: any decimal digit, as the regex crate's Unicode `\d` is.
+fn is_utc_time(text: &str) -> bool {
+    regex::Regex::new(r"\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\z")
+        .expect("a fixed pattern")
+        .is_match(text)
+}
+
+fn validate_approval(a: &Map<String, Value>, at: &str) -> Vec<String> {
+    let given = APPROVAL_FIELDS.len() - usize::from(!a.contains_key("review_kind"));
+    let mut errs = check_fields(a, &APPROVAL_FIELDS[..given], at);
+    if !errs.is_empty() {
+        return errs;
+    }
+    if s(a, "schema") != APPROVAL_SCHEMA {
+        errs.push(format!("{at}: schema must be {APPROVAL_SCHEMA}"));
+    }
+    let sha = s(a, "head_sha");
+    if sha.len() != 40 || !sha.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')) {
+        errs.push(format!(
+            "{at}: `head_sha` must be a full 40-character commit id"
+        ));
+    }
+    if !["pass", "changes-requested"].contains(&s(a, "result")) {
+        errs.push(format!(
+            "{at}: `result` is {}; pass or changes-requested",
+            str_repr(s(a, "result"))
+        ));
+    }
+    if !is_utc_time(s(a, "reviewed_at")) {
+        errs.push(format!(
+            "{at}: `reviewed_at` must be UTC like 2026-12-12T09:30:00Z"
+        ));
+    }
+    if !s(a, "repo").contains('/') {
+        errs.push(format!("{at}: `repo` must be owner/name"));
+    }
+    let kind = a
+        .get("review_kind")
+        .map_or("independent", |k| k.as_str().expect("checked as str"));
+    if !REVIEW_KINDS.contains(&kind) {
+        errs.push(format!(
+            "{at}: `review_kind` is {}; one of {}",
+            str_repr(kind),
+            list_repr(&REVIEW_KINDS)
+        ));
+    }
+    if kind == "same-session" && blank(s(a, "notes")) {
+        errs.push(format!(
+            "{at}: a same-session review needs `notes` on what was run"
+        ));
+    }
+    errs
+}
+
+/// The errors of `reviews.load_approvals()`. Every entry of `approvals/`
+/// but its README is read, whatever its name: the gate looks records up by
+/// name, so a misnamed one must fail here.
+pub fn approval_errors(root: &Path) -> Vec<String> {
+    let dir = root.join("approvals");
+    let mut entries: Vec<(String, PathBuf)> = std::fs::read_dir(&dir)
+        .map(|rd| {
+            rd.flatten()
+                .map(|e| {
+                    let name = e.file_name();
+                    (name.to_string_lossy().into_owned(), dir.join(name))
+                })
+                .filter(|(name, _)| name != "README.md")
+                .collect()
+        })
+        .unwrap_or_default();
+    entries.sort();
+    let mut errs = Vec::new();
+    for (name, path) in entries {
+        match read(&path, &name) {
+            Err(e) => errs.push(e),
+            Ok(Value::Object(a)) => {
+                let e = validate_approval(&a, &name);
+                if e.is_empty() && name != format!("{}.json", approval_name(&a)) {
+                    errs.push(format!(
+                        "{name}: must be named {}.json or the gate won't find it",
+                        approval_name(&a)
+                    ));
+                }
+                errs.extend(e);
+            }
+            Ok(_) => errs.push(format!("{name}: must be an object")),
+        }
+    }
+    errs
 }
 
 fn pr_key(o: &Map<String, Value>) -> (String, String) {

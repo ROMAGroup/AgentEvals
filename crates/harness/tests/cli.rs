@@ -202,7 +202,7 @@ fn unsortable_keys_fail_like_python() {
 fn unported_commands_point_to_python_and_exit_2() {
     let f = Fixture::new();
     for cmd in [
-        "run", "check", "prs", "system", "learn", "audit", "sessions", "frame",
+        "run", "prs", "system", "learn", "audit", "sessions", "frame",
     ] {
         let (out, err, code) = f.run(&[cmd, "anything"]);
         assert_eq!((out.as_str(), code), ("", 2), "{cmd}");
@@ -634,4 +634,137 @@ fn json_is_an_option_of_defects_only() {
     let (out, err, code) = f.run(&["report", "--json"]);
     assert_eq!((out.as_str(), code), ("", 2));
     assert!(err.contains("unrecognized arguments: --json"), "{err}");
+}
+
+const PY_TEST: &str = "import unittest
+
+
+class T(unittest.TestCase):
+    def test_it(self):
+        BODY
+";
+
+/// A repo whose one unit test runs `body`; no evals and an empty ledger.
+fn checkable(body: &str) -> Fixture {
+    let f = Fixture::new();
+    f.file("harness/tests/__init__.py", "")
+        .file("harness/tests/test_it.py", &PY_TEST.replace("BODY", body))
+        .dir("evals");
+    f
+}
+
+fn approval(kind: &str, notes: &str) -> String {
+    format!(
+        r#"{{"schema":"roma.review-approval/1","repo":"O/X","pr":7,"head_sha":"0123456789abcdef0123456789abcdef01234567","reviewer":"r","reviewed_at":"2026-12-12T09:30:00Z","result":"pass","notes":"{notes}"{kind}}}"#
+    )
+}
+
+const OK_CHECK: &str = "== harness unit tests\n== review ledger\nok\n\
+                        == grader selftest\nNo changed evals.\ncheck passed\n";
+
+#[test]
+fn check_runs_every_part_and_passes_only_when_all_do() {
+    let f = checkable("pass");
+    f.file("reviews/approvals/README.md", "not a record")
+        .file(
+            "reviews/approvals/o-x-7-0123456789ab.json",
+            &approval("", ""),
+        )
+        .file(
+            "reviews/approvals/o-x-7-0123456789ab-same-session.json",
+            &approval(r#","review_kind":"same-session""#, "ran it"),
+        );
+    let (out, _, code) = f.run(&["check", "--all"]);
+    assert_eq!((out.as_str(), code), (OK_CHECK, 0));
+
+    // A misnamed record, whatever its extension, is an error, and the parts
+    // after it still run.
+    f.file("reviews/approvals/typo.txt", &approval("", ""));
+    let (out, _, code) = f.run(&["check", "--all"]);
+    let want = "typo.txt: must be named o-x-7-0123456789ab.json or the gate won't find it";
+    assert_eq!(code, 1);
+    assert_eq!(
+        out,
+        OK_CHECK
+            .replace("\nok\n", &format!("\n{want}\n"))
+            .replace("passed", "FAILED")
+    );
+}
+
+#[test]
+fn check_fails_on_a_failing_unit_test_or_a_ledger_error() {
+    let f = checkable("self.fail()");
+    let (out, err, code) = f.run(&["check", "--all"]);
+    assert_eq!((out, code), (OK_CHECK.replace("passed", "FAILED"), 1));
+    assert!(err.contains("FAILED (failures=1)"), "{err}");
+
+    let f = checkable("pass");
+    f.file("reviews/findings/x.json", "[]").file(
+        "reviews/approvals/o-x-7-0123456789ab-same-session.json",
+        &approval(r#","review_kind":"same-session""#, " "),
+    );
+    let (out, _, code) = f.run(&["check"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.contains(
+            "\nx.json: must be an object\no-x-7-0123456789ab-same-session.json: \
+             a same-session review needs `notes` on what was run\n\
+             == grader selftest (changed evals)\n"
+        ),
+        "{out}"
+    );
+}
+
+#[test]
+fn check_takes_no_eval_ids_and_stops_without_unit_tests() {
+    let f = Fixture::new();
+    for args in [&["check", "c/ok"][..], &["check", "--changed"]] {
+        let (out, err, code) = f.run(args);
+        assert_eq!((out.as_str(), code), ("", 2), "{args:?}");
+        assert!(err.contains("unrecognized arguments"), "{err}");
+    }
+    let (out, err, code) = f.run(&["check"]);
+    assert_eq!((out.as_str(), code), ("== harness unit tests\n", 1));
+    assert!(err.contains("no unit tests at"), "{err}");
+}
+
+#[test]
+fn check_runs_the_unit_tests_from_the_repo_root() {
+    let f = checkable("import os; self.assertTrue(os.path.isdir('evals'))");
+    let elsewhere = Fixture::new();
+    let (out, err, code) = run_in(&elsewhere.0, &["check", "--all"], Some(&f.0));
+    assert_eq!((out.as_str(), code), (OK_CHECK, 0), "{err}");
+}
+
+#[test]
+fn check_works_from_a_root_given_as_a_relative_path() {
+    let f = checkable("import os; self.assertTrue(os.path.isdir('evals'))");
+    let nested = f.0.join("evals");
+    for (cwd, root) in [
+        (f.0.parent().unwrap(), Path::new(f.0.file_name().unwrap())),
+        (nested.as_path(), Path::new("..")),
+        (f.0.as_path(), Path::new(".")),
+    ] {
+        let (out, err, code) = run_in(cwd, &["check", "--all"], Some(root));
+        assert_eq!((out.as_str(), code), (OK_CHECK, 0), "{root:?}: {err}");
+    }
+}
+
+#[test]
+fn check_refuses_a_double_dash_but_selftest_takes_it() {
+    let f = checkable("pass");
+    for (args, extra) in [
+        (&["check", "--"][..], "--"),
+        (&["check", "--all", "--"], "--"),
+        (&["check", "--", "--all"], "-- --all"),
+    ] {
+        let (out, err, code) = f.run(args);
+        assert_eq!((out.as_str(), code), ("", 2), "{args:?}");
+        assert!(
+            err.ends_with(&format!("unrecognized arguments: {extra}\n")),
+            "{err}"
+        );
+    }
+    let (_, err, code) = f.run(&["selftest", "--"]);
+    assert_eq!(code, 0, "{err}");
 }

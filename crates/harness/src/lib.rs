@@ -3,6 +3,7 @@
 //! harness stays the reference until every command is ported.
 #![forbid(unsafe_code)]
 
+pub mod check;
 pub mod evalpkg;
 pub mod evals;
 pub mod fnmatch;
