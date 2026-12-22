@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 98,
+  "head_sha": "e3a898289f0845bb07f90eb93db1467ed8788ae9",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T23:35:19Z",
+  "result": "pass",
+  "notes": "Same-session review by fresh subagents. At cd61554: changes, because the entry left out that main's first check after SourceControl #108 broke its budget without a cache, gave a wrong time, counted three repos instead of five, and the page passed ten entries; all fixed. At this head: pass. Claims checked against the pull requests named; data-models.md matches About's org model and Dashboard #61. Low, open: 206 to 252 s is of the runs that passed; one that failed on a test took 194 s.",
+  "review_kind": "same-session"
+}
