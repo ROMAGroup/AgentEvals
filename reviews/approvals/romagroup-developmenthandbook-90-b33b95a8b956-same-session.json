@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 90,
+  "head_sha": "b33b95a8b95623f9197a8e04615bae16ab4468e7",
+  "reviewer": "session_01DUMY7r5zo4mFX7hMXfHPAe",
+  "reviewed_at": "2026-12-22T04:03:53Z",
+  "result": "pass",
+  "notes": "Two rounds, each by a fresh subagent of the author session.\n\nRound 1 (4696ea1): changes-requested.\n- log.md missed a third Windows failure: report::tests::old_results_file_keeps_its_layout, added in SourceControl #90, fails on a CRLF checkout; hidden because the step before it failed. Reproduced with core.autocrlf=true. Fixed in the entry, and in SourceControl #92.\n- stack-plan.md said the AgentEvals check port was in review with no PR open. Fixed.\n- nits fixed: title \"free of Python\"; \"Issues: none new\" beside a filed issue.\n\nRound 2 (b33b95a): pass.\nRan: tools/check.py (57 pages, 0 problems); tool tests (190, OK); Rivet passport (2 files, 0 consumers); trial merge with open #89 (no conflict).\nChecked against source: the three Windows causes in the job logs, 5 of 29 recounted, #92's diff, merge dates, Dashboard #60 and its issues, no-python.sh on an empty repo.\nSabotages: broken link in stack-plan.md -> check.py missing file; link to humans/ in log.md -> check.py refuses it; long stack-plan.md and a false status -> nothing failed (improvement/ has no budget and no tool checks prose).\nNot checked: the check timings, 89 parity runs and 11 sabotages were not re-run.\nnit left: main can still go red at random from #91 after #92 merges.",
+  "review_kind": "same-session"
+}
