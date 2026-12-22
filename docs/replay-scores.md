@@ -48,6 +48,16 @@ trial took 7 to 23 steps, each reading about 200,000 tokens again, nearly all
 of it the session's own instructions. Eighty trials would have used more plan
 credit than the answer is worth, so the set is cases 1 to 4: 40 trials.
 
+**Changed after three rounds (28 trials with the pilot), knowing test results
+but no reader's verdict.** Tests passed in 14 of 14 Opus trials and 13 of 14
+Fable trials, the miss on `sourcecontrol-28`. More of the three bugs everybody
+solves can't separate the models, so their last two rounds are dropped. The
+rest goes to the hardest bugs, by the same rule: `sourcecontrol-28` gets its
+last two rounds, and SourceControl's next largest fix that passes the fairness
+check and wasn't in the pilot gets five. That is `sourcecontrol-fe82b110` (108
+lines); `sourcecontrol-47` was in the pilot. 14 trials, half per model, and no
+more after them whatever they show. Every trial so far stays in the record.
+
 ## Trials
 - Five per case and model, the floor in [replays.md](replays.md). A pilot on
   `driftlight-10` and `sourcecontrol-47`, one trial each, sizes the usage. Its
@@ -65,8 +75,8 @@ credit than the answer is worth, so the set is cases 1 to 4: 40 trials.
 - Solve rate over all trials, with the difference tested by a permutation
   test that shuffles models within each case. Below p = 0.05 names a better
   model; otherwise "can't tell them apart".
-- Time and tokens per trial, as the session reports them. Tokens count
-  everything read again on each step.
+- Time, tool calls and tokens per trial, as the session reports them. Tokens
+  are the size an agent's context reached, not all it was billed for.
 
 ## Results
 Not run yet.

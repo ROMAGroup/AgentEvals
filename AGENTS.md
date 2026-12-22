@@ -64,6 +64,7 @@ account. Read `docs/design.md` before changing runners.
 | `results/` | One JSON file per run, written by the harness. Append-only. |
 | `harness/prs.py` | Agent scoreboard: scores every PR in the org (docs/scoreboard.md). |
 | `replays/` | One case per real fixed bug, written by `harness replay mine` (docs/replays.md). Never copy repo code into one. |
+| `tools/replay-lab.sh` | Runs replay trials with the answers out of reach (docs/replay-run.md). Scores: docs/replay-scores.md. |
 | `reviews/` | Review ledger: defects found in merged PRs and the PRs reviewed (docs/reviews.md). Hand-written, one file per record. |
 | `harness/audit.py` | Agent-infrastructure auditor (docs/audit.md). |
 | `harness/sessions.py` | Session analyzer: where a session's time and tokens went (docs/sessions.md). |
