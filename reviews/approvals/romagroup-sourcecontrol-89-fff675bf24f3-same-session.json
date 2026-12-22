@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 89,
+  "head_sha": "fff675bf24f3a9fe386e3a67ec23202df93d4f1a",
+  "reviewer": "session_01DUMY7r5zo4mFX7hMXfHPAe",
+  "reviewed_at": "2026-12-22T02:35:27Z",
+  "result": "pass",
+  "notes": "Same-session review of SourceControl #89, three rounds, each by a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1, head 66e9051: changes requested.\n1. A relative --sc or SC_BIN ran a program from the repository being viewed: Process.run resolves it against workingDirectory. Input: `--sc bin/sc --repo <dir with bin/sc>`.\n2. A 54-character branch name in a 640 px window pushed Refresh off screen.\nTwelve sabotages failed no test: branch and commit ids, sc's stderr, the visibility badge, merging, the error event, loading, Refresh live while loading, semantic selected, deselect, non-UTF-8 output.\n\nRound 2, head c8c8a98: both fixed. Changes requested: the `error` node lost its words, because the scroll view added for long errors makes its own semantics node; and Refresh tappable while loading still failed nothing.\n\nRound 3, head fff675b: pass. Ran: flutter analyze (No issues found!), dart format (0 changed), flutter test (+24 ~1 locally, 25 passed in CI with a real sc), passport (13 files, 0 consumers, 1 target).\nSabotages: error label dropped, excludeSemantics dropped, liveRegion dropped -> \"an sc failure shows as an error with its words\"; Refresh always tappable -> \"an agent reads loading, selection and visibility by id\"; maxLines dropped or 20 -> \"long words from sc never push Refresh off a narrow screen\"; relative path left as typed -> \"a relative path never runs a program from the repository\"; ids dropped -> \"the screen and the state dump hold the same ids\"; wrong shape, no program, exit code, stderr, bytes that aren't text -> the \"becomes words, not a crash\" group; option and Windows checks -> the \"options\" group.\nNothing failed for: maxLines 8, the ellipsis, the 96 px column (looks only).\n\nLeft as nits: enlarged text overflows the top rail at 640 px; the 6-line error overflows a 240 px window at 2x text.\nNot tested: Windows, macOS, a desktop build, a real screen reader, main() past option parsing.",
+  "review_kind": "same-session"
+}
