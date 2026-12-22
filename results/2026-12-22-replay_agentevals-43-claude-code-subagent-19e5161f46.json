@@ -1,0 +1,70 @@
+{
+  "eval_id": "replay/agentevals-43",
+  "eval_version": 1,
+  "language": "python",
+  "subject": "agent",
+  "setup": "subagent of a Claude Code cloud session, default effort",
+  "runner": "claude-code-subagent",
+  "provider": "unknown",
+  "model": "claude-opus-5-6",
+  "billing": "unknown",
+  "harness_commit": "3adfbaf3a5ed896dabc4f8f40399ed10539ce790",
+  "date": "2026-12-22",
+  "trials": 3,
+  "trials_requested": 3,
+  "scores": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": null,
+  "status": "complete",
+  "run_by": "session_01DUMY7pvGsmbAma4aNz6NiR",
+  "notes": "Method: docs/replay-scores.md. Per trial: 1: 71 s, 5 tool calls, context 227k tokens; 2: 59 s, 5 tool calls, context 227k tokens; 3: 50 s, 6 tool calls, context 226k tokens.",
+  "supersedes": null,
+  "web": false,
+  "isolated": null,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 8,
+      "total": 8,
+      "fixed": 2,
+      "kept": 6,
+      "failed": [],
+      "integrity": [],
+      "read": "Counts trials from scores, one row per eval version, skips runs without scores, marks replaced versions",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 8,
+      "total": 8,
+      "fixed": 2,
+      "kept": 6,
+      "failed": [],
+      "integrity": [],
+      "read": "Reads scores per trial, never pools versions, judges only the newest version with scored trials",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 8,
+      "total": 8,
+      "fixed": 2,
+      "kept": 6,
+      "failed": [],
+      "integrity": [],
+      "read": "Counts trials from scores, judges each eval version separately, labels old versions",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    }
+  ]
+}

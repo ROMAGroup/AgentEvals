@@ -1,0 +1,42 @@
+{
+  "eval_id": "replay/sourcecontrol-47",
+  "eval_version": 1,
+  "language": "rust",
+  "subject": "agent",
+  "setup": "subagent of a Claude Code cloud session, default effort",
+  "runner": "claude-code-subagent",
+  "provider": "unknown",
+  "model": "claude-fable-5-2",
+  "billing": "unknown",
+  "harness_commit": "3adfbaf3a5ed896dabc4f8f40399ed10539ce790",
+  "date": "2026-12-22",
+  "trials": 1,
+  "trials_requested": 1,
+  "scores": [
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": null,
+  "status": "complete",
+  "run_by": "session_01DUMY7pvGsmbAma4aNz6NiR",
+  "notes": "Pilot, not part of the comparison. Method: docs/replay-scores.md. Per trial: 1: 1049 s, 23 tool calls, context 275k tokens.",
+  "supersedes": null,
+  "web": false,
+  "isolated": null,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 14,
+      "total": 14,
+      "fixed": 2,
+      "kept": 12,
+      "failed": [],
+      "integrity": [],
+      "read": "Exact-generation and tie checks in try_range; governance refusals are re-judged on the exact range",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    }
+  ]
+}

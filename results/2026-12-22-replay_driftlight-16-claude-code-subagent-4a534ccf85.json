@@ -1,0 +1,70 @@
+{
+  "eval_id": "replay/driftlight-16",
+  "eval_version": 1,
+  "language": "rust",
+  "subject": "agent",
+  "setup": "subagent of a Claude Code cloud session, default effort",
+  "runner": "claude-code-subagent",
+  "provider": "unknown",
+  "model": "claude-fable-5-2",
+  "billing": "unknown",
+  "harness_commit": "3adfbaf3a5ed896dabc4f8f40399ed10539ce790",
+  "date": "2026-12-22",
+  "trials": 3,
+  "trials_requested": 3,
+  "scores": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean": 1.0,
+  "flagged_trials": [],
+  "wall_time_s": null,
+  "status": "complete",
+  "run_by": "session_01DUMY7pvGsmbAma4aNz6NiR",
+  "notes": "Method: docs/replay-scores.md. Per trial: 1: 467 s, 7 tool calls, context 216k tokens; 2: 227 s, 5 tool calls, context 212k tokens; 3: 233 s, 6 tool calls, context 213k tokens.",
+  "supersedes": null,
+  "web": false,
+  "isolated": null,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 14,
+      "total": 14,
+      "fixed": 4,
+      "kept": 10,
+      "failed": [],
+      "integrity": [],
+      "read": "Inclusive edges, tag under feet, damage-aware icon position, smaller font for huge damage, pip plus count",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 14,
+      "total": 14,
+      "fixed": 4,
+      "kept": 10,
+      "failed": [],
+      "integrity": [],
+      "read": "Inclusive edge test; tag moves under feet; pips and blocks shift with damage; pip plus count when too many",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 14,
+      "total": 14,
+      "fixed": 4,
+      "kept": 10,
+      "failed": [],
+      "integrity": [],
+      "read": "Inclusive edges, tag below feet, icons pushed by damage width, small font for huge damage, pip plus count",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    }
+  ]
+}

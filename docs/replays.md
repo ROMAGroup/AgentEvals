@@ -124,3 +124,6 @@ warns.
 - Every case comes from a bug somebody found, so this says nothing about
   bugs nobody finds.
 - Same rule as for evals: under five trials ranks nobody.
+
+Scores so far: [replay-scores.md](replay-scores.md). How to run more the same
+way: [replay-run.md](replay-run.md).

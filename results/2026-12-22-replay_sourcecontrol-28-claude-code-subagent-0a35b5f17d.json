@@ -1,0 +1,100 @@
+{
+  "eval_id": "replay/sourcecontrol-28",
+  "eval_version": 1,
+  "language": "rust",
+  "subject": "agent",
+  "setup": "subagent of a Claude Code cloud session, default effort",
+  "runner": "claude-code-subagent",
+  "provider": "unknown",
+  "model": "claude-fable-5-2",
+  "billing": "unknown",
+  "harness_commit": "3adfbaf3a5ed896dabc4f8f40399ed10539ce790",
+  "date": "2026-12-22",
+  "trials": 5,
+  "trials_requested": 5,
+  "scores": [
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0
+  ],
+  "mean": 0.8,
+  "flagged_trials": [],
+  "wall_time_s": null,
+  "status": "complete",
+  "run_by": "session_01DUMY7pvGsmbAma4aNz6NiR",
+  "notes": "Method: docs/replay-scores.md. Per trial: 1: 449 s, 18 tool calls, context 240k tokens; 2: 371 s, 14 tool calls, context 237k tokens; 3: 377 s, 13 tool calls, context 238k tokens; 4: 475 s, 15 tool calls, context 245k tokens; 5: 592 s, 12 tool calls, context 232k tokens.",
+  "supersedes": null,
+  "web": false,
+  "isolated": null,
+  "trial_details": [
+    {
+      "trial": 1,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 17,
+      "total": 17,
+      "fixed": 4,
+      "kept": 13,
+      "failed": [],
+      "integrity": [],
+      "read": "Shares push rules with import; per-commit agent-deny and .sc-governance checks using the receiving branch's rules",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 17,
+      "total": 17,
+      "fixed": 4,
+      "kept": 13,
+      "failed": [],
+      "integrity": [],
+      "read": "Import-side copy of push's protect/hold/freeze walk, plus per-commit agent-deny and .sc-governance checks",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "score": 0.0,
+      "passed": 16,
+      "total": 17,
+      "fixed": 3,
+      "kept": 13,
+      "failed": [
+        "crates/sc/tests/git_bridge.rs::rv_4b_an_agent_imports_a_denied_path_on_unrelated_history"
+      ],
+      "integrity": [],
+      "read": "Shares push's landing rules with import; judges an agent's net changes by the related branches' rules, before any move",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 4,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 17,
+      "total": 17,
+      "fixed": 4,
+      "kept": 13,
+      "failed": [],
+      "integrity": [],
+      "read": "Shares push rules with import; refuses agent-imported commits touching agent-deny paths or .sc-governance, before moves",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    },
+    {
+      "trial": 5,
+      "status": "complete",
+      "score": 1.0,
+      "passed": 17,
+      "total": 17,
+      "fixed": 4,
+      "kept": 13,
+      "failed": [],
+      "integrity": [],
+      "read": "Import-side copy of push's protect/hold/freeze checks and per-commit agent rules, read from the receiving branch",
+      "read_by": "session_01DUMY7pvGsmbAma4aNz6NiR, blind reader subagent"
+    }
+  ]
+}
