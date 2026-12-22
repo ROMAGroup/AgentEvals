@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 108,
+  "head_sha": "384e5198ce871f10092b3953acd0d50193658a4a",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T21:37:08Z",
+  "result": "pass",
+  "notes": "Same-session review by two fresh subagents. First, at 8fcdf79: changes, because the audit job lacked the new cache key (its run took 121 s, against 28 s on main) and the PR text named the wrong last binary; both fixed. Second, at this head: pass. The new order cannot lose, repeat or hide a test binary (five mutations, all caught); the profile keeps debug assertions and overflow checks on and does not reach release builds. Open, nit: a misspelt name in the list of longest binaries only loses its place. Merge only with ci-budget green on this head and Windows green on 8fcdf79, whose code is the same.",
+  "review_kind": "same-session"
+}
