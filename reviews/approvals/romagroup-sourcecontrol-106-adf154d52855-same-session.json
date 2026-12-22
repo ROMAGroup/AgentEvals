@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 106,
+  "head_sha": "adf154d528550cb708981da0b8ec4496a9eef61c",
+  "reviewer": "session_01DUMY7sen3gA8y6scbJba5R",
+  "reviewed_at": "2026-12-22T19:31:54Z",
+  "result": "pass",
+  "notes": "Same-session review of SourceControl #106 at adf154d: the author session ran it with fresh subagents, given the commit and the PR text. PASS.\n\nRound 1, on a first version before the PR: changes needed. The hidden row that measures the height took the keyboard, and Enter then selected a file that does not exist; focus was lost when its row scrolled away; the README's scrolling advice failed; 12 of 20 sabotages survived. All fixed.\n\nRound 2, at f5e9d05: pass. The four findings are fixed. New: removing `super.paint` in `_RenderFrame` left every test green (medium, test gap); after the focused row is scrolled away with the wheel, Tab and Shift+Tab land on a row just outside the view (low, now under Limits); the README said only how to scroll down (low). 21 sabotages, 14 caught; not caught besides super.paint and the disclosed markNeedsPaint: bottom padding, the `visible` guard, the gap between panels, the selected tint, the \"No changes\" text. Refreshing with rows added, removed, 6, 3 or 0 while a row has the focus gives no exception. In the real program 20,001 files took 261 MB and 1.15 s against 2,127 MB and 14.4 s before.\n\nRound 3, at adf154d (one pixel assertion, one README clause): pass. With `super.paint` removed both layouts of the panel test fail at the new line. The README's advice found, tapped and selected rows 3000, 2, 4990 and 0 of 5,000 in both layouts.\n\nRan by the author: flutter analyze clean, 36 tests pass with a real sc; 21 sabotages, 20 caught. Rivet: 5 files, 0 consumers, 0 targets, 3 unknowns; it does not trace Dart, so every app test was run.\nNot checked: Windows as a desktop program, a GPU, a screen reader, large text with real fonts, macOS (paused).",
+  "review_kind": "same-session"
+}
