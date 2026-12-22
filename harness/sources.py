@@ -9,6 +9,7 @@ pages move, block robots or render with JavaScript, so a miss is a warning for
 a person to look at, and the rate is recorded next to the score.
 """
 import html
+import http.client
 import ipaddress
 import json
 import math
@@ -60,25 +61,65 @@ def page_contains(page_text, quote):
     return q in page or bare in re.sub(r"\s+", "", page)
 
 
-def public_host(url):
-    """True when every address the URL's host resolves to is public. An
+def _is_public(address):
+    return ipaddress.ip_address(address.split("%")[0]).is_global
+
+
+def public_addresses(host):
+    """The addresses `host` leads to, or [] unless every one is public. An
     agent writes these URLs, so the harness must not be steered to its own
     machine or private network (loopback, link-local metadata services)."""
+    try:
+        found = [i[4][0] for i in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)]
+    except (OSError, UnicodeError):
+        return []
+    return found if all(map(_is_public, found)) else []
+
+
+def public_host(url):
+    """True when the URL's host leads only to public addresses."""
     try:
         host = urllib.parse.urlsplit(url).hostname
     except ValueError:  # e.g. "http://[abc/": an agent wrote it
         return False
-    if not host:
-        return False
-    try:
-        infos = socket.getaddrinfo(host, None)
-    except (OSError, UnicodeError):
-        return False
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0].split("%")[0])
-        if not ip.is_global:
-            return False
-    return bool(infos)
+    return bool(host and public_addresses(host))
+
+
+def _connect(address, timeout=None, source_address=None):
+    """Connects to an address that was checked here, never to a name: a name
+    can lead somewhere else when it is looked up again."""
+    host, port = address
+    error = OSError("not a public address")
+    for ip in public_addresses(host):
+        try:
+            return socket.create_connection((ip, port), timeout, source_address)
+        except OSError as e:
+            error = e
+    raise error
+
+
+class _HTTP(http.client.HTTPConnection):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect
+
+
+class _HTTPS(http.client.HTTPSConnection):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect
+
+
+# Behind a proxy the connection goes to the proxy, which may be on this
+# machine and looks the name up itself: there only `public_host` guards.
+class _HTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return super().http_open(req) if req.has_proxy() else self.do_open(_HTTP, req)
+
+
+class _HTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return super().https_open(req) if req._tunnel_host else self.do_open(_HTTPS, req)
 
 
 class _PublicOnly(urllib.request.HTTPRedirectHandler):
@@ -98,7 +139,7 @@ def fetch(url, timeout=20):
     if not public_host(url):
         return None, "not a public address"
     try:
-        opener = urllib.request.build_opener(_PublicOnly)
+        opener = urllib.request.build_opener(_PublicOnly, _HTTPHandler, _HTTPSHandler)
         req = urllib.request.Request(url, headers=HEADERS)
         with opener.open(req, timeout=timeout) as r:
             raw = r.read(MAX_BYTES)
