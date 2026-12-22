@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 72,
+  "head_sha": "a33627f622bb0ba51766d992058cf3b9d4218277",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T20:50:18Z",
+  "result": "pass",
+  "notes": "Pass, second round. The first (48a61f8) passed with nits: a goal already in a circle couldn't be saved, the timeline could show a day twice west of UTC, and no test covered the pages; all done since. fmt, clippy, 149 server tests, web check and build pass; web tests pass in four time zones except a timing test of diffMarkdown that fails on a busy machine (Dashboard #71, not from this PR). 13 sabotages, 10 caught; the rest are the timeline's and the meetings' past direction. Not tested: a real browser by hand (CI's guide job opened the pages), Windows.",
+  "review_kind": "same-session"
+}
