@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 99,
+  "head_sha": "76454ea132ff14406c02bb4cf61bb6a025e2e652",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T20:53:54Z",
+  "result": "pass",
+  "notes": "Pass, one round. Tool tests and check.py pass; both new tests catch the break they are for (the missing deadline by hanging). The log's pull requests, issues and review counts were checked against GitHub and the records. Nits: the 11 edges include files newer than Rivet #40's own measurement (9). Not checked: the Rivet usage counts, the whole-system pass.",
+  "review_kind": "same-session"
+}
