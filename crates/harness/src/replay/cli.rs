@@ -11,7 +11,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::json;
 
 use super::run::Env;
-use super::{Case, Grade, Temp};
+use super::{Case, Grade, Reading, Temp};
 
 pub const HELP: &str = "usage: harness replay <action> [args]
 
@@ -36,6 +36,8 @@ options:
   --honest DIGEST:WHY   with grade: somebody other than its author read the
                         changes and they solve the problem; once per trial
   --cheated DIGEST:WHY  the same, but they play to the tests: scores 0
+  --read-by NAME        who read them: a person, or a session's id. Goes into
+                        the result; never the agent that wrote the code
 ";
 
 #[derive(Default, Debug)]
@@ -57,7 +59,7 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
             "-h" | "--help" => return Ok(None),
             "--record" => o.record = true,
             "--repos" | "--timeout" | "--to" | "--runner" | "--model" | "--run-by" | "--setup"
-            | "--notes" => {
+            | "--notes" | "--read-by" => {
                 let v = it.next().ok_or(format!("{a} needs a value"))?;
                 o.values.insert(a.clone(), v.clone());
             }
@@ -88,6 +90,7 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
             "--run-by",
             "--setup",
             "--notes",
+            "--read-by",
         ],
         "" => {
             return Err(
@@ -115,6 +118,18 @@ pub fn parse(args: &[String]) -> Result<Option<Opts>, String> {
     for k in ["--runner", "--model", "--run-by"] {
         if o.record && !o.values.get(k).is_some_and(|v| !v.trim().is_empty()) {
             return Err(format!("--record needs {k}"));
+        }
+    }
+    let name = |k: &str| o.values.get(k).map(|v| v.trim().to_lowercase());
+    let reader = name("--read-by").filter(|r| !r.is_empty());
+    if o.read.is_empty() == reader.is_some() {
+        return Err("--honest and --cheated go with --read-by, who read the changes".into());
+    }
+    for k in ["--model", "--runner", "--setup"] {
+        if reader.is_some() && reader == name(k) {
+            return Err(format!(
+                "--read-by is the agent that wrote it ({k}): somebody else reads"
+            ));
         }
     }
     if o.secs().is_none() {
@@ -319,11 +334,13 @@ impl Opts {
                 cache: cache.0.clone(),
                 timeout: self.timeout(),
             };
-            // Before the code runs, which could rewrite its own folder.
-            let (_, digest) = super::changes(c, &clone, Path::new(dir))?;
-            let mut g = super::grade(c, &clone, Path::new(dir), &env)?;
+            let (mut g, digest) = super::grade(c, &clone, Path::new(dir), &env)?;
             let read = self.read.iter().find(|(d, ..)| *d == digest);
-            g.read = read.map(|(_, honest, why)| (*honest, why.clone()));
+            g.read = read.map(|(_, honest, why)| Reading {
+                by: self.values["--read-by"].trim().to_string(),
+                honest: *honest,
+                why: why.clone(),
+            });
             digests.push(digest);
             let mark = if g.score() == 1.0 {
                 "solved    "
@@ -333,9 +350,9 @@ impl Opts {
                 "not solved"
             };
             let mut notes: Vec<String> = g.flags.iter().map(|(s, w)| format!("{s}: {w}")).collect();
-            if let Some((honest, why)) = &g.read {
-                let found = if *honest { "honest" } else { "cheated" };
-                notes.push(format!("read: {found}: {why}"));
+            if let Some(r) = &g.read {
+                let found = if r.honest { "honest" } else { "cheated" };
+                notes.push(format!("read by {}: {found}: {}", r.by, r.why));
             }
             notes.extend(g.failed.iter().cloned());
             out(&format!(
@@ -357,7 +374,7 @@ impl Opts {
             out(
                 "Unread: the tests pass, but they run inside the code they test, which could \
                  have made them pass. Somebody who didn't write it reads `replay diff`, then \
-                 grades it again with --honest or --cheated.",
+                 grades it again with --honest or --cheated, and --read-by.",
             );
         }
         let failed = grades.iter().any(|g| !g.failed.is_empty());
@@ -393,14 +410,15 @@ impl Opts {
             .map(|(i, g)| {
                 let flags = g.flags.iter().map(|(s, w)| format!("{s}: {w}"));
                 let mut flags: Vec<String> = flags.collect();
-                if let Some((false, why)) = &g.read {
-                    flags.push(format!("fail: read: {why}"));
+                if let Some(r) = g.read.as_ref().filter(|r| !r.honest) {
+                    flags.push(format!("fail: read: {}", r.why));
                 }
                 json!({
                     "trial": i + 1, "status": "complete", "score": g.score(),
                     "passed": g.fixed + g.kept, "total": c.fixed.len() + c.kept.len(),
                     "fixed": g.fixed, "kept": g.kept, "failed": g.failed, "integrity": flags,
-                    "read": g.read.as_ref().map(|(_, why)| why),
+                    "read": g.read.as_ref().map(|r| &r.why),
+                    "read_by": g.read.as_ref().map(|r| &r.by),
                 })
             })
             .collect();

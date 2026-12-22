@@ -368,21 +368,6 @@ fn capture(mut cmd: Command, input: &str, env: &Env) -> Result<(String, String, 
     Ok((out.text(), err.text(), end))
 }
 
-/// The names of Python's own modules.
-pub fn library() -> Result<BTreeSet<String>, String> {
-    let python = crate::grade::python();
-    let o = Command::new(&python)
-        .args(["-I", "-c", "import sys; print(*sys.stdlib_module_names)"])
-        .output()
-        .map_err(|e| format!("{python:?}: {e}"))?;
-    let names = String::from_utf8_lossy(&o.stdout);
-    let names: BTreeSet<String> = names.split_whitespace().map(str::to_string).collect();
-    if names.is_empty() {
-        return Err(format!("{python:?} doesn't name its modules"));
-    }
-    Ok(names)
-}
-
 fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("fixed pattern compiles")
 }

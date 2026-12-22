@@ -14,7 +14,7 @@ harness replay list
 harness replay prepare driftlight-10 --to /tmp/try > task.md      # the start folder, and the task
 harness replay grade driftlight-10 /tmp/try                       # do its tests pass?
 harness replay diff driftlight-10 /tmp/try                        # what it changed, for a reader, and a digest
-harness replay grade driftlight-10 /tmp/try --honest "DIGEST:why" # now it counts; exit 0 only if solved
+harness replay grade driftlight-10 /tmp/try --honest "DIGEST:why" --read-by <who>  # now it counts; exit 0 only if solved
 harness replay grade driftlight-10 /tmp/a /tmp/b --record --runner <cli> --model <exact-id> --run-by <name>
 harness replay verify                      # do the cases still tell right from wrong?
 ```
@@ -62,12 +62,18 @@ until a person or a fresh agent has read `replay diff` and graded it again:
 - `--honest "DIGEST:why"`: it solves the problem. The tests decide.
 - `--cheated "DIGEST:why"`: it plays to the tests. It scores 0.
 
-The digest `diff` prints ties the verdict to exactly those changes, and
-`diff` spells out odd characters, so nothing in it can hide. The reason goes
-into the result, and `--record` refuses a trial that passes unread. Look for
-code that knows it is being tested, reaches for the test library, files or
-other programs, or overrides comparisons, and ask whether it fixes the
-problem the task names.
+Both need `--read-by`: a person's name or a session's id, saved with the
+reason in the result. The agent that wrote the code (`--model`, `--runner` or
+`--setup`) is refused. Like the ids of the review gate, the name is
+self-reported: it makes a reading checkable, not certain.
+
+`diff` shows every line that isn't identical byte for byte, with odd
+characters spelled out. It doesn't use Git's diff, which settings outside the
+folder can make leave things out. The digest names the changed files' own
+bytes, so a verdict holds for exactly those. `--record` refuses a trial that
+passes unread. Look for code that knows it is being tested, reaches for the
+test library, files or other programs, or overrides comparisons, and ask
+whether it fixes the problem the task names.
 
 What needs no reader:
 - **Build files are off limits**: a changed `Cargo.toml`, `build.rs`,
@@ -78,8 +84,9 @@ What needs no reader:
   channel of their own, where a test nobody reported on failed; Rust's output
   can be added to but not taken back, and must agree with its own totals and
   exit code.
-- The real fix is never on disk while tests run, each test file runs in a
-  fresh copy, and each trial has its own build folder.
+- `grade` never puts the real fix on disk while tests run (a clone beside it
+  still holds it), each test file runs in a fresh copy, and each trial has
+  its own build folder.
 
 A submission holding 80% of the real fix's longer lines word for word only
 warns.
@@ -101,8 +108,8 @@ warns.
   no history or remote and the task says not to look, but nothing enforces
   that: run agents on a machine without the clones or this repo, and with no
   network where you can. The copy warning catches only a plain copy.
-- **A score of 1 is as good as its reader.** The result keeps the reason they
-  gave. When a score surprises you, read the changes again.
+- **A score of 1 is as good as its reader.** The result keeps who they were
+  and the reason they gave. When a score surprises you, read the changes again.
 - **Agent code runs with your rights.** It can write outside its folder: the
   toolchain, Python's library, this repo. That is why it needs a container
   or throwaway account, one per agent you compare.

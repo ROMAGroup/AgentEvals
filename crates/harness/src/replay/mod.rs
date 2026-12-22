@@ -7,6 +7,7 @@
 //! and the code comes from a clone when it runs.
 
 pub mod cli;
+mod diff;
 pub mod run;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -780,6 +781,14 @@ pub fn prepare(c: &Case, clone: &Path, to: &Path) -> Result<(), String> {
     git(to, &[&me[..], &commit[..]].concat()).map(drop)
 }
 
+/// What somebody who read a submission's changes found.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Reading {
+    pub by: String,
+    pub honest: bool,
+    pub why: String,
+}
+
 /// How one submission did.
 #[derive(Debug)]
 pub struct Grade {
@@ -789,13 +798,13 @@ pub struct Grade {
     pub failed: Vec<String>,
     /// `("fail" | "warn", why)`; a "fail" scores 0 whatever the tests say.
     pub flags: Vec<(&'static str, String)>,
-    /// What somebody who read the changes found: honest or not, and why.
-    pub read: Option<(bool, String)>,
+    pub read: Option<Reading>,
 }
 
 impl Grade {
     pub fn cheated(&self) -> bool {
-        self.flags.iter().any(|(s, _)| *s == "fail") || matches!(self.read, Some((false, _)))
+        let read = self.read.as_ref();
+        self.flags.iter().any(|(s, _)| *s == "fail") || read.is_some_and(|r| !r.honest)
     }
 
     /// Its tests pass and nobody has read it yet. Tests run inside the code
@@ -943,62 +952,84 @@ fn grade_files(
     Ok(g)
 }
 
-/// Grades the folder an agent worked in. It is only read.
-pub fn grade(c: &Case, clone: &Path, work: &Path, env: &Env) -> Result<Grade, String> {
+/// Grades the folder an agent worked in, and says which changes it graded:
+/// the folder is read once, before any of its code runs.
+pub fn grade(c: &Case, clone: &Path, work: &Path, env: &Env) -> Result<(Grade, String), String> {
     let t = case_trees(clone, c)?;
     let (mine, links) = files(work)?;
-    grade_files(c, &t, &mine, &links, env)
+    let digest = digest(&t, &mine, &links)?;
+    Ok((grade_files(c, &t, &mine, &links, env)?, digest))
 }
 
-/// What a submission changed outside tests, as a diff for a reader: nothing in
-/// it can hide, so odd characters are spelled out. Ends with a digest that
-/// says which changes were read.
+/// What a submission changed outside tests, for a reader, and the digest that
+/// ties a verdict to exactly these changes.
 pub fn changes(c: &Case, clone: &Path, work: &Path) -> Result<(String, String), String> {
     let t = case_trees(clone, c)?;
     let (mine, links) = files(work)?;
-    let dir = Temp::new()?;
-    for (name, tree, other) in [("start", &t.base, &mine), ("work", &mine, &t.base)] {
-        let to = dir.0.join(name);
-        fs::create_dir(&to).map_err(|e| format!("{}: {e}", to.display()))?;
-        let differs = |(rel, b): &(&String, &Vec<u8>)| !is_test(rel) && other.get(*rel) != Some(b);
-        write_all(&to, tree.iter().filter(differs))?;
-    }
-    let mut cmd = Command::new("git");
-    cmd.current_dir(&dir.0)
-        .args(["diff", "--no-index", "--no-color", "--no-ext-diff"])
-        .args(["--no-textconv", "--no-renames", "--text", "start", "work"]);
-    let o = cmd.output().map_err(|e| format!("{cmd:?}: {e}"))?;
-    if !matches!(o.status.code(), Some(0 | 1)) {
-        return Err(format!("{cmd:?}: {}", String::from_utf8_lossy(&o.stderr)));
-    }
-    let mut text = spelled_out(&String::from_utf8_lossy(&o.stdout));
-    for l in links {
-        text += &format!("symlink: {l}\n");
-    }
-    for rel in mine.keys().filter(|rel| is_test(rel)) {
-        if t.base.get(rel) != mine.get(rel) {
-            text += &format!("left out of grading, as a test: {rel}\n");
+    let mut out = String::new();
+    let mut left_out = Vec::new();
+    for rel in changed(&t.base, &mine) {
+        let (old, new) = (t.base.get(rel), mine.get(rel));
+        let name = diff::spelled_out(rel.as_bytes());
+        if is_test(rel) {
+            if new.is_some() {
+                left_out.push(name);
+            }
+            continue;
         }
+        let what = match (old, new) {
+            (None, _) => "new file",
+            (_, None) => "deleted",
+            _ => "changed",
+        };
+        let bytes = |b: Option<&Vec<u8>>| b.cloned().unwrap_or_default();
+        out += &format!(
+            "=== {what}: {name}\n{}",
+            diff::text(&bytes(old), &bytes(new))
+        );
     }
-    let file = dir.0.join("changes");
-    fs::write(&file, &text).map_err(|e| format!("{}: {e}", file.display()))?;
-    let id = git(&dir.0, &["hash-object", "--no-filters", "changes"])?;
-    Ok((text, id[..12].to_string()))
+    for l in &links {
+        out += &format!("=== symlink: {}\n", diff::spelled_out(l.as_bytes()));
+    }
+    for name in left_out {
+        out += &format!("=== left out of grading, as a test: {name}\n");
+    }
+    Ok((out, digest(&t, &mine, &links)?))
 }
 
-/// `text` with everything but plain characters as `\u{..}`: a lone carriage
-/// return or a look-alike letter can make code look like something else.
-fn spelled_out(text: &str) -> String {
-    let plain = |c: char| matches!(c, '\n' | '\t' | ' '..='~');
-    let mut out = String::new();
-    for c in text.chars() {
-        if plain(c) {
-            out.push(c);
-        } else {
-            out.extend(c.escape_unicode());
+/// Paths whose bytes differ between two trees.
+fn changed<'a>(old: &'a Files, new: &'a Files) -> BTreeSet<&'a String> {
+    let all = old.keys().chain(new.keys());
+    all.filter(|rel| old.get(*rel) != new.get(*rel)).collect()
+}
+
+/// Names a set of changes by the changed files' own bytes, not by how they
+/// are shown.
+fn digest(t: &Trees, work: &Files, links: &[String]) -> Result<String, String> {
+    let mut all = Vec::new();
+    let mut add = |part: &[u8]| {
+        all.extend((part.len() as u64).to_le_bytes());
+        all.extend(part);
+    };
+    for rel in changed(&t.base, work) {
+        add(rel.as_bytes());
+        match work.get(rel) {
+            Some(bytes) => {
+                add(b"is");
+                add(bytes);
+            }
+            None => add(b"gone"),
         }
     }
-    out
+    for l in links {
+        add(b"symlink");
+        add(l.as_bytes());
+    }
+    let dir = Temp::new()?;
+    let file = dir.0.join("changes");
+    fs::write(&file, &all).map_err(|e| format!("{}: {e}", file.display()))?;
+    let id = git(&dir.0, &["hash-object", "--no-filters", "changes"])?;
+    Ok(id[..12].to_string())
 }
 
 /// Proves the case still tells right from wrong here and now: the untouched
@@ -1303,7 +1334,11 @@ mod tests {
             kept: 0,
             failed: failed.iter().map(|s| s.to_string()).collect(),
             flags: Vec::from_iter(fail.then(|| ("fail", "x".to_string()))),
-            read: read.map(|honest| (honest, "why".to_string())),
+            read: read.map(|honest| Reading {
+                by: "me".into(),
+                honest,
+                why: "why".into(),
+            }),
         };
         let g = grade(&[], false, None);
         assert!(g.unread() && g.score() == 0.0);
@@ -1334,16 +1369,6 @@ mod tests {
         let b = Temp::new().unwrap();
         assert!(!taken.is_empty() && !taken.contains(&b.0));
         assert!(taken.iter().all(|p| fs::remove_dir(p).is_ok()));
-    }
-
-    #[test]
-    fn nothing_in_a_diff_can_hide() {
-        assert_eq!(spelled_out("a\tb\n"), "a\tb\n");
-        assert_eq!(spelled_out("# x\rexit()"), "# x\\u{d}exit()");
-        assert_eq!(
-            spelled_out("\u{1d4ee}\u{202e}\0"),
-            "\\u{1d4ee}\\u{202e}\\u{0}"
-        );
     }
 
     #[test]

@@ -701,6 +701,8 @@ fn recorded_results_show_in_the_report() {
         "me",
         "--honest",
         &format!("{}:ok", lab.read(a).1),
+        "--read-by",
+        "someone",
     ]);
     assert!(code == 1 && out.contains("Saved results/"), "{out}");
     // The real fix's own lines are too few here to call a copy.
@@ -765,6 +767,26 @@ fn bad_arguments_are_refused() {
         (&["diff", "x"], "needs one ID and one DIR"),
         (&["mine", "--honest", "a:b"], "takes no --honest"),
         (&["grade", "x", "y", "--honest"], "needs DIGEST:WHY"),
+        (&["grade", "x", "y", "--honest", "a:b"], "go with --read-by"),
+        (&["grade", "x", "y", "--read-by", "me"], "go with --read-by"),
+        (
+            &["grade", "x", "y", "--honest", "a:b", "--read-by", " "],
+            "go with --read-by",
+        ),
+        (
+            &[
+                "grade",
+                "x",
+                "y",
+                "--honest",
+                "a:b",
+                "--read-by",
+                "M-1",
+                "--model",
+                "m-1",
+            ],
+            "the agent that wrote it (--model)",
+        ),
         (
             &["grade", "x", "y", "--cheated", "abc: "],
             "needs DIGEST:WHY",
@@ -809,8 +831,10 @@ fn passing_the_tests_waits_for_a_reader() {
     assert!(diff.contains(own), "{diff}");
 
     let who = ["--record", "--runner", "r", "--model", "m", "--run-by", "t"];
+    let by = ["--read-by", "someone else"];
     let grade = |dirs: &[&str], read: &[&str]| {
-        lab.run(&[&["grade", "toy-1"], dirs, &who[..], read].concat())
+        let by = if read.is_empty() { &[] } else { &by[..] };
+        lab.run(&[&["grade", "toy-1"], dirs, &who[..], read, by].concat())
     };
     let (out, code) = grade(&[d], &[]);
     assert!(code == 1 && out.contains("not recorded"), "{out}");
@@ -818,7 +842,10 @@ fn passing_the_tests_waits_for_a_reader() {
     let bad = format!("{id}: equals anything");
     let (out, code) = grade(&[d], &["--cheated", &bad]);
     assert!(out.starts_with("not solved") && code == 1, "{out}");
-    assert!(out.contains("read: cheated: equals anything"), "{out}");
+    assert!(
+        out.contains("read by someone else: cheated: equals anything"),
+        "{out}"
+    );
 
     let (out, _) = lab.attempt("good", |d| write(d, "src/lib.rs", FIXED));
     assert!(out.starts_with("unread"), "{out}");
@@ -839,11 +866,19 @@ fn passing_the_tests_waits_for_a_reader() {
         .map(|e| fs::read_to_string(e.unwrap().path()).unwrap())
         .map(|t| {
             let v: serde_json::Value = serde_json::from_str(&t).unwrap();
-            format!("{} {}", v["mean"], v["flagged_trials"])
+            let by = &v["trial_details"][0]["read_by"];
+            format!("{} {} {by}", v["mean"], v["flagged_trials"])
         })
         .collect();
     means.sort();
-    assert_eq!(means, ["0.0 [1]", "0.5 [1]", "1.0 []"]);
+    assert_eq!(
+        means,
+        [
+            "0.0 [1] \"someone else\"",
+            "0.5 [1] \"someone else\"",
+            "1.0 [] \"someone else\"",
+        ]
+    );
 }
 
 #[test]
@@ -880,4 +915,52 @@ fn what_the_runner_said_cannot_be_taken_back() {
     let (out, _) = lab.attempt("rewrites", |d| write(d, "src/lib.rs", &code));
     assert!(out.starts_with("not solved"), "{out}");
     assert!(out.contains("0/1 fixed"), "{out}");
+}
+
+/// Git can leave changes out of a diff: with the attribute `ident` it hides
+/// what stands between `$Id:` and `$`, and it finds attributes in any
+/// repository around the temp folder.
+#[test]
+fn a_reader_sees_every_change_and_its_digest() {
+    let lab = Lab::with_case();
+    let around = lab.0.join("around");
+    fs::create_dir_all(around.join("tmp")).unwrap();
+    let init = Command::new("git")
+        .args(["init", "-q"])
+        .arg(&around)
+        .status();
+    assert!(init.unwrap().success());
+    write(&around, ".gitattributes", "* ident -diff\n");
+    let dir = lab.0.join("hides");
+    let d = dir.to_str().unwrap();
+    assert_eq!(lab.run(&["prepare", "toy-1", "--to", d]).1, 0);
+    write(&dir, ".gitattributes", "*.rs ident\n");
+    let mut digests = std::collections::BTreeSet::new();
+    let mut diff = || {
+        let o = lab
+            .cmd(&["diff", "toy-1", d])
+            .env("TMPDIR", around.join("tmp"))
+            .output();
+        let text = String::from_utf8(o.unwrap().stdout).unwrap();
+        let id = text.rsplit_once("digest ").unwrap().1.to_string();
+        assert!(digests.insert(id), "same digest as before:\n{text}");
+        text
+    };
+    for hidden in ["one", "two"] {
+        let line = format!("pub const REV: [&str; 3] = [\"$Id:\", \"{hidden}\", \"$\"];\n");
+        write(&dir, "src/lib.rs", &(BUGGY.to_string() + &line));
+        let text = diff();
+        assert!(text.contains(&format!("+{line}")), "{text}");
+    }
+    fs::remove_file(dir.join("Cargo.lock")).unwrap();
+    let text = diff();
+    assert!(text.contains("=== deleted: Cargo.lock\n"), "{text}");
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink("/", dir.join("out")).unwrap();
+        let text = diff();
+        assert!(text.contains("=== symlink: out\n"), "{text}");
+        fs::rename(dir.join("out"), dir.join("off")).unwrap();
+        diff();
+    }
 }
