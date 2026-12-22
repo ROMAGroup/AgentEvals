@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 11,
+  "head_sha": "3d4f6dee0abcd0288bc561a3e73cc1fa00eb3864",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T20:17:04Z",
+  "result": "pass",
+  "notes": "Pass, second round. The first (494165b) found that a slow program's baseline was stamped too early to be reused and that a deadline passing after the command ended still read as a timeout; both fixed with tests. gofmt, vet (Windows too) and tests pass; the timing tests passed 50 of 50 under heavy load. 7 sabotages, 6 caught; the other loses a hint about a left child when the deadline passes meanwhile. Not run by hand: Windows (CI did), Lean.",
+  "review_kind": "same-session"
+}
