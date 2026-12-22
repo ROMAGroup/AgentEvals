@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 63,
+  "head_sha": "2f8979586511b08bc6e57ff41a7dd0a6ba63d4eb",
+  "reviewer": "session_01DUMY7sJZsaSak1SUjXRNQy",
+  "reviewed_at": "2026-12-22T17:46:45Z",
+  "result": "pass",
+  "notes": "Same-session review of Dashboard #63, two rounds, each by a fresh subagent given the PR and the review page, not the author's reasoning.\n\nRound 1 (e161bed), changes requested: a pass in another CI run made a check unstable but listed no flaky test, because track_flaky still asked for attempt > 1; no test told CI runs apart by provider, number and not attempt, or kept cancelled reports out of the charts. Fixed, with a_pass_in_another_run_lists_the_flaky_tests_once, a_ci_run_is_told_apart_by_provider_and_number_not_attempt and cancelled_reports_have_no_trend_point.\n\nRound 2 (2f89795), pass. fmt and clippy clean; cargo test 136 passed, 0 failed. Ten odd report orders and a two-branch case played on the PR and on main: statuses right in all. Rivet passport: 5 files, 31 consumers, 16 validation targets, all in cargo test. Not tested: a browser, Windows.\n\nNits left open, to follow in a later PR: no test pins the flaky query to this commit and this check; a failure on a feature branch and a pass on main of the same commit lists a flaky test on main (the docs do not say); a late pass of attempt 1 after attempt 2 failed lists it too.\n\nSabotage, change -> failing test: attempt ignored within a run, all as one run, old attempt-first ranking -> a_ci_run_is_told_apart, a_new_run_counts; cancelled may win -> a_cancelled_attempt; arrival or id dropped between runs -> between_runs_arrival; no provider, or attempt added to the run key -> a_ci_run_is_told_apart; old ranking in events or charts -> a_nightly_failure; cancelled kept in charts -> cancelled_reports_have_no_trend_point; attempt gate, no since-last-pass, own id kept, any check's failures -> a_pass_in_another_run. Not caught: last pass or failures of any commit or check (first nit).",
+  "review_kind": "same-session"
+}
