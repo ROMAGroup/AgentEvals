@@ -123,6 +123,10 @@ impl Job {
     }
 }
 
+/// Where the instructions themselves live: its pages are never held back for
+/// being the job's own repo.
+const HANDBOOK: &str = "DevelopmentHandbook/";
+
 const REVIEW_HEAD: &str = "\
 Review a change. The folder `repo` is a copy of REPO with the change in it,
 `change.diff` is the change and `change.txt` what its author said about it.
@@ -226,7 +230,15 @@ pub fn prepare(
                     put("change.txt", replay::git(&clone, &said)?.as_bytes())?;
                 }
             }
+            let own = format!("{}/", job.repo.rsplit('/').next().unwrap_or(&job.repo));
             for (page, text) in org.get(arm).into_iter().flatten() {
+                // Today's docs of the repo tell what was fixed since; `repo`
+                // has those of the day.
+                let head = page.get(..own.len()).unwrap_or("");
+                let its = head.eq_ignore_ascii_case(&own) && own != HANDBOOK;
+                if its && page[own.len()..] != *"AGENTS.md" {
+                    continue;
+                }
                 put(&format!("org/{page}"), text.as_bytes())?;
             }
             let task = format!("# Task\n\n{}{RULES}", job.text());
@@ -239,8 +251,9 @@ pub fn prepare(
         .iter()
         .map(|j| (j.id.clone(), json!(j.print())))
         .collect();
+    let order: Vec<&String> = arms.iter().map(|(a, _)| a).collect();
     Ok(
-        json!({"schema": KEY, "seed": seed, "jobs": prints, "arms": sources,
+        json!({"schema": KEY, "seed": seed, "jobs": prints, "arms": sources, "order": order,
         "left_out": leave_out, "trials": rows}),
     )
 }
@@ -259,7 +272,7 @@ pub struct Trial {
     pub of: f64,
     /// Problems a review reported, right or wrong.
     pub reported: f64,
-    /// From the first look at TASK.md to the reply.
+    /// From the first look at TASK.md to the reply; 0 if there was none.
     pub seconds: f64,
     /// Tokens, tool calls and seconds as the runner gave them.
     pub usage: Option<[f64; 3]>,
@@ -329,24 +342,30 @@ fn same_jobs(key: &Value, jobs: &[Job]) -> Result<(), String> {
 fn reply(dir: &Path) -> Result<String, String> {
     fs::read_to_string(dir.join("reply")).map_err(|e| {
         format!(
-            "{}: {e}. Every trial counts: if its agent never answered, write a reply \
-             that says so",
+            "{}: {e}. Every trial counts: if its agent never answered, write one that \
+             starts with NO REPLY and says why",
             dir.join("reply").display()
         )
     })
 }
 
-fn model(reply: &str) -> String {
-    let line = reply.lines().find_map(|l| l.trim().strip_prefix("MODEL:"));
-    let word = line.map(|m| m.trim().trim_matches(['`', '*']).trim());
-    word.unwrap_or("").to_string()
+/// What a line says after `MODEL:`, however it is dressed up.
+fn named(line: &str) -> Option<&str> {
+    let dress = |c: char| c.is_whitespace() || "*`#>".contains(c);
+    let rest = line.trim_start_matches(dress).strip_prefix("MODEL")?;
+    let rest = rest.trim_start_matches(dress).strip_prefix(':')?;
+    Some(rest.trim_matches(dress))
 }
 
-/// How many numbered problems a review lists: 1., 2., ... in order, so a
-/// numbered list inside one of them doesn't count.
+fn model(reply: &str) -> String {
+    reply.lines().find_map(named).unwrap_or("").to_string()
+}
+
+/// How many numbered problems a review lists: 1., 2., ... in order, at the
+/// start of a line. Steps inside a problem are indented.
 fn reported(reply: &str) -> usize {
     let mut n = 0;
-    for line in reply.lines() {
+    for line in reply.lines().filter(|l| !l.starts_with([' ', '\t'])) {
         let line = line.trim_start_matches([' ', '#', '*']);
         let digits = line.bytes().take_while(u8::is_ascii_digit).count();
         let next = line[..digits].parse() == Ok(n + 1);
@@ -406,7 +425,7 @@ pub fn sheets(
                 for id in mine {
                     let said = reply(&from.join(id))?;
                     // The model names itself there.
-                    let said = said.lines().filter(|l| !l.trim().starts_with("MODEL:"));
+                    let said = said.lines().filter(|l| named(l).is_none());
                     let said: Vec<&str> = said.collect();
                     text += &format!("\n===== reply {id}\n{}\n", said.join("\n").trim());
                 }
@@ -467,7 +486,11 @@ fn found(text: &str, ids: &[&str], known: usize) -> Result<Vec<Vec<Option<u64>>>
         };
         let w: Vec<&str> = line.split_whitespace().collect();
         let (id, n, hit) = match w[..] {
-            [id, n, "yes", p] => (id, n, Some(p.parse::<u64>().map_err(|_| bad())?)),
+            [id, n, "yes", p] => (
+                id,
+                n,
+                Some(p.parse().ok().filter(|p| *p > 0).ok_or_else(bad)?),
+            ),
             [id, n, "no"] => (id, n, None),
             _ => return Err(bad()),
         };
@@ -539,6 +562,12 @@ pub fn grade(
     if ids.len() != all.len() {
         return Err("the key lists a trial twice".into());
     }
+    // In the order the arms were given in: each is held against the one before.
+    let order = key["order"]
+        .as_array()
+        .ok_or("the key has no order of arms")?;
+    let mut all = rows(key)?;
+    all.sort_by_key(|r| order.iter().position(|a| *a == r.1.as_str()));
     // Everything that can be wrong with a folder first: tests take minutes.
     let mut out = Vec::new();
     for (id, arm, job, round) in &all {
@@ -561,7 +590,10 @@ pub fn grade(
             score: 0.0,
             of: 1.0,
             reported: 0.0,
-            seconds: seconds(&dir)?,
+            seconds: match said.trim_start().starts_with("NO REPLY") {
+                true => 0.0,
+                false => seconds(&dir)?,
+            },
             usage: used,
             detail: Value::Null,
         });
@@ -639,10 +671,25 @@ mod tests {
 
     #[test]
     fn numbered_problems_are_counted_in_order() {
-        let text = "MODEL: x\n\n1. a.py f: breaks\n   1. first run it\n   2. then\n\
+        let text = "MODEL: x\n\n1. a.py f: breaks\n   1. first run it\n   2. then\n   3. so\n\
                     ## 2) b.py\n**3.** c.py\n10. not next\n2026: a year\n4: d\n";
         assert_eq!(reported(text), 4);
         assert_eq!(reported("Nothing is wrong."), 0);
+        let steps = "MODEL: m\n\n1. f: breaks:\n   1. init\n   2. fetch\n   3. fetch\n\ndone\n";
+        assert_eq!(reported(steps), 1);
+    }
+
+    #[test]
+    fn a_model_is_found_however_it_is_written() {
+        for l in [
+            "MODEL: m-1",
+            "**MODEL:** `m-1`",
+            "  `MODEL: m-1`",
+            "# MODEL : m-1",
+        ] {
+            assert_eq!(named(l), Some("m-1"), "{l}");
+        }
+        assert_eq!(named("The MODEL: m-1"), None);
     }
 
     #[test]
@@ -656,6 +703,7 @@ mod tests {
         for (bad, why) in [
             ("aa 1 yes 3\naa 2 no\nbb 1 no\n", "no answer for bb 2"),
             ("aa 1 yes\n", "is not ID"),
+            ("aa 1 yes 0\n", "is not ID"),
             ("aa 1 no\naa 1 no\n", "twice"),
             ("cc 1 no\n", "no such"),
             ("aa 3 no\n", "no such"),

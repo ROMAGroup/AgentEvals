@@ -12,7 +12,7 @@ work=/work   # one folder per running trial, and a copy of this script
 self=$work/replay-lab.sh
 hosts="github.com api.github.com raw.githubusercontent.com codeload.github.com gist.github.com"
 hidden=("$lab" "$root")
-for r in dashboard developmenthandbook driftlight rivet sourcecontrol about junkmaxxer rivetwebsite website; do hidden+=("$repos/$r"); done
+for r in dashboard developmenthandbook driftlight rivet sourcecontrol about junkmaxxer rivetwebsite website .github; do hidden+=("$repos/$r"); done
 port=$(sed -nE 's#^https?://([^@/]*@)?(127\.0\.0\.1|localhost):([0-9]+)/?$#\3#p' <<<"${HTTPS_PROXY:-${https_proxy:-}}")
 reject=(OUTPUT -o lo -p tcp --dport "${port:-0}" -j REJECT --reject-with tcp-reset)
 
@@ -59,7 +59,7 @@ inside() { # subcommands that run where the clones can be seen
       for k in "${@:3}"; do mv -- "$2/$k" "$work/$k"; done ;;
     back) # back DIR ID...: and takes them back, without what they built
       for k in "${@:3}"; do
-        rm -rf "${work:?}/${k:?}/repo/target" "${work:?}/${k:?}/repo/node_modules"
+        find "$work/$k/repo" -type d \( -name target -o -name node_modules \) -prune -exec rm -rf {} +
         mv -- "$work/$k" "$2/$k"
       done
       clear_tmp ;;

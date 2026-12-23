@@ -81,6 +81,8 @@ impl Lab {
         );
         lab.put("org/Handbook/AGENTS.md", "# How to work\n");
         lab.put("org/Handbook/answers.md", "half is wrong\n");
+        lab.put("org/toy/AGENTS.md", "# Toy\n");
+        lab.put("org/toy/docs/fixed.md", "half was wrong\n");
         let (out, code) = lab.harness(&["replay", "mine", "toy-2"]);
         assert_eq!(code, 0, "{out}");
         lab
@@ -200,6 +202,8 @@ fn agents_get_the_change_and_the_instructions_but_no_answers() {
     }
     assert!(review.join("org/Handbook/AGENTS.md").exists());
     assert!(!review.join("org/Handbook/answers.md").exists());
+    assert!(review.join("org/toy/AGENTS.md").exists());
+    assert!(!review.join("org/toy/docs/fixed.md").exists());
     let fix = at("fix-toy-2", "bare");
     assert!(!fix.join("org").exists() && !fix.join("change.diff").exists());
     assert_eq!(text(&fix.join("repo/src/lib.rs")), BUGGY);
@@ -293,6 +297,16 @@ fn run(lab: &Lab, arm: &str, found: usize, secs: u64, record: &str) -> String {
         code != 0 && out.contains("nobody read its changes"),
         "{out}"
     );
+    // Nor is a verdict on changes that were different when they were read.
+    let other = judged
+        .join("\n")
+        .replace(&digest(&fixes[0]), "000000000000");
+    lab.put("s/fix-toy-2.read", &other);
+    let (out, code) = grade(&[]);
+    assert!(
+        code != 0 && out.contains("nobody read its changes"),
+        "{out}"
+    );
     lab.put("s/fix-toy-2.read", &judged.join("\n"));
     let (_, less) = read.split_once('\n').unwrap();
     lab.put("s/review-toy-1.read", less);
@@ -349,30 +363,29 @@ fn trials_are_timed_read_scored_recorded_and_compared() {
     assert_eq!(review["detail"]["f-name"], Value::Null);
     assert_eq!(row("fix-toy-2")["score"], 1.0);
     assert_eq!(a["summary"]["review: known defects found"]["arm-one"], 0.5);
+    let used = |k: &str| a["summary"][k]["arm-one"].clone();
+    assert_eq!(used("review: tokens, thousand"), 100.0);
+    assert_eq!(used("review: tool calls"), 12.0);
+    assert!(
+        used("fix: tool calls").is_null(),
+        "no usage file, no number"
+    );
 
     run(&lab, "arm-two", 2, 50, "b");
     let [a, b] = ["a", "b"].map(|n| format!("evals/results/work/2026-01-01-{n}.json"));
     let out = lab.work(&["show", &a]);
     assert!(out.contains("a rerun of this size could show"), "{out}");
     let out = lab.work(&["show", &a, &b]);
-    let line = |l: &str| {
-        out.lines()
-            .find(|x| x.trim().starts_with(l))
-            .unwrap()
-            .to_string()
+    let change = |of: &str| {
+        let at = out.find(&format!("\n  {of} ")).unwrap();
+        let (_, more) = out[at..].split_once("arm-two against arm-one: ").unwrap();
+        let end = more.find(['%', ' ']).unwrap();
+        more[..end].parse::<i64>().unwrap()
     };
-    assert!(line("known defects found").contains("+50 points"), "{out}");
-    let secs = line("seconds");
-    let faster: i64 = secs
-        .split_whitespace()
-        .nth(3)
-        .unwrap()
-        .trim_end_matches('%')
-        .parse()
-        .unwrap();
-    assert!((-50..-45).contains(&faster), "{out}");
-    // Three trials an arm can't show anything at p < 0.05.
-    assert!(!out.contains("is better"), "{out}");
+    assert_eq!(change("known defects found"), 50, "{out}");
+    assert!((-50..-45).contains(&change("seconds")), "{out}");
+    // Three trials of one job an arm can't show anything at p < 0.05.
+    assert!(!out.contains(": better"), "{out}");
 
     // A defect told differently makes another job of it.
     let p = "evals/reviews/findings/f-half.json";
@@ -463,6 +476,98 @@ fn a_reply_without_a_model_is_shown_but_never_recorded() {
     lab.fails(&all, "name no model");
 }
 
+const GRADE: [&str; 9] = [
+    "grade",
+    "--key",
+    "key",
+    "--from",
+    "t",
+    "--read",
+    "s",
+    "--read-by",
+    "r",
+];
+
+#[test]
+fn the_arm_given_first_is_the_one_compared_with() {
+    for seed in ["1", "2", "3", "4"] {
+        let lab = Lab::new();
+        let two = ["--arm", "zed=org", "--arm", "after=org", "--trials", "1"];
+        let ids = lab.prepare(&[&two[..], &["--jobs", "review-toy-1", "--seed", seed]].concat());
+        let mut read = String::new();
+        for id in ids.values() {
+            lab.answer(id, 9, "MODEL: m\n1. x\n");
+            read += &format!("{id} 1 no\n{id} 2 no\n");
+        }
+        lab.put("s/review-toy-1.read", &read);
+        let out = lab.work(&GRADE);
+        assert!(out.contains("after against zed"), "seed {seed}: {out}");
+        // The same trial twice would count twice.
+        let mut key = lab.json("key");
+        let again = key["trials"][0].clone();
+        key["trials"].as_array_mut().unwrap().push(again);
+        lab.put("key", &key.to_string());
+        lab.fails(&GRADE, "lists a trial twice");
+    }
+}
+
+#[test]
+fn an_agent_that_never_answered_counts_without_a_time() {
+    let lab = Lab::new();
+    let ids = lab.prepare(&[
+        "--arm",
+        "now=org",
+        "--trials",
+        "2",
+        "--jobs",
+        "review-toy-1",
+    ]);
+    let mut read = String::new();
+    for ((_, _, round), id) in &ids {
+        read += &format!("{id} 1 no\n{id} 2 no\n");
+        if round == "1" {
+            lab.answer(id, 40, "**MODEL:** `m`\n1. x\n");
+        } else {
+            let said = "NO REPLY\nMODEL: m\nIt stopped.\n";
+            lab.put(&format!("t/{id}/reply"), said);
+        }
+    }
+    lab.put("s/review-toy-1.read", &read);
+    let out = lab.work(&GRADE);
+    assert!(out.contains("0 of 4   seconds 0 40"), "{out}");
+    let secs = out.lines().find(|l| l.trim().starts_with("seconds"));
+    assert_eq!(
+        secs.unwrap().split_whitespace().nth(1),
+        Some("40.0"),
+        "{out}"
+    );
+}
+
+#[test]
+fn jobs_that_lost_their_ground_are_refused() {
+    let lab = Lab::new();
+    for (p, from, to, why) in [
+        (
+            "evals/reviews/findings/f-name.json",
+            "\"fixed\"",
+            "\"retracted\"",
+            "f-name was retracted",
+        ),
+        (
+            "evals/replays/toy-2.json",
+            "\"retired\": \"\"",
+            "\"retired\": \"asks too much\"",
+            "toy-2 is retired: asks too much",
+        ),
+    ] {
+        let was = text(&lab.0.join(p));
+        lab.put(p, &was.replace(from, to));
+        lab.fails(&["list"], why);
+        lab.put(p, &was);
+    }
+    lab.work(&["list"]);
+}
+
 /// The studio's own list: every job loads, and its commits are told apart.
 #[test]
 fn the_real_jobs_load() {
@@ -472,4 +577,10 @@ fn the_real_jobs_load() {
     assert!(of("fix-") >= 4 && of("review-") >= 8);
     let prints: std::collections::BTreeSet<String> = jobs.iter().map(|j| j.print()).collect();
     assert_eq!(prints.len(), jobs.len());
+    // Each tells an answer in so many words.
+    let out = agentevals_harness::work::load(&root).unwrap().leave_out;
+    for page in ["defect-patterns", "deploys", "secure-code"] {
+        let page = format!("DevelopmentHandbook/standards/{page}.md");
+        assert!(out.contains(&page), "{page}");
+    }
 }

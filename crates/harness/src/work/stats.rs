@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use serde_json::{Value, json};
 
 use super::Trial;
-use crate::tuneup::trial::{mean, permutation};
+use crate::tuneup::trial::{Rng, mean};
 
 /// How a measure's numbers are read.
 #[derive(Clone, Copy, PartialEq)]
@@ -119,22 +119,59 @@ fn level(got: &[(f64, f64)], s: Scale) -> f64 {
     }
 }
 
-/// Second arm against first: the difference, its 95% interval, the verdict.
-fn compare(rows: &[Row], s: Scale, possible: f64) -> (String, Value) {
-    let of = |arm: usize| {
-        let v = rows.iter().filter(|r| r.1 == arm).map(|r| r.2);
-        v.collect::<Vec<f64>>()
-    };
-    let (a, b) = (of(0), of(1));
-    let gap = mean(&b) - mean(&a);
-    let p = permutation(
-        &rows
-            .iter()
-            .map(|(j, arm, v)| (j.clone(), *arm == 1, *v))
-            .collect::<Vec<_>>(),
-    );
-    let half = spread(rows)
-        .map(|(sd, df)| t(1.96, df) * sd * (1.0 / a.len() as f64 + 1.0 / b.len() as f64).sqrt());
+/// The difference between the arms within each job, and how much each job
+/// says: the sum of weight x difference, and of the weights. A plain
+/// difference of means would take a long trial missing from one arm for speed.
+fn within(rows: &[Row]) -> (f64, f64) {
+    let mut jobs: BTreeMap<&str, [(f64, f64); 2]> = BTreeMap::new();
+    for (job, arm, v) in rows {
+        let at = &mut jobs.entry(job).or_default()[*arm];
+        *at = (at.0 + v, at.1 + 1.0);
+    }
+    let both = jobs.values().filter(|[a, b]| a.1 > 0.0 && b.1 > 0.0);
+    both.fold((0.0, 0.0), |sum, [a, b]| {
+        let w = a.1 * b.1 / (a.1 + b.1);
+        (sum.0 + w * (b.0 / b.1 - a.0 / a.1), sum.1 + w)
+    })
+}
+
+/// How often a gap at least this big turns up when the arms' names are dealt
+/// out at random within each job. Two-sided.
+fn chance(rows: &[Row], gap: f64) -> f64 {
+    let mut jobs: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    for (i, r) in rows.iter().enumerate() {
+        jobs.entry(&r.0).or_default().push(i);
+    }
+    let mut rng = Rng(1);
+    let mut dealt = rows.to_vec();
+    const DEALS: usize = 10_000;
+    let mut as_big = 0;
+    for _ in 0..DEALS {
+        for of in jobs.values() {
+            let mut arms: Vec<usize> = of.iter().map(|&i| rows[i].1).collect();
+            rng.shuffle(&mut arms);
+            for (&i, a) in of.iter().zip(arms) {
+                dealt[i].1 = a;
+            }
+        }
+        let (sum, weight) = within(&dealt);
+        if (sum / weight).abs() >= gap.abs() - 1e-9 {
+            as_big += 1;
+        }
+    }
+    (as_big + 1) as f64 / (DEALS + 1) as f64
+}
+
+/// Arm 1 against arm 0: the difference, its 95% interval, the verdict.
+/// `None` when they share no job.
+fn compare(rows: &[Row], s: Scale, possible: f64) -> Option<(String, Value)> {
+    let (sum, weight) = within(rows);
+    if weight == 0.0 {
+        return None;
+    }
+    let gap = sum / weight;
+    let p = chance(rows, gap);
+    let half = spread(rows).map(|(sd, df)| t(1.96, df) * sd / weight.sqrt());
     let percent = |d: f64| match s {
         Scale::Ratio => 100.0 * (d.exp() - 1.0),
         _ => 100.0 * d / possible,
@@ -143,17 +180,16 @@ fn compare(rows: &[Row], s: Scale, possible: f64) -> (String, Value) {
     let range = half.map_or(String::new(), |h| {
         format!(" ({:+.0} to {:+.0})", percent(gap - h), percent(gap + h))
     });
-    let better = (gap > 0.0) == (s == Scale::Share);
     let verdict = match p {
         p if p >= 0.05 => "can't tell",
-        _ if better => "second is better",
-        _ => "second is worse",
+        _ if (gap > 0.0) == (s == Scale::Share) => "better",
+        _ => "worse",
     };
     let v = json!({"change": round(percent(gap)), "unit": unit.trim(), "p": round(p),
         "from": half.map(|h| round(percent(gap - h))),
         "to": half.map(|h| round(percent(gap + h))), "verdict": verdict});
     let text = format!("{:+.0}{unit}{range}, p = {p:.3}: {verdict}", percent(gap));
-    (text, v)
+    Some((text, v))
 }
 
 /// What a second arm of the same size would have to differ by to be told from
@@ -186,7 +222,7 @@ fn shows(rows: &[Row], s: Scale, possible: f64) -> Option<(String, Value)> {
 }
 
 /// The table and the same as JSON. One arm: what it came to and what a rerun
-/// could show. Two: the second against the first. More are only shown.
+/// could show. More: each against the one before it, in the order they come.
 pub fn report(trials: &[Trial]) -> (String, Value) {
     let mut arms: Vec<&str> = Vec::new();
     for t in trials {
@@ -197,67 +233,72 @@ pub fn report(trials: &[Trial]) -> (String, Value) {
     let mut out = String::new();
     let mut json = serde_json::Map::new();
     for kind in ["review", "fix"] {
-        let count = |a: &str| {
+        let of = |a: &str| -> Vec<&Trial> {
             let mine = trials.iter().filter(|t| t.kind == kind && t.arm == a);
-            mine.count()
+            mine.collect()
         };
-        if arms.iter().all(|a| count(a) == 0) {
+        if arms.iter().all(|a| of(a).is_empty()) {
             continue;
         }
         out += &format!("{:<22}", format!("{kind} jobs"));
         for a in &arms {
-            out += &format!("{:>16}", format!("{a} ({})", count(a)));
+            out += &format!("{:>16}", format!("{a} ({})", of(a).len()));
         }
-        out += match arms.len() {
-            1 => "   a rerun of this size could show",
-            _ => "   second against first (95% range)",
-        };
+        if arms.len() == 1 {
+            out += "   a rerun of this size could show";
+        }
         out.push('\n');
         for (name, _, s, f) in MEASURES.iter().filter(|m| m.1 == kind) {
+            let s = *s;
             let mut line = format!("  {name:<20}");
             let mut cell = serde_json::Map::new();
-            let mut rows: Vec<Row> = Vec::new();
-            let mut possible = Vec::new();
-            for (k, a) in arms.iter().enumerate() {
-                let mine = trials.iter().filter(|t| t.kind == kind && t.arm == *a);
-                let got: Vec<(&Trial, (f64, f64))> =
-                    mine.filter_map(|t| Some((t, f(t)?))).collect();
+            // Per arm: job, value, what was possible.
+            let got: Vec<Vec<(&str, f64, f64)>> = arms
+                .iter()
+                .map(|a| {
+                    let mine = of(a).into_iter();
+                    mine.filter_map(|t| f(t).map(|(v, of)| (t.job.as_str(), v, of)))
+                        .collect()
+                })
+                .collect();
+            for (a, got) in arms.iter().zip(&got) {
                 if got.is_empty() {
                     line += &format!("{:>16}", "-");
                     continue;
                 }
-                let values: Vec<(f64, f64)> = got.iter().map(|g| g.1).collect();
-                let l = level(&values, *s);
-                line += &format!("{:>16}", show(l, *s));
+                let l = level(&got.iter().map(|g| (g.1, g.2)).collect::<Vec<_>>(), s);
+                line += &format!("{:>16}", show(l, s));
                 cell.insert(a.to_string(), round(l));
-                if k < 2 {
-                    possible.extend(values.iter().map(|v| v.1));
-                    rows.extend(got.iter().map(|(t, (v, _))| {
-                        let v = if *s == Scale::Ratio { v.ln() } else { *v };
-                        (t.job.clone(), k, v)
-                    }));
-                }
             }
-            let has = |arm: usize| rows.iter().any(|r| r.1 == arm);
-            let said = match (*s, arms.len()) {
-                (Scale::Count, _) => None,
-                (s, 1) if has(0) => shows(&rows, s, mean(&possible)),
-                (s, _) if has(0) && has(1) => Some(compare(&rows, s, mean(&possible))),
-                _ => None,
+            let rows = |arm: usize, side: usize| -> Vec<Row> {
+                let on = |v: f64| if s == Scale::Ratio { v.ln() } else { v };
+                let all = got[arm].iter().map(|g| (g.0.to_string(), side, on(g.1)));
+                all.collect()
             };
-            if let Some((text, v)) = said {
+            let possible = |of: &[usize]| {
+                let all = of.iter().flat_map(|&k| got[k].iter().map(|g| g.2));
+                mean(&all.collect::<Vec<_>>())
+            };
+            if arms.len() == 1
+                && s != Scale::Count
+                && !got[0].is_empty()
+                && let Some((text, v)) = shows(&rows(0, 0), s, possible(&[0]))
+            {
                 line += &format!("   {text}");
-                cell.insert(
-                    if arms.len() == 1 {
-                        "could_show"
-                    } else {
-                        "compared"
-                    }
-                    .into(),
-                    v,
-                );
+                cell.insert("could_show".into(), v);
             }
             out += &(line.trim_end().to_string() + "\n");
+            for k in 1..arms.len() {
+                if s == Scale::Count || got[k].is_empty() || got[k - 1].is_empty() {
+                    continue;
+                }
+                let both = [rows(k - 1, 0), rows(k, 1)].concat();
+                if let Some((text, v)) = compare(&both, s, possible(&[k - 1, k])) {
+                    let who = format!("{} against {}", arms[k], arms[k - 1]);
+                    out += &format!("      {who}: {text}\n");
+                    cell.insert(who, v);
+                }
+            }
             json.insert(format!("{kind}: {name}"), Value::Object(cell));
         }
     }
@@ -327,22 +368,60 @@ mod tests {
     fn a_faster_arm_shows_though_jobs_differ_more_than_arms() {
         let trials = [arm("old", 1.0, 3.0), arm("new", 0.7, 3.0)].concat();
         let (text, v) = report(&trials);
-        let c = &v["review: seconds"]["compared"];
-        assert_eq!(c["verdict"], "second is better", "{text}");
+        let c = &v["review: seconds"]["new against old"];
+        assert_eq!(c["verdict"], "better", "{text}");
         assert_eq!(c["change"], -30.0);
         let (from, to) = (c["from"].as_f64().unwrap(), c["to"].as_f64().unwrap());
         assert!(from < -30.0 && -30.0 < to && to < -20.0, "{text}");
         assert_eq!(
-            v["review: known defects found"]["compared"]["verdict"],
+            v["review: known defects found"]["new against old"]["verdict"],
             "can't tell"
         );
         // The other way round it is worse, not better.
         let trials = [arm("old", 0.7, 3.0), arm("new", 1.0, 3.0)].concat();
         let (_, v) = report(&trials);
-        assert_eq!(
-            v["review: seconds"]["compared"]["verdict"],
-            "second is worse"
-        );
+        assert_eq!(v["review: seconds"]["new against old"]["verdict"], "worse");
+    }
+
+    #[test]
+    fn a_lost_trial_does_not_make_equal_arms_differ() {
+        for lost in [0, 15, 20] {
+            let mut trials = [arm("old", 1.0, 3.0), arm("new", 1.0, 3.0)].concat();
+            trials.remove(lost);
+            let (text, v) = report(&trials);
+            let c = &v["review: seconds"]["new against old"];
+            let (from, to) = (c["from"].as_f64().unwrap(), c["to"].as_f64().unwrap());
+            assert!(from <= 0.0 && 0.0 <= to, "{lost}: {text}");
+            assert_eq!(c["verdict"], "can't tell", "{lost}: {text}");
+        }
+    }
+
+    #[test]
+    fn a_real_change_shows_without_a_job_that_only_one_arm_did() {
+        let mut trials = [arm("old", 1.0, 3.0), arm("new", 0.7, 3.0)].concat();
+        trials.retain(|t| !(t.job == "d" && t.arm == "new"));
+        trials.remove(0);
+        let (text, v) = report(&trials);
+        let c = &v["review: seconds"]["new against old"];
+        assert_eq!(c["verdict"], "better", "{text}");
+        let change = c["change"].as_f64().unwrap();
+        assert!((-34.0..-27.0).contains(&change), "{text}");
+    }
+
+    #[test]
+    fn three_arms_are_each_held_against_the_one_before() {
+        let trials = [
+            arm("before", 1.0, 1.0),
+            arm("model", 0.7, 1.0),
+            arm("after", 0.7, 3.0),
+        ];
+        let (text, v) = report(&trials.concat());
+        let secs = &v["review: seconds"];
+        assert_eq!(secs["model against before"]["verdict"], "better", "{text}");
+        assert_eq!(secs["after against model"]["change"], 0.0, "{text}");
+        let found = &v["review: known defects found"];
+        assert_eq!(found["after against model"]["verdict"], "better", "{text}");
+        assert!(found.get("after against before").is_none());
     }
 
     #[test]
@@ -355,9 +434,13 @@ mod tests {
             (&json!(0.25), &json!(0.75)),
             "{text}"
         );
-        assert_eq!(m["compared"]["change"], 50.0);
-        assert_eq!(m["compared"]["verdict"], "second is better");
-        assert!(v["review: problems reported"].get("compared").is_none());
+        assert_eq!(m["new against old"]["change"], 50.0);
+        assert_eq!(m["new against old"]["verdict"], "better");
+        assert!(
+            v["review: problems reported"]
+                .get("new against old")
+                .is_none()
+        );
     }
 
     #[test]

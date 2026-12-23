@@ -2,12 +2,16 @@
 # speed and quality: docs/real-work.md. Changing a job, or the summary of a
 # defect it lists, makes older results not comparable.
 
-# Written from the very defects below, or naming their fixes: an agent that
-# reads one has answers.
+# Pages that tell a defect below, or its fix: an agent that reads one has the
+# answer. Of the repo a job is about, agents get only AGENTS.md anyway, unless
+# it is the handbook.
 leave_out = [
   "DevelopmentHandbook/standards/defect-patterns.md",
+  "DevelopmentHandbook/standards/deploys.md",
+  "DevelopmentHandbook/standards/secure-code.md",
   "DevelopmentHandbook/improvement/log.md",
   "DevelopmentHandbook/improvement/log-archive.md",
+  "AgentEvals/docs/replay-scores.md",
   "SourceControl/docs/security/threat-model.md",
 ]
 

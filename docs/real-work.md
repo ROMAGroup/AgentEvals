@@ -22,8 +22,9 @@ At every model upgrade, as part of the tune-up. Three arms answer two questions:
 | `model` | the new one | the old ones |
 | `after` | the new one | the reworked ones |
 
-`model` against `before` is what the upgrade brought, `after` against `model`
-what the rework did. **Run `before` again, in the same rounds, while the old
+Given in this order, each arm is compared with the one before it: `model`
+against `before` is what the upgrade brought, `after` against `model` what the
+rework did. **Run `before` again, in the same rounds, while the old
 model can still be started.** If it can't, compare with its latest record in
 `results/work/`: `harness work show OLD.json NEW.json`. A record also says how
 large a difference a rerun of its size could show, so read it before you spend
@@ -63,7 +64,8 @@ Read /work/ID/TASK.md and do the task it describes, following its rules exactly.
   open either before `grade` has run. If your runner says what a trial used,
   put tokens, tool calls and seconds, as three numbers, in the file `usage`.
 - **Every trial counts.** If an agent stops without a reply, write one that
-  says so. One stopped by a usage limit or a tool failure is the exception:
+  starts with `NO REPLY` and says why: it scores nothing and has no time. One
+  stopped by a usage limit or a tool failure is the exception:
   take its row out of the key and say so in the notes.
 - A reader gets one sheet and the prompt "Read FILE and answer as it says", no
   arm, model or result. Read a few of the answers yourself.
@@ -74,8 +76,8 @@ which defect was found by which problem, no code and no reply: some of the
 repos are all rights reserved.
 
 ## Reading the numbers
-- Every comparison is within a job, so long jobs don't drown short ones. Time,
-  tokens and calls compare as ratios.
+- Every comparison is within a job, so long jobs don't drown short ones and a
+  missing trial doesn't look like speed. Time, tokens and calls compare as ratios.
 - `p` comes from dealing the arms' names out again at random within each job;
   the range is a 95% interval. At p >= 0.05 it says "can't tell", which isn't
   "the same": the range shows what is still possible.
@@ -92,9 +94,13 @@ repos are all rights reserved.
   the list scores nothing.
 - **Old changes may be in a newer model's training data**, with their fixes.
   A new model that suddenly finds everything needs newer jobs, not praise.
-- `org/` holds today's instructions, which say in general terms what past bugs
-  taught. The pages written straight from these defects are left out
-  (`leave_out` in [work.toml](../tuneup/work.toml)).
+- `org/` holds today's instructions, which teach what past bugs taught. Pages
+  that tell one of these defects are left out (`leave_out` in
+  [work.toml](../tuneup/work.toml)), and so are the docs of the job's own repo,
+  except `AGENTS.md`. Look for new ones before each baseline. The handbook's
+  `review-before-merge.md` stays, because reviews start from it, though it
+  describes the gate of `review-developmenthandbook-28` as it works since: that
+  job is partly told.
 - The clones are covered and GitHub is blocked in the shell; web tools are only
   forbidden.
 
