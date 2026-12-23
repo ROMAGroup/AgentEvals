@@ -104,11 +104,11 @@ impl Case {
     }
 }
 
-fn read(p: &Path) -> Result<Vec<u8>, String> {
+pub(crate) fn read(p: &Path) -> Result<Vec<u8>, String> {
     fs::read(p).map_err(|e| format!("{}: {e}", p.display()))
 }
 
-fn json_files(dir: &Path) -> Result<Vec<(String, Value)>, String> {
+pub(crate) fn json_files(dir: &Path) -> Result<Vec<(String, Value)>, String> {
     let mut names: Vec<PathBuf> = match fs::read_dir(dir) {
         Ok(rd) => rd.flatten().map(|e| e.path()).collect(),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
@@ -144,7 +144,7 @@ pub fn load_all(root: &Path) -> Result<Vec<Case>, String> {
     Ok(out)
 }
 
-fn git(repo: &Path, args: &[&str]) -> Result<String, String> {
+pub(crate) fn git(repo: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(repo).args(args);
     output(cmd)
@@ -180,7 +180,7 @@ pub fn clone_of(repos: &Path, repo: &str) -> Result<PathBuf, String> {
 
 /// Makes sure `clone` holds `commit`, fetching just it if needed (a fix can
 /// be a commit of a deleted branch).
-fn need_commit(clone: &Path, commit: &str) -> Result<(), String> {
+pub(crate) fn need_commit(clone: &Path, commit: &str) -> Result<(), String> {
     let have = format!("{commit}^{{commit}}");
     if git(clone, &["cat-file", "-e", &have]).is_err() {
         git(clone, &["fetch", "--quiet", "origin", "--", commit])?;
@@ -215,7 +215,7 @@ impl Drop for Temp {
 }
 
 /// Writes the files of `commit` into `to`, without any history.
-fn checkout(clone: &Path, commit: &str, to: &Path) -> Result<(), String> {
+pub(crate) fn checkout(clone: &Path, commit: &str, to: &Path) -> Result<(), String> {
     fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
     let tmp = Temp::new()?;
     let tar = tmp.0.join("tree.tar");

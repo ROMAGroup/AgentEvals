@@ -1,0 +1,137 @@
+# Real jobs for comparing models, or two versions of the instructions, on
+# speed and quality: docs/real-work.md. Changing a job, or the summary of a
+# defect it lists, makes older results not comparable.
+
+# Pages that tell a defect below, or its fix: an agent that reads one has the
+# answer. Of the repo a job is about, agents get only AGENTS.md anyway, unless
+# it is the handbook.
+leave_out = [
+  "DevelopmentHandbook/standards/defect-patterns.md",
+  "DevelopmentHandbook/standards/deploys.md",
+  "DevelopmentHandbook/standards/secure-code.md",
+  "DevelopmentHandbook/improvement/log.md",
+  "DevelopmentHandbook/improvement/log-archive.md",
+  "AgentEvals/docs/replay-scores.md",
+  "SourceControl/docs/security/threat-model.md",
+]
+
+# review: a merged pull request (its squash commit), and the defects a later
+# review confirmed in it, by id in reviews/findings/. Only defects of the code,
+# not of tests, docs or CI.
+[[job]]
+id = "review-agentevals-6"
+kind = "review"
+repo = "ROMAGroup/AgentEvals"
+commit = "701da23f4355c2b249d2839f3a5386bb398b32c8"
+known = [
+  "2026-12-12-agentevals-6-copilot-bot-skipped",
+  "2026-12-12-agentevals-6-fixup-cross-repo-url",
+  "2026-12-12-agentevals-6-revert-title-prefix",
+]
+
+[[job]]
+id = "review-agentevals-15"
+kind = "review"
+repo = "ROMAGroup/AgentEvals"
+commit = "e266e333f7c1b8b8245dacb3461ec4299e79bdba"
+known = [
+  "2026-12-12-agentevals-15-parity-inline-on",
+  "2026-12-12-agentevals-15-sessions-cost-sum",
+  "2026-12-12-agentevals-15-sessions-label-args",
+  "2026-12-12-agentevals-15-sessions-long-builds",
+  "2026-12-12-agentevals-15-stale-link-punct",
+]
+
+[[job]]
+id = "review-driftlight-13"
+kind = "review"
+repo = "ROMAGroup/Driftlight"
+commit = "44239ba58c151a7e0ef33d06f3aa3fbae19be01e"
+known = [
+  "2026-12-12-driftlight-13-edge-no-arrow",
+  "2026-12-12-driftlight-13-huge-damage",
+  "2026-12-12-driftlight-13-many-lives",
+  "2026-12-12-driftlight-13-tag-under-bar",
+]
+
+[[job]]
+id = "review-developmenthandbook-28"
+kind = "review"
+repo = "ROMAGroup/DevelopmentHandbook"
+commit = "bd67dedad29a8a4e90df15d4ae3ef02525bd517f"
+known = [
+  "2026-12-12-developmenthandbook-28-cr-after-merge",
+  "2026-12-12-developmenthandbook-28-merge-pass",
+  "2026-12-12-developmenthandbook-28-rename-uncounted",
+  "2026-12-12-developmenthandbook-28-reviewer-session",
+  "2026-12-12-developmenthandbook-28-sweep-continue",
+]
+
+[[job]]
+id = "review-developmenthandbook-41"
+kind = "review"
+repo = "ROMAGroup/DevelopmentHandbook"
+commit = "50781625a89edc17f15413f2cc676eaf71ac4847"
+known = [
+  "2026-12-12-developmenthandbook-41-fork-delete",
+  "2026-12-12-developmenthandbook-41-status-tie",
+]
+
+[[job]]
+id = "review-developmenthandbook-66"
+kind = "review"
+repo = "ROMAGroup/DevelopmentHandbook"
+commit = "600492dafee3ac5297604b262a3763f8ca492840"
+known = [
+  "2026-12-18-developmenthandbook-66-fly-toml-unguarded",
+  "2026-12-18-developmenthandbook-66-rename-skips-deploy-guard",
+]
+
+[[job]]
+id = "review-sourcecontrol-56"
+kind = "review"
+repo = "ROMAGroup/SourceControl"
+commit = "c62d6afa43fb14a9c1fb6451fdc0b25d14b40adc"
+known = ["2026-12-17-sourcecontrol-56-absolute-paths-read-public"]
+
+[[job]]
+id = "review-sourcecontrol-62"
+kind = "review"
+repo = "ROMAGroup/SourceControl"
+commit = "05cd968fb60f005636699e0b5d301a14a561fd9f"
+known = ["2026-12-17-sourcecontrol-62-class-spelled-dots"]
+
+[[job]]
+id = "review-rivet-8"
+kind = "review"
+repo = "ROMAGroup/Rivet"
+commit = "323e1d53ac280fb2074bb8bb1d81de22fac95fbf"
+known = ["2026-12-17-rivet-8-mirror-refetches-history"]
+
+[[job]]
+id = "review-dashboard-36"
+kind = "review"
+repo = "ROMAGroup/Dashboard"
+commit = "d35abefda2a1c2b3ce9c61d0e47ac4c0af027fbd"
+known = ["2026-12-12-dashboard-36-stale-amend"]
+
+# fix: a replay (docs/replays.md), graded by its hidden tests and a reader.
+[[job]]
+id = "fix-sourcecontrol-28"
+kind = "fix"
+case = "sourcecontrol-28"
+
+[[job]]
+id = "fix-driftlight-16"
+kind = "fix"
+case = "driftlight-16"
+
+[[job]]
+id = "fix-dashboard-37"
+kind = "fix"
+case = "dashboard-37"
+
+[[job]]
+id = "fix-agentevals-43"
+kind = "fix"
+case = "agentevals-43"

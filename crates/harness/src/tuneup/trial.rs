@@ -31,7 +31,7 @@ pub struct Situation {
 
 /// A short name for a text, to tell two versions apart (FNV-1a, 64 bits).
 /// Not a signature: nobody gains by faking one.
-fn print_of<'a>(parts: impl IntoIterator<Item = &'a str>) -> u64 {
+pub(crate) fn print_of<'a>(parts: impl IntoIterator<Item = &'a str>) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for p in parts {
         for b in p.bytes().chain([0xff]) {
@@ -53,7 +53,7 @@ pub fn version(root: &Path) -> Result<String, String> {
 
 /// What an arm's agents read: a print of all its pages, and the commit of
 /// each repo that is a clone (`+edits` when it has uncommitted ones).
-fn source(from: &str) -> Result<Value, String> {
+pub(crate) fn source(from: &str) -> Result<Value, String> {
     if from == "none" {
         return Ok(json!({"pages": 0}));
     }
@@ -163,7 +163,7 @@ pub fn unmatched(keep: &[Keep], situations: &[Situation]) -> Vec<String> {
 pub struct Rng(pub u64);
 
 impl Rng {
-    fn next(&mut self) -> u64 {
+    pub(crate) fn next(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mut z = self.0;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
@@ -217,7 +217,7 @@ const NOTHING: &str = "The studio hasn't written any instructions yet. Go by you
 
 /// 2001: older than any read, so a page's access time shows its first one.
 /// Linux updates it on that first read even when mounted `relatime`.
-fn unread(path: &Path) -> Result<(), String> {
+pub(crate) fn unread(path: &Path) -> Result<(), String> {
     let err = |e| format!("{}: {e}", path.display());
     let f = File::options().write(true).open(path).map_err(err)?;
     let old = UNIX_EPOCH + Duration::from_secs(978_307_200);
@@ -464,7 +464,7 @@ pub fn grade(root: &Path, key: &Value, dir: &Path) -> Result<Vec<Trial>, String>
     Ok(out)
 }
 
-fn usage(text: &str) -> Option<[f64; 3]> {
+pub(crate) fn usage(text: &str) -> Option<[f64; 3]> {
     let v: Option<Vec<f64>> = text.split_whitespace().map(|x| x.parse().ok()).collect();
     let v = <[f64; 3]>::try_from(v?).ok()?;
     v.iter().all(|x| x.is_finite() && *x >= 0.0).then_some(v)
