@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 122,
+  "head_sha": "39a08c1052ec1a1aab9f8598fcd97032bf4e0fe5",
+  "reviewer": "session_01DUMY7pihMyvADLR8EDqjpi",
+  "reviewed_at": "2026-12-23T17:06:16Z",
+  "result": "pass",
+  "notes": "Independent review and red team of SourceControl PR #122 at 39a08c1, reviewer session_01DUMY7pihMyvADLR8EDqjpi; author session_01DUMY7poMQart85LRxmtbG6. PASS.\n\nThe reviewer's session opened the PR, because the author's session may push only to another branch. It wrote none of the change. 39a08c1 is the author's commit 4b1f704 placed on main 20789a2; the two patches are identical (same git patch-id).\n\nWHAT IT CLAIMS, AND WHAT WAS DONE TO BREAK IT\nClaim: a commit stores only the rules its files were judged by.\n- Read: the whole change.\n- By hand: the rules file swapped before each time a commit opens it, with a small preloaded library, on 39a08c1's code: every swap is refused, or comes too late to matter. Also in a merge, and with a rules file that is private itself.\n- Joined with open PR #114 at 2e189f6 as Rivet asked: no conflict, 422 tests pass.\n\nRUN\n- `cargo xtask check` on 39a08c1: PASS format, PASS lint, PASS tests: 1490 passed, 0 failed, 24 ignored (386 s, 4 cores).\n- rt_held2::hole_rules_opened_while_a_commit_reads_the_tree: 93 runs in a row pass with this change.\n- Speed of `sc commit` before and after in turns: the same.\n- Windows: platforms.yml on 39a08c1; its result is on the PR. macOS: not tested (paused).\n- NOT RUN here: cargo-audit and cargo-deny (not installed); CI's audit job runs them.\n\nSABOTAGE (change -> failing test)\n- the new comparison taken out -> rules_swapped_before_they_are_read_again_are_not_committed\n- the older comparison (as listed) taken out -> NO TEST notices, now that the new one stands behind it. What was staged without it was still asked about. Accepted, low.\n\nNOT BLOCKING\n- The missing test above. Notes on code this PR does not change went to its author."
+}
