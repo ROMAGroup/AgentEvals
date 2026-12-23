@@ -241,14 +241,14 @@ pub struct Keep {
     pub says: Vec<Vec<Regex>>,
 }
 
-fn field(t: &toml::Table, key: &str, at: &str) -> Result<String, String> {
+pub(crate) fn field(t: &toml::Table, key: &str, at: &str) -> Result<String, String> {
     match t.get(key).and_then(|v| v.as_str()) {
         Some(s) if !s.trim().is_empty() => Ok(s.trim().to_string()),
         _ => Err(format!("{at}: `{key}` is missing or not text")),
     }
 }
 
-fn texts(t: &toml::Table, key: &str, at: &str) -> Result<Vec<String>, String> {
+pub(crate) fn texts(t: &toml::Table, key: &str, at: &str) -> Result<Vec<String>, String> {
     let list = t.get(key).and_then(|v| v.as_array());
     let list: Option<Vec<String>> =
         list.and_then(|l| l.iter().map(|v| v.as_str().map(String::from)).collect());
@@ -258,7 +258,7 @@ fn texts(t: &toml::Table, key: &str, at: &str) -> Result<Vec<String>, String> {
     }
 }
 
-fn tables(path: &Path, key: &str) -> Result<Vec<toml::Table>, String> {
+pub(crate) fn tables(path: &Path, key: &str) -> Result<Vec<toml::Table>, String> {
     let at = path.display();
     let text = fs::read_to_string(path).map_err(|e| format!("{at}: {e}"))?;
     let t: toml::Table = text.parse().map_err(|e| format!("{at}: {e}"))?;
