@@ -195,13 +195,23 @@ mk c/pysol python '"sol.py", "answer.json"' 'allow_patterns = ["__import__|\\bev
 echo '{}' > "$f/evals/c/pysol/start/answer.json"
 echo '{"a": 1, "b": 2}' > "$f/evals/c/pysol/reference/answer.json"
 printf '# import os is fine in a comment\nimport  sys\nx = open("answer.json")\ny = "tests/ hidden"\n' > "$f/evals/c/pysol/reference/sol.py"
+# Hidden tests that print more than a grader reads, and a note that would
+# start a line of its own.
+mk c/flood research '"answer.json"'
+echo '{}' > "$f/evals/c/flood/start/answer.json"
+echo '{"a": 1, "b": 2}' > "$f/evals/c/flood/reference/answer.json"
+printf '\n\nimport sys\nsys.stderr.write("x" * 9_000_000)\n' >> "$f/evals/c/flood/tests/test_answer.py"
+mk c/lines research '"answer.json"'
+echo '{}' > "$f/evals/c/lines/start/answer.json"
+echo '{"a": 1, "b": 2}' > "$f/evals/c/lines/reference/answer.json"
+echo new > "$f/evals/c/lines/reference/a"$'\n''b.txt'
 mk c/noid research '"answer.json"'
 sed -i 's/^id = .*/id = "c\/other"/' "$f/evals/c/noid/eval.toml"
 mk c/notask research '"answer.json"'
 rm "$f/evals/c/notask/task.md"
 mk c/missing research '"answer.json"'
 sed -i '/^subject/d; /^version/d' "$f/evals/c/missing/eval.toml"
-compare_st st "$f" "selftest c/ok c/badref c/weak c/hook c/protected c/pysol" \
+compare_st st "$f" "selftest c/ok c/badref c/weak c/hook c/protected c/pysol" "selftest c/flood c/lines" \
   "selftest c/ok --jobs 1" "selftest c/ok --jobs 0" "selftest c/ok --jobs x" \
   "selftest c/ok --bogus" "selftest c/noid" "selftest c/ok c/notask" \
   "selftest c/missing" "selftest c/nope" "selftest --ch" "selftest c/ok --base"

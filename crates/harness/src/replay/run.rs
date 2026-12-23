@@ -265,7 +265,7 @@ fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
         .env("CARGO_TARGET_DIR", env.cache.join("target"))
         // With one test thread libtest splits a test's line in two.
         .env("RUST_TEST_THREADS", "4");
-    let (out, err, end) = capture(cmd, &secret, env)?;
+    let Printed { out, err, end, .. } = capture(cmd, &secret, env.timeout, MOST)?;
     let code = match end {
         End::TimedOut => {
             let secs = env.timeout.as_secs();
@@ -292,7 +292,7 @@ fn tool_homes() -> Vec<(&'static str, OsString)> {
         .collect()
 }
 
-enum End {
+pub(crate) enum End {
     Exit(Option<i32>),
     TimedOut,
 }
@@ -300,23 +300,38 @@ enum End {
 /// More output than any test file has a reason to print.
 const MOST: usize = 64 << 20;
 
-/// Reads a pipe to its end on a thread of its own.
+/// What a command printed, and how it ended.
+pub(crate) struct Printed {
+    pub out: String,
+    pub err: String,
+    pub end: End,
+    /// It printed `most` bytes or more; the rest was not read.
+    pub full: bool,
+}
+
+/// Reads a pipe to its end, or until it gave `most` bytes, on a thread of its
+/// own.
 struct Reader(Arc<Mutex<Vec<u8>>>, JoinHandle<()>);
 
 impl Reader {
-    fn new(mut from: impl Read + Send + 'static) -> Reader {
+    fn new(mut from: impl Read + Send + 'static, most: usize) -> Reader {
         let text = Arc::new(Mutex::new(Vec::new()));
         let to = Arc::clone(&text);
         let read = move || {
             let mut buf = [0; 1 << 16];
             while let Ok(n @ 1..) = from.read(&mut buf) {
                 let mut to = to.lock().unwrap_or_else(|p| p.into_inner());
-                if to.len() < MOST {
-                    to.extend_from_slice(&buf[..n]);
+                to.extend_from_slice(&buf[..n]);
+                if to.len() >= most {
+                    break;
                 }
             }
         };
         Reader(text, std::thread::spawn(read))
+    }
+
+    fn len(&self) -> usize {
+        self.0.lock().unwrap_or_else(|p| p.into_inner()).len()
     }
 
     fn text(&self) -> String {
@@ -327,7 +342,12 @@ impl Reader {
 
 /// Runs `cmd` and reads what it prints through pipes, not files: code under
 /// test can add to a pipe but never take back what the test runner said.
-fn capture(mut cmd: Command, input: &str, env: &Env) -> Result<(String, String, End), String> {
+pub(crate) fn capture(
+    mut cmd: Command,
+    input: &str,
+    timeout: Duration,
+    most: usize,
+) -> Result<Printed, String> {
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -336,16 +356,18 @@ fn capture(mut cmd: Command, input: &str, env: &Env) -> Result<(String, String, 
     let mut child = cmd.spawn().map_err(|e| format!("{cmd:?}: {e}"))?;
     // A child that is already gone reads nothing; its end says enough.
     let mut to = child.stdin.take().ok_or("no stdin")?;
-    let _ = writeln!(to, "{input}");
+    if !input.is_empty() {
+        let _ = writeln!(to, "{input}");
+    }
     drop(to);
-    let out = Reader::new(child.stdout.take().ok_or("no stdout")?);
-    let err = Reader::new(child.stderr.take().ok_or("no stderr")?);
+    let out = Reader::new(child.stdout.take().ok_or("no stdout")?, most);
+    let err = Reader::new(child.stderr.take().ok_or("no stderr")?, most);
     let start = Instant::now();
     let end = loop {
         if let Some(st) = child.try_wait().map_err(|e| e.to_string())? {
             break End::Exit(st.code());
         }
-        if start.elapsed() > env.timeout {
+        if start.elapsed() > timeout {
             break End::TimedOut;
         }
         std::thread::sleep(Duration::from_millis(20));
@@ -365,7 +387,12 @@ fn capture(mut cmd: Command, input: &str, env: &Env) -> Result<(String, String, 
     while !(out.1.is_finished() && err.1.is_finished()) && Instant::now() < end_by {
         std::thread::sleep(Duration::from_millis(5));
     }
-    Ok((out.text(), err.text(), end))
+    Ok(Printed {
+        full: out.len() >= most || err.len() >= most,
+        out: out.text(),
+        err: err.text(),
+        end,
+    })
 }
 
 fn re(pattern: &str) -> Regex {
