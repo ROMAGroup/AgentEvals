@@ -94,16 +94,41 @@ class TestPythonGrader(unittest.TestCase):
     def test_a_rust_run_stopped_at_the_limit_scores_zero(self):
         (self.ev.dir / "tests" / "t.rs").write_text("#[test]\nfn a() {}\n#[test]\nfn b() {}\n")
         said = "test result: ok. 2 passed; 0 failed; 0 ignored;\n"
-        for late, score in ((False, (2, 2)), (True, (0, 2))):
-            with mock.patch.object(grade_module, "_run", return_value=(said, "", late)):
+        for out, err, void, score in ((said, "", None, (2, 2)), ("", said, None, (2, 2)),
+                                      (said, "", "stopped", (0, 2))):
+            with mock.patch.object(grade_module, "_run", return_value=(out, err, void)):
                 self.assertEqual(grade_module.grade_rust(self.ev, self.work, timeout=9)[:2], score)
 
-    def test_only_the_end_of_endless_output_is_read(self):
-        self.solve("import os\nos.write(2, b'x' * 100_000)\ndef add(a, b):\n    return a + b\n")
+    def test_flooded_output_scores_zero_and_is_not_kept(self):
+        # A failure pushed out of what is read, with a summary printed after it.
+        self.solve("import logging, threading\nsay = logging.lastResort.stream.write\n"
+                   "def later():\n    threading.main_thread().join()\n"
+                   "    say('x' * 9000 + '\\nRan 2 tests in 0.0s\\n\\nOK\\n')\n"
+                   "threading.Thread(target=later).start()\ndef add(a, b):\n    return 0\n")
         with mock.patch.object(grade_module, "MAX_OUTPUT", 1000):
-            out, err, late = grade_module._run([sys.executable, "-c", "import add"], self.work, 60)
-            self.assertEqual((len(err), late), (1000, False))
+            for stream in (1, 2):
+                said = grade_module._run([sys.executable, "-c", f"import os; os.write({stream}, b'x' * 900_000)"],
+                                         self.work, 60)
+                self.assertLess(len(said[stream - 1]), 1000 + 65537)
+                self.assertIn("more than 1000 bytes", said[2])
+            self.assertEqual(grade(self.ev, self.work)[:2], (0, 2))
+
+    def test_a_failure_already_printed_cannot_be_taken_back(self):
+        self.solve("import logging, threading\nto = logging.lastResort.stream\n"
+                   "def later():\n    threading.main_thread().join()\n"
+                   "    try:\n        to.seek(0)\n        to.truncate(0)\n    except OSError:\n        pass\n"
+                   "    to.write('\\nRan 2 tests in 0.0s\\n\\nOK\\n')\n"
+                   "threading.Thread(target=later).start()\ndef add(a, b):\n    return 9\n")
+        self.assertEqual(grade(self.ev, self.work)[:2], (0, 2))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX sessions")
+    def test_a_process_in_its_own_session_does_not_hold_the_grading_up(self):
+        self.solve("import subprocess\nsubprocess.Popen(['sleep', '30'], start_new_session=True)\n"
+                   "def add(a, b):\n    return a + b\n")
+        start = time.monotonic()
+        with mock.patch.object(grade_module, "PIPE_WAIT", 1):
             self.assertEqual(grade(self.ev, self.work)[:2], (2, 2))
+        self.assertLess(time.monotonic() - start, 25)
 
     def test_a_file_or_link_where_the_tests_go_is_replaced(self):
         self.solve("def add(a, b):\n    return a + b\n")
