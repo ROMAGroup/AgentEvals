@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 115,
+  "head_sha": "29e25fa71b02a68e55ff460539f0c752997e3d71",
+  "reviewer": "session_01DUMY7poMQart85LRxmtbG6",
+  "reviewed_at": "2026-12-23T02:22:40Z",
+  "result": "pass",
+  "notes": "Five rounds, each by a fresh subagent of the authoring session. Round 1 (da61ecd, changes requested): sc status --json panicked in a repository whose folder is not named in UTF-8; --path followed a link standing at the name and answered about another file; no tests for the TO side, private files, the NUL check. Round 2 (b858d67, changes requested): behaviour right; no test noticed an unreadable TO side taken as empty, or the choice between names in `only`. Round 3 (c76c161, changes requested): no test for named-before-own, lexical, backslashes, too-large; a rare wrong answer through a linked checkout. Round 4 (f072f78, changes requested): regression, a tracked folder that became a link to the repository root was followed. Round 5 (this head): pass, no defects; about 30 --path layouts by hand right. Ran: patch_json 14, history 31, integrity 19 passed; clippy and fmt clean; cargo xtask check and audit PASS on the author's side. Sabotages: deepest ancestor instead of outermost -> a_folder_that_became_a_link_to_the_top_keeps_its_files_names; no canonicalize -> a_file_that_became_a_link_is_asked_for_by_its_name; no filter(changed) -> a_path_through_links_is_the_file_it_leads_to; no lexical or no backslash replacement -> a_folder_that_became_a_link_does_not_change_whose_file_is_named; unreadable FROM as empty -> a_side_that_cannot_be_read_is_not_an_empty_file; unreadable TO as empty, vault ignored -> private_lines_need_the_vault; 1 MiB limit halved or doubled -> a_file_with_no_lines_says_why; base not set -> a_forecast_says_where_the_branch_began; size check dropped -> a_file_too_large_to_compare_is_said_so. Rivet's passport: for this head; asks for 83 to 89 targets, all in cargo xtask check; its high-confidence collision with #114 over log_lock_events is wrong (this diff doesn't use it), the shared files with #96 and #114 are right; it can't see that patch_json covers cli_repo.rs through the binary. Not tested: macOS (paused), a stored file over 2 GiB, links on Windows.",
+  "review_kind": "same-session"
+}
