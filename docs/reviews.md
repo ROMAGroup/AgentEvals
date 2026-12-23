@@ -53,11 +53,6 @@ another session can still file its own verdict on the same head. Without
 the field another session reviewed. Not
 measured yet: whether same-session reviews let more defects through.
 
-In identity mode (`REVIEWER_LOGIN` set, DevelopmentHandbook
-standards/agent-identities.md), a pass is a GitHub review by the reviewer's
-App, not a file here: `harness prs` then reads those reviews, as the gate
-does, and `review_gate.source` says which was used.
-
 ## Fix PRs
 A fix PR for a finding, in the defect's repo, has the line
 `Review-Finding: <id>` in its body, and the finding's `fix` is that PR's
