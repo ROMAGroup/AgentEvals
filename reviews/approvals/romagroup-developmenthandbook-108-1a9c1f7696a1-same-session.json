@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 108,
+  "head_sha": "1a9c1f7696a107eb1f1641efa483fe5bcf108524",
+  "reviewer": "session_01DUMY7qFkPtZcXs8YspwbAf",
+  "reviewed_at": "2026-12-23T17:14:21Z",
+  "result": "pass",
+  "notes": "Same-session review by fresh subagents, each in its own clone, two rounds. Round 1 at 6bb102c: pass, three low findings, answered: #83 and the tune-up change (AgentEvals #450) were named as done or waiting before they were up; both have merged since, and the draft for Driftlight's bots is now described as being in the run's notes. Checked there: the moved entry is byte for byte the same and in place, no other entry changed, each number against its source (suite times, 36 pull requests' scoreboards that differ only in generated_at, playtest 169 of 196 and 28% at Driftlight 264473c, 22 limits each removed in turn and noticed by tuneup keep). Round 2 at 1a9c1f7: pass; the moved entry and the other entries again unchanged, ten entries, tools/check.py 58 pages and 0 problems, the leftovers match the record of AgentEvals #450. Low, open: \"gets all 70 right\" rests on one unrecorded trial per task, which #450's description says. Not checked: the 70 answers, the draft in the notes, the suites themselves (read from their summary). CI green. Rivet's passport matches the head: two pages, no consumers, right.",
+  "review_kind": "same-session"
+}
