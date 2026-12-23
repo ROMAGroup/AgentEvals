@@ -45,7 +45,7 @@
     "review-sourcecontrol-56": "0170403d580e3df7",
     "review-sourcecontrol-62": "2947a889f36c52f5"
   },
-  "harness_commit": "0ea68260168f58e604df128fe0053c7cc9535581-dirty",
+  "harness_commit": "0ea68260168f58e604df128fe0053c7cc9535581",
   "runner": "Claude Code general-purpose subagents, in the cloud; up to 8 reviews or 4 fixes at once",
   "run_by": "session_01DUMY7rfDZ3T2nZayBqj7e6",
   "read_by": "blind subagents, dispatched by session_01DUMY7rfDZ3T2nZayBqj7e6",
