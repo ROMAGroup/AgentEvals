@@ -422,6 +422,45 @@ fn code_that_never_ends_or_floods_its_output_scores_nothing() {
     let (passed, total, log) = graded(&flood, 60, |_| ());
     assert_eq!((passed, total), (0, 2));
     assert!(log.ends_with("printed more than 8000000 bytes"));
+    // Reading stops there too, so endless output ends well before the limit.
+    let endless =
+        format!("{CLAIM}def add(a, b):\n    while True:\n        os.write(2, b'x' * 65536)\n");
+    let (passed, _, log) = graded(&endless, 20, |_| ());
+    assert_eq!(passed, 0);
+    assert!(log.ends_with("printed more than 8000000 bytes"));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_rust_run_stopped_at_the_limit_scores_nothing() {
+    // The first suite passes and says so; the second never ends.
+    let d = Dir::new();
+    d.file("evals/r/hang/eval.toml", "id = \"r/hang\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\neditable = [\"src/lib.rs\"]\n")
+        .file("evals/r/hang/task.md", "x")
+        .file("evals/r/hang/start/src/lib.rs", "")
+        .file("evals/r/hang/reference/src/lib.rs", "")
+        .file("evals/r/hang/tests/a.rs", "#[test]\nfn a() {}\n")
+        .file("evals/r/hang/tests/b.rs", "#[test]\nfn b() {\n    hang::forever();\n}\n")
+        .file("work/Cargo.toml", "[package]\nname = \"hang\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[workspace]\n")
+        .file("work/src/lib.rs", "pub fn forever() {\n    loop {\n        std::thread::park();\n    }\n}\n");
+    let ev = agentevals_harness::evalpkg::load(&d.0, "r/hang").unwrap();
+    let limit = std::time::Duration::from_secs(15);
+    let (passed, total, log) =
+        agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit).unwrap();
+    assert_eq!((passed, total), (0, 2), "{log}");
+    assert!(
+        log.contains("1 passed") && log.ends_with("stopped at the 15 s time limit"),
+        "{log}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn graded_code_finds_nothing_on_stdin() {
+    let sol =
+        "import sys\nGIVEN = sys.stdin.read()\n\ndef add(a, b):\n    return a + b + len(GIVEN)\n";
+    let (passed, _, log) = graded(sol, 60, |_| ());
+    assert_eq!(passed, 2, "{log}");
 }
 
 #[cfg(unix)]

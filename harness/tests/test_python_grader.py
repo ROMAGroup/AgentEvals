@@ -113,6 +113,21 @@ class TestPythonGrader(unittest.TestCase):
                 self.assertIn("more than 1000 bytes", said[2])
             self.assertEqual(grade(self.ev, self.work)[:2], (0, 2))
 
+    def test_graded_code_finds_nothing_on_stdin(self):
+        # Nor what was given to whatever started the harness.
+        keep, give = os.pipe()
+        real = os.dup(0)
+        os.dup2(keep, 0)
+        os.write(give, b"typed\n")
+        os.close(give)
+        try:
+            self.solve("import sys\nGIVEN = sys.stdin.read()\ndef add(a, b):\n    return a + b + len(GIVEN)\n")
+            self.assertEqual(grade(self.ev, self.work)[:2], (2, 2))
+        finally:
+            os.dup2(real, 0)
+            os.close(real)
+            os.close(keep)
+
     def test_a_failure_already_printed_cannot_be_taken_back(self):
         self.solve("import logging, threading\nto = logging.lastResort.stream\n"
                    "def later():\n    threading.main_thread().join()\n"

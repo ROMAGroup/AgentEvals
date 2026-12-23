@@ -356,7 +356,9 @@ pub(crate) fn capture(
     let mut child = cmd.spawn().map_err(|e| format!("{cmd:?}: {e}"))?;
     // A child that is already gone reads nothing; its end says enough.
     let mut to = child.stdin.take().ok_or("no stdin")?;
-    let _ = writeln!(to, "{input}");
+    if !input.is_empty() {
+        let _ = writeln!(to, "{input}");
+    }
     drop(to);
     let out = Reader::new(child.stdout.take().ok_or("no stdout")?, most);
     let err = Reader::new(child.stderr.take().ok_or("no stderr")?, most);
