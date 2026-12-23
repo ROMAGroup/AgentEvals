@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 101,
+  "head_sha": "db53479df66ec362c12bc24e279c85cb72f9295e",
+  "reviewer": "session_01DUMY7qoA1qkF5Vny3f6hmB",
+  "reviewed_at": "2026-12-23T01:14:22Z",
+  "result": "pass",
+  "notes": "Pass, two rounds. Round 1 (38172f2d) asked for changes: a deleted page was the only place that said which branch rule and merge settings every repo needs; now in repos.md. Gate code, round 1: old and new check() compared on 240,000 random PRs with stubbed data, 0 differences in state, description, output or API calls; the comparison caught all 9 planted breaks; 11 real PRs and 4 merge_pr.py dry runs the same. The five removed tests covered only the removed mode. No workflow on the 11 repos' main calls review-gate-app.yml. Sabotage: drop previous_filename in guarded() -> test_renaming_a_deploy_file_away_still_needs_a_pass; drop the changed_files comparison -> test_a_cut_short_file_list_is_never_records_only; drop the LedgerIncomplete branch -> both LedgerListing tests. Of 26 sabotages the same 22 are caught before and after; the four gaps are older than this PR: guards=[] in check(), dropping 'not authors', logins_of(pr, commits) for written, a null previous_filename. check.py: 58 pages, 0 problems; 214 tool tests pass.",
+  "review_kind": "same-session"
+}
