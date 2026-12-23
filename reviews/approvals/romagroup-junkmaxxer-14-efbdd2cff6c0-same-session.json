@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 14,
+  "head_sha": "efbdd2cff6c0dee0d735eee863c336c71e492172",
+  "reviewer": "session_01DUMY7rfDZ3T2nZayBqj7e6",
+  "reviewed_at": "2026-12-23T04:59:00Z",
+  "result": "pass",
+  "notes": "Same-session review by fresh subagents, two rounds. Round 1 at e7b443c: changes requested. Windows CI was red (a test's 20 s child held its temporary folder); a done marker printed by a left-behind child after the deadline counted as completed, so late work could pass; `case t.TimedOut` in grade.go and proc.go had no failing test. Round 2 at efbdd2c: pass, all three fixed, windows-2022 and windows-2025 green. Ran: go vet ./... clean; go test -race -count=3 on proc, grade, meter and chunk ok; go test ./... all ok. Sabotage: drop inTime, or leave `over` unset -> TestAChildLeftBehindCannotFinishAfterTheDeadline; case t.TimedOut off -> TestARunPastItsDeadlineIsATimeout (grade), TestACommandPastItsDeadlineIsATimeout (proc); TimedOut read after the copy -> TestAChildLeftBehindIsNeitherTimedNorATimeout; carry dropped -> TestMarkerMatchAcrossWritesAndPastLogCap. Low, open: a run that exits within about a millisecond before its deadline can be marked not completed (3 of 1500 tries); no test grades a plainly wrong solution's exit code. Rivet's passport: right head, base and files; it does not trace Go, so its 0 consumers misses grade, chunk, meter and their callers. macOS: not tested (paused).",
+  "review_kind": "same-session"
+}
