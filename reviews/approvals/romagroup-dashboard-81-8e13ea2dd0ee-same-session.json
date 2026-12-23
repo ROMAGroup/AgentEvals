@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 81,
+  "head_sha": "8e13ea2dd0eec4bf93c2cf61645e8de46e257569",
+  "reviewer": "session_01DUMY7qFkPtZcXs8YspwbAf",
+  "reviewed_at": "2026-12-23T16:26:08Z",
+  "result": "pass",
+  "notes": "Same-session review by fresh subagents, two rounds. Round 1 at 4fb3843: pass, one low finding: the CI changes job missed a renamed file (moving seed.rs away gave web=false while guide.test.ts fails). Fixed with --no-renames. Round 2 at 8e13ea2, own clone: pass. Both diffs against main hold only the four files; nothing of #80 is lost (one commit on the branch undid it by mistake, the next restored it: round 1's copy of the author's worktree shared its Git state). The job's own step, run on real commits: renames away from and onto seed.rs, a rename out of web/ and deletions give web=true; README only gives both false; a bad base exits non-zero, so everything runs. npm run check clean, npx vitest run 120 passed, CI green. Sabotage: l <= c to <, u <= c to < -> \"breaks a tie between neighbours the way PNG says\"; backtick rule out of BOLD_RUN -> \"reads a long run of backticks once\"; --no-renames dropped -> web=false for both renames, seen by hand, no automated test; l <= u to < passes, equivalent code. With times scaled by 3, 25 runs: floor 1 ms fails none, 0.2 ms fails one. Low, open and older than this PR: the guide job diffs without --no-renames; Git quotes non-ASCII paths, so a change to only such a file is missed (none tracked). Not tested: a live pull request that only changes seed.rs, Windows, macOS (paused). Rivet's passport matches the head: right about the files, both tests and no collisions; it missed that guide.test.ts reads seed.rs.",
+  "review_kind": "same-session"
+}
