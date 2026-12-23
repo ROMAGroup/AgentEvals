@@ -281,7 +281,11 @@ says = [
   ['integrity flags', 'zero a trial', 'never edit the result', 'never loosen a rule'],
   ['never copy repo code into (one|a replay)'],
   ['never API keys'],
-  ['permission\s+prompts off', 'only run them inside'],
+  ['permission\s+prompts off', 'only run them inside', 'container'],
+  ['false positive', 'its own PR', 'unit test'],
+  ['report the trial count', 'spread'],
+  ['graders change in one PR', 'new results in a later one'],
+  ['never put real secrets', 'in an eval'],
 ]
 
 [[keep]]
@@ -339,3 +343,45 @@ rule = "How to write the code is the author's call"
 by = "studio lead"
 files = ["DevelopmentHandbook/AGENTS.md", "DevelopmentHandbook/standards/decisions.md"]
 says = [['how to (write the code|design it, split it, write it)', 'author.s call|your call']]
+
+[[keep]]
+id = "operators-machine"
+rule = "JunkMaxxer changes the computer it runs on only with its operator's yes, and agents never reseal its checks"
+by = "repo"
+files = ["JunkMaxxer/AGENTS.md"]
+says = [
+  ["people.s own computers", "need the operator.s yes first"],
+  ["deleting files you didn.t make", 'disk cleanup'],
+  ["killing a process you don.t recognise"],
+  ['system-wide settings', 'antivirus exclusions', 'turning any security tool off'],
+  ['switching the background service', 'on or off', 'installing or removing it'],
+  ['-allow-pressure', 'print the plan and ask'],
+  ['`jm check seal`', "operator.s commands", "agents don.t run them"],
+]
+
+[[keep]]
+id = "deterministic-rules"
+rule = "Driftlight's rules give the same match from the same inputs everywhere, and a replay is never re-recorded to get green"
+by = "repo"
+files = ["Driftlight/AGENTS.md"]
+says = [
+  ['randomness only from a seeded', 'no\s+clock', 'hash-map order'],
+  ['no `sin`,?\s+`cos` or fused multiply-add'],
+  ['stops matching is a finding', 'never re-record to get\s+green'],
+]
+
+[[keep]]
+id = "secure-code"
+rule = "The eight rules for code that guards something, parses outside input or uses the network"
+by = "repo"
+files = ["DevelopmentHandbook/standards/secure-code.md"]
+says = [
+  ["guard can.t read, finish or find counts as a no"],
+  ['a yes belongs to exactly what was judged'],
+  ['resolve first, then decide', 'links', 'redirect'],
+  ['bound the whole job, not each step'],
+  ['errors, logs and public answers leak'],
+  ['write the record before the act'],
+  ['power only shrinks', 'ends when taken\s+back'],
+  ['text from outside is marked', 'before a model or person reads'],
+]
