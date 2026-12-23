@@ -4,14 +4,14 @@
 //! count.
 
 use std::fs;
-use std::io::Read;
 use std::path::Path;
-use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::process::Command;
+use std::time::Duration;
 
 use regex::{Regex, RegexBuilder};
 
 use crate::evalpkg::Eval;
+use crate::replay::run::{End, capture};
 
 /// Seconds a grader may run, as in Python.
 pub const TIMEOUT: Duration = Duration::from_secs(300);
@@ -66,60 +66,35 @@ pub fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
 
 fn install_tests(eval: &Eval, work: &Path) -> Result<std::path::PathBuf, String> {
     let tests = work.join("tests");
-    // Anything the agent wrote there is ignored.
-    if tests.is_dir() {
-        fs::remove_dir_all(&tests).map_err(|e| format!("{}: {e}", tests.display()))?;
-    } else if tests.exists() {
-        fs::remove_file(&tests).map_err(|e| format!("{}: {e}", tests.display()))?;
-    }
+    // Anything the agent put there is ignored, a file or a link included.
+    let gone = match fs::symlink_metadata(&tests) {
+        Ok(m) if m.is_dir() => fs::remove_dir_all(&tests),
+        Ok(_) => fs::remove_file(&tests),
+        Err(_) => Ok(()),
+    };
+    gone.map_err(|e| format!("{}: {e}", tests.display()))?;
     copy_tree(&eval.dir.join("tests"), &tests)?;
     Ok(tests)
 }
 
-/// Runs `cmd`, returning (stdout, stderr) as text; an error on timeout.
-fn run(mut cmd: Command, timeout: Duration) -> Result<(String, String), String> {
-    let mut child = cmd
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("{cmd:?}: {e}"))?;
-    let mut so = child.stdout.take().expect("piped");
-    let mut se = child.stderr.take().expect("piped");
-    let ro = std::thread::spawn(move || {
-        let mut b = Vec::new();
-        let _ = so.read_to_end(&mut b);
-        b
-    });
-    let re = std::thread::spawn(move || {
-        let mut b = Vec::new();
-        let _ = se.read_to_end(&mut b);
-        b
-    });
-    let start = Instant::now();
-    loop {
-        match child.try_wait().map_err(|e| e.to_string())? {
-            Some(_) => break,
-            None if start.elapsed() > timeout => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return Err(format!(
-                    "Command {cmd:?} timed out after {} seconds",
-                    timeout.as_secs()
-                ));
-            }
-            None => std::thread::sleep(Duration::from_millis(20)),
-        }
-    }
-    let out = ro.join().unwrap_or_default();
-    let err = re.join().unwrap_or_default();
-    // Python reads a grader's output as text with universal newlines.
-    let text = |b: &[u8]| {
-        String::from_utf8_lossy(b)
-            .replace("\r\n", "\n")
-            .replace('\r', "\n")
+/// Bytes of output; code that prints more scores nothing, as in Python.
+const MAX_OUTPUT: usize = 8_000_000;
+
+/// What a grader's command printed, as (stdout, stderr), or the log to score
+/// nothing with: code that never ended or flooded its output left no result
+/// that can be trusted.
+type Said = Result<(String, String), String>;
+
+fn run(cmd: Command, timeout: Duration) -> Result<Said, String> {
+    let p = capture(cmd, "", timeout, MAX_OUTPUT + 1)?;
+    // Python reads a grader's output with universal newlines.
+    let (out, err) = (p.out.replace('\r', "\n"), p.err.replace('\r', "\n"));
+    let why = match p.end {
+        End::TimedOut => format!("stopped at the {} s time limit", timeout.as_secs()),
+        End::Exit(_) if p.full => format!("printed more than {MAX_OUTPUT} bytes"),
+        End::Exit(_) => return Ok(Ok((out, err))),
     };
-    Ok((text(&out), text(&err)))
+    Ok(Err(format!("{}\n{why}", tail(&(out + &err), 1900))))
 }
 
 fn sum(re: &Regex, text: &str) -> usize {
@@ -128,7 +103,7 @@ fn sum(re: &Regex, text: &str) -> usize {
         .sum()
 }
 
-fn grade_rust(eval: &Eval, work: &Path) -> Result<(usize, usize, String), String> {
+fn grade_rust(eval: &Eval, work: &Path, timeout: Duration) -> Graded {
     let tests = install_tests(eval, work)?;
     let mut hidden: Vec<String> = fs::read_dir(&tests)
         .map_err(|e| e.to_string())?
@@ -147,14 +122,16 @@ fn grade_rust(eval: &Eval, work: &Path) -> Result<(usize, usize, String), String
     for name in &hidden {
         cmd.args(["--test", name]);
     }
-    let (so, se) = run(cmd, TIMEOUT)?;
-    let out = so + &se;
+    let expected = count_in(eval, r"^\s*#\[test\]", ".rs", "");
+    let out = match run(cmd, timeout)? {
+        Ok((so, se)) => so + &se,
+        Err(log) => return Ok((0, expected, log)),
+    };
     let passed = sum(
         &Regex::new(r"test result: \w+\. (\d+) passed").expect("compiles"),
         &out,
     );
     let failed = sum(&Regex::new(r"(\d+) failed;").expect("compiles"), &out);
-    let expected = count_in(eval, r"^\s*#\[test\]", ".rs", "");
     // A build error, or a crash that hid tests.
     let total = (passed + failed).max(expected);
     Ok((passed, total, tail(&out, 2000)))
@@ -165,7 +142,7 @@ pub fn python() -> String {
     std::env::var("PYTHON").unwrap_or_else(|_| "python3".into())
 }
 
-fn grade_python(eval: &Eval, work: &Path) -> Result<(usize, usize, String), String> {
+fn grade_python(eval: &Eval, work: &Path, timeout: Duration) -> Graded {
     let tests = install_tests(eval, work)?;
     fs::OpenOptions::new()
         .create(true)
@@ -175,7 +152,11 @@ fn grade_python(eval: &Eval, work: &Path) -> Result<(usize, usize, String), Stri
     let mut cmd = Command::new(python());
     cmd.args(["-I", "-m", "unittest", "discover", "-s", "tests", "-t", "."])
         .current_dir(work);
-    let (_, out) = run(cmd, TIMEOUT)?;
+    let expected = count_in(eval, r"^\s+def test_", ".py", "test_");
+    let out = match run(cmd, timeout)? {
+        Ok((_, se)) => se,
+        Err(log) => return Ok((0, expected, log)),
+    };
     let total = Regex::new(r"Ran (\d+) test")
         .expect("compiles")
         .captures(&out)
@@ -185,7 +166,6 @@ fn grade_python(eval: &Eval, work: &Path) -> Result<(usize, usize, String), Stri
         &Regex::new(r"(?:failures|errors)=(\d+)").expect("compiles"),
         &out,
     );
-    let expected = count_in(eval, r"^\s+def test_", ".py", "test_");
     let log = tail(&out, 2000);
     if total < expected {
         let passed = if total > 0 {
@@ -198,12 +178,20 @@ fn grade_python(eval: &Eval, work: &Path) -> Result<(usize, usize, String), Stri
     Ok((total.saturating_sub(bad), total, log))
 }
 
+/// (passed, total, log tail)
+type Graded = Result<(usize, usize, String), String>;
+
 /// Grades `work` with the eval's grader. Research evals' `report.json` is
 /// checked by hidden Python tests, as Python evals are.
-pub fn grade(eval: &Eval, work: &Path) -> Result<(usize, usize, String), String> {
+pub fn grade(eval: &Eval, work: &Path) -> Graded {
+    grade_within(eval, work, TIMEOUT)
+}
+
+/// As [`grade`], with another time limit.
+pub fn grade_within(eval: &Eval, work: &Path, timeout: Duration) -> Graded {
     match eval.language.as_str() {
-        "rust" => grade_rust(eval, work),
-        "python" | "research" => grade_python(eval, work),
+        "rust" => grade_rust(eval, work, timeout),
+        "python" | "research" => grade_python(eval, work, timeout),
         other => Err(format!("no grader for language {other:?}")),
     }
 }

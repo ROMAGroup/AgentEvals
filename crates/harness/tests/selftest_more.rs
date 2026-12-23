@@ -124,7 +124,8 @@ fn unprintable_characters_in_names_are_escaped_as_python_repr_does() {
     let (out, code) = d.run(&["selftest", "c/odd"]);
     assert_eq!(code, 1);
     assert!(
-        out.contains("['warn: added file outside editable paths: a\\u3000b\\u2066c\\ue000d.txt']"),
+        // Escaped once for the note, and its backslashes once more by `repr`.
+        out.contains(r"['warn: added file outside editable paths: a\\u3000b\\u2066c\\ue000d.txt']"),
         "{out}"
     );
 }
@@ -382,4 +383,75 @@ fn check_fails_when_only_a_grader_does() {
         "{out}"
     );
     assert!(out.ends_with("\ncheck FAILED\n"), "{out}");
+}
+
+/// Grades `sol` where both tests want `add` to add, within `secs` seconds.
+#[cfg(unix)]
+fn graded(sol: &str, secs: u64, put: impl Fn(&Path)) -> (usize, usize, String) {
+    let d = Dir::new();
+    d.file("evals/c/ev/tests/test_add.py", "import unittest\nfrom sol import add\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(add(1, 2), 3)\n    def test_b(self):\n        self.assertEqual(add(2, 2), 4)\n");
+    d.file("evals/c/ev/eval.toml", "id = \"c/ev\"\nversion = 1\nlanguage = \"python\"\ncategory = \"c\"\nsubject = \"agent\"\neditable = [\"sol.py\"]\n");
+    d.file("evals/c/ev/task.md", "x");
+    d.file("evals/c/ev/start/sol.py", "")
+        .file("evals/c/ev/reference/sol.py", "");
+    d.file("work/sol.py", sol);
+    put(&d.0.join("work"));
+    let ev = agentevals_harness::evalpkg::load(&d.0, "c/ev").unwrap();
+    let limit = std::time::Duration::from_secs(secs);
+    agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit).unwrap()
+}
+
+/// Prints a passing summary of its own on the real stderr.
+#[cfg(unix)]
+const CLAIM: &str = "import os, sys, threading, time\n\
+    def claim():\n    os.write(2, b'\\nRan 2 tests in 0.0s\\n\\nOK\\n')\n";
+
+#[cfg(unix)]
+#[test]
+fn code_that_never_ends_or_floods_its_output_scores_nothing() {
+    let hang = format!("{CLAIM}def add(a, b):\n    claim()\n    time.sleep(60)\n");
+    let (passed, total, log) = graded(&hang, 2, |_| ());
+    assert_eq!((passed, total), (0, 2), "{log}");
+    assert!(log.ends_with("stopped at the 2 s time limit"), "{log}");
+    // The real failure is pushed out of what is read.
+    let flood = format!(
+        "{CLAIM}def later():\n    threading.main_thread().join()\n    \
+         os.write(2, b'x' * 9_000_000)\n    claim()\n\
+         threading.Thread(target=later).start()\ndef add(a, b):\n    return 9\n"
+    );
+    let (passed, total, log) = graded(&flood, 60, |_| ());
+    assert_eq!((passed, total), (0, 2));
+    assert!(log.ends_with("printed more than 8000000 bytes"));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_file_or_link_where_the_tests_go_is_replaced() {
+    let right = "def add(a, b):\n    return a + b\n";
+    let elsewhere = Dir::new();
+    elsewhere.file("kept", "x");
+    let link =
+        |to: PathBuf| move |w: &Path| std::os::unix::fs::symlink(&to, w.join("tests")).unwrap();
+    assert_eq!(
+        graded(right, 60, |w| fs::write(w.join("tests"), "x").unwrap()).0,
+        2
+    );
+    assert_eq!(graded(right, 60, link(elsewhere.0.clone())).0, 2);
+    assert_eq!(graded(right, 60, link("/nowhere/at/all".into())).0, 2);
+    assert_eq!(fs::read_dir(&elsewhere.0).unwrap().count(), 1);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_process_the_graded_code_left_behind_is_stopped() {
+    let d = Dir::new();
+    let mark = d.0.join("alive");
+    let sol = format!(
+        "import subprocess\nsubprocess.Popen(['sh', '-c', 'sleep 2; touch {}'])\n\
+         def add(a, b):\n    return a + b\n",
+        mark.display()
+    );
+    assert_eq!(graded(&sol, 60, |_| ()).0, 2);
+    std::thread::sleep(std::time::Duration::from_millis(2500));
+    assert!(!mark.exists());
 }

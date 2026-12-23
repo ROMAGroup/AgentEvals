@@ -64,7 +64,7 @@ def _run(cmd, work, timeout):
         r.join(max(0, end - time.monotonic()))
     if any(len(s) > MAX_OUTPUT for s in said):
         void = void or f"printed more than {MAX_OUTPUT} bytes"
-    out, err = (bytes(s).decode("utf-8", "replace").replace("\r\n", "\n") for s in said)
+    out, err = (bytes(s).decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") for s in said)
     return out, err, void
 
 
