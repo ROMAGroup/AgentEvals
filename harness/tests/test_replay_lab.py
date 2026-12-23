@@ -115,6 +115,20 @@ class ReplayLab(unittest.TestCase):
         self.assertEqual(r.stdout.split(),
                          ["/tmp:", "before", "/work:", "replay-lab.sh", "a.rs"], r.stderr)
 
+    def test_work_trials_go_out_and_come_back_with_their_times(self):
+        r = self.run_sh(
+            'mount -t tmpfs none /tmp; mkdir -p /srv/lab/w/abc/repo/target\n'
+            'echo hi > /srv/lab/w/abc/TASK.md; touch -ad "2001-01-01 UTC" /srv/lab/w/abc/TASK.md\n'
+            'cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd /\n'
+            '/work/replay-lab.sh out /srv/lab/w abc >&2; ls /work\n'
+            'stat -c %X /work/abc/TASK.md; ls /srv/lab; touch /tmp/fix.patch\n'
+            '/work/replay-lab.sh back /srv/lab/w abc >&2; ls /work /tmp\n'
+            '/work/replay-lab.sh see ls /srv/lab/w/abc /srv/lab/w/abc/repo')
+        self.assertEqual(r.stdout.split(), [
+            "abc", "replay-lab.sh", "978307200",
+            "/tmp:", "/work:", "replay-lab.sh",
+            "/srv/lab/w/abc:", "TASK.md", "repo", "/srv/lab/w/abc/repo:"], r.stderr)
+
     def test_unhide_from_a_new_shell_in_the_repo(self):
         # Where an agent tool's shell starts: its folder is the cover itself.
         r = self.run_sh(

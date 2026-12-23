@@ -498,7 +498,7 @@ fn save(path: &Path, v: &serde_json::Value) -> Result<(), String> {
 
 /// This checkout's commit, marked `-dirty` with uncommitted changes to it
 /// (new result files aside), as the Python harness marks it.
-fn harness_commit(root: &Path) -> String {
+pub(crate) fn harness_commit(root: &Path) -> String {
     let git = |args: &[&str]| {
         let o = Command::new("git").arg("-C").arg(root).args(args).output();
         let o = o.ok().filter(|o| o.status.success())?;

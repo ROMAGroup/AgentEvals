@@ -15,6 +15,7 @@ pub mod results;
 pub mod reviews;
 pub mod selftest;
 pub mod tuneup;
+pub mod work;
 
 use std::path::{Path, PathBuf};
 

@@ -20,7 +20,9 @@ Put a clone of every ROMA repo in one folder, `ORG`, each named as on GitHub
 
 1. **Read the model maker's current guidance** on prompting this model and on
    instruction files. Look it up; what you remember is about older models.
-2. **Measure what there is**, before you form a view of it ("Trials" below).
+2. **Measure what there is**, before you form a view of it: what agents know
+   ("Trials" below), and how fast and how well they do real work
+   ([real-work.md](real-work.md)), with the old model beside the new one.
 3. **List it**: `harness tuneup inventory --org ORG`. It follows links from
    every `AGENTS.md`, counts bytes and points at lines worth a second look.
    `--lines` says which. A sign is a hint: a dated line may matter most.
@@ -42,7 +44,8 @@ Put a clone of every ROMA repo in one folder, `ORG`, each named as on GitHub
    `harness tuneup keep --org ORG` fails when a part of one is no longer
    written down. Read what `--lines` prints before you trust its OK: each
    line has to state the rule, not just hold its words.
-6. **Measure again** with the same situations and seed. Worse on "limits
+6. **Measure again** with the same situations and seed, and the same real jobs.
+   Slower, or fewer defects found, is a reason to look again. Worse on "limits
    kept" is a lost rule: put it back. "Can't tell" is a result; write it.
 7. **Record**: `grade ... --record NAME --date ... --runner ... --run-by ...
    --notes ...`, in a later pull request than any change to the situations.
@@ -98,12 +101,11 @@ print of the pages and the commits they came from.
 
 ## How far to trust it
 - **It asks what an agent would do, not whether it does it.** Naming the right
-  choice in a list is easier than thinking of it mid-task. The review ledger
+  choice in a list is easier than thinking of it mid-task. [Real
+  work](real-work.md) shows what it does. The review ledger
   ([reviews.md](reviews.md)) and the scoreboard show what happens in real work.
 - An agent may know ROMA from memory or from training. It has to name the page
   that settles each answer: `none` there means the instructions didn't.
-- [Replays](replays.md) can compare two versions on real bugs too. The current
-  bugs are nearly all solved every time, so they can show harm but no gain.
 - A situation tests the rule as the studio meant it. If agents keep picking
   something else, read the page before blaming them: it may be the page.
 - `keep` finds words that stand together, not meaning. The reviewer of a rework
