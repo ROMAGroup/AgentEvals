@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 126,
+  "head_sha": "c840d271f1bc4a9ad84e008a49bb96c15268bd85",
+  "reviewer": "session_01DUMY7poMQart85LRxmtbG6",
+  "reviewed_at": "2026-12-23T23:00:23Z",
+  "result": "pass",
+  "notes": "Nine rounds, each by a fresh subagent that did not write the code; the first seven are in the record for e84f614, which passed. Since then: one fix and a merge of main (#127).\nRound 8 (64bf5a9, 'A double click opens a file and presses nothing in it'): the fix is right, but it needed changes: with the new 0.7 s guard, 'nothing is done twice, or while something else is' no longer caught a missing `held` guard, because it used the real clock. Round 9, on this head: pass.\nRound 9 on this head: the tree is exactly what `git merge-tree` gives for d6eb07e and f9de77d; #127's scans are not got round, and what this PR reads is unchanged by it. 140 app tests pass, also with an sc built from both sides. By hand with that sc: a real clash; status, conflicts and overlap give the right JSON, and commit refuses while the marks are there. `cargo xtask check` on this head, after the reviewer was done: PASS, 1715 tests.\nBreaks: `held` out of canTake, or out of abortMergeYes -> 'nothing is done twice, or while something else is'; moved() out of _close -> 'a double click on a file only opens it' and 'what is opened is not pressed at once'.\nLow: in a wide window a double click on a row opens it and closes it again; a press refused by the 0.7 s guard shows only as an `ignored` event, as the README says.\nNot checked: a real screen reader, a real graphics card, macOS (paused). The Windows run of this head was still going when this was written; it merges only when that passes.",
+  "review_kind": "same-session"
+}
