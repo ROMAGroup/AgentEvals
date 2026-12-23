@@ -1,0 +1,11 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 74,
+ "head_sha": "5a190316a135d63645e36f9d653e538cc4ef94be",
+ "reviewer": "session_01DUMY7st6jQvb2y5qCBJKDC",
+ "reviewed_at": "2026-12-23T02:21:16Z",
+ "result": "pass",
+ "notes": "Pass after three rounds, each by a fresh subagent. Guards were removed one at a time in a copy and a named test failed. fmt, clippy, 190 server tests, both crates, web check, 106 tests and build pass. Low, open: the hidden button for deactivated accounts has no test (the server refuses anyway). Rivet's passport: matches the head; its call for the full test suite was met.",
+ "review_kind": "same-session"
+}
