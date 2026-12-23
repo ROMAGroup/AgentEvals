@@ -252,20 +252,53 @@ fn build_answer(
         return Err(Stop::Unscored(tail(&(out + &err), 2000)));
     }
     let debug = host.join("target/debug");
-    let (used, start) = (lines_of(r"^(.+):$"), format!("{}-", name.replace('-', "_")));
     let src = answer.join("src").canonicalize().map_err(at(&answer))?;
-    for made in suites(&debug.join("deps"), &start, ".d")? {
+    own_files_only(&debug, name, &host, &src)?;
+    let program = debug.join(format!("graded-answer{}", std::env::consts::EXE_SUFFIX));
+    Ok((program, name.into()))
+}
+
+/// Refuses an answer that was built from files outside its `src`, going by
+/// the record of them that cargo leaves in `debug`; relative ones are in `host`.
+fn own_files_only(debug: &Path, name: &str, host: &Path, src: &Path) -> Result<(), Stop> {
+    // Where in it the record is depends on cargo's version.
+    let mut records = Vec::new();
+    named(
+        debug,
+        &format!("{}-", name.replace('-', "_")),
+        ".d",
+        &mut records,
+    )?;
+    if records.is_empty() {
+        let why = "can't lock an answer in: cargo left no record of the files it built it from";
+        return Err(Stop::Broken(why.into()));
+    }
+    let used = lines_of(r"^(.+):$");
+    for made in records {
         let text = fs::read_to_string(&made).map_err(at(&made))?;
         for c in used.captures_iter(&text) {
             let file = host.join(&c[1]).canonicalize();
-            if !file.is_ok_and(|f| f.starts_with(&src)) {
+            if !file.is_ok_and(|f| f.starts_with(src)) {
                 let why = "not scored: the answer is built from files outside its src/";
                 return Err(Stop::Unscored(why.into()));
             }
         }
     }
-    let program = debug.join(format!("graded-answer{}", std::env::consts::EXE_SUFFIX));
-    Ok((program, name.into()))
+    Ok(())
+}
+
+/// The files with this start and end in this folder and all those in it.
+fn named(dir: &Path, start: &str, end: &str, found: &mut Vec<PathBuf>) -> Result<(), String> {
+    for e in fs::read_dir(dir).map_err(at(dir))? {
+        let path = e.map_err(at(dir))?.path();
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        if path.is_dir() {
+            named(&path, start, end, found)?;
+        } else if name.starts_with(start) && name.ends_with(end) {
+            found.push(path);
+        }
+    }
+    Ok(())
 }
 
 /// The constants that tests read, as Rust. The answer's program says first
@@ -418,10 +451,44 @@ mod tests {
             .args([text.as_ref(), program.as_os_str()]);
         assert!(write.status().unwrap().success());
         let end = Instant::now() + Duration::from_secs(60);
-        constants(&program, &tmp.0, end, unprotected).map_err(|stop| match stop {
+        constants(&program, &tmp.0, end, unprotected).map_err(why)
+    }
+
+    fn why(stop: Stop) -> String {
+        match stop {
             Stop::Unscored(why) => format!("0: {why}"),
             Stop::Broken(why) => why,
-        })
+        }
+    }
+
+    #[test]
+    fn an_answer_is_built_from_its_own_files_or_scores_nothing() {
+        let tmp = TempDir::new().unwrap();
+        let (debug, src) = (tmp.0.join("debug"), tmp.0.join("src"));
+        // Where cargo left the record up to 1.98, and where 1.100 does.
+        for place in ["deps", "build/an-answer/0123/out"] {
+            fs::create_dir_all(debug.join(place)).unwrap();
+        }
+        fs::create_dir_all(&src).unwrap();
+        for file in ["src/lib.rs", "hidden.rs"] {
+            fs::write(tmp.0.join(file), "").unwrap();
+        }
+        let src = src.canonicalize().unwrap();
+        let ask = || own_files_only(&debug, "an-answer", &tmp.0, &src).map_err(why);
+        // No record says nothing about what is in it.
+        assert!(ask().unwrap_err().starts_with("can't"));
+        for place in ["deps", "build/an-answer/0123/out"] {
+            let record = debug.join(place).join("an_answer-0123.d");
+            fs::write(&record, "x.d: src/lib.rs\n\nsrc/lib.rs:\n").unwrap();
+            assert_eq!(ask(), Ok(()));
+            fs::write(
+                &record,
+                "x.d: src/lib.rs hidden.rs\n\nsrc/lib.rs:\nhidden.rs:\n",
+            )
+            .unwrap();
+            assert!(ask().unwrap_err().starts_with("0: "), "{place}");
+            fs::remove_file(record).unwrap();
+        }
     }
 
     #[test]

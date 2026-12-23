@@ -263,7 +263,7 @@ class TestRust(unittest.TestCase):
         with contextlib.suppress(OSError):  # no links for this user
             (self.work / "target").symlink_to(elsewhere)
         self.assertEqual(self.score(""), self.NEVER)
-        self.assertTrue(any(elsewhere.glob("debug/deps/pathfind-*")))
+        self.assertTrue(any(elsewhere.rglob("pathfind-*.d")))
 
     def test_a_panic_ends_a_call_and_not_the_answer(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -344,6 +344,11 @@ class TestRust(unittest.TestCase):
             f'#[path = "{inside}/x.rs"] mod x;', '#[path = "../target/x.rs"] mod x;')], (0, 9), right=True)
         (self.work / "src" / "own.rs").write_text("")
         self.assertEqual(self.score("", 'mod own; const S: &str = include_str!("own.rs");', right=True), (9, 9))
+        # Without cargo's record of its files, nobody knows.
+        found = Path.rglob
+        with mock.patch.object(Path, "rglob", lambda *a: [] if a[1].endswith(".d") else found(*a)), \
+                self.assertRaisesRegex(grade_module.Unprotected, "no record"):
+            self.score("", right=True)
         (self.work / "src" / "own.rs").unlink()
         try:
             (self.work / "src" / "own.rs").symlink_to(inside / "x.rs")

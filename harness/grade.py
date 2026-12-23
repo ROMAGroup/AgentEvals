@@ -155,7 +155,11 @@ def _build_answer(eval_, work, tmp, end):
     if code:
         raise Unscored((out + err)[-2000:])
     debug = host / "target" / "debug"
-    for made in (debug / "deps").glob(f"{name.replace('-', '_')}-*.d"):
+    # Where cargo keeps its record of the files it used depends on its version.
+    records = list(debug.rglob(f"{name.replace('-', '_')}-*.d"))
+    if not records:
+        raise Unprotected("cargo left no record of the files it built the answer from")
+    for made in records:
         for used in re.findall(r"^(.+):$", made.read_text(), re.M):
             if not (host / used).resolve().is_relative_to(answer.resolve() / "src"):
                 raise Unscored("not scored: the answer is built from files outside its src/")
