@@ -48,7 +48,9 @@ command is ported. Status and numbers: `crates/harness/README.md`.
 11. **Keep the instructions fit for the model**: at each model upgrade,
    `tuneup` ([model-upgrade.md](model-upgrade.md)) measures what agents read
    and decide under two versions of ROMA's agent instructions, and checks
-   that no standing decision was lost in the rework.
+   that no standing decision was lost in the rework. `work`
+   ([real-work.md](real-work.md)) times and grades real fixes and reviews
+   under both models and both versions.
 
 Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.

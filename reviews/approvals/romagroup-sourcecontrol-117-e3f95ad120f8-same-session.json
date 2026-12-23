@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 117,
+  "head_sha": "e3f95ad120f8f8963be9c92ce16831095b3d3114",
+  "reviewer": "session_01DUMY7rTmEPiBVXmu1amh3h",
+  "reviewed_at": "2026-12-23T03:47:00Z",
+  "result": "pass",
+  "notes": "Four rounds, each by a fresh subagent that did not write the code; rounds 1 and 2 saw the product code (sound) and asked for a truthful `shown` event, a start check that cannot hang or leave programs running, and clearer words without an sc. Round 3 (pass on Linux) asked for: a screen that throws must fail the start check, the start check also without an sc, no 'Press Refresh' after an error, a way out in the words on Linux. Round 4, on this head: pass.\nRun in round 4: format, analyze, 44 app tests with a real sc, Linux release build and the workflow's start step (exit 0), Rivet's passport, runner folders compared with a fresh `flutter create` (only names differ), SDK checksums against Flutter's list. GitHub run 51239365124: the app job passes on Windows and Linux.\nBreaks: row throws -> start step; exit(0) in the dump -> start step; the sc beside the program ignored -> start step; `shown` removed -> start step; previous error handler dropped -> 'an agent hears when the app itself fails'; old empty text -> 'without an sc to run'; hint removed -> 'no such program'; badge limit removed -> 'a long badge is cut'; Refresh enabled while loading -> 'an agent reads loading'; frame clamp removed -> both 'a long list' tests; merging dropped -> 'a merge in progress shows'.\nLow, left for the next PR to the app: the start step could wait for `state` too; no test notices when main() no longer calls listenForBreaks; the 900 px stacking point has no test (moved unchanged); a doc comment sits on the wrong line. Not checked: a real GPU, a screen reader, macOS (paused).",
+  "review_kind": "same-session"
+}
