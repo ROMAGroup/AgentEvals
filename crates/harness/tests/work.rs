@@ -528,12 +528,25 @@ fn an_agent_that_never_answered_counts_without_a_time() {
         if round == "1" {
             lab.answer(id, 40, "**MODEL:** `m`\n1. x\n");
         } else {
-            let said = "NO REPLY\nMODEL: m\nIt stopped.\n";
+            let said = "NO REPLY\nIt stopped.\n";
             lab.put(&format!("t/{id}/reply"), said);
         }
     }
     lab.put("s/review-toy-1.read", &read);
-    let out = lab.work(&GRADE);
+    let record = [
+        "--record",
+        "quiet",
+        "--date",
+        "2026-01-01",
+        "--runner",
+        "t",
+        "--run-by",
+        "t",
+        "--notes",
+        "t",
+    ];
+    let out = lab.work(&[&GRADE[..], &record].concat());
+    assert!(out.contains("Saved results/work/2026-01-01-quiet.json"));
     assert!(out.contains("0 of 4   seconds 0 40"), "{out}");
     let secs = out.lines().find(|l| l.trim().starts_with("seconds"));
     assert_eq!(
@@ -541,6 +554,46 @@ fn an_agent_that_never_answered_counts_without_a_time() {
         Some("40.0"),
         "{out}"
     );
+}
+
+#[test]
+fn an_arm_is_recorded_with_exactly_one_model_or_refused_by_name() {
+    let record = "--record x --date 2026-01-01 --runner t --run-by t --notes t";
+    let all: Vec<&str> = GRADE.into_iter().chain(record.split(' ')).collect();
+    for (round1, round2) in [
+        ("NO REPLY\nIt stopped.\n", "NO REPLY\nIt stopped.\n"),
+        ("MODEL: m\n1. x\n", "MODEL: m2\n1. x\n"),
+        ("MODEL: m\n1. x\n", "1. x\n"),
+    ] {
+        let lab = Lab::new();
+        let ids = lab.prepare(&[
+            "--arm",
+            "old=org",
+            "--arm",
+            "new=org",
+            "--trials",
+            "2",
+            "--jobs",
+            "review-toy-1",
+        ]);
+        let mut read = String::new();
+        for ((_, arm, round), id) in &ids {
+            read += &format!("{id} 1 no\n{id} 2 no\n");
+            let said = match (arm.as_str(), round.as_str()) {
+                ("old", _) => "MODEL: m\n1. x\n",
+                (_, "1") => round1,
+                _ => round2,
+            };
+            if said.starts_with("NO REPLY") {
+                lab.put(&format!("t/{id}/reply"), said);
+            } else {
+                lab.answer(id, 40, said);
+            }
+        }
+        lab.put("s/review-toy-1.read", &read);
+        lab.fails(&all, "the replies of `new` name no model, or more than one");
+        assert!(!lab.0.join("evals/results/work").exists(), "half a record");
+    }
 }
 
 #[test]
