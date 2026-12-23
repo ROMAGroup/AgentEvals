@@ -603,6 +603,13 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
     write(&lab.0.join("peek"), "py/__init__.py", "");
     let (out, _) = lab.run(&["grade", "toy-1", lab.0.join("peek").to_str().unwrap()]);
     assert!(out.contains("1/1 fixed"), "{out}");
+    if cfg!(unix) {
+        // A file's name is the solver's too: it must not clear the screen.
+        write(&lab.0.join("peek"), "\u{1b}[2Jx/conftest.py", "");
+        let (out, _) = lab.run(&["grade", "toy-1", lab.0.join("peek").to_str().unwrap()]);
+        assert!(!out.contains('\u{1b}'), "{out:?}");
+        assert!(out.contains(r"\u{1b}[2Jx/conftest.py"), "{out:?}");
+    }
     // Its grandchild would write this file two seconds after the timeout.
     let late = lab.0.join("late");
     let hang = format!(

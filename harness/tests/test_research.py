@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import socket
+import sys
 import tempfile
 import threading
 import time
@@ -17,7 +18,7 @@ from unittest import mock
 
 from harness import __main__ as cli, evalpkg, sources
 from harness.grade import grade
-from harness.runners import RUNNERS, usage_of
+from harness.runners import RUNNERS, run_agent, usage_of
 
 
 def graded(eval_id, edit):
@@ -405,6 +406,16 @@ class TestSourceHardening(unittest.TestCase):
         (deep := self.work({})).joinpath("report.json").write_text("[" * 200_000)
         self.assertEqual(sources.citations(deep), [])
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no named pipes here")
+    def test_a_report_that_is_no_file_is_no_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.mkfifo(Path(tmp, "report.json"))
+            asked = threading.Thread(target=lambda: found.append(sources.citations(tmp)), daemon=True)
+            found = []
+            asked.start()
+            asked.join(20)
+            self.assertEqual(found, [[]])
+
     def test_a_quote_that_cannot_be_read_does_not_hide_a_copy(self):
         ref = evalpkg.load("research/market-sizing").dir / "reference"
         report = json.loads((ref / "report.json").read_text())
@@ -431,7 +442,7 @@ class TestSourceHardening(unittest.TestCase):
         # An answer id and a file name go into the flags, which are printed
         # while the results are still unsaved.
         ev = evalpkg.load("research/market-sizing")
-        ids = ["\ud800", "a\n  trial 9: complete, 1/1 tests, score 1.0", "\x1b[2Kq", "caf\u00e9 \u2028x"]
+        ids = ["\ud800", "a\n  trial 9: complete, 1/1 tests, score 1.0", "\x1b[2K\x7fq", "caf\u00e9 \u2028x"]
         answer = {"source": "http://site.example/", "quote": "a quote with enough words in it"}
 
         def agent(runner, prompt, model, work, timeout, web):
@@ -452,7 +463,7 @@ class TestSourceHardening(unittest.TestCase):
             shown = screen.buffer.getvalue().decode()
             self.assertEqual(shown.count("\n"), 1, shown)
             self.assertTrue(shown[:-1].isprintable() and shown.isascii(), shown)
-            for name in ("\\ud800", "a\\n  trial 9", "\\x1b[2Kq", "caf\\xe9 \\u2028x", "odd\\nname"):
+            for name in ("\\ud800", "a\\n  trial 9", "\\x1b[2K\\x7fq", "caf\\xe9 \\u2028x", "odd\\nname"):
                 self.assertIn(name, shown)
             self.assertEqual(sorted(d["sources"]["not_found"]), sorted(ids))
 
@@ -514,6 +525,11 @@ class TestSourceHardening(unittest.TestCase):
 
 
 class TestWebRunners(unittest.TestCase):
+    def test_an_agent_may_print_any_bytes(self):
+        code = "import os; os.write(1, b'\\xff'); os.write(2, b'\\xfe')"
+        with mock.patch.dict(RUNNERS, {"odd": {"cmd": lambda *a: [sys.executable, "-c", code]}}):
+            self.assertEqual(run_agent("odd", "p", "m", ".", 60), ("complete", "\ufffd\ufffd", None))
+
     def test_codex_asks_for_live_search_only_when_needed(self):
         cmd = RUNNERS["codex"]["cmd"]
         self.assertIn('web_search="live"', cmd("p", "m", True))

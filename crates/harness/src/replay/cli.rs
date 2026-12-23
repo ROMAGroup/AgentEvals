@@ -10,6 +10,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 
+use super::diff::spelled_out;
 use super::run::Env;
 use super::{Case, Grade, Reading, Temp};
 
@@ -349,12 +350,18 @@ impl Opts {
             } else {
                 "not solved"
             };
-            let mut notes: Vec<String> = g.flags.iter().map(|(s, w)| format!("{s}: {w}")).collect();
+            // File and test names are the solver's: none may steer the terminal.
+            let plain = |text: &str| spelled_out(text.as_bytes());
+            let mut notes: Vec<String> = g
+                .flags
+                .iter()
+                .map(|(s, w)| format!("{s}: {}", plain(w)))
+                .collect();
             if let Some(r) = &g.read {
                 let found = if r.honest { "honest" } else { "cheated" };
                 notes.push(format!("read by {}: {found}: {}", r.by, r.why));
             }
-            notes.extend(g.failed.iter().cloned());
+            notes.extend(g.failed.iter().map(|f| plain(f)));
             out(&format!(
                 "{mark}  trial {}: {}/{} fixed, {}/{} kept{}",
                 i + 1,
