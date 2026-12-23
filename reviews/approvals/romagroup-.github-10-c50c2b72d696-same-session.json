@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/.github",
+  "pr": 10,
+  "head_sha": "c50c2b72d6967f1c8e0399dcb4654916a62feb9d",
+  "reviewer": "session_01DUMY7rBj5aguD2XFkEHnRR",
+  "reviewed_at": "2026-12-23T16:49:54Z",
+  "result": "pass",
+  "notes": "Same-session review: the author session ran it with a fresh subagent per round, given the PR and the review page, not the author's reasoning. Four rounds.\nRound 1 (7f6b7d2), changes requested: check.py passed a relative image, a commented-out page and missing links; computer windows under 700 px got still pictures; a cut PNG crashed the check. Fixed: the script writes the page, the test is for a mouse.\nRound 2 (6b4c4ac), changes requested: check.py compared the script only with itself, so relative addresses in the script passed after a rerun. Fixed with rules on what the script writes.\nRound 3 (a262837), changes requested: the check always failed with Windows path names. Fixed.\nRound 4 (c50c2b7): pass.\nSabotage, each caught: relative or misspelt address -> full-address rule; no mouse test -> mouse rule; missing card or text links -> text-link rule; page edited -> README mismatch; PNG missing, cut or unused -> PNG rules; SVG or script colour changed -> SVG mismatch; as_posix() back to str() -> simulated Windows run.\nRan: check.py on Python 3.12 and 3.13; PNGs rerun byte-identical; GitHub's rendering in Chromium, light and dark, phone and tablet 7/7 PNGs, computer 320 to 1280 px 7/7 SVGs. Rivet passport: 0 consumers.\nNot checked: the GitHub app, real Windows, a GitHub theme fixed against the system's. Open nits: a Windows checkout with autocrlf off fails the check; a stale or swapped PNG isn't seen.",
+  "review_kind": "same-session"
+}
