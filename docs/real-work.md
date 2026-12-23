@@ -90,6 +90,23 @@ repos are all rights reserved.
   the others are right. A model that finds more by reporting everything shows
   there. The task caps the list at ten.
 
+## The baseline of 2026-12-23
+[results/work/2026-12-23-baseline.json](../results/work/2026-12-23-baseline.json):
+the model in use then, each job twice (20 reviews, 8 fixes), every trial in the
+file. Print it with `harness work show FILE`.
+
+| | Came to | A rerun this size could show |
+|--|---------|------------------------------|
+| known defects found | 44 of 50, 88% | 12 points |
+| a review takes | 155 s | 18% less or 21% more |
+| bugs fixed | 8 of 8 | a drop to 38%, no gain |
+| a fix takes | 215 s | 19% less or 24% more |
+
+So next time, a fifth faster would show and a tenth wouldn't; four trials a
+job instead of two bring that to about a seventh. More defects found can
+only just show: 12 points up is all of them. Before that comparison, add harder
+reviews and run this model on them too.
+
 ## How far to trust it
 - These are ten changes and four bugs. The ranges say how the same jobs would
   come out again, not how other work would.

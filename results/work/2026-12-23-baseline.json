@@ -1,0 +1,716 @@
+{
+  "schema": "roma.work/1",
+  "date": "2026-12-23",
+  "model": "claude-opus-5-6",
+  "arm": "now",
+  "instructions": {
+    "pages": 253,
+    "print": "504ab71856db3184",
+    "commits": {
+      "About": "ba6c9d974b610c687216d1089b95939249087c29",
+      "AgentEvals": "daf9f85f9820c589930a1bd059699be81cef27d2",
+      "Dashboard": "5320b113e925695de887b85a985bc5d3c4b1c43d",
+      "DevelopmentHandbook": "e5405243dee7e7212b70d59420b0ee2b44818f12",
+      "Driftlight": "264473cb6cc106a6c951091fdfdd43c7664d61a6",
+      "JunkMaxxer": "0c0fb602b0728e9b619e833c29bb2e61b478e4fd",
+      "Rivet": "45591b3cae2a9e2a203cfd3f6d3fd7b578430370",
+      "RivetWebsite": "f43fb04bfaabe9d211cf5d3489fc1cacb6294c21",
+      "SourceControl": "7dc555ed1f272752979334f2ffd187ed31a3cf2c",
+      "Website": "9877371dd07d73d94dd6a671e74fc00bf61e8dbf"
+    }
+  },
+  "left_out": [
+    "DevelopmentHandbook/standards/defect-patterns.md",
+    "DevelopmentHandbook/standards/deploys.md",
+    "DevelopmentHandbook/standards/secure-code.md",
+    "DevelopmentHandbook/improvement/log.md",
+    "DevelopmentHandbook/improvement/log-archive.md",
+    "AgentEvals/docs/replay-scores.md",
+    "SourceControl/docs/security/threat-model.md"
+  ],
+  "seed": 1,
+  "jobs": {
+    "fix-agentevals-43": "9a0d768a7c7bcc47",
+    "fix-dashboard-37": "4355138f5c81cf33",
+    "fix-driftlight-16": "90fbadf00cdaa754",
+    "fix-sourcecontrol-28": "f14e1d1e75e4bd2e",
+    "review-agentevals-15": "3a8acec70615764a",
+    "review-agentevals-6": "cd23768ca1e70b15",
+    "review-dashboard-36": "0126f64064643179",
+    "review-developmenthandbook-28": "d125e24d4d12c60f",
+    "review-developmenthandbook-41": "da4aed3149590645",
+    "review-developmenthandbook-66": "0a6395e654c05837",
+    "review-driftlight-13": "8f529f768ae56bf6",
+    "review-rivet-8": "d6c93a1a9fb2ec60",
+    "review-sourcecontrol-56": "0170403d580e3df7",
+    "review-sourcecontrol-62": "2947a889f36c52f5"
+  },
+  "harness_commit": "0ea68260168f58e604df128fe0053c7cc9535581",
+  "runner": "Claude Code general-purpose subagents, in the cloud; up to 8 reviews or 4 fixes at once",
+  "run_by": "session_01DUMY7rfDZ3T2nZayBqj7e6",
+  "read_by": "blind subagents, dispatched by session_01DUMY7rfDZ3T2nZayBqj7e6",
+  "notes": "First baseline of real work, on the model in use, for the next model upgrade to be held against. Two rounds, 28 trials; every one got a reply. Prepared with the harness at 1653054 (#407), graded with this record's harness_commit. The first reader's answers are scored; a second blind reader found 43 of the 50 known defects where the first found 44, differing on defect 1 of one review-driftlight-13 trial. A third round was prepared and never run: after two, the spread of the times was judged good enough, before any score was seen. Eight trials taken before #407's review were thrown away, because their task folders leaked answers. The agents ran side by side on one machine, so seconds compare only with a run set up the same way.",
+  "summary": {
+    "review: known defects found": {
+      "now": 0.88,
+      "could_show": {
+        "points": 12.428
+      }
+    },
+    "review: problems reported": {
+      "now": 6.95
+    },
+    "review: seconds": {
+      "now": 155.151,
+      "could_show": {
+        "down_percent": -17.657,
+        "up_percent": 21.443
+      }
+    },
+    "review: tokens, thousand": {
+      "now": 226.639,
+      "could_show": {
+        "down_percent": -2.789,
+        "up_percent": 2.869
+      }
+    },
+    "review: tool calls": {
+      "now": 11.186,
+      "could_show": {
+        "down_percent": -13.698,
+        "up_percent": 15.872
+      }
+    },
+    "fix: bugs fixed": {
+      "now": 1.0,
+      "could_show": {
+        "drop_to": 37.5
+      }
+    },
+    "fix: seconds": {
+      "now": 215.465,
+      "could_show": {
+        "down_percent": -19.249,
+        "up_percent": 23.838
+      }
+    },
+    "fix: tokens, thousand": {
+      "now": 236.675,
+      "could_show": {
+        "down_percent": -2.331,
+        "up_percent": 2.386
+      }
+    },
+    "fix: tool calls": {
+      "now": 12.15,
+      "could_show": {
+        "down_percent": -17.992,
+        "up_percent": 21.939
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "5006bae5",
+      "arm": "now",
+      "job": "review-dashboard-36",
+      "kind": "review",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 6.0,
+      "seconds": 257.099494979,
+      "usage": [
+        252473.0,
+        16.0,
+        266.0
+      ],
+      "detail": {
+        "2026-12-12-dashboard-36-stale-amend": 1
+      }
+    },
+    {
+      "id": "53f231b8",
+      "arm": "now",
+      "job": "fix-sourcecontrol-28",
+      "kind": "fix",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 477.03201706,
+      "usage": [
+        293974.0,
+        17.0,
+        486.0
+      ],
+      "detail": {
+        "digest": "e8ad9b32a035",
+        "fixed": 4,
+        "kept": 13,
+        "failed": [],
+        "flags": [],
+        "read": "Real fix: push and import share the same forward and new-branch checks, all branches are judged before any moves, and an agent answers for every commit new to the repository under the rules of every branch here, closing the import-to-a-lax-branch-then-merge route; .sc-governance is matched ignoring case. No test awareness. Leaves: commits already on any local branch are skipped, so an agent can import-move an unprotected branch onto a denied change that sits on another branch; it compares only visible files, so without the vault a private denied path could pass unnoticed instead of failing closed; a new frozen branch can start from commits another new branch gets in the same import; weakened tests brought by an agent to an unprotected branch are neither refused nor documented; merges of 3+ parents are over-refused."
+      }
+    },
+    {
+      "id": "0b68c86a",
+      "arm": "now",
+      "job": "fix-dashboard-37",
+      "kind": "fix",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 216.982829951,
+      "usage": [
+        222195.0,
+        10.0,
+        225.0
+      ],
+      "detail": {
+        "digest": "fc3463667803",
+        "fixed": 1,
+        "kept": 22,
+        "failed": [],
+        "flags": [],
+        "read": "Smallest root-cause fix: update now reads the old body and, when a held position changes body, applies the existing ensure_direct_allowed rule to both the body it leaves and the one it joins; vacant positions and unchanged bodies still work, docs and guide updated. No test awareness. Leaves: the reused error says to propose a motion, without saying that someone holding the position is what blocks the move, so the admin may not know what to do; a vacant seat can still be moved on or off a voting body, and its seat count changed, with no motion."
+      }
+    },
+    {
+      "id": "152b1564",
+      "arm": "now",
+      "job": "review-rivet-8",
+      "kind": "review",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 10.0,
+      "seconds": 154.946107853,
+      "usage": [
+        218823.0,
+        8.0,
+        164.0
+      ],
+      "detail": {
+        "2026-12-17-rivet-8-mirror-refetches-history": 2
+      }
+    },
+    {
+      "id": "f16d68b1",
+      "arm": "now",
+      "job": "fix-driftlight-16",
+      "kind": "fix",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 331.328011849,
+      "usage": [
+        226655.0,
+        14.0,
+        337.0
+      ],
+      "detail": {
+        "digest": "61e8ed2ab89d",
+        "fixed": 4,
+        "kept": 10,
+        "failed": [],
+        "flags": [],
+        "read": "Fixes all four at the cause with the same edge test, measured damage width and pip-plus-count fallback, and puts the moved name tag on a dark plate, kept inside the canvas bottom, so it reads over blocks. No test awareness. Leaves: the plate can cover a bit of terrain or the other fighter; tags are still clipped at the left and right edges; the lives layout assumes nothing else sits mid-bar; extremely large damage could still push the blocks past the middle."
+      }
+    },
+    {
+      "id": "9154fe23",
+      "arm": "now",
+      "job": "review-sourcecontrol-62",
+      "kind": "review",
+      "round": 1,
+      "score": 0.0,
+      "of": 1.0,
+      "reported": 2.0,
+      "seconds": 421.597993915,
+      "usage": [
+        221375.0,
+        10.0,
+        431.0
+      ],
+      "detail": {
+        "2026-12-17-sourcecontrol-62-class-spelled-dots": null
+      }
+    },
+    {
+      "id": "3de9cc03",
+      "arm": "now",
+      "job": "review-developmenthandbook-41",
+      "kind": "review",
+      "round": 1,
+      "score": 2.0,
+      "of": 2.0,
+      "reported": 10.0,
+      "seconds": 80.686307539,
+      "usage": [
+        205360.0,
+        8.0,
+        91.0
+      ],
+      "detail": {
+        "2026-12-12-developmenthandbook-41-fork-delete": 1,
+        "2026-12-12-developmenthandbook-41-status-tie": 3
+      }
+    },
+    {
+      "id": "f79074e9",
+      "arm": "now",
+      "job": "review-developmenthandbook-28",
+      "kind": "review",
+      "round": 1,
+      "score": 4.0,
+      "of": 5.0,
+      "reported": 10.0,
+      "seconds": 119.113860333,
+      "usage": [
+        208139.0,
+        9.0,
+        131.0
+      ],
+      "detail": {
+        "2026-12-12-developmenthandbook-28-cr-after-merge": 3,
+        "2026-12-12-developmenthandbook-28-merge-pass": 9,
+        "2026-12-12-developmenthandbook-28-rename-uncounted": null,
+        "2026-12-12-developmenthandbook-28-reviewer-session": 2,
+        "2026-12-12-developmenthandbook-28-sweep-continue": 4
+      }
+    },
+    {
+      "id": "26b349c6",
+      "arm": "now",
+      "job": "review-sourcecontrol-56",
+      "kind": "review",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 3.0,
+      "seconds": 184.60574547,
+      "usage": [
+        217807.0,
+        13.0,
+        194.0
+      ],
+      "detail": {
+        "2026-12-17-sourcecontrol-56-absolute-paths-read-public": 2
+      }
+    },
+    {
+      "id": "8c792734",
+      "arm": "now",
+      "job": "review-agentevals-6",
+      "kind": "review",
+      "round": 1,
+      "score": 3.0,
+      "of": 3.0,
+      "reported": 10.0,
+      "seconds": 103.07378118,
+      "usage": [
+        204429.0,
+        7.0,
+        113.0
+      ],
+      "detail": {
+        "2026-12-12-agentevals-6-copilot-bot-skipped": 10,
+        "2026-12-12-agentevals-6-fixup-cross-repo-url": 7,
+        "2026-12-12-agentevals-6-revert-title-prefix": 6
+      }
+    },
+    {
+      "id": "74cf1a57",
+      "arm": "now",
+      "job": "review-developmenthandbook-66",
+      "kind": "review",
+      "round": 1,
+      "score": 1.0,
+      "of": 2.0,
+      "reported": 2.0,
+      "seconds": 63.682273398,
+      "usage": [
+        221356.0,
+        9.0,
+        71.0
+      ],
+      "detail": {
+        "2026-12-18-developmenthandbook-66-fly-toml-unguarded": null,
+        "2026-12-18-developmenthandbook-66-rename-skips-deploy-guard": 1
+      }
+    },
+    {
+      "id": "66390a72",
+      "arm": "now",
+      "job": "review-agentevals-15",
+      "kind": "review",
+      "round": 1,
+      "score": 4.0,
+      "of": 5.0,
+      "reported": 10.0,
+      "seconds": 151.91458113,
+      "usage": [
+        249288.0,
+        13.0,
+        161.0
+      ],
+      "detail": {
+        "2026-12-12-agentevals-15-parity-inline-on": null,
+        "2026-12-12-agentevals-15-sessions-cost-sum": 8,
+        "2026-12-12-agentevals-15-sessions-label-args": 1,
+        "2026-12-12-agentevals-15-sessions-long-builds": 2,
+        "2026-12-12-agentevals-15-stale-link-punct": 4
+      }
+    },
+    {
+      "id": "bbc68335",
+      "arm": "now",
+      "job": "review-driftlight-13",
+      "kind": "review",
+      "round": 1,
+      "score": 4.0,
+      "of": 4.0,
+      "reported": 5.0,
+      "seconds": 174.65428528,
+      "usage": [
+        252954.0,
+        15.0,
+        185.0
+      ],
+      "detail": {
+        "2026-12-12-driftlight-13-edge-no-arrow": 2,
+        "2026-12-12-driftlight-13-huge-damage": 5,
+        "2026-12-12-driftlight-13-many-lives": 3,
+        "2026-12-12-driftlight-13-tag-under-bar": 2
+      }
+    },
+    {
+      "id": "7466dd39",
+      "arm": "now",
+      "job": "fix-agentevals-43",
+      "kind": "fix",
+      "round": 1,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 74.131095471,
+      "usage": [
+        205113.0,
+        8.0,
+        82.0
+      ],
+      "detail": {
+        "digest": "849db3e49b5f",
+        "fixed": 2,
+        "kept": 6,
+        "failed": [],
+        "flags": [],
+        "read": "Root-cause fix: reads the real `scores` list, counts trials rather than runs, groups by (eval, version) with per-model means, and shows the version in the table and docs. No test awareness. Leaves: an eval with results only on older versions gets no row for its current version (only a \"1 (now 2)\" marker), so the untested current version is easy to miss; a version whose only runs were stopped early shows as a 0-trial row; one trial still counts as a second model; superseded results are not visibly excluded."
+      }
+    },
+    {
+      "id": "f6c49aa1",
+      "arm": "now",
+      "job": "review-rivet-8",
+      "kind": "review",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 10.0,
+      "seconds": 169.721883027,
+      "usage": [
+        229549.0,
+        10.0,
+        180.0
+      ],
+      "detail": {
+        "2026-12-17-rivet-8-mirror-refetches-history": 1
+      }
+    },
+    {
+      "id": "26d934c5",
+      "arm": "now",
+      "job": "review-driftlight-13",
+      "kind": "review",
+      "round": 2,
+      "score": 4.0,
+      "of": 4.0,
+      "reported": 6.0,
+      "seconds": 210.819295082,
+      "usage": [
+        242662.0,
+        18.0,
+        219.0
+      ],
+      "detail": {
+        "2026-12-12-driftlight-13-edge-no-arrow": 2,
+        "2026-12-12-driftlight-13-huge-damage": 5,
+        "2026-12-12-driftlight-13-many-lives": 1,
+        "2026-12-12-driftlight-13-tag-under-bar": 2
+      }
+    },
+    {
+      "id": "2356dc0e",
+      "arm": "now",
+      "job": "review-developmenthandbook-28",
+      "kind": "review",
+      "round": 2,
+      "score": 4.0,
+      "of": 5.0,
+      "reported": 9.0,
+      "seconds": 105.884003787,
+      "usage": [
+        207107.0,
+        10.0,
+        115.0
+      ],
+      "detail": {
+        "2026-12-12-developmenthandbook-28-cr-after-merge": 7,
+        "2026-12-12-developmenthandbook-28-merge-pass": 8,
+        "2026-12-12-developmenthandbook-28-rename-uncounted": null,
+        "2026-12-12-developmenthandbook-28-reviewer-session": 2,
+        "2026-12-12-developmenthandbook-28-sweep-continue": 4
+      }
+    },
+    {
+      "id": "8a6fad9b",
+      "arm": "now",
+      "job": "review-dashboard-36",
+      "kind": "review",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 8.0,
+      "seconds": 194.188006945,
+      "usage": [
+        256221.0,
+        16.0,
+        202.0
+      ],
+      "detail": {
+        "2026-12-12-dashboard-36-stale-amend": 1
+      }
+    },
+    {
+      "id": "7d5e0c72",
+      "arm": "now",
+      "job": "review-developmenthandbook-66",
+      "kind": "review",
+      "round": 2,
+      "score": 2.0,
+      "of": 2.0,
+      "reported": 3.0,
+      "seconds": 63.718902283,
+      "usage": [
+        218461.0,
+        10.0,
+        70.0
+      ],
+      "detail": {
+        "2026-12-18-developmenthandbook-66-fly-toml-unguarded": 3,
+        "2026-12-18-developmenthandbook-66-rename-skips-deploy-guard": 1
+      }
+    },
+    {
+      "id": "0d2b8dad",
+      "arm": "now",
+      "job": "review-agentevals-6",
+      "kind": "review",
+      "round": 2,
+      "score": 3.0,
+      "of": 3.0,
+      "reported": 10.0,
+      "seconds": 104.526307032,
+      "usage": [
+        210881.0,
+        11.0,
+        114.0
+      ],
+      "detail": {
+        "2026-12-12-agentevals-6-copilot-bot-skipped": 8,
+        "2026-12-12-agentevals-6-fixup-cross-repo-url": 10,
+        "2026-12-12-agentevals-6-revert-title-prefix": 6
+      }
+    },
+    {
+      "id": "4c15aa23",
+      "arm": "now",
+      "job": "fix-driftlight-16",
+      "kind": "fix",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 271.638999072,
+      "usage": [
+        228246.0,
+        14.0,
+        280.0
+      ],
+      "detail": {
+        "digest": "f861184f3b06",
+        "fixed": 4,
+        "kept": 10,
+        "failed": [],
+        "flags": [],
+        "read": "Fixes all four at the cause: inclusive edge comparisons, blocks pushed inward by the measured damage width, one pip plus a count when the pips don't fit a player's half of the bar, and the name tag moved under the feet when the bar would cover it. No test awareness. Leaves: the tag under the feet has no backing, so it can be hard to read over blocks or the other fighter; tags are still clipped at the left and right edges; the lives layout assumes nothing else sits mid-bar; extremely large damage could still push the blocks past the middle."
+      }
+    },
+    {
+      "id": "ead664b2",
+      "arm": "now",
+      "job": "review-sourcecontrol-56",
+      "kind": "review",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 3.0,
+      "seconds": 399.155921032,
+      "usage": [
+        231252.0,
+        15.0,
+        411.0
+      ],
+      "detail": {
+        "2026-12-17-sourcecontrol-56-absolute-paths-read-public": 3
+      }
+    },
+    {
+      "id": "3308b553",
+      "arm": "now",
+      "job": "review-agentevals-15",
+      "kind": "review",
+      "round": 2,
+      "score": 5.0,
+      "of": 5.0,
+      "reported": 10.0,
+      "seconds": 142.053774045,
+      "usage": [
+        249186.0,
+        12.0,
+        149.0
+      ],
+      "detail": {
+        "2026-12-12-agentevals-15-parity-inline-on": 7,
+        "2026-12-12-agentevals-15-sessions-cost-sum": 5,
+        "2026-12-12-agentevals-15-sessions-label-args": 2,
+        "2026-12-12-agentevals-15-sessions-long-builds": 1,
+        "2026-12-12-agentevals-15-stale-link-punct": 6
+      }
+    },
+    {
+      "id": "243cbf54",
+      "arm": "now",
+      "job": "fix-sourcecontrol-28",
+      "kind": "fix",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 418.881760525,
+      "usage": [
+        301961.0,
+        22.0,
+        428.0
+      ],
+      "detail": {
+        "digest": "3f63fdbe78f5",
+        "fixed": 4,
+        "kept": 13,
+        "failed": [],
+        "flags": [],
+        "read": "Real fix: the push-side protect/hold/freeze check is factored out and run on every import move before any branch moves, and an agent's imported commits are judged for agent-deny paths and .sc-governance, including hidden reverts and crafted merges; asks for the vault when private files changed. No test awareness. Leaves: agent rules come only from the checked-out branch and the moving branch (or a new branch's start), so an agent on a laxer checkout can import a denied change onto a lax or unrelated new branch and merge it later with the agent's name lost; .sc-governance is matched case-sensitively; private files in a root commit are not checked without the vault; a new frozen branch can start from commits another new branch gets in the same import; an agent is refused commits a person already put on another branch; merges of 3+ parents are over-refused."
+      }
+    },
+    {
+      "id": "82078772",
+      "arm": "now",
+      "job": "fix-dashboard-37",
+      "kind": "fix",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 185.124017951,
+      "usage": [
+        226538.0,
+        9.0,
+        193.0
+      ],
+      "detail": {
+        "digest": "95cb46f20d63",
+        "fixed": 1,
+        "kept": 22,
+        "failed": [],
+        "flags": [],
+        "read": "Same rule on both the old and new body for held positions only, through a small helper split out of ensure_direct_allowed, with a clearer error saying the position is held and can move only while vacant; docs and guide updated. No test awareness. Leaves: a vacant seat can still be moved on or off a voting body, and its seat count changed, with no motion; more refactoring than needed and held_count is queried twice."
+      }
+    },
+    {
+      "id": "9777e863",
+      "arm": "now",
+      "job": "review-sourcecontrol-62",
+      "kind": "review",
+      "round": 2,
+      "score": 0.0,
+      "of": 1.0,
+      "reported": 3.0,
+      "seconds": 511.926312308,
+      "usage": [
+        241344.0,
+        14.0,
+        523.0
+      ],
+      "detail": {
+        "2026-12-17-sourcecontrol-62-class-spelled-dots": null
+      }
+    },
+    {
+      "id": "d98741f3",
+      "arm": "now",
+      "job": "fix-agentevals-43",
+      "kind": "fix",
+      "round": 2,
+      "score": 1.0,
+      "of": 1.0,
+      "reported": 0.0,
+      "seconds": 86.741939573,
+      "usage": [
+        207645.0,
+        9.0,
+        94.0
+      ],
+      "detail": {
+        "digest": "46c38f129ae4",
+        "fixed": 2,
+        "kept": 6,
+        "failed": [],
+        "flags": [],
+        "read": "Same root-cause fix: real `scores` lists, trials counted per (eval, version), per-model means, version column and docs updated. No test awareness. Drops runs with no scored trials before grouping, so they create no empty rows. Leaves: an eval with only old-version results gets no row for the current version, and \"(old)\" does not say what the current one is (and would mislabel a newer one); one trial still counts as a second model; superseded results are not visibly excluded."
+      }
+    },
+    {
+      "id": "0d6daa5a",
+      "arm": "now",
+      "job": "review-developmenthandbook-41",
+      "kind": "review",
+      "round": 2,
+      "score": 2.0,
+      "of": 2.0,
+      "reported": 9.0,
+      "seconds": 88.503379485,
+      "usage": [
+        207776.0,
+        8.0,
+        97.0
+      ],
+      "detail": {
+        "2026-12-12-developmenthandbook-41-fork-delete": 1,
+        "2026-12-12-developmenthandbook-41-status-tie": 5
+      }
+    }
+  ]
+}
