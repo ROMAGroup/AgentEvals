@@ -130,6 +130,12 @@ class TestPythonGrader(unittest.TestCase):
             self.assertEqual(grade(self.ev, self.work)[:2], (2, 2))
         self.assertLess(time.monotonic() - start, 25)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX sessions")
+    def test_output_that_arrives_just_after_the_end_is_read(self):
+        self.solve("import subprocess\nsubprocess.Popen('sleep 0.5; echo later >&2', shell=True,"
+                   " start_new_session=True)\ndef add(a, b):\n    return a + b\n")
+        self.assertIn("later", grade(self.ev, self.work)[2])
+
     def test_a_file_or_link_where_the_tests_go_is_replaced(self):
         self.solve("def add(a, b):\n    return a + b\n")
         elsewhere = Path(self.tmp.name) / "elsewhere"

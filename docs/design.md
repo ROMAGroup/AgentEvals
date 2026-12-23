@@ -151,7 +151,9 @@ writes. A UI PR runs it on before and after frames and pastes both.
 3. **Integrity check**: compare the folder with `start/` and scan the files
    the agent was allowed to edit (see below).
 4. Delete any `tests/` the agent wrote, copy the hidden tests in, and run only
-   those. Score = fraction passed; a build failure scores 0.
+   those. Score = fraction passed; a build failure scores 0. So does a run
+   stopped at the time limit or one that prints over 8 MB: what is left of its
+   output can't be trusted.
 5. Grade a second time. If the two disagree, flag the trial as
    nondeterministic.
 6. Repeat for N trials, optionally in parallel (`--jobs`). Write one result
