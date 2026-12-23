@@ -1,0 +1,11 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 75,
+ "head_sha": "dd5125463140bc9bf9aa1cf0a2b8da9b4524b5e4",
+ "reviewer": "session_01DUMY7st6jQvb2y5qCBJKDC",
+ "reviewed_at": "2026-12-23T02:37:11Z",
+ "result": "pass",
+ "notes": "Pass by a fresh subagent. All 16 pictures were viewed beside the old ones: dates and times moved on, one shows the current permissions hint. Only the seed's fake people appear.",
+ "review_kind": "same-session"
+}
