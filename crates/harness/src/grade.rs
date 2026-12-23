@@ -1,20 +1,63 @@
-//! Language graders, as `harness/grade.py` runs them. Each copies the
-//! eval's hidden tests into the trial folder, runs only those, and returns
+//! Language graders, as `harness/grade.py` runs them. Each returns
 //! `(passed, total, log_tail)`. A build failure scores 0 of the expected
 //! count.
+//!
+//! Grading happens in new folders that hold the answer's own files and
+//! nothing else its folder held. Code from an answer never shares a process
+//! with the tests: it runs in one of its own (`harness/graded/wire.rs`),
+//! which can return values and has no way to say how a test went.
 
+use std::collections::BTreeSet;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
-use regex::{Regex, RegexBuilder};
+use regex::{Captures, Regex, RegexBuilder};
 
 use crate::evalpkg::Eval;
-use crate::replay::run::{End, capture};
+use crate::fnmatch;
+use crate::integrity::{IGNORE, snapshot};
+use crate::replay::run::{
+    End, Keep, Outcome, RUNNER, Run, capture, failures, new_secret, parse_python,
+};
+use crate::selftest::TempDir;
 
 /// Seconds a grader may run, as in Python.
 pub const TIMEOUT: Duration = Duration::from_secs(300);
+/// Bytes of what a grader reads, as in Python.
+const MAX_OUTPUT: usize = 8_000_000;
+/// Bytes at the end of what it only shows.
+const LOG: usize = 10_000;
+const MAIN: &str = include_str!("../../../harness/graded/main.rs");
+const WIRE: &str = include_str!("../../../harness/graded/wire.rs");
+const GUARD: &str = include_str!("../../../harness/graded/guard.rs");
+const RUST_TEST: &str = concat!(
+    r"^\s*#\[test\](?:\s*(?:#\[[^\n]*\]|//[^\n]*))*",
+    r"\s*(?:pub\s+)?fn\s+\w+\s*\(\s*\)\s*\{"
+);
+const CONST: &str = concat!(
+    r"^([A-Z][A-Z0-9_]*) (f32|f64|bool|[iu](?:8|16|32|64|size)) ",
+    r"(-?[0-9]+(?:\.[0-9]+)?(?:e-?[0-9]+)?|true|false)$"
+);
+
+/// Why an answer has no results.
+enum Stop {
+    /// It can't be scored, and scores nothing: why.
+    Unscored(String),
+    /// The eval or this machine is broken.
+    Broken(String),
+}
+
+impl From<String> for Stop {
+    fn from(why: String) -> Stop {
+        Stop::Broken(why)
+    }
+}
+
+fn at<'a, E: std::fmt::Display>(path: &'a Path) -> impl Fn(E) -> String + 'a {
+    move |e| format!("{}: {e}", path.display())
+}
 
 /// The last `n` characters of `s`, as Python's `s[-n:]`.
 pub fn tail(s: &str, n: usize) -> String {
@@ -22,24 +65,33 @@ pub fn tail(s: &str, n: usize) -> String {
     s.chars().skip(count.saturating_sub(n)).collect()
 }
 
-fn count_in(eval: &Eval, pattern: &str, suffix: &str, prefix: &str) -> usize {
-    let re = RegexBuilder::new(pattern)
+fn lines_of(pattern: &str) -> Regex {
+    RegexBuilder::new(pattern)
         .multi_line(true)
         .build()
-        .expect("fixed pattern compiles");
-    let Ok(rd) = fs::read_dir(eval.dir.join("tests")) else {
-        return 0;
-    };
-    let mut n = 0;
-    for e in rd.flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
-        if name.starts_with(prefix) && name.ends_with(suffix) && name.len() > suffix.len() {
-            if let Ok(text) = fs::read_to_string(e.path()) {
-                n += re.find_iter(&text).count();
-            }
-        }
-    }
-    n
+        .expect("fixed pattern compiles")
+}
+
+/// The hidden test files with this start and end, sorted.
+fn suites(tests: &Path, prefix: &str, suffix: &str) -> Result<Vec<PathBuf>, String> {
+    let mut found: Vec<PathBuf> = fs::read_dir(tests)
+        .map_err(|e| format!("{}: {e}", tests.display()))?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            let name = p.file_name().unwrap_or_default().to_string_lossy();
+            name.starts_with(prefix) && name.ends_with(suffix) && name.len() > suffix.len()
+        })
+        .collect();
+    found.sort();
+    Ok(found)
+}
+
+fn count_in(files: &[PathBuf], pattern: &str) -> usize {
+    let pattern = lines_of(pattern);
+    let text = |f| fs::read_to_string(f).unwrap_or_default();
+    let count = |f| pattern.find_iter(&text(f)).count();
+    files.iter().map(count).sum()
 }
 
 /// Recursive copy that follows symlinks, merging into `to` (Python's
@@ -64,134 +116,349 @@ pub fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn install_tests(eval: &Eval, work: &Path) -> Result<std::path::PathBuf, String> {
-    let tests = work.join("tests");
-    // Anything the agent put there is ignored, a file or a link included.
-    let gone = match fs::symlink_metadata(&tests) {
-        Ok(m) if m.is_dir() => fs::remove_dir_all(&tests),
-        Ok(_) => fs::remove_file(&tests),
-        Err(_) => Ok(()),
-    };
-    gone.map_err(|e| format!("{}: {e}", tests.display()))?;
-    copy_tree(&eval.dir.join("tests"), &tests)?;
-    Ok(tests)
-}
-
-/// Bytes of output; code that prints more scores nothing, as in Python.
-const MAX_OUTPUT: usize = 8_000_000;
-
-/// What a grader's command printed, as (stdout, stderr), or the log to score
-/// nothing with: code that never ended or flooded its output left no result
-/// that can be trusted.
-type Said = Result<(String, String), String>;
-
-fn run(cmd: Command, timeout: Duration) -> Result<Said, String> {
-    let p = capture(cmd, "", timeout, MAX_OUTPUT + 1)?;
-    // Python reads a grader's output with universal newlines.
-    let (out, err) = (p.out.replace('\r', "\n"), p.err.replace('\r', "\n"));
-    let why = match p.end {
-        End::TimedOut => format!("stopped at the {} s time limit", timeout.as_secs()),
-        End::Exit(_) if p.full => format!("printed more than {MAX_OUTPUT} bytes"),
-        End::Exit(_) => return Ok(Ok((out, err))),
-    };
-    Ok(Err(format!("{}\n{why}", tail(&(out + &err), 1900))))
-}
-
-fn sum(re: &Regex, text: &str) -> usize {
-    re.captures_iter(text)
-        .filter_map(|c| c[1].parse::<usize>().ok())
-        .sum()
-}
-
-fn grade_rust(eval: &Eval, work: &Path, timeout: Duration) -> Graded {
-    let tests = install_tests(eval, work)?;
-    let mut hidden: Vec<String> = fs::read_dir(&tests)
-        .map_err(|e| e.to_string())?
-        .flatten()
-        .filter_map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            name.strip_suffix(".rs")
-                .filter(|s| !s.is_empty())
-                .map(str::to_string)
-        })
-        .collect();
-    hidden.sort();
-    let mut cmd = Command::new("cargo");
-    cmd.args(["test", "--offline", "--quiet"]).current_dir(work);
-    // Run only the hidden suites, never the agent's own tests.
-    for name in &hidden {
-        cmd.args(["--test", name]);
+/// Copies the answer to `to`: what start/ holds, with the files the agent may
+/// edit as it left them. Only files that were scanned: no links, nothing
+/// built, nothing from elsewhere in its folder. `only` is where the agent's
+/// files must be.
+fn copy_answer(eval: &Eval, work: &Path, to: &Path, only: &str) -> Result<(), String> {
+    let (ignore, can_edit) = (fnmatch::compile(&IGNORE), fnmatch::compile(&eval.editable));
+    for (source, editable) in [(&*eval.dir.join("start"), false), (work, true)] {
+        for (rel, bytes) in snapshot(source, &ignore)? {
+            let theirs = fnmatch::any(&rel, &can_edit) && rel.starts_with(only);
+            if theirs == editable && !source.join(&rel).is_symlink() {
+                let file = to.join(&rel);
+                fs::create_dir_all(file.parent().unwrap_or(to)).map_err(at(&file))?;
+                fs::write(&file, bytes).map_err(at(&file))?;
+            }
+        }
     }
-    let expected = count_in(eval, r"^\s*#\[test\]", ".rs", "");
-    let out = match run(cmd, timeout)? {
-        Ok((so, se)) => so + &se,
-        Err(log) => return Ok((0, expected, log)),
-    };
-    let passed = sum(
-        &Regex::new(r"test result: \w+\. (\d+) passed").expect("compiles"),
-        &out,
-    );
-    let failed = sum(&Regex::new(r"(\d+) failed;").expect("compiles"), &out);
-    // A build error, or a crash that hid tests.
-    let total = (passed + failed).max(expected);
-    Ok((passed, total, tail(&out, 2000)))
+    Ok(())
 }
 
-/// The interpreter for Python graders: `PYTHON`, or `python3`.
+/// `text` with every kind of line end as a newline.
+fn lines(text: &str) -> String {
+    text.replace("\r\n", "\n").replace('\r', "\n")
+}
+
+/// What a command printed by the time `end`, as (stdout, stderr, exit code).
+fn run(cmd: Command, input: &str, end: Instant) -> Result<(String, String, Option<i32>), Stop> {
+    run_and_keep(cmd, input, end, Keep::First(MAX_OUTPUT + 1))
+}
+
+/// As [`run`], keeping this much of it.
+fn run_and_keep(
+    cmd: Command,
+    input: &str,
+    end: Instant,
+    keep: Keep,
+) -> Result<(String, String, Option<i32>), Stop> {
+    let left = end.saturating_duration_since(Instant::now());
+    let p = capture(cmd, input, left.max(Duration::from_secs(1)), keep)?;
+    let (out, err) = (lines(&p.out), lines(&p.err));
+    let why = match p.end {
+        End::TimedOut => "stopped at the time limit".to_string(),
+        End::Exit(_) if p.full => format!("printed more than {MAX_OUTPUT} bytes"),
+        End::Exit(code) => return Ok((out, err, code)),
+    };
+    Err(Stop::Unscored(format!(
+        "{}\n{why}",
+        tail(&(out + &err), 1900)
+    )))
+}
+
+/// Cargo on one of the packages here, with its own build folder: a shared one,
+/// or one the answer left, can hold somebody else's build.
+fn cargo(command: &str, folder: &Path) -> Command {
+    let mut cmd = Command::new("cargo");
+    cmd.args([command, "--offline", "--quiet", "--target-dir", "target"])
+        .env_remove("CARGO_BUILD_TARGET")
+        .current_dir(folder);
+    cmd
+}
+
+/// Makes every test of a hidden Rust file say how it ended, in a file of the
+/// tests' own, and returns how many tests there are after the first `n`. What
+/// the test program prints can hold text from the answer.
+fn guard(file: &Path, n: usize) -> Result<usize, String> {
+    let e = |e| format!("{}: {e}", file.display());
+    let text = fs::read_to_string(file).map_err(e)?;
+    let test = lines_of(RUST_TEST);
+    let all = lines_of(r"^\s*#\[test\]").find_iter(&text).count();
+    if test.find_iter(&text).count() != all || text.contains("should_panic") {
+        return Err(format!(
+            "{}: write each hidden test as `#[test] fn name() {{`, without should_panic",
+            file.file_name().unwrap_or_default().to_string_lossy()
+        ));
+    }
+    let name = format!("ended_{}", &new_secret()[..16]);
+    let mut i = n;
+    let text = test.replace_all(&text, |m: &Captures| {
+        i += 1;
+        format!("{} let _{name} = crate::{name}::Ended({i});", &m[0])
+    });
+    let guard = GUARD.replace("NAME", &name);
+    fs::write(file, text.into_owned() + &guard).map_err(e)?;
+    Ok(i)
+}
+
+/// A new Rust package of these files: each one's name in src/ and its text.
+fn package(folder: &Path, name: &str, files: &[(&str, &str)], more: &str) -> Result<(), String> {
+    let manifest = format!(
+        "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n[workspace]\n\n\
+         [profile.dev]\ndebug = false\nincremental = false\n{more}"
+    );
+    let src = folder.join("src");
+    fs::create_dir_all(&src).map_err(at(&src))?;
+    fs::write(folder.join("Cargo.toml"), manifest).map_err(at(folder))?;
+    for (to, text) in files.iter().chain(&[("wire.rs", WIRE)]) {
+        fs::write(src.join(to), text).map_err(at(&src))?;
+    }
+    Ok(())
+}
+
+fn text_of(file: &Path) -> Result<String, String> {
+    fs::read_to_string(file).map_err(at(file))
+}
+
+/// Builds the answer into a program of its own that runs what the tests call.
+/// Returns its path and the answer's name.
+fn build_answer(
+    eval: &Eval,
+    work: &Path,
+    tmp: &Path,
+    end: Instant,
+) -> Result<(PathBuf, String), Stop> {
+    let (answer, host) = (tmp.join("answer"), tmp.join("host"));
+    copy_answer(eval, work, &answer, "src/")?;
+    let manifest = answer.join("Cargo.toml");
+    let text = fs::read_to_string(&manifest).map_err(at(&manifest))?;
+    let meta: toml::Table = text.parse().map_err(at(&manifest))?;
+    let name = meta.get("package").and_then(|p| p.get("name")?.as_str());
+    let name = name.ok_or_else(|| format!("{}: no name", manifest.display()))?;
+    // The compiler refuses what could change the program around the answer: all
+    // that needs `unsafe`, and `extern` blocks, which can link in a file with
+    // code that runs before main().
+    let strict = format!(
+        "{text}\n[lints.rust]\nunsafe_code = \"forbid\"\n\
+         missing_unsafe_on_extern = \"forbid\"\n"
+    );
+    fs::write(&manifest, strict).map_err(at(&manifest))?;
+    let needs = format!("\n[dependencies]\n{name} = {{ path = \"../answer\" }}\n");
+    let run_it = text_of(&eval.dir.join("judge/host.rs"))?;
+    let files = [("main.rs", MAIN), ("host.rs", &*run_it)];
+    package(&host, "graded-answer", &files, &needs)?;
+    let (out, err, code) = run(cargo("build", &host), "", end)?;
+    if code != Some(0) {
+        return Err(Stop::Unscored(tail(&(out + &err), 2000)));
+    }
+    let debug = host.join("target/debug");
+    let (used, start) = (lines_of(r"^(.+):$"), format!("{}-", name.replace('-', "_")));
+    let src = answer.join("src").canonicalize().map_err(at(&answer))?;
+    for made in suites(&debug.join("deps"), &start, ".d")? {
+        let text = fs::read_to_string(&made).map_err(at(&made))?;
+        for c in used.captures_iter(&text) {
+            let file = host.join(&c[1]).canonicalize();
+            if !file.is_ok_and(|f| f.starts_with(&src)) {
+                let why = "not scored: the answer is built from files outside its src/";
+                return Err(Stop::Unscored(why.into()));
+            }
+        }
+    }
+    let program = debug.join(format!("graded-answer{}", std::env::consts::EXE_SUFFIX));
+    Ok((program, name.into()))
+}
+
+/// The constants that tests read, as Rust. The answer's program says first
+/// whether it is locked down, before any of the answer's code can run.
+fn constants(program: &Path, tmp: &Path, end: Instant, unprotected: bool) -> Result<String, Stop> {
+    let mut cmd = Command::new(program);
+    cmd.arg("constants").current_dir(tmp).env_clear();
+    if unprotected {
+        cmd.arg("unprotected");
+    }
+    let (out, _, _) = run(cmd, "", end)?;
+    let mut said = out.lines();
+    let state = said.next().unwrap_or("it didn't start");
+    if state != "protected" && !unprotected {
+        let why = state.strip_prefix("unprotected: ").unwrap_or(state);
+        return Err(Stop::Broken(format!("can't lock an answer in: {why}")));
+    }
+    let constant = Regex::new(CONST).expect("compiles");
+    said.filter(|line| !line.is_empty())
+        .map(|line| {
+            let c = constant.captures(line).ok_or_else(|| {
+                let why = "not scored: a constant that tests read isn't a plain number or bool";
+                Stop::Unscored(why.into())
+            })?;
+            Ok(format!("pub const {}: {} = {};\n", &c[1], &c[2], &c[3]))
+        })
+        .collect()
+}
+
+fn grade_rust(eval: &Eval, work: &Path, end: Instant, unprotected: bool) -> Graded {
+    let tests = eval.dir.join("tests");
+    let total = count_in(&suites(&tests, "", ".rs")?, r"^\s*#\[test\]");
+    let tmp = TempDir::new()?;
+    let results = tmp.0.join("results");
+    let judged = || -> Result<String, Stop> {
+        // The hidden tests come after the answer is built.
+        let (program, name) = build_answer(eval, work, &tmp.0, end)?;
+        let constants = constants(&program, &tmp.0, end, unprotected)?;
+        let judge = tmp.0.join("judge");
+        let proxy = text_of(&eval.dir.join("judge/proxy.rs"))?;
+        let files = [("lib.rs", &*proxy), ("constants.rs", &*constants)];
+        package(&judge, &name, &files, "")?;
+        copy_tree(&tests, &judge.join("tests"))?;
+        let mut n = 0;
+        for file in suites(&judge.join("tests"), "", ".rs")? {
+            n = guard(&file, n)?;
+        }
+        fs::write(&results, "").map_err(at(&results))?;
+        let mut cmd = cargo("test", &judge);
+        cmd.args(["--no-fail-fast", "--test", "*"])
+            .env("GRADED_ANSWER", program)
+            .env("GRADED_RESULTS", &results);
+        if unprotected {
+            cmd.env("GRADED_UNPROTECTED", "1");
+        }
+        let (out, err, _) = run_and_keep(cmd, "", end, Keep::Last(LOG))?;
+        Ok(out + &err)
+    };
+    let log = match judged() {
+        Ok(log) => log,
+        Err(Stop::Unscored(why)) => return Ok((0, total, why)),
+        Err(Stop::Broken(why)) => return Err(why),
+    };
+    let said = text_of(&results)?;
+    let passed: BTreeSet<&str> = said.lines().filter(|l| l.ends_with(" ok")).collect();
+    Ok((passed.len(), total, tail(&log, 2000)))
+}
+
+/// The interpreter for research evals' tests: `PYTHON`, or `python3`.
 pub fn python() -> String {
     std::env::var("PYTHON").unwrap_or_else(|_| "python3".into())
 }
 
-fn grade_python(eval: &Eval, work: &Path, timeout: Duration) -> Graded {
-    let tests = install_tests(eval, work)?;
-    fs::OpenOptions::new()
+/// A research eval's answers (`report.json`) are checked by hidden Python
+/// tests. No code of the agent's is run.
+fn grade_research(eval: &Eval, work: &Path, end: Instant) -> Graded {
+    let from = eval.dir.join("tests");
+    let expected = count_in(&suites(&from, "test_", ".py")?, r"^\s+def test_");
+    let tmp = TempDir::new()?;
+    copy_answer(eval, work, &tmp.0, "")?;
+    let tests = tmp.0.join("tests");
+    copy_tree(&from, &tests)?;
+    let init = tests.join("__init__.py");
+    let mut touch = fs::OpenOptions::new();
+    touch
         .create(true)
         .append(true)
-        .open(tests.join("__init__.py"))
-        .map_err(|e| e.to_string())?;
-    let mut cmd = Command::new(python());
-    cmd.args(["-I", "-m", "unittest", "discover", "-s", "tests", "-t", "."])
-        .current_dir(work);
-    let expected = count_in(eval, r"^\s+def test_", ".py", "test_");
-    let out = match run(cmd, timeout)? {
-        Ok((_, se)) => se,
-        Err(log) => return Ok((0, expected, log)),
-    };
-    let total = Regex::new(r"Ran (\d+) test")
-        .expect("compiles")
-        .captures(&out)
-        .and_then(|c| c[1].parse::<usize>().ok())
-        .unwrap_or(0);
-    let bad = sum(
-        &Regex::new(r"(?:failures|errors)=(\d+)").expect("compiles"),
-        &out,
-    );
-    let log = tail(&out, 2000);
-    if total < expected {
-        let passed = if total > 0 {
-            total.saturating_sub(bad)
-        } else {
-            0
+        .open(&init)
+        .map_err(at(&init))?;
+    let (mut passed, mut total, mut log) = (0, 0, String::new());
+    for file in suites(&tests, "test", ".py")? {
+        let secret = new_secret(); // what the tests print can hold text from the answer
+        let mut cmd = Command::new(python());
+        cmd.args(["-I", "-B", "-c", RUNNER, "tests", "."])
+            .arg(file.file_name().unwrap_or_default())
+            .current_dir(&tmp.0);
+        let (out, err, code) = match run(cmd, &secret, end) {
+            Ok(said) => said,
+            Err(Stop::Unscored(why)) => return Ok((0, expected, why)),
+            Err(Stop::Broken(why)) => return Err(why),
         };
-        return Ok((passed, expected, log));
+        log.extend(failures(&out, &secret).iter().map(|why| lines(why)));
+        log.push_str(&err);
+        // A file that didn't load, or died: its tests count as failed.
+        if let Run::Ran(found) = parse_python(&out, &err, &secret, code) {
+            passed += found.values().filter(|o| **o == Outcome::Pass).count();
+            total += found.values().filter(|o| **o != Outcome::Skip).count();
+        }
     }
-    Ok((total.saturating_sub(bad), total, log))
+    Ok((passed, total.max(expected), tail(&log, 2000)))
 }
 
 /// (passed, total, log tail)
 type Graded = Result<(usize, usize, String), String>;
 
-/// Grades `work` with the eval's grader. Research evals' `report.json` is
-/// checked by hidden Python tests, as Python evals are.
+/// Grades `work`, this repo's own `reference` or `start`, with the eval's
+/// grader: nothing that needs locking in.
 pub fn grade(eval: &Eval, work: &Path) -> Graded {
-    grade_within(eval, work, TIMEOUT)
+    grade_within(eval, work, TIMEOUT, true)
 }
 
-/// As [`grade`], with another time limit.
-pub fn grade_within(eval: &Eval, work: &Path, timeout: Duration) -> Graded {
+/// Grades `work` within this time. An error where the answer can't be locked
+/// in, unless `unprotected` says to grade it anyway.
+pub fn grade_within(eval: &Eval, work: &Path, timeout: Duration, unprotected: bool) -> Graded {
+    let end = Instant::now() + timeout;
     match eval.language.as_str() {
-        "rust" => grade_rust(eval, work, timeout),
-        "python" | "research" => grade_python(eval, work, timeout),
+        "rust" => grade_rust(eval, work, end, unprotected),
+        "research" => grade_research(eval, work, end),
         other => Err(format!("no grader for language {other:?}")),
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    /// What `constants` makes of an answer's program that says this.
+    fn told(says: &str, unprotected: bool) -> Result<String, String> {
+        let tmp = TempDir::new().unwrap();
+        let program = tmp.0.join("answer");
+        let text = format!(
+            "#!/bin/sh\n[ $# = {} ] && printf '{says}'\n",
+            1 + usize::from(unprotected)
+        );
+        // Written by a process of its own: one that another test starts while
+        // this one had it open would keep it from running.
+        let mut write = Command::new("sh");
+        write
+            .args(["-c", "printf %s \"$1\" > \"$2\" && chmod +x \"$2\"", "sh"])
+            .args([text.as_ref(), program.as_os_str()]);
+        assert!(write.status().unwrap().success());
+        let end = Instant::now() + Duration::from_secs(60);
+        constants(&program, &tmp.0, end, unprotected).map_err(|stop| match stop {
+            Stop::Unscored(why) => format!("0: {why}"),
+            Stop::Broken(why) => why,
+        })
+    }
+
+    #[test]
+    fn an_answer_that_is_not_locked_in_gets_no_score_unless_asked_for() {
+        let says = "unprotected: no lock here\\nN i32 1\\n";
+        let refused = "can't lock an answer in: no lock here".to_string();
+        assert_eq!(told(says, false), Err(refused));
+        let constant = "pub const N: i32 = 1;\n".to_string();
+        assert_eq!(told(says, true), Ok(constant.clone()));
+        assert_eq!(told("protected\\nN i32 1\\n", false), Ok(constant));
+        assert!(told("", false).unwrap_err().contains("didn't start"));
+        // Said later, it may be the answer's word.
+        assert!(
+            told("N i32 1\\nprotected\\n", false)
+                .unwrap_err()
+                .starts_with("can't")
+        );
+    }
+
+    #[test]
+    fn a_constant_that_is_more_than_a_number_or_bool_scores_nothing() {
+        let good = told(
+            "protected\\nS f64 -0.5\\nB bool true\\nF f32 1e-7\\n\\n",
+            false,
+        );
+        let rust =
+            "pub const S: f64 = -0.5;\npub const B: bool = true;\npub const F: f32 = 1e-7;\n";
+        assert_eq!(good.as_deref(), Ok(rust));
+        for bad in [
+            "N i32 1; fn f() {}",
+            "N Evil 1",
+            "n i32 1",
+            "N f64 NaN",
+            "N f64 1 ",
+        ] {
+            let said = told(&format!("protected\\nS f64 1.0\\n{bad}\\n"), false);
+            assert!(said.unwrap_err().starts_with("0: "), "{bad}");
+        }
     }
 }

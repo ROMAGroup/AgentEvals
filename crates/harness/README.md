@@ -151,9 +151,9 @@ slower than in the startup table above on the same machine that day).
 
 `check --help` starts in 1.5 ms (1.1-3.5) against Python's 124 ms (103-163;
 medians of 20 after 3 warm-ups, 2026-12-22). A whole `check --all` is not
-faster: 10.5 and 10.7 s here, 10.2 and 10.4 s in Python (2 runs each),
-nearly all of it the Python unit tests and the graders.
+faster: 63 and 64 s here, 63 and 67 s in Python (2 runs each,
+2026-12-23), nearly all of it the Python unit tests and the graders.
 
-`selftest` is not faster: on this repo's 5 evals both take 1.2 to 1.6 s
-(3 runs each, 2026-12-19), nearly all of it `cargo test` and `unittest`
-in the graders.
+`selftest` is not faster: on this repo's 5 evals both take 4.2 to 4.4 s
+(3 runs each, 2026-12-23), nearly all of it cargo, which builds each answer
+and its tests anew, twice.

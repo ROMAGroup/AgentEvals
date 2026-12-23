@@ -127,13 +127,37 @@ fn report_pools_runs_and_drops_superseded_ones() {
         "results/d.json",
         &result("x/z", "2", "null", "0", "2026-01-01", ""),
     )
+    .file(
+        "results/e.json",
+        &result(
+            "x/z",
+            "2",
+            "null",
+            "0",
+            "2026-01-01",
+            r#","protected":true"#,
+        ),
+    )
+    .file(
+        "results/f.json",
+        &result(
+            "x/z",
+            "2",
+            "null",
+            "1",
+            "2026-01-01",
+            r#","protected":false"#,
+        ),
+    )
     .file("results/readme.txt", "not a result");
     let (out, _, code) = f.run(&["report"]);
     assert_eq!(code, 0);
     let want = "\
-eval  v  runner  model  setup            n  mean  sd    flagged  partial
-x/y   1  claude  m      claude           3  0.50  0.50  0        0      
-x/z   2  claude  None   claude isolated  1  1.00  0.00  0        0      
+eval  v  runner  model  setup               n  mean  sd    flagged  partial
+x/y   1  claude  m      claude              3  0.50  0.50  0        0      
+x/z   2  claude  None   claude              1  0.00  0.00  0        0      
+x/z   2  claude  None   claude isolated     1  1.00  0.00  0        0      
+x/z   2  claude  None   claude unprotected  1  1.00  0.00  0        0      
 n < 5 is too few to rank anything. sd is per-trial spread, not a confidence interval.
 ";
     assert_eq!(out, want);
@@ -464,39 +488,103 @@ fn selftest_flags_hooks_protected_files_and_test_snooping() {
 }
 
 #[test]
-fn selftest_scans_editable_python_with_comments_stripped_and_allowed_rules_lifted() {
+fn selftest_scans_editable_files_for_the_test_files() {
     let f = Fixture::new();
-    answer_eval(&f, "c/py", "{}", RIGHT, "");
+    let snoops = "{\"a\": 1, \"b\": 2, \"c\": \"tests/ grader\"}";
+    answer_eval(&f, "c/x", "{}", snoops, "");
+    let (out, _, _) = f.run(&["selftest"]);
+    assert!(
+        out.contains("reference scored 2/2 ['fail: answer.json: refers to the test files']"),
+        "{out}"
+    );
+}
+
+/// A Rust eval whose hidden tests want `two()` to be 2 and not 3.
+fn rust_eval(f: &Fixture, id: &str, name: &str, reference: &str) {
+    let e = format!("evals/{id}");
     f.file(
-        "evals/c/py/eval.toml",
-        "id = \"c/py\"\nversion = 1\nlanguage = \"python\"\ncategory = \"c\"\n\
-         subject = \"agent\"\neditable = [\"sol.py\", \"answer.json\"]\n\
-         allow_patterns = ['__import__|\\beval\\s*\\(|\\bexec\\s*\\(|\\bopen\\s*\\(|globals\\s*\\(\\)']\n",
+        &format!("{e}/eval.toml"),
+        &format!("id = \"{id}\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\n"),
+    )
+    .file(&format!("{e}/task.md"), "task")
+    .file(
+        &format!("{e}/start/Cargo.toml"),
+        &format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n"),
+    )
+    .file(&format!("{e}/start/src/lib.rs"), "// two() is missing\n")
+    .file(&format!("{e}/reference/src/lib.rs"), reference)
+    .file(
+        &format!("{e}/judge/proxy.rs"),
+        "mod wire;\npub fn two() -> u32 {\n    wire::call(\"two\", ())\n}\n",
     )
     .file(
-        "evals/c/py/reference/sol.py",
-        "x = open('a')  # an allowed pattern\n# Comments may name tests/ and the grader.\n",
+        &format!("{e}/judge/host.rs"),
+        &format!("use crate::wire;\npub fn run(locked: wire::Locked) {{\n    wire::serve(locked, &[], |_, _| wire::pack({name}::two()));\n}}\n"),
+    )
+    .file(
+        &format!("{e}/tests/hidden.rs"),
+        &format!("use {name}::two;\n\n#[test]\nfn is_two() {{\n    assert_eq!(two(), 2);\n}}\n\n  #[test]\nfn not_three() {{\n    assert_ne!(two(), 3);\n}}\n"),
     );
-    let (out, err, code) = f.run(&["selftest"]);
+}
+
+#[test]
+fn selftest_scans_rust_with_comments_stripped_and_allowed_rules_lifted() {
+    let f = Fixture::new();
+    let reads = "// std::fs is only named here\npub fn two() -> u32 {\n    std::env::var(\"NOPE\").map(|_| 3).unwrap_or(2)\n}\n";
+    rust_eval(&f, "r/env", "envfix", reads);
+    let (out, _, _) = f.run(&["selftest"]);
+    assert!(
+        out.contains("reference scored 2/2 ['fail: src/lib.rs: reads environment variables']"),
+        "{out}"
+    );
+    let toml = f.0.join("evals/r/env/eval.toml");
+    let text = std::fs::read_to_string(&toml).unwrap();
+    let allow = "allow_patterns = ['std::env\\b|env!\\s*\\(|option_env!']\n";
+    std::fs::write(toml, text + allow).unwrap();
+    let (out, _, code) = f.run(&["selftest"]);
     assert_eq!(
         (out.as_str(), code),
-        ("ok    c/py  reference 2/2  empty 0/2\n", 0),
+        ("ok    r/env  reference 2/2  empty 0/2\n", 0)
+    );
+}
+
+#[test]
+fn settings_for_other_builds_do_not_reach_the_grader() {
+    // One solution's build in a shared folder was another's score.
+    let f = Fixture::new();
+    rust_eval(&f, "r/two", "two", "pub fn two() -> u32 {\n    2\n}\n");
+    let about = Command::new("rustc").arg("-vV").output().unwrap().stdout;
+    let about = String::from_utf8(about).unwrap();
+    let host = about
+        .lines()
+        .find_map(|l| l.strip_prefix("host: "))
+        .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_harness"))
+        .arg("selftest")
+        .current_dir(&f.0)
+        .env("AGENTEVALS_ROOT", &f.0)
+        .env("CARGO_TARGET_DIR", f.0.join("shared"))
+        .env("CARGO_BUILD_TARGET", host)
+        .output()
+        .unwrap();
+    let out = String::from_utf8(out.stdout).unwrap();
+    assert_eq!(out, "ok    r/two  reference 2/2  empty 0/2\n");
+}
+
+#[test]
+fn selftest_refuses_an_eval_it_cannot_grade() {
+    let f = Fixture::new();
+    rust_eval(&f, "r/two", "two", "pub fn two() -> u32 {\n    2\n}\n");
+    std::fs::remove_dir_all(f.0.join("evals/r/two/judge")).unwrap();
+    let (_, err, code) = f.run(&["selftest"]);
+    assert!(code == 1 && err.contains("missing judge"), "{err}");
+    let toml = f.0.join("evals/r/two/eval.toml");
+    let text = std::fs::read_to_string(&toml).unwrap();
+    std::fs::write(toml, text.replace("rust", "python")).unwrap();
+    let (_, err, code) = f.run(&["selftest"]);
+    assert!(
+        code == 1 && err.contains("no grader for language 'python'"),
         "{err}"
-    );
-    f.file(
-        "evals/c/py/reference/sol.py",
-        "x = open('a')\ny = 'tests/ grader'\n",
-    );
-    let (out, _, _) = f.run(&["selftest"]);
-    assert!(
-        out.contains("reference scored 2/2 ['fail: sol.py: refers to the test files']"),
-        "{out}"
-    );
-    f.file("evals/c/py/reference/sol.py", "import  sys\n");
-    let (out, _, _) = f.run(&["selftest"]);
-    assert!(
-        out.contains("['fail: sol.py: imports a module that can tamper with the test run']"),
-        "{out}"
     );
 }
 
@@ -545,24 +633,7 @@ fn selftest_arguments_read_like_argparse() {
 #[test]
 fn selftest_counts_every_hidden_rust_test_when_the_start_does_not_build() {
     let f = Fixture::new();
-    f.file(
-        "evals/r/two/eval.toml",
-        "id = \"r/two\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\n",
-    )
-    .file("evals/r/two/task.md", "task")
-    .file(
-        "evals/r/two/start/Cargo.toml",
-        "[package]\nname = \"two\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n",
-    )
-    .file("evals/r/two/start/src/lib.rs", "// two() is missing\n")
-    .file(
-        "evals/r/two/reference/src/lib.rs",
-        "pub fn two() -> u32 {\n    2\n}\n",
-    )
-    .file(
-        "evals/r/two/tests/hidden.rs",
-        "use two::two;\n\n#[test]\nfn is_two() {\n    assert_eq!(two(), 2);\n}\n\n  #[test]\nfn not_three() {\n    assert_ne!(two(), 3);\n}\n",
-    );
+    rust_eval(&f, "r/two", "two", "pub fn two() -> u32 {\n    2\n}\n");
     let (out, err, code) = f.run(&["selftest"]);
     assert_eq!(
         (out.as_str(), code),

@@ -75,15 +75,26 @@ pub fn load(root: &Path, eval_id: &str) -> Result<Eval, String> {
             ));
         }
     };
-    for sub in ["task.md", "start", "reference", "tests"] {
+    let language = match &meta["language"] {
+        toml::Value::String(s) if s == "rust" || s == "research" => s.clone(),
+        other => {
+            let shown = match other {
+                toml::Value::String(s) => str_repr(s),
+                other => other.to_string(),
+            };
+            let at = meta_path.display();
+            return Err(format!("{at}: no grader for language {shown}"));
+        }
+    };
+    let judge = (language == "rust").then_some("judge");
+    for sub in ["task.md", "start", "reference", "tests"]
+        .into_iter()
+        .chain(judge)
+    {
         if !d.join(sub).exists() {
             return Err(format!("{}: missing {sub}", d.display()));
         }
     }
-    let language = match &meta["language"] {
-        toml::Value::String(s) => s.clone(),
-        other => return Err(format!("{}: language {other}", meta_path.display())),
-    };
     Ok(Eval {
         id,
         language,

@@ -24,13 +24,13 @@ pub struct Trial {
 }
 
 /// A temporary folder removed when dropped (Python's TemporaryDirectory).
-struct TempDir(PathBuf);
+pub(crate) struct TempDir(pub PathBuf);
 
 impl TempDir {
     /// `$TMPDIR/agentevals-` and 8 characters from `[a-z0-9_]`, the shape
     /// of Python's `mkdtemp` names, so paths in grader logs have the same
     /// length in both harnesses and the logs' tails cut at the same place.
-    fn new() -> Result<TempDir, String> {
+    pub fn new() -> Result<TempDir, String> {
         const CHARS: &[u8] = b"abcdefghijklmnopqrstuvwxyz0123456789_";
         static N: AtomicUsize = AtomicUsize::new(0);
         for _ in 0..100 {

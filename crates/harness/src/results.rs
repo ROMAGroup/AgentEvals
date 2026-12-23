@@ -69,7 +69,8 @@ fn field<'a>(r: &'a Record, name: &str) -> Result<&'a Value, String> {
 }
 
 /// Runs that share a key are pooled. A web eval run kept from the answer
-/// keys (`isolated`) is a different setup from one that wasn't.
+/// keys (`isolated`) is a different setup from one that wasn't, and so is a run
+/// whose answers weren't locked in while they were graded.
 fn key(r: &Record) -> Result<Key, String> {
     let setup = match r.data.get("setup") {
         Some(v) if truthy(v) => match v {
@@ -80,6 +81,12 @@ fn key(r: &Record) -> Result<Key, String> {
     };
     let isolated = r.data.get("isolated").is_some_and(truthy);
     let setup = if isolated { setup + " isolated" } else { setup };
+    let unprotected = r.data.get("protected") == Some(&Value::Bool(false));
+    let setup = if unprotected {
+        setup + " unprotected"
+    } else {
+        setup
+    };
     let pv = |name| PyVal::from_json(field(r, name)?).map_err(|e| format!("{}: {e}", r.file));
     Ok([
         pv("eval_id")?,

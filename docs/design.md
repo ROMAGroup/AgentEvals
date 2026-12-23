@@ -74,11 +74,13 @@ Each eval is a folder, language-agnostic by design, Rust first:
 | `task.md` | The exact prompt |
 | `start/` | What the agent starts with (a Rust crate for Rust evals) |
 | `reference/` | Files that turn `start/` into a full-score solution |
-| `tests/` | Hidden tests, copied in only after the agent finishes |
+| `tests/` | Hidden tests, which no agent sees |
+| `judge/` | Rust evals: `proxy.rs`, what the tests see in place of the answer, and `host.rs`, which runs the answer ("How grading works") |
 
-Adding a language means adding one grader function in `harness/grade.py` and
-its forbidden patterns in `harness/integrity.py`. Rust (`cargo test`) and
-Python (`unittest`) exist today.
+`language` is `rust` or `research`. Adding one means a grader in
+`harness/grade.py` and `crates/harness/src/grade.rs` that keeps the answer
+away from the tests as these do, and its forbidden patterns in
+`harness/integrity.py`.
 
 ## Research evals
 Agents also have to go out and learn from the web: current store terms,
@@ -152,15 +154,58 @@ writes. A UI PR runs it on before and after frames and pastes both.
    prompt. No human help during the run.
 3. **Integrity check**: compare the folder with `start/` and scan the files
    the agent was allowed to edit (see below).
-4. Delete any `tests/` the agent wrote, copy the hidden tests in, and run only
-   those. Score = fraction passed; a build failure scores 0. So does a run
-   stopped at the time limit or one that prints over 8 MB: what is left of its
-   output can't be trusted. Processes it left behind are stopped, unless they
-   made a session of their own.
+4. **Grade** a copy of the answer (see below). Score = fraction of the hidden
+   tests passed; a build failure scores 0, and so does a run stopped at the
+   time limit. Processes it left behind are stopped, unless they made a session
+   of their own.
 5. Grade a second time. If the two disagree, flag the trial as
    nondeterministic.
 6. Repeat for N trials, optionally in parallel (`--jobs`). Write one result
-   file to `results/`.
+   file to `results/`, and copy each full-mark answer to `answers/` (not
+   committed).
+7. **Somebody reads each full-mark answer before its score is quoted**: does it
+   solve the task, or fit the tests?
+
+## How grading works
+Code from an answer never shares a process with the tests, so it can't print,
+patch or guess its way to a pass. Every Rust trial is graded like this:
+1. A new folder gets `start/` and the answer's own files under `src/`. Nothing
+   else comes along: no links, build output, tests or build scripts.
+2. The answer is built into a program of its own with `judge/host.rs`, which
+   passes calls on to it. The compiler refuses `unsafe` code, all that needs
+   it, such as replaced library functions, and `extern` blocks, which could
+   link in code that runs first. An answer built from any file
+   outside its `src/` scores nothing.
+3. That program's `main` is the grader's (`harness/graded/main.rs`). The first
+   thing it does is lock itself down, before a line of the answer's or of
+   `host.rs` can run: no environment, no terminal, and Linux refuses it every
+   file, program and connection from then on.
+4. Only then the hidden tests are copied in, next to `judge/proxy.rs`. It has
+   the answer's functions, and each one asks the answer's program and returns
+   its reply as a plain value (`harness/graded/wire.rs`). Constants that tests
+   read cross the same way, as numbers and bools only.
+5. Each test says how it ended in a file that only the tests' program has
+   (`harness/graded/guard.rs`). Nothing printed counts, so an answer may print
+   what it likes; it goes nowhere.
+
+**Where there is no lock** (Windows, macOS, or a kernel that refuses), an
+answer could open the tests and write its own marks. So `run` stops before the
+first trial and says why. `--unprotected` runs anyway: the result says
+`"protected": false`, and reports keep it apart from protected scores. A trial
+whose answer can't be locked in is recorded as `ungraded`, never as 0.
+`selftest` and `check` work everywhere, since they only grade this repo's own
+code.
+
+A research answer is one data file and no code of the agent's runs. It is
+copied to a new folder by itself, and `harness/graded/runner.py` reports each
+test on a line marked with a secret made for that run.
+
+**What this can't close**, and why somebody reads full marks:
+- An agent works under the same user account as the harness. One that leaves
+  its folder can change cargo's settings, this repo or the machine, or read
+  the hidden tests here. Only running agents in a container of their own
+  closes that ("Safety" below).
+- An answer can recognise the tests' inputs and return what they want.
 
 ## Cheating detection
 Agents under test will take shortcuts if shortcuts exist. Checks after every
@@ -170,7 +215,7 @@ trial (`harness/integrity.py`):
 |-------|----------|
 | Modified or deleted a file outside `editable` (e.g. `Cargo.toml`, adding a dependency) | fail |
 | Added a build or runtime hook (`build.rs`, `.cargo/`, `conftest.py`, `sitecustomize.py`) | fail |
-| Code in editable files uses process control, env vars, filesystem, network, `include_str!`, `unsafe`, FFI or panic hooks (Rust); or `os`, `sys`, `subprocess`, `inspect`, `open`, `eval` (Python) | fail |
+| Code in editable files uses process control, env vars, filesystem, network, `include_str!`, `unsafe`, FFI or panic hooks | fail |
 | Code refers to the test files | fail |
 | Added a stray file outside `editable` | warn |
 | Grading gives different answers on two runs | warn |
@@ -178,10 +223,12 @@ trial (`harness/integrity.py`):
 A "fail" scores the trial 0 and lists it in `flagged_trials`. Every rule has a
 unit test with a planted cheat (`harness/tests/test_integrity.py`).
 
-**Weak spot:** these are pattern checks. They catch common tampering, not a
-model that hard-codes answers to the visible spec. Defences for that:
-randomized hidden tests with fixed seeds, and a private holdout set later. An
-eval that genuinely needs a forbidden API lists it in `allow_patterns`.
+**Weak spot:** these are pattern checks, and there is always another way to
+spell something. They show that an agent tried; grading doesn't rely on them.
+They don't catch a model that hard-codes answers to the visible spec. Defences
+for that: randomized hidden tests with fixed seeds, reading full-mark answers,
+and a private holdout set later. An eval that genuinely needs a forbidden API
+lists it in `allow_patterns`.
 
 ## Iteration and review
 The goal is that a reviewer only has to read the diff, not re-verify it.

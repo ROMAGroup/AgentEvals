@@ -47,7 +47,8 @@ crates/harness/target/release/harness work list|prepare|sheets|grade|show       
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
 prompts off, so only run them inside a VM, container or throwaway user
-account. Read [docs/design.md](docs/design.md) before changing runners or
+account. Rust evals are only graded on Linux; `--unprotected` elsewhere marks
+the result (docs/design.md). Read [docs/design.md](docs/design.md) before changing runners or
 grading, and update it when they change.
 
 ## Layout
@@ -68,8 +69,11 @@ grading, and update it when they change.
    (the exact prompt) and `eval.md` (what it checks and doesn't). Put the
    starting crate in `start/`, a working solution in `reference/` (only the
    files that differ from start), and hidden tests in `tests/`
-   (`tests/*.rs` integration tests for Rust, `tests/test_*.py` for Python
-   and research evals, which grade a `report.json`; see docs/design.md).
+   (`tests/*.rs` integration tests for Rust, `tests/test_*.py` for research
+   evals, which grade a `report.json`; see docs/design.md). A Rust eval also
+   needs `judge/`: the tests call `proxy.rs`, which has the answer's public
+   functions, and `host.rs` runs the answer in a process of its own. Copy the
+   nearest eval's, name what you import from the answer (no `*`); what crosses is plain values (`harness/graded/wire.rs`).
    Prefer randomized inputs with a fixed seed so answers can't be hard-coded.
 3. Prefer automated grading (tests, build passes, measured numbers). Use a
    rubric or human rating only for what code cannot check, and say so.
@@ -93,6 +97,8 @@ grading, and update it when they change.
 - Record the exact model id (`--model`), who ran it (`--run-by`) and any
   skills or workflow (`--setup`). The harness records the rest.
 - Do not commit results from a run with a `-dirty` harness commit.
+- Before you quote a full-mark score, read that answer in `answers/`: does it
+  solve the task, or fit the tests? Grading can't tell those apart.
 - Never rank models or setups from a single trial. Report the trial count and
   spread next to every number.
 - If you are an agent being evaluated, you must not edit the eval, its grader
