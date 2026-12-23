@@ -42,6 +42,7 @@ python3 -m harness system run sourcecontrol --checkout <dir>   # test a ROMA sys
 python3 -m harness learn --board <scoreboard.json>             # what to add, retire, tune (docs/learn.md)
 crates/harness/target/release/harness replay mine|list|prepare|grade|diff|verify   # agents on ROMA's own fixed bugs (docs/replays.md)
 crates/harness/target/release/harness tuneup due|inventory|keep|prepare|grade      # do the agent instructions suit the current model? (docs/model-upgrade.md)
+crates/harness/target/release/harness work list|prepare|sheets|grade|show           # is real work faster or better with another model or other instructions? (docs/real-work.md)
 ```
 Runners: `claude`, `codex`, `gemini` (plan login, never API keys), plus
 `reference` and `empty` for checking graders. Agents run with permission
@@ -58,7 +59,7 @@ grading, and update it when they change.
 | `replays/` | One case per real fixed bug, written by `harness replay mine`. Never copy repo code into one. |
 | `reviews/` | Review records and confirmed defects, hand-written ([docs/reviews.md](docs/reviews.md)). |
 | `systems/<name>/` | Tests of a ROMA system ([docs/systems.md](docs/systems.md)). |
-| `tuneup/` | Situations and standing decisions for model upgrades ([docs/model-upgrade.md](docs/model-upgrade.md)). |
+| `tuneup/` | Situations, standing decisions and real jobs for model upgrades ([docs/model-upgrade.md](docs/model-upgrade.md), [docs/real-work.md](docs/real-work.md)). |
 
 ## Adding an eval
 1. Copy `evals/_template/` to `evals/<category>/<id>/`. Ids are kebab-case and

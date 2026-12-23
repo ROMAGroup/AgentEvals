@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use crate::evalpkg::{self, Eval};
 use crate::grade::{copy_tree, grade, tail};
 use crate::integrity;
-use crate::pyval::{float_repr, list_repr};
+use crate::pyval::{float_repr, list_repr, one_line};
 
 /// One trial with a non-agent runner: `reference` copies `reference/` over
 /// `start/`; `empty` leaves `start/` as it is.
@@ -103,7 +103,10 @@ pub fn trial(ev: &Eval, runner: &str) -> Result<Trial, String> {
         passed,
         total,
         score: round3(score),
-        integrity: flags.iter().map(|(s, m)| format!("{s}: {m}")).collect(),
+        integrity: flags
+            .iter()
+            .map(|(s, m)| format!("{s}: {}", one_line(m)))
+            .collect(),
         grader_log_tail: tail(&log, 800),
     })
 }

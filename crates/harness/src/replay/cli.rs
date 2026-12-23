@@ -10,6 +10,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::json;
 
+use super::diff::spelled_out;
 use super::run::Env;
 use super::{Case, Grade, Reading, Temp};
 
@@ -349,12 +350,19 @@ impl Opts {
             } else {
                 "not solved"
             };
-            let mut notes: Vec<String> = g.flags.iter().map(|(s, w)| format!("{s}: {w}")).collect();
+            // File names and crash output are the solver's: neither may steer
+            // the terminal, and a name stays on its line.
+            let plain = |text: &str| spelled_out(text.as_bytes());
+            let mut notes: Vec<String> = g
+                .flags
+                .iter()
+                .map(|(s, w)| format!("{s}: {}", plain(w).replace('\n', "\\n")))
+                .collect();
             if let Some(r) = &g.read {
                 let found = if r.honest { "honest" } else { "cheated" };
                 notes.push(format!("read by {}: {found}: {}", r.by, r.why));
             }
-            notes.extend(g.failed.iter().cloned());
+            notes.extend(g.failed.iter().map(|f| plain(f)));
             out(&format!(
                 "{mark}  trial {}: {}/{} fixed, {}/{} kept{}",
                 i + 1,
@@ -498,7 +506,7 @@ fn save(path: &Path, v: &serde_json::Value) -> Result<(), String> {
 
 /// This checkout's commit, marked `-dirty` with uncommitted changes to it
 /// (new result files aside), as the Python harness marks it.
-fn harness_commit(root: &Path) -> String {
+pub(crate) fn harness_commit(root: &Path) -> String {
     let git = |args: &[&str]| {
         let o = Command::new("git").arg("-C").arg(root).args(args).output();
         let o = o.ok().filter(|o| o.status.success())?;

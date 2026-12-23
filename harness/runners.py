@@ -122,7 +122,7 @@ def run_agent(runner, prompt, model, workdir, timeout, web=False):
         return "complete", "", None
     try:
         proc = subprocess.run(RUNNERS[runner]["cmd"](prompt, model, web), cwd=workdir, env=plan_env(), text=True,
-                              capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
+                              errors="replace", capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return "timeout", "", None
     usage = usage_of(proc.stdout)

@@ -99,6 +99,14 @@ class ReplayLab(unittest.TestCase):
         self.assertTrue(rules[0].startswith("-I OUTPUT") and "--dport 9 " in rules[0], rules)
         self.assertTrue(rules[-1].startswith("-D OUTPUT") and "--dport 9 " in rules[-1], rules)
 
+    def test_hide_covers_every_repo(self):
+        for name in ("dashboard developmenthandbook driftlight rivet sourcecontrol about junkmaxxer "
+                     "rivetwebsite website .github").split():
+            (self.t / name / "answer").mkdir(parents=True)
+        r = self.run_sh('cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd "$T"\n'
+                        'ls -d */answer .github/answer 2>/dev/null || true')
+        self.assertEqual(r.stdout.split(), [], r.stderr)
+
     def test_a_failed_hide_leaves_nothing_covered(self):
         self.stub("curl", "exit 0")
         r = self.run_sh('cd "$T/agentevals"; tools/replay-lab.sh hide || ls "$T/agentevals"')
@@ -114,6 +122,21 @@ class ReplayLab(unittest.TestCase):
             'ls /tmp /work; /work/replay-lab.sh see ls /srv/lab/held/abc123/repo')
         self.assertEqual(r.stdout.split(),
                          ["/tmp:", "before", "/work:", "replay-lab.sh", "a.rs"], r.stderr)
+
+    def test_work_trials_go_out_and_come_back_with_their_times(self):
+        r = self.run_sh(
+            'mount -t tmpfs none /tmp; mkdir -p /srv/lab/w/abc/repo/a/target\n'
+            'echo hi > /srv/lab/w/abc/TASK.md; touch -ad "2001-01-01 UTC" /srv/lab/w/abc/TASK.md\n'
+            'cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd /\n'
+            '/work/replay-lab.sh out /srv/lab/w abc >&2; ls /work\n'
+            'stat -c %X /work/abc/TASK.md; ls /srv/lab; touch /tmp/fix.patch\n'
+            '/work/replay-lab.sh back /srv/lab/w abc >&2; ls /work /tmp\n'
+            '/work/replay-lab.sh see ls /srv/lab/w/abc /srv/lab/w/abc/repo /srv/lab/w/abc/repo/a')
+        self.assertEqual(r.stdout.split(), [
+            "abc", "replay-lab.sh", "978307200",
+            "/tmp:", "/work:", "replay-lab.sh",
+            "/srv/lab/w/abc:", "TASK.md", "repo", "/srv/lab/w/abc/repo:", "a",
+            "/srv/lab/w/abc/repo/a:"], r.stderr)
 
     def test_unhide_from_a_new_shell_in_the_repo(self):
         # Where an agent tool's shell starts: its folder is the cover itself.

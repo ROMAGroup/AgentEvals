@@ -16,6 +16,7 @@ crates/harness/target/release/harness check [--all] [--base REF] [--jobs N]
 crates/harness/target/release/harness defects [--json]
 crates/harness/target/release/harness replay --help   # Rust only, docs/replays.md
 crates/harness/target/release/harness tuneup --help   # Rust only, docs/model-upgrade.md
+crates/harness/target/release/harness work --help     # Rust only, docs/real-work.md
 ```
 It finds the repo root from the working directory (the nearest folder above
 it with `crates/harness/Cargo.toml`), or from `AGENTEVALS_ROOT`. A command
@@ -59,7 +60,7 @@ and `regex` (the integrity checks, with the same patterns as Python).
 
 `replay` is new in Rust and has no Python version, so no parity: its tests
 are `tests/replay.rs` and the unit tests in `src/replay/`. The same goes for
-`tuneup` and `tests/tuneup.rs`.
+`tuneup` (`tests/tuneup.rs`) and `work` (`tests/work.rs`).
 
 ## Startup
 Wall time of the whole process, 20 runs after 3 warm-ups, output to

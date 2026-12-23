@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 96,
+  "head_sha": "538fd0b07a33c0d14de5900c7ff9c88c2f3537fc",
+  "reviewer": "session_01DUMY7pihMyvADLR8EDqjpi",
+  "reviewed_at": "2026-12-23T02:45:23Z",
+  "result": "pass",
+  "notes": "Confirmation of the fourth independent review of SourceControl PR #96, for its new head 538fd0b. Reviewer session_01DUMY7pihMyvADLR8EDqjpi; author session_01DUMY7rTmEPiBVXmu1amh3h. PASS.\n\nThe full review is in romagroup-sourcecontrol-96-58f3649d0c73.json (#402). Its findings RV96-39 and RV96-40, both low, still stand here.\n\nWHAT CHANGED SINCE 58f3649\n- 44c4372 merges main at 49a3859 (#112, #113). Its tree is c504c19, the one git makes by itself from the two, and the one tested in that review: `cargo xtask check` passed, 1,459 tests.\n- 538fd0b changes one test in crates/sc/tests/github.rs, a_history_with_a_secret_is_refused_and_leaves_nothing: the made-up token is put together from three parts, because the stricter secret check of #113 refuses the line as it was. The token, the file and what is asserted are the same. No other file changed.\n\nRUN ON 538fd0b\n- That test: passes. The secret scan of the repository and the unsafe check of `cargo xtask audit`: PASS. cargo-audit and cargo-deny NOT RUN here (not installed); CI's audit job ran them.\n- CI: green, both halves.\n- Windows: platforms.yml run 51227092921 on this head, log read: 1190 passed, 0 failed, 19 ignored.\n- No new sabotage: no code changed. The 16 guards of the full review were taken out on 58f3649."
+}

@@ -274,8 +274,11 @@ def fetch(url, timeout=20):
 
 def citations(work):
     """[(answer id, url, quote)] from the trial's report.json; [] if unreadable."""
+    path = Path(work) / REPORT
+    if not path.is_file():  # reading a pipe left there would wait forever
+        return []
     try:
-        report = json.loads((Path(work) / REPORT).read_text())
+        report = json.loads(path.read_text())
     except (OSError, ValueError, RecursionError):
         return []
     answers = report.get("answers") if isinstance(report, dict) else None

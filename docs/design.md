@@ -48,7 +48,9 @@ command is ported. Status and numbers: `crates/harness/README.md`.
 11. **Keep the instructions fit for the model**: at each model upgrade,
    `tuneup` ([model-upgrade.md](model-upgrade.md)) measures what agents read
    and decide under two versions of ROMA's agent instructions, and checks
-   that no standing decision was lost in the rework.
+   that no standing decision was lost in the rework. `work`
+   ([real-work.md](real-work.md)) times and grades real fixes and reviews
+   under both models and both versions.
 
 Non-goals for now: anything no current eval, probe or report needs. The Dashboard shows the scoreboard; this repo only
 computes it.
@@ -151,7 +153,10 @@ writes. A UI PR runs it on before and after frames and pastes both.
 3. **Integrity check**: compare the folder with `start/` and scan the files
    the agent was allowed to edit (see below).
 4. Delete any `tests/` the agent wrote, copy the hidden tests in, and run only
-   those. Score = fraction passed; a build failure scores 0.
+   those. Score = fraction passed; a build failure scores 0. So does a run
+   stopped at the time limit or one that prints over 8 MB: what is left of its
+   output can't be trusted. Processes it left behind are stopped, unless they
+   made a session of their own.
 5. Grade a second time. If the two disagree, flag the trial as
    nondeterministic.
 6. Repeat for N trials, optionally in parallel (`--jobs`). Write one result
