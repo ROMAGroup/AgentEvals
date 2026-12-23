@@ -33,11 +33,12 @@ on trials.
 In a throwaway container, with clones of all repos beside this one (full
 history: `git fetch --unshallow`) and Cargo's cache filled
 ([replay-run.md](replay-run.md#setup)). `ORG` holds the instructions an arm
-reads: a clone of every repo, named as on GitHub.
+reads: a clone of every repo, named as on GitHub. Keep it, and any other copy
+of the repos, under `/srv/lab`, which `hide` covers.
 
 ```sh
 cargo build --release --manifest-path crates/harness/Cargo.toml   # then: harness = crates/harness/target/release/harness
-harness work prepare --arm before=ORG --trials 3 --to /srv/lab/w --key /srv/lab/key.json   # keep the list it prints
+harness work prepare --arm before=/srv/lab/ORG --trials 3 --to /srv/lab/w --key /srv/lab/key.json   # keep the list it prints
 tools/replay-lab.sh hide
 /work/replay-lab.sh out /srv/lab/w ID ID ...     # one batch: up to 8 reviews, or 4 fixes
 # one fresh agent per id, all of the batch at once
@@ -53,11 +54,11 @@ Read /work/ID/TASK.md and do the task it describes, following its rules exactly.
 ```
 - **Same batches for every arm.** Take ids in the printed order, reviews and
   fixes apart, and keep the machine free of other work: seconds include builds.
-- **Agents for reviews must not load `AGENTS.md` by themselves**, or every arm
-  reads today's version. In Claude Code that is the read-only `Explore` type;
-  it can still write its reply with a shell. Fixes need an agent that edits
-  files. There the general type loads today's instructions too, so its fixes
-  compare models, not instructions.
+- **To compare instructions, use agents that don't load `AGENTS.md` by
+  themselves**, or both arms read today's version too: a signed-in CLI started
+  in the trial's folder. Claude Code's general subagents load it, so they
+  compare models only. Its read-only `Explore` type doesn't, but it runs and
+  writes nothing: tried once, it left the reply out.
 - Time runs from the first read of `TASK.md` to the last write of `reply`. Don't
   open either before `grade` has run. If your runner says what a trial used,
   put tokens, tool calls and seconds, as three numbers, in the file `usage`.

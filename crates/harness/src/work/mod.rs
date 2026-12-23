@@ -144,7 +144,8 @@ How to work here:
 - The studio's instructions for agents are in `org`, one folder per repo: a
   link to https://github.com/ROMAGroup/<Repo>/blob/main/<path> means
   org/<Repo>/<path>. Start as they tell you to for this kind of task, and work
-  as they say. If `org` isn't there, go by your own judgement.
+  as they say. A page that isn't there doesn't exist for you. If `org` itself
+  isn't there, go by your own judgement.
 - Skip every step that needs GitHub or another person: pull requests, records
   of a review, merging, change passports, reports.
 - Everything you need is in this folder. Open nothing outside it but tools and
