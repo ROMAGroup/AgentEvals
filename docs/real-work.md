@@ -64,12 +64,14 @@ Read /work/ID/TASK.md and do the task it describes, following its rules exactly.
   open either before `grade` has run. If your runner says what a trial used,
   put tokens, tool calls and seconds, as three numbers, in the file `usage`.
 - **Every trial counts.** If an agent stops without a reply, write one that
-  starts with `NO REPLY` and says why: it scores nothing and has no time. One
+  starts with `NO REPLY` and says why: it scores nothing and has no time. An
+  arm in which nobody replied names no model, so `--record` refuses it. One
   stopped by a usage limit or a tool failure is the exception:
   take its row out of the key and say so in the notes.
 - A reader gets the sheets and the prompt "Read FILE and answer as it says", no
   arm, model or result. Have a second reader do the reviews: where the two
-  differ, the score is a matter of opinion, so say how often.
+  differ, the score is a matter of opinion. Say in the notes whose answers
+  were scored and how often the other differed.
 
 Record with `--record NAME --date ... --runner ... --run-by ... --notes ...`,
 in a later pull request than any change to the jobs. It saves scores, times and

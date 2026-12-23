@@ -362,7 +362,8 @@ fn model(reply: &str) -> String {
 }
 
 /// How many numbered problems a review lists: 1., 2., ... in order, as far in
-/// as the first one. Steps inside a problem are further in.
+/// as the first one. Steps inside a problem are further in, and a list further
+/// out than all before it is the real one.
 fn reported(reply: &str) -> usize {
     let (mut n, mut level) = (0, None);
     for line in reply.lines() {
@@ -372,10 +373,13 @@ fn reported(reply: &str) -> usize {
         }
         let line = line.trim_start_matches([' ', '#', '*']);
         let digits = line.bytes().take_while(u8::is_ascii_digit).count();
-        let next = line[..digits].parse() == Ok(n + 1);
-        if next && line[digits..].starts_with(['.', ')', ':']) {
-            n += 1;
-            level.get_or_insert(depth);
+        let number = line[..digits].parse().unwrap_or(0);
+        if !line[digits..].starts_with(['.', ')', ':']) {
+            continue;
+        }
+        if number == n + 1 || (number == 1 && level.is_some_and(|l| depth < l)) {
+            n = number;
+            level = Some(depth);
         }
     }
     n
@@ -684,6 +688,10 @@ mod tests {
         assert_eq!(reported(steps), 1);
         let all_in = " 1. f: breaks\n    1. init\n    2. fetch\n 2. g: too\n";
         assert_eq!(reported(all_in), 2);
+        let ran = "I ran:\n   1. a\n   2. b\n   3. c\n\n1. f: breaks\n   1. so\n2. g: too\n";
+        assert_eq!(reported(ran), 2);
+        let ragged = "  1. f\n 2. g\n  3. a step\n 3. h\n";
+        assert_eq!(reported(ragged), 3);
     }
 
     #[test]

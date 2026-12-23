@@ -233,9 +233,12 @@ impl Opts {
         out(&text);
         out(&stats::by_job(&trials));
         let mut models: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-        // An agent that never answered (no time) couldn't name its model.
-        for t in trials.iter().filter(|t| t.seconds > 0.0) {
-            models.entry(&t.arm).or_default().insert(&t.model);
+        for t in &trials {
+            let models = models.entry(&t.arm).or_default();
+            // An agent that never answered (no time) couldn't name its model.
+            if t.seconds > 0.0 {
+                models.insert(&t.model);
+            }
         }
         for (arm, m) in &models {
             let m: Vec<&str> = m.iter().copied().collect();

@@ -472,6 +472,26 @@ mod tests {
     }
 
     #[test]
+    fn everything_found_shows_in_jobs_of_any_size() {
+        let mut trials = arm("now", 1.0, 1.0);
+        for t in &mut trials {
+            t.of = if t.job == "a" { 5.0 } else { 1.0 };
+            t.score = t.of;
+        }
+        let could = |trials: &[Trial]| {
+            report(trials).1["review: known defects found"]["could_show"].clone()
+        };
+        // 11 of 16: five misses are the fewest that tell, against none.
+        assert_eq!(could(&trials)["drop_to"], 68.75);
+        // The same everywhere, but not everything: a rerun shows nothing.
+        for t in &mut trials {
+            t.of = 5.0;
+            t.score = 4.0;
+        }
+        assert_eq!(could(&trials), Value::Null);
+    }
+
+    #[test]
     fn one_arm_says_what_a_rerun_could_show() {
         let (text, v) = report(&arm("now", 1.0, 4.0));
         let up = v["review: seconds"]["could_show"]["up_percent"]
