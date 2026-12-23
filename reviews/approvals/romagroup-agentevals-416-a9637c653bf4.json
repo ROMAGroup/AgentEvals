@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 416,
+  "head_sha": "a9637c653bf41cf9cc78b2f5e3b667c873538fd2",
+  "reviewer": "session_01DUMY7pn3GzC5dx6zheYMhW",
+  "reviewed_at": "2026-12-23T04:58:40Z",
+  "result": "pass",
+  "notes": "Third independent review of AgentEvals #416, at a9637c6, reviewer session_01DUMY7pn3GzC5dx6zheYMhW; author session_01DUMY7rfDZ3T2nZayBqj7e6. PASS. It covers what changed since 72e37bd, which passed (#419); that record holds the review of the code.\n\nSince then: 8b8d407 takes out the two same-session records (DevelopmentHandbook #105 and Dashboard #76), and a9637c6 merges main (df645ad). Nothing else. Checked by comparing trees: outside reviews/ not one file differs from 72e37bd, reviews/ is the same as main's, and the PR's own diff is word for word the one that passed. So RV416-5 is done: the PR adds no review record and says nothing about any.\n\nRan again on this head, on Linux: cargo fmt --check; cargo test in crates/harness, all pass (work: 9 end to end); test_replay_lab as root, 12 pass. CI is green on this head, clippy and `harness check` included. No new sabotage, since no code changed. No other PR is open here to trial merge with, and main is in. macOS: not tested (paused). Windows: not tested.\n\nRivet: its passport is for this head (df645ad..a9637c6): 7 files, 2 consumers, 4 targets, all run and passing, no collisions. That matches the description's line.\n\nStill open, low, as in #419: RV416-6 (an unindented \"1.\" after an indented list starts the count over) and RV416-7 (two details of the counting no test notices). The baseline is not here; it comes in its own PR."
+}
