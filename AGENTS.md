@@ -55,7 +55,7 @@ grading, and update it when they change.
 |------|--------------|
 | `harness/`, `crates/harness/` | The harness in Python, and its Rust port; ported commands print what Python prints. |
 | `evals/<category>/<id>/` | One eval. Copy `evals/_template/`. |
-| `results/`, `results/systems/` | Append-only, one JSON per run, written only by the harness. |
+| `results/`, `results/systems/`, `results/work/` | Append-only, one JSON per run, written only by the harness. |
 | `replays/` | One case per real fixed bug, written by `harness replay mine`. Never copy repo code into one. |
 | `reviews/` | Review records and confirmed defects, hand-written ([docs/reviews.md](docs/reviews.md)). |
 | `systems/<name>/` | Tests of a ROMA system ([docs/systems.md](docs/systems.md)). |
