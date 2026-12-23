@@ -1,0 +1,11 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 112,
+ "head_sha": "3e4476b0b1eded785d1801c81e45679658443d4d",
+ "reviewer": "session_01DUMY7st6jQvb2y5qCBJKDC",
+ "reviewed_at": "2026-12-23T01:25:45Z",
+ "result": "pass",
+ "notes": "Pass by a fresh subagent of the author's session, two rounds, tests only.\nRound 1 (ed09634): cargo xtask check passed (format, lint, tests, 201 s). The 69 new tests take about 7 s of one core, passed 5 times in a row, as a non-root user, on one CPU, with SC_* set and in another time zone; with unix-only code compiled out they compile clean and pass. 37 guards broken in a clone: 34 failed the matching test; two were redundant halves of the Python-settings guard (caught when both go) and one hit a different clean() than the test covers. Samples: private address check -> guards_outside; frame decoder bounds -> guards_wire; unsigned fields of an approval -> guards_rules; bad tree in the middle of a push -> guards_sync. No test asserts a bug as correct; keys are throwaway.\nRound 2 (3e4476b): only main merged in and the threat model's T17 row since; the replayed merge gives the same tree; the row is true (no waiting -> concurrent_writer_waits_and_is_not_lost fails); 69 passed.\nRivet: 8 files, 0 consumers, matches the head. It named #96 as a possible collision: with these test files on #96's own code all 69 pass; #96 already conflicts with main in four files, so its author merges anyway.\nNot tried: Windows (runs after merge), macOS (paused), cargo-audit, cargo-deny. A guard the tests don't cover is listed in the PR.",
+ "review_kind": "same-session"
+}
