@@ -1,0 +1,11 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 46,
+ "head_sha": "b43aac9d0df3eb1d8ac9faf24b3d37324cccca09",
+ "reviewer": "session_01DUMY7st6jQvb2y5qCBJKDC",
+ "reviewed_at": "2026-12-23T02:21:16Z",
+ "result": "pass",
+ "notes": "Pass after four rounds, each by a fresh subagent. Every new guard and limit was removed or changed in a copy and a named test failed. Passports of more than 90 real commits are identical before and after. Rounds asked for tests of five limits, for unread files to be reported as unknown, and for only a list of files that ends early to make a changed file unknown; all done. fmt, clippy, tests and pipeline_test.sh pass. Rivet's passport: matches the head.",
+ "review_kind": "same-session"
+}
