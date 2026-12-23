@@ -345,18 +345,37 @@ pub fn str_repr(s: &str) -> String {
                 out.push(c);
             }
             c if unprintable.is_match(c.encode_utf8(&mut buf)) => {
-                let n = c as u32;
-                out.push_str(&match n {
-                    0..=0xff => format!("\\x{n:02x}"),
-                    0x100..=0xffff => format!("\\u{n:04x}"),
-                    _ => format!("\\U{n:08x}"),
-                });
+                out.push_str(&hex(c));
             }
             c => out.push(c),
         }
     }
     out.push(q);
     out
+}
+
+/// Text from outside as plain ASCII on one line, as `one_line` of the Python
+/// harness: characters other than space to `~` as `ascii()` writes them.
+pub fn one_line(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            ' '..='~' => out.push(c),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c => out.push_str(&hex(c)),
+        }
+    }
+    out
+}
+
+fn hex(c: char) -> String {
+    match c as u32 {
+        n @ 0..=0xff => format!("\\x{n:02x}"),
+        n @ 0x100..=0xffff => format!("\\u{n:04x}"),
+        n => format!("\\U{n:08x}"),
+    }
 }
 
 /// Python's `repr()` of a list of `str`.
@@ -367,7 +386,17 @@ pub fn list_repr<S: AsRef<str>>(xs: &[S]) -> String {
 
 #[cfg(test)]
 mod repr_tests {
-    use super::{list_repr, str_repr};
+    use super::{list_repr, one_line, str_repr};
+
+    #[test]
+    fn one_line_matches_python() {
+        // Checked against harness/__main__.py's one_line in Python 3.13.
+        assert_eq!(one_line("a~ \\'\"b"), "a~ \\'\"b");
+        assert_eq!(
+            one_line("\n\r\t\u{1b}\u{7f}é\u{2028}\u{1f600}"),
+            r"\n\r\t\x1b\x7f\xe9\u2028\U0001f600"
+        );
+    }
 
     #[test]
     fn repr_matches_python() {

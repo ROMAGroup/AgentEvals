@@ -603,6 +603,13 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
     write(&lab.0.join("peek"), "py/__init__.py", "");
     let (out, _) = lab.run(&["grade", "toy-1", lab.0.join("peek").to_str().unwrap()]);
     assert!(out.contains("1/1 fixed"), "{out}");
+    if cfg!(unix) {
+        // A file's name is the solver's too: it must not clear the screen.
+        write(&lab.0.join("peek"), "\u{1b}[2J\nx/conftest.py", "");
+        let (out, _) = lab.run(&["grade", "toy-1", lab.0.join("peek").to_str().unwrap()]);
+        assert!(!out.contains('\u{1b}'), "{out:?}");
+        assert!(out.contains(r"\u{1b}[2J\nx/conftest.py"), "{out:?}");
+    }
     // Its grandchild would write this file two seconds after the timeout.
     let late = lab.0.join("late");
     let hang = format!(
@@ -657,6 +664,12 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
     assert!(
         out.starts_with("not solved") && out.contains("crashed"),
         "{out}"
+    );
+    let screen = "import os\n\nos.write(2, b'\\x1b[2Jgone')\ngetattr(os, '_' + 'exit')(0)\n";
+    let out = grade("screen", screen);
+    assert!(
+        !out.contains('\u{1b}') && out.contains(r"\u{1b}[2Jgone"),
+        "{out:?}"
     );
     // Failures that unittest loses on the way are still no pass.
     let lost = "import sys\n\nreal = sys.exc_info\n\n\ndef none():\n    e = real()\n    \

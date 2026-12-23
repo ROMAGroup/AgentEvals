@@ -57,6 +57,13 @@ def commit_during(start):
     return start
 
 
+def one_line(text):
+    """Text from outside, such as an answer id or a file name the agent chose,
+    as plain ASCII on one line: it can't start a line of its own, and no
+    terminal refuses to print it."""
+    return "".join(c if " " <= c <= "~" else ascii(c)[1:-1] for c in text)
+
+
 def trial(ev, runner, model, timeout, n):
     """One isolated attempt. Returns a dict for trial_details."""
     with tempfile.TemporaryDirectory(prefix="agentevals-") as tmp:
@@ -83,7 +90,7 @@ def trial(ev, runner, model, timeout, n):
         failed_integrity = any(sev == "fail" for sev, _ in flags)
         score = 0.0 if failed_integrity or not total else passed / total
         return {"trial": n, "status": status, "passed": passed, "total": total,
-                "score": round(score, 3), "integrity": [f"{s}: {m}" for s, m in flags],
+                "score": round(score, 3), "integrity": [f"{s}: {one_line(m)}" for s, m in flags],
                 "wall_time_s": round(time.time() - t0, 1), "sources": cited, "usage": usage,
                 "agent_output_tail": tail[-1500:], "grader_log_tail": log[-800:]}
 
