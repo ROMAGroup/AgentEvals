@@ -2,6 +2,7 @@
 throwaway eval built here."""
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -40,6 +41,16 @@ def gone(pid):
             pass  # no /proc here
         time.sleep(0.05)
     return False
+
+
+class TestRustGrader(unittest.TestCase):
+    def test_a_shared_build_folder_lends_no_solution_anothers_score(self):
+        root = Path(__file__).parents[2]
+        with tempfile.TemporaryDirectory() as shared:
+            out = subprocess.run(
+                [sys.executable, "-m", "harness", "selftest", "gameplay/platformer-jump"], cwd=root,
+                env={**os.environ, "CARGO_TARGET_DIR": shared}, capture_output=True, text=True).stdout
+        self.assertRegex(out, r"^ok .*empty 1/12")
 
 
 class TestPythonGrader(unittest.TestCase):

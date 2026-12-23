@@ -77,7 +77,9 @@ def _void(expected, out, why):
 def grade_rust(eval_, work, timeout=300):
     tests = _install_tests(eval_, work)
     hidden = sorted(p.stem for p in tests.glob("*.rs"))
-    cmd = ["cargo", "test", "--offline", "--quiet"]
+    # Its own build folder: in one shared through CARGO_TARGET_DIR, cargo takes
+    # the last solution's build for this one and the start scores like it.
+    cmd = ["cargo", "test", "--offline", "--quiet", "--target-dir", "target"]
     for name in hidden:  # run only the hidden suites, never the agent's own tests
         cmd += ["--test", name]
     out, err, void = _run(cmd, work, timeout)
