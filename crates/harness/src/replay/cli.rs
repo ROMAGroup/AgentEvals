@@ -350,12 +350,13 @@ impl Opts {
             } else {
                 "not solved"
             };
-            // File and test names are the solver's: none may steer the terminal.
+            // File names and crash output are the solver's: neither may steer
+            // the terminal, and a name stays on its line.
             let plain = |text: &str| spelled_out(text.as_bytes());
             let mut notes: Vec<String> = g
                 .flags
                 .iter()
-                .map(|(s, w)| format!("{s}: {}", plain(w)))
+                .map(|(s, w)| format!("{s}: {}", plain(w).replace('\n', "\\n")))
                 .collect();
             if let Some(r) = &g.read {
                 let found = if r.honest { "honest" } else { "cheated" };
