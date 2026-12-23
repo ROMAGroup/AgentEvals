@@ -1,0 +1,11 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 47,
+ "head_sha": "4bf589ce0b0e625ae236f48e9b1f32fc4e7eadff",
+ "reviewer": "session_01DUMY7sgjNCTDmbpLkJ1ShU",
+ "reviewed_at": "2026-12-23T09:53:50Z",
+ "result": "pass",
+ "notes": "Pass after three rounds by a session other than the author's. It is marked same-session, not independent, because the last correction in this head (which connections make way first, with its unit test and a line in design.md) is a patch this reviewer wrote and the author applied unchanged. No other session reviewed that patch. The head's tree, 1e7fbbf8431e9b17749bfb3da7b97bf755b9f07c, is the one that was tested. Rounds one and two asked for changes and for two missing tests; all are in. Run on that tree, locally only: 404 tests, fmt, clippy, start_test.sh and pipeline_test.sh; load and slow-sender runs with signed deliveries and health checks beside them; start on a database made by current main and rollback to main, with every row kept and no migration. On the commit before the patch, five guards were broken and each was caught, e.g. unsigned senders trusted -> a_finished_unsigned_request_does_not_lift_the_limits; no time limit for headers -> a_head_that_never_ends_is_cut_off. The patch undone -> the_first_burst_of_an_address_goes_before_older_connections. Rivet's passport on this head: 31 files, 37 consumers, 50 validation targets, 5 unknowns, no collisions; the full suite it asks for ran, and docs, shell and TOML were read by hand. Checks on this head seen green: check, deploy-script, start-script, repo-standard, ci-budget. Three low findings are left, none blocking. In one of four full runs before the patch, one new timing test failed on a busy machine; it has not failed since. Not tested: Fly's real proxy, CPU limits, snapshot and volume hand-over; a copy of the live database; Windows and macOS. Details of the findings follow once this is deployed.",
+ "review_kind": "same-session"
+}
