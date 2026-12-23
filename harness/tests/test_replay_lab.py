@@ -125,7 +125,7 @@ class ReplayLab(unittest.TestCase):
 
     def test_work_trials_go_out_and_come_back_with_their_times(self):
         r = self.run_sh(
-            'mount -t tmpfs none /tmp; mkdir -p /srv/lab/w/abc/repo/a/target\n'
+            'mount -t tmpfs none /tmp; mkdir -p /srv/lab/w/abc/repo/a/target /srv/lab/w/abc/repo/target; touch /srv/lab/w/abc/repo/a/Cargo.toml\n'
             'echo hi > /srv/lab/w/abc/TASK.md; touch -ad "2001-01-01 UTC" /srv/lab/w/abc/TASK.md\n'
             'cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd /\n'
             '/work/replay-lab.sh out /srv/lab/w abc >&2; ls /work\n'
@@ -135,8 +135,8 @@ class ReplayLab(unittest.TestCase):
         self.assertEqual(r.stdout.split(), [
             "abc", "replay-lab.sh", "978307200",
             "/tmp:", "/work:", "replay-lab.sh",
-            "/srv/lab/w/abc:", "TASK.md", "repo", "/srv/lab/w/abc/repo:", "a",
-            "/srv/lab/w/abc/repo/a:"], r.stderr)
+            "/srv/lab/w/abc:", "TASK.md", "repo", "/srv/lab/w/abc/repo:", "a", "target",
+            "/srv/lab/w/abc/repo/a:", "Cargo.toml"], r.stderr)
 
     def test_unhide_from_a_new_shell_in_the_repo(self):
         # Where an agent tool's shell starts: its folder is the cover itself.

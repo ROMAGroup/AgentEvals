@@ -59,7 +59,8 @@ inside() { # subcommands that run where the clones can be seen
       for k in "${@:3}"; do mv -- "$2/$k" "$work/$k"; done ;;
     back) # back DIR ID...: and takes them back, without what they built
       for k in "${@:3}"; do
-        find "$work/$k/repo" -type d \( -name target -o -name node_modules \) -prune -exec rm -rf {} +
+        # `target` only beside a Cargo.toml, as grading reads it: elsewhere it is code.
+        find "$work/$k/repo" -type d \( -name node_modules -o -name target -execdir test -f Cargo.toml \; \) -prune -exec rm -rf {} +
         mv -- "$work/$k" "$2/$k"
       done
       clear_tmp ;;

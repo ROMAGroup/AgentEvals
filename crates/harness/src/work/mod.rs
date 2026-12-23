@@ -361,16 +361,21 @@ fn model(reply: &str) -> String {
     reply.lines().find_map(named).unwrap_or("").to_string()
 }
 
-/// How many numbered problems a review lists: 1., 2., ... in order, at the
-/// start of a line. Steps inside a problem are indented.
+/// How many numbered problems a review lists: 1., 2., ... in order, as far in
+/// as the first one. Steps inside a problem are further in.
 fn reported(reply: &str) -> usize {
-    let mut n = 0;
-    for line in reply.lines().filter(|l| !l.starts_with([' ', '\t'])) {
+    let (mut n, mut level) = (0, None);
+    for line in reply.lines() {
+        let depth = line.len() - line.trim_start().len();
+        if level.is_some_and(|l| depth > l) {
+            continue;
+        }
         let line = line.trim_start_matches([' ', '#', '*']);
         let digits = line.bytes().take_while(u8::is_ascii_digit).count();
         let next = line[..digits].parse() == Ok(n + 1);
         if next && line[digits..].starts_with(['.', ')', ':']) {
             n += 1;
+            level.get_or_insert(depth);
         }
     }
     n
@@ -677,6 +682,8 @@ mod tests {
         assert_eq!(reported("Nothing is wrong."), 0);
         let steps = "MODEL: m\n\n1. f: breaks:\n   1. init\n   2. fetch\n   3. fetch\n\ndone\n";
         assert_eq!(reported(steps), 1);
+        let all_in = " 1. f: breaks\n    1. init\n    2. fetch\n 2. g: too\n";
+        assert_eq!(reported(all_in), 2);
     }
 
     #[test]

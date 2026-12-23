@@ -66,14 +66,14 @@ fn t(z: f64, df: f64) -> f64 {
         + third / (384.0 * df.powi(3))
 }
 
-/// One trial on one measure: job, arm, value.
-type Row = (String, usize, f64);
+/// One trial on one measure: job, arm, value, and what was possible.
+type Row = (String, usize, f64, f64);
 
 /// The spread left once each job's own level in each arm is taken out, and
 /// its degrees of freedom. `None` when no job ran twice in an arm.
 fn spread(rows: &[Row]) -> Option<(f64, f64)> {
     let mut groups: BTreeMap<(&str, usize), Vec<f64>> = BTreeMap::new();
-    for (job, arm, v) in rows {
+    for (job, arm, v, _) in rows {
         groups.entry((job, *arm)).or_default().push(*v);
     }
     let df = rows.len() as f64 - groups.len() as f64;
@@ -120,19 +120,26 @@ fn level(got: &[(f64, f64)], s: Scale) -> f64 {
 }
 
 /// The difference between the arms within each job, and how much each job
-/// says: the sum of weight x difference, and of the weights. A plain
-/// difference of means would take a long trial missing from one arm for speed.
-fn within(rows: &[Row]) -> (f64, f64) {
-    let mut jobs: BTreeMap<&str, [(f64, f64); 2]> = BTreeMap::new();
-    for (job, arm, v) in rows {
-        let at = &mut jobs.entry(job).or_default()[*arm];
-        *at = (at.0 + v, at.1 + 1.0);
+/// says: the weighted mean difference, the same for what was possible, and the
+/// sum of the weights. A plain difference of means would take a long trial
+/// missing from one arm for speed. `None` when the arms share no job.
+fn within(rows: &[Row]) -> Option<(f64, f64, f64)> {
+    // What was possible, then per arm the sum of its values and their number.
+    type Both = (f64, [(f64, f64); 2]);
+    let mut jobs: BTreeMap<&str, Both> = BTreeMap::new();
+    for (job, arm, v, possible) in rows {
+        let (of, arms) = jobs.entry(job).or_default();
+        *of = *possible;
+        arms[*arm] = (arms[*arm].0 + v, arms[*arm].1 + 1.0);
     }
-    let both = jobs.values().filter(|[a, b]| a.1 > 0.0 && b.1 > 0.0);
-    both.fold((0.0, 0.0), |sum, [a, b]| {
+    let (mut gap, mut of, mut weight) = (0.0, 0.0, 0.0);
+    for (possible, [a, b]) in jobs.values().filter(|j| j.1[0].1 * j.1[1].1 > 0.0) {
         let w = a.1 * b.1 / (a.1 + b.1);
-        (sum.0 + w * (b.0 / b.1 - a.0 / a.1), sum.1 + w)
-    })
+        gap += w * (b.0 / b.1 - a.0 / a.1);
+        of += w * possible;
+        weight += w;
+    }
+    (weight > 0.0).then(|| (gap / weight, of / weight, weight))
 }
 
 /// How often a gap at least this big turns up when the arms' names are dealt
@@ -154,8 +161,8 @@ fn chance(rows: &[Row], gap: f64) -> f64 {
                 dealt[i].1 = a;
             }
         }
-        let (sum, weight) = within(&dealt);
-        if (sum / weight).abs() >= gap.abs() - 1e-9 {
+        // Each job keeps its number of trials per arm, so there is a gap.
+        if within(&dealt).is_some_and(|d| d.0.abs() >= gap.abs() - 1e-9) {
             as_big += 1;
         }
     }
@@ -164,12 +171,8 @@ fn chance(rows: &[Row], gap: f64) -> f64 {
 
 /// Arm 1 against arm 0: the difference, its 95% interval, the verdict.
 /// `None` when they share no job.
-fn compare(rows: &[Row], s: Scale, possible: f64) -> Option<(String, Value)> {
-    let (sum, weight) = within(rows);
-    if weight == 0.0 {
-        return None;
-    }
-    let gap = sum / weight;
+fn compare(rows: &[Row], s: Scale) -> Option<(String, Value)> {
+    let (gap, possible, weight) = within(rows)?;
     let p = chance(rows, gap);
     let half = spread(rows).map(|(sd, df)| t(1.96, df) * sd / weight.sqrt());
     let percent = |d: f64| match s {
@@ -194,11 +197,12 @@ fn compare(rows: &[Row], s: Scale, possible: f64) -> Option<(String, Value)> {
 
 /// What a second arm of the same size would have to differ by to be told from
 /// this one, four times out of five.
-fn shows(rows: &[Row], s: Scale, possible: f64) -> Option<(String, Value)> {
+fn shows(rows: &[Row], s: Scale) -> Option<(String, Value)> {
+    let possible = mean(&rows.iter().map(|r| r.3).collect::<Vec<_>>());
     let n = rows.len();
     let (sd, df) = spread(rows)?;
     if s == Scale::Share && sd == 0.0 {
-        let all = rows.iter().all(|r| r.2 == possible);
+        let all = rows.iter().all(|r| r.2 == r.3);
         let k = misses_that_show(n).filter(|_| all)?;
         let to = 100.0 * (n - k) as f64 / n as f64;
         return Some((
@@ -272,17 +276,15 @@ pub fn report(trials: &[Trial]) -> (String, Value) {
             }
             let rows = |arm: usize, side: usize| -> Vec<Row> {
                 let on = |v: f64| if s == Scale::Ratio { v.ln() } else { v };
-                let all = got[arm].iter().map(|g| (g.0.to_string(), side, on(g.1)));
+                let all = got[arm]
+                    .iter()
+                    .map(|g| (g.0.to_string(), side, on(g.1), g.2));
                 all.collect()
-            };
-            let possible = |of: &[usize]| {
-                let all = of.iter().flat_map(|&k| got[k].iter().map(|g| g.2));
-                mean(&all.collect::<Vec<_>>())
             };
             if arms.len() == 1
                 && s != Scale::Count
                 && !got[0].is_empty()
-                && let Some((text, v)) = shows(&rows(0, 0), s, possible(&[0]))
+                && let Some((text, v)) = shows(&rows(0, 0), s)
             {
                 line += &format!("   {text}");
                 cell.insert("could_show".into(), v);
@@ -293,7 +295,7 @@ pub fn report(trials: &[Trial]) -> (String, Value) {
                     continue;
                 }
                 let both = [rows(k - 1, 0), rows(k, 1)].concat();
-                if let Some((text, v)) = compare(&both, s, possible(&[k - 1, k])) {
+                if let Some((text, v)) = compare(&both, s) {
                     let who = format!("{} against {}", arms[k], arms[k - 1]);
                     out += &format!("      {who}: {text}\n");
                     cell.insert(who, v);
@@ -406,6 +408,32 @@ mod tests {
         assert_eq!(c["verdict"], "better", "{text}");
         let change = c["change"].as_f64().unwrap();
         assert!((-34.0..-27.0).contains(&change), "{text}");
+    }
+
+    #[test]
+    fn points_are_out_of_what_the_shared_jobs_held() {
+        let of = |job: &str, name: &str, score: f64, of: f64| {
+            let t = trial(job, name, score, 60.0);
+            vec![Trial { of, ..t }; 4]
+        };
+        let trials = [
+            of("small", "old", 0.0, 1.0),
+            of("small", "new", 1.0, 1.0),
+            of("big", "old", 5.0, 5.0),
+        ];
+        let (text, v) = report(&trials.concat());
+        let found = &v["review: known defects found"]["new against old"];
+        assert_eq!(found["change"], 100.0, "{text}");
+    }
+
+    #[test]
+    fn the_range_is_as_wide_as_the_noise_says() {
+        let trials = [arm("old", 1.0, 3.0), arm("new", 1.0, 3.0)].concat();
+        let c = report(&trials).1["review: seconds"]["new against old"].clone();
+        // On logarithms: sd 0.0855 with 24 degrees of freedom, 16 trials an
+        // arm, so 2.064 x 0.0855 x sqrt(2/16) = 0.0624 each way.
+        assert!((c["to"].as_f64().unwrap() - 6.47).abs() < 0.1, "{c}");
+        assert!((c["from"].as_f64().unwrap() + 6.08).abs() < 0.1, "{c}");
     }
 
     #[test]

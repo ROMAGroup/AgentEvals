@@ -528,12 +528,25 @@ fn an_agent_that_never_answered_counts_without_a_time() {
         if round == "1" {
             lab.answer(id, 40, "**MODEL:** `m`\n1. x\n");
         } else {
-            let said = "NO REPLY\nMODEL: m\nIt stopped.\n";
+            let said = "NO REPLY\nIt stopped.\n";
             lab.put(&format!("t/{id}/reply"), said);
         }
     }
     lab.put("s/review-toy-1.read", &read);
-    let out = lab.work(&GRADE);
+    let record = [
+        "--record",
+        "quiet",
+        "--date",
+        "2026-01-01",
+        "--runner",
+        "t",
+        "--run-by",
+        "t",
+        "--notes",
+        "t",
+    ];
+    let out = lab.work(&[&GRADE[..], &record].concat());
+    assert!(out.contains("Saved results/work/2026-01-01-quiet.json"));
     assert!(out.contains("0 of 4   seconds 0 40"), "{out}");
     let secs = out.lines().find(|l| l.trim().starts_with("seconds"));
     assert_eq!(

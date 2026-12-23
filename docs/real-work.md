@@ -46,7 +46,7 @@ tools/replay-lab.sh hide
 /work/replay-lab.sh back /srv/lab/w ID ID ...    # before the next batch
 /work/replay-lab.sh unhide                       # after the last one
 harness work sheets --key /srv/lab/key.json --from /srv/lab/w --to /srv/lab/s
-# one fresh reader per sheet; its answer goes into /srv/lab/s/JOB.read
+# a fresh reader, or one per sheet; its answer goes into /srv/lab/s/JOB.read
 harness work grade --key /srv/lab/key.json --from /srv/lab/w --read /srv/lab/s --read-by SESSION
 ```
 Each agent's prompt, only the id changed:
@@ -67,8 +67,9 @@ Read /work/ID/TASK.md and do the task it describes, following its rules exactly.
   starts with `NO REPLY` and says why: it scores nothing and has no time. One
   stopped by a usage limit or a tool failure is the exception:
   take its row out of the key and say so in the notes.
-- A reader gets one sheet and the prompt "Read FILE and answer as it says", no
-  arm, model or result. Read a few of the answers yourself.
+- A reader gets the sheets and the prompt "Read FILE and answer as it says", no
+  arm, model or result. Have a second reader do the reviews: where the two
+  differ, the score is a matter of opinion, so say how often.
 
 Record with `--record NAME --date ... --runner ... --run-by ... --notes ...`,
 in a later pull request than any change to the jobs. It saves scores, times and
