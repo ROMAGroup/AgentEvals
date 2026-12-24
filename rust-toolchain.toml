@@ -1,0 +1,7 @@
+# The one place that says which Rust builds and grades here: rustup reads it,
+# and CI makes it the default too, because evals are graded outside this
+# folder. Dependabot proposes each new release as its own pull request.
+[toolchain]
+channel = "1.101.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

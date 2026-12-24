@@ -17,8 +17,10 @@ real agent results recorded yet.
 Read [docs/design.md](docs/design.md) for how it works and its weak spots.
 
 ## Quick start
-Needs Python 3.11+, a Rust toolchain, and whichever CLIs you want to test,
-installed and signed in to your plan.
+Needs Python 3.11+, Rust through rustup, and whichever CLIs you want to test,
+installed and signed in to your plan. CI grades with the Rust version in
+`rust-toolchain.toml`; to grade with the same one, make it your default:
+`rustup default <version>`.
 
 ```sh
 python3 -m harness check          # harness tests + grader selftest

@@ -12,6 +12,7 @@ on:
       - "replays/**"
       - "crates/harness/src/replay/**"
       - "crates/harness/Cargo.*"
+      - "rust-toolchain.toml"
       - ".github/workflows/replays.yml"
 permissions:
   contents: read
@@ -39,7 +40,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the Rust in rust-toolchain.toml
+        working-directory: self
+        run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: self/crates/harness
