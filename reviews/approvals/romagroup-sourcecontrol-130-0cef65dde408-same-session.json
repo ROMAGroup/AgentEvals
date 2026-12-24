@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 130,
+  "head_sha": "0cef65dde4086b0213fdb3cbde0d1920f382b714",
+  "reviewer": "session_01DUMY7poMQart85LRxmtbG6",
+  "reviewed_at": "2026-12-24T00:56:21Z",
+  "result": "pass",
+  "notes": "One round by a fresh subagent that did not write the change. It read 91f1689, whose tree is this head's; only its parent became #129 as merged, with the same tree.\nNot weaker: still 24 counted tries, and nothing outside is checked in every try, counted or not. For switch, swaps before the command no longer count; the old test counted them. Under strace all 24 counted tries (12 get, 12 switch) had 10 to 320 swaps during the command. It found no way to hang or loop for ever, by reading. The refusal in within.rs is one openat with NOFOLLOW on a held folder, without timing: the failure was only the test's.\nBreaks, run by the author: NOFOLLOW out of Folder::step -> t220_a_folder_swapped_for_a_link_leads_nowhere fails, 3 of 3. Swapper held back in the first tries -> the old test fails with 'no swap', this one passes after 5 idle tries.\nLow: a swap in the moment between the command's end and the stop still counts, as before; a swapper that never works takes 100 tries, one to two minutes under load, before the test fails.\nNot checked: that end after 100 idle tries, by running it; macOS (paused). The Windows run was still going when this was written; the test is Linux only.",
+  "review_kind": "same-session"
+}
