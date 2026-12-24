@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 129,
+  "head_sha": "fd9fb5352bd539b33800a498dda2ca482f3d9da5",
+  "reviewer": "session_01DUMY7poMQart85LRxmtbG6",
+  "reviewed_at": "2026-12-24T00:28:36Z",
+  "result": "pass",
+  "notes": "The record for 974571b holds the nine rounds before. Since then only main came in (#128). A tenth fresh subagent, that did not write the code, confirmed this head: pass.\nThe tree is exactly what `git merge-tree` gives for 974571b and e71b17e, and against main only app/, docs/ui/ and platforms.yml change. By hand, with an sc built from this tree: every shape the app reads, the exit codes, a branch made by `sc agent run`, and #128's new refusals come back as the app expects. 233 app tests pass with that sc. The author ran the full check on the same tree: PASS, 1,820 tests; audit PASS.\nLow, not from this PR: where a merge needs the vault and there is none, `sc overlap` still says would-fast-forward and `sc merge` then refuses, in words; a switch that needs the vault can name --skip-private 'to leave them out of this commit'.\nNot checked: a merge whose policy opens private files and stops at its commit; a real screen reader, a real graphics card, macOS (paused). The Windows run of this head was still going when this was written; it merges only when that passes.",
+  "review_kind": "same-session"
+}
