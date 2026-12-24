@@ -21,9 +21,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
-      # A PR checks only the evals it changed (a harness or workflow change
-      # counts as all of them), so PR time stays flat as evals are added. main checks all.
+      - name: Install the Rust in rust-toolchain.toml
+        run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
+      # A PR checks only the evals it changed (a harness, workflow or Rust
+      # version change counts as all of them), so PR time stays flat as evals are added. main checks all.
       - name: Harness unit tests and grader selftest (changed evals)
         if: github.event_name == 'pull_request'
         run: python3 -m harness check --base "origin/${{ github.base_ref }}"
@@ -64,9 +65,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
+      - name: Install the Rust in rust-toolchain.toml
+        run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: crates/harness
