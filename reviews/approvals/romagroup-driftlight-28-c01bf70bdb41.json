@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Driftlight",
+  "pr": 28,
+  "head_sha": "c01bf70bdb41efa9b2c0d7b3a32269ec964613ef",
+  "reviewer": "session_01DUMY7oGXURxXNokBpeqmBh",
+  "reviewed_at": "2026-12-24T21:28:00Z",
+  "result": "pass",
+  "notes": "Independent, separate review of Driftlight #28 (Pin Rust to 1.101.0, so a new release is its own change), reviewer session_01DUMY7oGXURxXNokBpeqmBh. PASS at head c01bf70bdb41efa9b2c0d7b3a32269ec964613ef. Same clean pin as Dashboard #84, applied to Driftlight.\n\nOne place names the version: a new root rust-toolchain.toml pins channel 1.101.0 with rustfmt and clippy and the minimal profile, with a comment calling it the single source. Every workflow uses it: both ci.yml jobs (the check job and the playtest job) switched from dtolnay/rust-toolchain@stable to `rustup toolchain install --no-self-update`, and the root override forces 1.101 for every cargo/rustc call locally too. git grep on the head finds no @stable, @nightly or `rustup default` left. The repo has only ci.yml and review-gate.yml under .github/workflows, so nothing else invokes Rust. Nothing still takes the newest Rust: AGENTS.md now reads 'Rust as in rust-toolchain.toml, edition 2024' instead of 'Rust stable, edition 2024', and dependabot.yml gains a rust-toolchain weekly ecosystem so each release is its own PR.\n\nNo code repairs were needed: Rust 1.101 surfaced nothing in Driftlight, and the four changed files are dependabot.yml, ci.yml, AGENTS.md and rust-toolchain.toml only, so there is nothing that could have been silenced.\n\nChecks: all CI is green on the head — check, playtest, repo-standard, budget/ci-budget and gate/review-gate. Rivet's Change Passport is answered (4 files, +14/-6; required validation is the full suite because the build configuration changed, exercised by the green CI). Driftlight has no Windows or platforms workflow, so CI is the full gate; macOS is not applicable. This AgentEvals review PR's own checks are red because AgentEvals' main currently fails to build on Rust 1.101; it is being decided separately how to clear that. The record adds only a file under reviews/approvals/."
+}
