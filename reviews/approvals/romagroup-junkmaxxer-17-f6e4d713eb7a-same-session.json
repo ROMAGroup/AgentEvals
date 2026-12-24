@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 17,
+  "head_sha": "f6e4d713eb7a508ac4d5e337535301c2ea3c7f78",
+  "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+  "reviewed_at": "2026-12-24T19:36:38Z",
+  "result": "pass",
+  "review_kind": "same-session",
+  "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning. The same subagent reviewed three heads.\na123796: changes requested. The service's prompt could carry the user's folder in a failed change's error; findings were shown as open while JunkMaxxer was switched off; plus five low ones, among them numeric secrets under plural token names passing redaction, and stored advice lost with the agent off.\nf1a29ab: pass, with two low findings (a user name with & or a path cut in the middle could still leak; half of the token rule had no test). Both fixed in f6e4d71: pass, no new findings.\nRan: package tests on Windows for the changed parts, CI on Linux and Windows including jm check with Lean. Not passed: the full jm check -strict on the author's PC, where tests in gate, proc and share (unchanged by this PR, green in CI) failed, two of them on time limits, while other programs overloaded it. Not tested: macOS (paused), the API provider with a real call.\nSabotage, among others: held RAM ignored -> TestSituationShowsWhoHoldsTheRAMAndAThrottle; stopped service's findings shown -> TestSituationFindingsSpeedAndMeasurements; service may use every call -> TestTheServiceIsRefusedFirst; failed call replaces advice -> TestAFailedAgentDoesNotReplaceItsEarlierAdvice; scrub after the cut -> TestNoFormOfTheUsersFolderIsSent; count rule ignored -> TestNamesInAddressesGoAndCountsStay. Seven that survived the first round have tests now.\nLeft open, low: just after jm on, old findings can show as open until the first cycle ends."
+}

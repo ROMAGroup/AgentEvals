@@ -139,7 +139,7 @@ fn within(rows: &[Row]) -> Option<(f64, f64, f64)> {
         of += w * possible;
         weight += w;
     }
-    (weight > 0.0).then(|| (gap / weight, of / weight, weight))
+    (weight > 0.0).then_some((gap / weight, of / weight, weight))
 }
 
 /// How often a gap at least this big turns up when the arms' names are dealt
