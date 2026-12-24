@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 485,
+  "head_sha": "68546c616c29f02e2f3e0c350632c40fc2016701",
+  "reviewer": "session_01DUMY7qoA1qkF5Vny3f6hmB",
+  "reviewed_at": "2026-12-24T20:18:07Z",
+  "result": "pass",
+  "notes": "Pass. Reviewer wrote none of the PR; PR author session_013WpwMRnPmx1p12rfsZ2Qmj. Disclosed: before seeing the PR, the reviewer had worked out the same one-line fix and pushed it nowhere. Run on Rust 1.101.0: main fails clippy at stats.rs:142 (unnecessary_lazy_evaluations), the head passes clippy with -D warnings and all harness tests. CI on the head is green, rust-harness and budget included. Behaviour: the value is f64 division, which can't panic; with weight 0 the function still returns None (run). Low, older than this PR: no test covers the guard, `weight > 0.0` -> `weight >= 0.0` -> nothing fails. Not tested: parity.sh locally (green in CI)."
+}
