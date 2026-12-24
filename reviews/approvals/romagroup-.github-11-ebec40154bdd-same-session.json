@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/.github",
+  "pr": 11,
+  "head_sha": "ebec40154bdd2ce828d9496eb1ab95a8ee0450fd",
+  "reviewer": "session_01DUMY7qoA1qkF5Vny3f6hmB",
+  "reviewed_at": "2026-12-24T20:08:16Z",
+  "result": "pass",
+  "notes": "Pass, two rounds, each by a fresh subagent of the authoring session. Round 1 (1148453c): pass with nits: AGENTS.md said the page check pins every picture (untrue for PNGs) and that check.py is all CI runs; both fixed. Round 2 (this head): pass; the delta is those two lines, both now true. Run: repo_standard.py 0 problems (6 on main), tools/check.py ok, LICENSE byte for byte About's, .gitignore hides nothing tracked, nothing under profile/ or tools/ changed, CI green on the head with contents: read (budget also actions: read). Sabotage: remove LICENSE, AGENTS.md, CLAUDE.md, GEMINI.md, .gitignore or the PR template -> repo_standard.py missing; alter CLAUDE.md or GEMINI.md -> must contain exactly; break a link -> broken link; edit an SVG or profile/README.md -> check.py not what make_assets.py writes; cut a PNG -> not a whole PNG; repo-standard failed in a made-up jobs file -> ci_budget.py exit 1. Not caught (limits of the shared tool, not this change): dropping the repo-standard job, deleting dependabot.yml, changing the licence text, widening CI permissions. Rivet's passport matches the head and base: 9 files, 0 consumers, right; it names no concrete test. Not tested: Dependabot after merge, make_pngs.mjs, how the page renders.",
+  "review_kind": "same-session"
+}
