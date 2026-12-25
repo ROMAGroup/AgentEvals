@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-25",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 59,
+ "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+ "author_model": "Claude Opus 5.6",
+ "caught_by": "independent-review",
+ "status": "fixed",
+ "issue": "",
+ "reviewer": "session_01DUMY7sgjNCTDmbpLkJ1ShU",
+ "id": "2026-12-25-rivet-59-same-places-at-each-start",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "how": "red-team",
+ "summary": "The 200 places of a start's search went by the latest change alone (crates/rivet-store/src/changes.rs), so with more repositories than places the same ones could be left out at every start. Since #65 the places take turns.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/65"
+}
