@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 153,
+  "head_sha": "35beb745f174961c52aba2e133f060a6a0b5f76f",
+  "reviewer": "session_01DUMY7qdtfMV7MMXnzryeqf",
+  "reviewed_at": "2026-12-25T21:53:34Z",
+  "result": "pass",
+  "notes": "Independent review of SourceControl #153 at 35beb74 by a separate session, which wrote no code in it. PASS.\n\nWHAT WAS READ\n- The whole change: 5 files, a small addition to the landing queue, two tests and the matching row of the threat model.\n- The history. The code lines are those of 810770b, which was reviewed first; joining it with main 4208ff1 added one sentence to the threat model and nothing else. Two older trial commits for Windows are in the branch's history, and none of their files is in the change.\n\nWHAT WAS CHECKED, on the code of this head\n- The queue's last check holds at the moment main moves, also under timing made as unfavourable as it could be: 12 of 12 runs right, and 60 more with the branch's rules changing at the same time.\n- Both new tests fail when that check is taken out.\n- What the threat model says is not covered is a fair limit, and it is stated there.\n- A trial join with the other two pull requests open at the time, #150 and #152: no conflict.\n\nRUN\n- By hand on Linux: the library, queue, history and private file suites, format and lint. All pass.\n- GitHub on 35beb74, Linux: every required check green, 2,568 tests passed, 0 failed, 30 ignored, and the app's (run 51846476283).\n- GitHub on 35beb74, full Windows: green, 2,037 passed, 0 failed, 24 ignored, and the app's (run 51846472801).\n- macOS: not tested (paused).\n- Rivet's passport: matches this head (4208ff1..35beb74). 5 files, 199 downstream consumers, 164 validation targets, 2 unknowns. It asks for the full suite, which ran above."
+}
