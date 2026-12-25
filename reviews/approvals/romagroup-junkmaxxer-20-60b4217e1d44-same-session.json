@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 20,
+  "head_sha": "60b4217e1d44f31df6051f9565f761f0b5ef0fd9",
+  "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+  "reviewed_at": "2026-12-25T17:59:52Z",
+  "result": "pass",
+  "review_kind": "same-session",
+  "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning. The same subagent reviewed both heads. The PR gives a package's tests 25 minutes in jm check instead of 10 and changes two timing tests; the studio lead agreed to both.\ndbf2007: changes requested. With programs that take 10 s to start, the test of a late finish passed whatever the code did; the message about the time limit could be faked by a test's output, or be missing; a comment claimed too much.\n60b4217: pass. The test repeats until the child was heard after the deadline, and the message goes by the time that Go reports for the package. Left open, low: a child over 0.5 s late makes a round repeat; a package that really fails just under 25 minutes after a slow start may be labelled as out of time (it still fails, tests listed); broken code can take about 200 s per test to be reported; the check's own 30 minutes can come first for a package that starts late (still a failure).\nRan on Windows: the grade tests at normal speed and with 10 s starts, the gate's container, time-limit and spoof tests on 60b4217; proc in full, and 4 s, 10 s and random 0-12 s starts, on dbf2007: pass. Not tested by the reviewer: Linux, macOS (paused), a real container engine, the full suite or jm check, the real 25 and 30 minute limits.\nSabotage on 60b4217: late markers count, 10 s starts -> TestAChildLeftBehindCannotFinishAfterTheDeadline fails; label always on -> TestATestCannotClaimThatTimeRanOut fails; label never on -> TestAPackageThatRunsOutOfTimeSaysSo fails.\nSabotage on dbf2007, not repeated: time or deadline judged after the child, TimedOut never set, leftDelay 100 ms, Completed never or always set, wrong exit code, limit not passed -> a test fails for each; leftDelay 1 h -> nothing fails, as before the PR."
+}
