@@ -174,8 +174,9 @@ patch or guess its way to a pass. Every Rust trial is graded like this:
 2. The answer is built into a program of its own with `judge/host.rs`, which
    passes calls on to it. The compiler refuses `unsafe` code, all that needs
    it, such as replaced library functions, and `extern` blocks, which could
-   link in code that runs first. An answer built from any file
-   outside its `src/` scores nothing.
+   link in code that runs first. A Rust version that doesn't know the lints
+   for this grades nothing. An answer built from any file outside its `src/`
+   scores nothing.
 3. That program's `main` is the grader's (`harness/graded/main.rs`). The first
    thing it does is lock itself down, before a line of the answer's or of
    `host.rs` can run: no environment, no terminal, and Linux refuses it every
@@ -192,7 +193,10 @@ patch or guess its way to a pass. Every Rust trial is graded like this:
 answer could open the tests and write its own marks. So `run` stops before the
 first trial and says why. `--unprotected` runs anyway: the result says
 `"protected": false`, and reports keep it apart from protected scores. A trial
-whose answer can't be locked in is recorded as `ungraded`, never as 0.
+whose answer can't be locked in is recorded as `ungraded`, never as 0. An
+answer whose program ends before that point scores 0: `run` has seen this
+machine lock one in, so the machine isn't why. CI's `platforms` workflow checks
+the refusal on Windows.
 `selftest` and `check` work everywhere, since they only grade this repo's own
 code.
 
