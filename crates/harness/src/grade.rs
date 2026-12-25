@@ -309,12 +309,22 @@ fn constants(program: &Path, tmp: &Path, end: Instant, unprotected: bool) -> Res
     if unprotected {
         cmd.arg("unprotected");
     }
-    let (out, _, _) = run(cmd, "", end)?;
+    let out = match run(cmd, "", end) {
+        Ok((out, _, _)) => out,
+        Err(Stop::Broken(_)) => String::new(), // the system can't start it
+        Err(stop) => return Err(stop),
+    };
     let mut said = out.lines();
-    let state = said.next().unwrap_or("it didn't start");
-    if state != "protected" && !unprotected {
-        let why = state.strip_prefix("unprotected: ").unwrap_or(state);
-        return Err(Stop::Broken(format!("can't lock an answer in: {why}")));
+    let state = said.next().unwrap_or_default();
+    match state.strip_prefix("unprotected: ") {
+        Some(_) if unprotected => {}
+        Some(why) => return Err(Stop::Broken(format!("can't lock an answer in: {why}"))),
+        None if state == "protected" => {}
+        // Not this machine's doing, so not left ungraded.
+        None => {
+            let why = "not scored: the answer's program ended before it was locked in";
+            return Err(Stop::Unscored(why.into()));
+        }
     }
     let constant = Regex::new(CONST).expect("compiles");
     said.filter(|line| !line.is_empty())
@@ -499,13 +509,18 @@ mod tests {
         let constant = "pub const N: i32 = 1;\n".to_string();
         assert_eq!(told(says, true), Ok(constant.clone()));
         assert_eq!(told("protected\\nN i32 1\\n", false), Ok(constant));
-        assert!(told("", false).unwrap_err().contains("didn't start"));
-        // Said later, it may be the answer's word.
-        assert!(
-            told("N i32 1\\nprotected\\n", false)
-                .unwrap_err()
-                .starts_with("can't")
-        );
+        // Its program ended first, or can't be started: its own doing. Said
+        // later, "protected" may be the answer's word.
+        for says in ["", "N i32 1\\nprotected\\n"] {
+            for unprotected in [false, true] {
+                let said = told(says, unprotected).unwrap_err();
+                assert!(said.starts_with("0: ") && said.contains("ended before"));
+            }
+        }
+        let tmp = TempDir::new().unwrap();
+        let end = Instant::now() + Duration::from_secs(60);
+        let said = constants(&tmp.0.join("none"), &tmp.0, end, false).map_err(why);
+        assert!(said.unwrap_err().starts_with("0: "));
     }
 
     #[test]

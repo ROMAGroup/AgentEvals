@@ -169,10 +169,15 @@ def _build_answer(eval_, work, tmp, end):
 def _constants(program, tmp, end, unprotected):
     """The constants that tests read, as Rust. The answer's program says first
     whether it is locked down, before any of the answer's code can run."""
-    out, _, _ = _run([str(program), "constants", *(["unprotected"] if unprotected else [])], tmp, end, env={})
-    state, *said = out.splitlines() or ["it didn't start"]
-    if state != "protected" and not unprotected:
+    out = ""
+    with contextlib.suppress(OSError):  # the system can't start it
+        out, _, _ = _run([str(program), "constants", *(["unprotected"] if unprotected else [])], tmp, end, env={})
+    state, *said = out.splitlines() or [""]
+    if state.startswith("unprotected: ") and not unprotected:
         raise Unprotected(state.removeprefix("unprotected: "))
+    if state != "protected" and not state.startswith("unprotected: "):
+        # Not this machine's doing, so not left ungraded.
+        raise Unscored("not scored: the answer's program ended before it was locked in")
     found = [CONST.fullmatch(line) for line in said if line]
     if not all(found):
         raise Unscored("not scored: a constant that tests read isn't a plain number or bool")
@@ -189,7 +194,7 @@ def unprotected_because(eval_):
             shutil.copytree(eval_.dir / part, tmp / "work", dirs_exist_ok=True)
         try:
             _constants(_build_answer(eval_, tmp / "work", tmp, end)[0], tmp, end, unprotected=False)
-        except Unprotected as why:
+        except (Unprotected, Unscored) as why:
             return str(why)
     return None
 

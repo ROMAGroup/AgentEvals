@@ -192,7 +192,10 @@ patch or guess its way to a pass. Every Rust trial is graded like this:
 answer could open the tests and write its own marks. So `run` stops before the
 first trial and says why. `--unprotected` runs anyway: the result says
 `"protected": false`, and reports keep it apart from protected scores. A trial
-whose answer can't be locked in is recorded as `ungraded`, never as 0.
+whose answer can't be locked in is recorded as `ungraded`, never as 0. An
+answer whose program ends before that point scores 0: `run` has seen this
+machine lock one in, so the machine isn't why. CI's `platforms` workflow checks
+the refusal on Windows.
 `selftest` and `check` work everywhere, since they only grade this repo's own
 code.
 
