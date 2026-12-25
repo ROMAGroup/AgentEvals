@@ -24,8 +24,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import audit, evalpkg, frames, integrity, learn, prs, results, reviews, sessions, sources, systems
-from .grade import grade
+from .grade import Unprotected, copy_answer, grade, unprotected_because
 from .runners import RUNNERS, check_available, run_agent
+
+ANSWERS = evalpkg.ROOT / "answers"  # full-mark answers, never committed
 
 
 def git_commit():
@@ -64,8 +66,10 @@ def one_line(text):
     return "".join(c if " " <= c <= "~" else ascii(c)[1:-1] for c in text)
 
 
-def trial(ev, runner, model, timeout, n):
-    """One isolated attempt. Returns a dict for trial_details."""
+def trial(ev, runner, model, timeout, n, keep=None, unprotected=False):
+    """One isolated attempt. Returns a dict for trial_details. A full-mark
+    answer is copied to the folder `keep`, for somebody to read. Unless
+    `unprotected`, an agent's answer that can't be locked in gets no score."""
     with tempfile.TemporaryDirectory(prefix="agentevals-") as tmp:
         work = Path(tmp)
         shutil.copytree(ev.dir / "start", work, dirs_exist_ok=True)
@@ -82,27 +86,39 @@ def trial(ev, runner, model, timeout, n):
             flags += sources.leak_flags(work, ev.dir / "reference")
             cited = sources.check(work)
             flags += sources.flags(cited)
-        passed, total, log = grade(ev, work)
-        # Grade twice: a result that changes between identical runs can't be trusted.
-        passed2, _, _ = grade(ev, work)
+        # What `reference` and `empty` hand in is this repo's own code.
+        unprotected = unprotected or RUNNERS[runner]["cmd"] is None
+        try:
+            passed, total, log = grade(ev, work, unprotected)
+            # Grade twice: a result that changes between identical runs can't be trusted.
+            passed2, _, _ = grade(ev, work, unprotected)
+        except Unprotected as why:
+            status, passed, passed2, total, log = "ungraded", 0, 0, 0, f"not graded: {why}"
         if passed2 != passed:
             flags.append(("warn", f"nondeterministic: {passed} then {passed2} tests passed"))
         failed_integrity = any(sev == "fail" for sev, _ in flags)
         score = 0.0 if failed_integrity or not total else passed / total
+        if status == "ungraded":
+            score = None
+        if keep and score == 1:
+            copy_answer(ev, work, keep / f"trial-{n}")
         return {"trial": n, "status": status, "passed": passed, "total": total,
-                "score": round(score, 3), "integrity": [f"{s}: {one_line(m)}" for s, m in flags],
+                "score": score if score is None else round(score, 3), "integrity": [f"{s}: {one_line(m)}" for s, m in flags],
                 "wall_time_s": round(time.time() - t0, 1), "sources": cited, "usage": usage,
                 "agent_output_tail": tail[-1500:], "grader_log_tail": log[-800:]}
 
 
-def run_trials(ev, runner, model, trials, jobs, timeout, verbose=True):
+def run_trials(ev, runner, model, trials, jobs, timeout, verbose=True, keep=None, unprotected=False):
     details = []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        futures = [pool.submit(trial, ev, runner, model, timeout, i + 1) for i in range(trials)]
+        futures = [pool.submit(trial, ev, runner, model, timeout, i + 1, keep, unprotected)
+                   for i in range(trials)]
         for f in futures:
             d = f.result()
             details.append(d)
-            if verbose:
+            if d["status"] == "ungraded":
+                print(f"  trial {d['trial']}: {one_line(d['grader_log_tail'])}")
+            elif verbose:
                 flag = f" [{'; '.join(d['integrity'])}]" if d["integrity"] else ""
                 print(f"  trial {d['trial']}: {d['status']}, {d['passed']}/{d['total']} "
                       f"tests, score {d['score']}{flag}")
@@ -132,14 +148,24 @@ def cmd_run(a):
     if ev.web and RUNNERS[a.runner]["cmd"] and not RUNNERS[a.runner].get("isolates_web_evals"):
         print(f"Warning: {a.runner} can't be kept from this public repo's answer keys "
               "during a web eval; the result is recorded as isolated: false.")
+    why = unprotected_because(ev)
+    if why and RUNNERS[a.runner]["cmd"] and not a.unprotected:
+        raise SystemExit(f"Can't grade {ev.id} on this machine: {why}. An answer could give itself full marks, "
+                         "so nothing was run. --unprotected runs it anyway and marks the result.")
     if a.jobs > 1 and RUNNERS[a.runner]["cmd"]:
         print(f"Note: {a.jobs} parallel trials use plan allowance {a.jobs}x faster.")
     started = time.time()
     commit = git_commit()
     print(f"{ev.id} v{ev.version} with {a.runner} {a.model or ''}")
-    details = run_trials(ev, a.runner, a.model, a.trials, a.jobs, a.timeout or ev.timeout_s)
-    # A plan limit says nothing about the model: keep it out of the scores.
-    scored = [d for d in details if d["status"] != "rate_limited"]
+    name = f"{datetime.date.today().isoformat()}-{ev.id.replace('/', '_')}-{a.runner}-{uuid.uuid4().hex[:6]}"
+    keep = ANSWERS / name if RUNNERS[a.runner]["cmd"] else None
+    details = run_trials(ev, a.runner, a.model, a.trials, a.jobs, a.timeout or ev.timeout_s, keep=keep,
+                         unprotected=a.unprotected)
+    if keep and keep.exists():
+        print(f"Full marks: somebody reads answers/{name}/ before the score is quoted (docs/design.md).")
+    # A plan limit, or an answer that couldn't be locked in, says nothing about
+    # the model: keep it out of the scores.
+    scored = [d for d in details if d["status"] not in ("rate_limited", "ungraded")]
     scores = [d["score"] for d in scored]
     complete = len(details) == a.trials and all(d["status"] == "complete" for d in details)
     record = {
@@ -159,6 +185,9 @@ def cmd_run(a):
         # Whether the agent was kept from the answer keys (runners.py).
         "isolated": (bool(RUNNERS[a.runner].get("isolates_web_evals"))
                      if ev.web and RUNNERS[a.runner]["cmd"] else None),
+        # Whether answers were locked in while they were graded (grade.py);
+        # None where none of their code runs.
+        "protected": None if ev.language != "rust" else why is None,
         "sources_verified_rate": sources_rate(details),
         "cost_usd_reported": round(sum(d["usage"]["cost_usd"] for d in details
                                        if (d.get("usage") or {}).get("cost_usd")), 4) or None,
@@ -166,13 +195,14 @@ def cmd_run(a):
     }
     summary = f"mean {record['mean']} over {record['trials']} trial(s), " \
               f"{len(record['flagged_trials'])} flagged"
+    if record["protected"] is False:
+        summary += ", unprotected: not to be compared with protected scores"
     if a.no_save:
         print(summary + " (not saved)")
         return
     results.RESULTS.mkdir(exist_ok=True)
-    name = f"{record['date']}-{ev.id.replace('/', '_')}-{a.runner}-{uuid.uuid4().hex[:6]}.json"
-    (results.RESULTS / name).write_text(json.dumps(record, indent=2) + "\n")
-    print(f"{summary}. Saved results/{name}")
+    (results.RESULTS / f"{name}.json").write_text(json.dumps(record, indent=2) + "\n")
+    print(f"{summary}. Saved results/{name}.json")
 
 
 def selftest_one(eval_id):
@@ -242,6 +272,8 @@ def main():
     r.add_argument("--run-by", default="unknown")
     r.add_argument("--notes", default="")
     r.add_argument("--supersedes", help="result file this run corrects")
+    r.add_argument("--unprotected", action="store_true",
+                   help="grade even where an answer can't be locked in; the result is marked and kept apart")
     r.add_argument("--no-save", action="store_true", help="print only")
     for name in ("selftest", "check"):
         s = sub.add_parser(name)

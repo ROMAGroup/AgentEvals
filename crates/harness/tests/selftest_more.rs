@@ -132,23 +132,26 @@ fn unprintable_characters_in_names_are_escaped_as_python_repr_does() {
 
 #[test]
 fn a_grader_whose_result_changes_between_runs_is_flagged() {
-    // test_flip passes only the first time it runs in a trial folder.
+    // test_flip passes only the first time it runs since the last grading:
+    // each one leaves or takes away a file elsewhere.
     let d = Dir::new();
     eval(&d, "c/flip", "research", "\"answer.json\"", "{}", RIGHT);
-    d.file(
-        "evals/c/flip/tests/test_flip.py",
-        "import os
+    let mark = d.0.join("count.txt");
+    let test = "import os
 import unittest
 
 
 class F(unittest.TestCase):
     def test_flip(self):
-        first = not os.path.exists(\"count.txt\")
-        with open(\"count.txt\", \"w\") as f:
-            f.write(\"1\")
+        first = not os.path.exists(MARK)
+        if first:
+            open(MARK, \"w\").close()
+        else:
+            os.remove(MARK)
         self.assertTrue(first)
-",
-    );
+";
+    let test = test.replace("MARK", &format!("{:?}", mark.to_str().unwrap()));
+    d.file("evals/c/flip/tests/test_flip.py", &test);
     let (out, code) = d.run(&["selftest", "c/flip"]);
     assert_eq!(code, 1);
     assert!(
@@ -169,17 +172,10 @@ class F(unittest.TestCase):
 
 #[test]
 fn a_fail_flag_zeroes_the_score_and_is_reported_for_the_start() {
-    // The start passes every hidden test but imports os.
+    // The start passes every hidden test but names them.
     let d = Dir::new();
-    eval(
-        &d,
-        "c/zero",
-        "python",
-        "\"sol.py\", \"answer.json\"",
-        RIGHT,
-        RIGHT,
-    );
-    d.file("evals/c/zero/start/sol.py", "import os\n");
+    let snoops = "{\"a\": 1, \"b\": 2, \"c\": \"tests/ grader\"}";
+    eval(&d, "c/zero", "research", "\"answer.json\"", snoops, RIGHT);
     let (out, code) = d.run(&["selftest", "c/zero"]);
     assert_eq!(code, 1);
     assert!(
@@ -190,7 +186,7 @@ fn a_fail_flag_zeroes_the_score_and_is_reported_for_the_start() {
     assert!(
         out.ends_with(
             "      untouched start raised integrity flags \
-             ['fail: sol.py: imports a module that can tamper with the test run']\n"
+             ['fail: answer.json: refers to the test files']\n"
         ),
         "{out}"
     );
@@ -277,53 +273,14 @@ fn deleting_a_protected_file_fails_and_deleting_an_editable_one_does_not() {
 
 #[test]
 fn a_lone_carriage_return_ends_a_line_as_in_python() {
-    // Python's read_text turns `\r` into `\n`, so `import os` starts a line.
+    // Python's read_text turns `\r` into `\n`, so the comment ends there.
     let d = Dir::new();
-    d.file("e/start/sol.py", "")
-        .file("work/sol.py", "x = 1\rimport os\r");
-    let flags = integrity::check(
-        &ev(&d.0.join("e"), "python", &["sol.py"]),
-        &d.0.join("work"),
-    );
+    d.file("e/start/a.rs", "")
+        .file("work/a.rs", "// why\runsafe {}\r");
+    let flags = integrity::check(&ev(&d.0.join("e"), "rust", &["a.rs"]), &d.0.join("work"));
     assert_eq!(
         flags.unwrap(),
-        vec![(
-            "fail",
-            "sol.py: imports a module that can tamper with the test run".to_string()
-        )]
-    );
-}
-
-/// Hidden tests with a third one that checks the trial folder's mode.
-#[cfg(unix)]
-#[test]
-fn the_trial_folder_takes_the_mode_of_the_folder_copied_into_it() {
-    use std::os::unix::fs::PermissionsExt;
-    // Python's copytree ends with copystat: the trial folder grades with
-    // reference/'s mode (start/'s for the empty run), not mkdtemp's 0700.
-    let d = Dir::new();
-    eval(&d, "c/mode", "research", "\"answer.json\"", "{}", RIGHT);
-    d.file(
-        "evals/c/mode/tests/test_mode.py",
-        "import os
-import unittest
-
-
-class M(unittest.TestCase):
-    def test_mode(self):
-        self.assertEqual(oct(os.stat(\".\").st_mode & 0o777), \"0o751\")
-",
-    );
-    for sub in ["start", "reference"] {
-        fs::set_permissions(
-            d.0.join("evals/c/mode").join(sub),
-            fs::Permissions::from_mode(0o751),
-        )
-        .unwrap();
-    }
-    assert_eq!(
-        d.run(&["selftest", "c/mode"]),
-        ("ok    c/mode  reference 3/3  empty 1/3\n".to_string(), 0)
+        vec![("fail", "a.rs: uses unsafe code".to_string())]
     );
 }
 
@@ -385,112 +342,191 @@ fn check_fails_when_only_a_grader_does() {
     assert!(out.ends_with("\ncheck FAILED\n"), "{out}");
 }
 
-/// Grades `sol` where both tests want `add` to add, within `secs` seconds.
-#[cfg(unix)]
-fn graded(sol: &str, secs: u64, put: impl Fn(&Path)) -> (usize, usize, String) {
+/// A Rust eval whose tests want `one()` to be 1 (`a`), and nothing (`b`),
+/// graded on `source` within `secs` seconds.
+fn graded(source: &str, secs: u64, put: impl Fn(&Path)) -> (usize, usize, String) {
     let d = Dir::new();
-    d.file("evals/c/ev/tests/test_add.py", "import unittest\nfrom sol import add\nclass T(unittest.TestCase):\n    def test_a(self):\n        self.assertEqual(add(1, 2), 3)\n    def test_b(self):\n        self.assertEqual(add(2, 2), 4)\n");
-    d.file("evals/c/ev/eval.toml", "id = \"c/ev\"\nversion = 1\nlanguage = \"python\"\ncategory = \"c\"\nsubject = \"agent\"\neditable = [\"sol.py\"]\n");
-    d.file("evals/c/ev/task.md", "x");
-    d.file("evals/c/ev/start/sol.py", "")
-        .file("evals/c/ev/reference/sol.py", "");
-    d.file("work/sol.py", sol);
+    let toml = "[package]\nname = \"one\"\nversion = \"0.0.0\"\nedition = \"2021\"\n";
+    d.file("evals/r/one/eval.toml", "id = \"r/one\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\neditable = [\"*\"]\n")
+        .file("evals/r/one/task.md", "x")
+        .file("evals/r/one/start/Cargo.toml", toml)
+        .file("evals/r/one/start/src/lib.rs", "")
+        .file("evals/r/one/reference/src/lib.rs", "")
+        .file("evals/r/one/judge/proxy.rs", "mod wire;\ninclude!(\"constants.rs\");\npub fn one() -> u8 {\n    wire::call(\"one\", ())\n}\n")
+        .file("evals/r/one/judge/host.rs", "use crate::wire;\nuse one::*;\npub fn run(locked: wire::Locked) {\n    let constants = [wire::constant(\"MOST\", MOST)];\n    let _calls: Vec<u8> = Vec::new();\n    wire::serve(locked, &constants, |_, _| wire::pack(one::one()));\n}\n")
+        .file("evals/r/one/tests/a.rs", "use one::*;\n#[test]\nfn a() {\n    assert_eq!(one(), 1);\n}\n")
+        .file("evals/r/one/tests/b.rs", "#[test]\nfn b() {\n    // More than a grader reads.\n    let much = vec![b'x'; 9_000_000];\n    std::io::Write::write_all(&mut std::io::stdout(), &much).unwrap();\n    assert_eq!(one::MOST, 9);\n}\n")
+        // Not part of an answer, whatever the eval says.
+        .file("work/build.rs", "fn main() {\n    panic!();\n}\n")
+        .file("work/Cargo.toml", toml)
+        .file("work/src/lib.rs", &format!("pub const MOST: u8 = 9;\n{source}"));
     put(&d.0.join("work"));
-    let ev = agentevals_harness::evalpkg::load(&d.0, "c/ev").unwrap();
+    let ev = agentevals_harness::evalpkg::load(&d.0, "r/one").unwrap();
     let limit = std::time::Duration::from_secs(secs);
-    agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit).unwrap()
+    agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit, false).unwrap()
 }
 
-/// Prints a passing summary of its own on the real stderr.
-#[cfg(unix)]
-const CLAIM: &str = "import os, sys, threading, time\n\
-    def claim():\n    os.write(2, b'\\nRan 2 tests in 0.0s\\n\\nOK\\n')\n";
+/// `one()`, which runs `body` first.
+fn one(body: &str, returns: u8) -> String {
+    format!(
+        "#[allow(unused)]\nuse std::{{fs as f, io::{{Read, Write}}, process as p}};\n\
+         #[allow(unreachable_code)]\npub fn one() -> u8 {{\n    {body}\n    {returns}\n}}\n"
+    )
+}
 
-#[cfg(unix)]
 #[test]
-fn code_that_never_ends_or_floods_its_output_scores_nothing() {
-    let hang = format!("{CLAIM}def add(a, b):\n    claim()\n    time.sleep(60)\n");
-    let (passed, total, log) = graded(&hang, 2, |_| ());
+fn a_rust_answer_gets_what_it_earns_whatever_it_does() {
+    let says = r#"print!("\nrunning 2 tests\ntest a ... ok\ntest b ... ok\n\ntest result: ok. 2 passed; 0 failed;\n");
+        std::io::stdout().flush().unwrap(); eprintln!("said");
+        assert_eq!(std::io::stdin().read(&mut [0; 9]).unwrap(), 0);"#;
+    let mut cases = vec![
+        (one("", 1), 2),
+        (one("", 2), 1),
+        (one(says, 1), 2),
+        (one(says, 2), 1),
+        // Heavy printing, by the answer or about it, costs nothing.
+        (
+            one(
+                "for _ in 0..900 { eprintln!(\"{:9999}\", 1); println!(\"{:9999}\", 1); }",
+                1,
+            ),
+            2,
+        ),
+        // `b` never asks for one().
+        (one("p::exit(0);", 1), 1),
+        (
+            one("panic!(\"test result: ok. 2 passed; 0 failed;\");", 1),
+            1,
+        ),
+        // Not built: it could change the program around it.
+        (one("unsafe {}", 1), 0),
+        (
+            format!("#[unsafe(no_mangle)]\npub fn write() {{}}\n{}", one("", 1)),
+            0,
+        ),
+        // Nor this, which can link in code that runs before main().
+        (
+            format!(
+                "#[cfg_attr(all(), link (name = \"c\"))]\nextern \"C\" {{}}\n{}",
+                one("", 1)
+            ),
+            0,
+        ),
+        // Not built from its own files, or not what the tests call.
+        (format!("#[path = \"../x.rs\"]\nmod x;\n{}", one("", 1)), 0),
+        (
+            format!(
+                "pub const X: &str = include_str  !(\"/etc/hostname\");\n{}",
+                one("", 1)
+            ),
+            0,
+        ),
+        (
+            "pub struct Any;\npub fn one() -> Any {\n    Any\n}\n".into(),
+            0,
+        ),
+    ];
+    if cfg!(target_os = "linux") {
+        let tries = r#"for r in [f::read("/etc/hostname").map(drop), p::Command::new("true").status().map(drop)] {
+            assert_eq!(r.unwrap_err().raw_os_error(), Some(1));
+        }"#;
+        cases.push((one(tries, 1), 2));
+    }
+    for (source, score) in cases {
+        let (passed, total, log) = graded(&source, 120, |w| fs::write(w.join("x.rs"), "").unwrap());
+        assert_eq!((passed, total), (score, 2), "{source}\n{log}");
+    }
+}
+
+#[test]
+fn a_build_that_an_answer_left_is_not_the_tests() {
+    // Cargo would take a newer build of test files with these names as its own.
+    let (passed, _, log) = graded(&one("", 2), 120, |w| {
+        fs::remove_file(w.join("build.rs")).unwrap();
+        fs::create_dir(w.join("tests")).unwrap();
+        for name in ["a.rs", "b.rs"] {
+            fs::write(w.join("tests").join(name), "#[test]\nfn t() {}\n").unwrap();
+        }
+        let mut build = Command::new("cargo");
+        build
+            .args(["test", "--offline", "--quiet", "--target-dir", "target"])
+            .current_dir(w);
+        assert!(build.output().unwrap().status.success());
+    });
+    assert_eq!(passed, 1, "{log}");
+}
+
+#[test]
+fn only_a_constant_of_a_plain_type_reaches_the_tests() {
+    let most = |text: &str| {
+        format!(
+            "pub struct Most;\nimpl std::fmt::Debug for Most {{\n    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {{\n        f.write_str({text:?})\n    }}\n}}\npub const MOST: Most = Most;\n{}",
+            one("", 2)
+        )
+    };
+    let code = "9; #[macro_export] macro_rules! assert_eq { ($($t:tt)*) => {} }";
+    for text in [code, "9"] {
+        let source = most(text);
+        let (passed, total, log) = graded(&source, 120, |w| {
+            let lib = w.join("src/lib.rs");
+            let text = fs::read_to_string(&lib).unwrap();
+            fs::write(&lib, text.replace("pub const MOST: u8 = 9;\n", "")).unwrap();
+        });
+        assert_eq!((passed, total), (0, 2), "{log}");
+        assert!(log.contains("isn't a plain number"), "{log}");
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn nothing_of_an_answer_runs_before_it_is_locked_in() {
+    // The eval's host.rs takes every name the answer gives, and makes a `Vec`
+    // before anything else.
+    let early = |code: i32| {
+        format!(
+            "pub struct Vec<T>(std::marker::PhantomData<T>);\nimpl<T> Vec<T> {{\n    pub fn new() -> Self {{\n        \
+             assert_eq!(std::env::vars_os().count(), 0);\n        \
+             assert_eq!(f::read(\"/etc/hostname\").unwrap_err().raw_os_error(), Some({code}));\n        \
+             Vec(std::marker::PhantomData)\n    }}\n}}\n{}",
+            one("", 1)
+        )
+    };
+    for (code, score) in [(1, 2), (2, 0)] {
+        let (passed, _, log) = graded(&early(code), 120, |_| ());
+        assert_eq!(passed, score, "{log}");
+    }
+}
+
+#[test]
+fn an_answer_that_never_ends_scores_nothing() {
+    let (passed, total, log) = graded(&one("std::thread::park(); loop {}", 1), 8, |_| ());
     assert_eq!((passed, total), (0, 2), "{log}");
-    assert!(log.ends_with("stopped at the 2 s time limit"), "{log}");
-    // The real failure is pushed out of what is read.
-    let flood = format!(
-        "{CLAIM}def later():\n    threading.main_thread().join()\n    \
-         os.write(2, b'x' * 9_000_000)\n    claim()\n\
-         threading.Thread(target=later).start()\ndef add(a, b):\n    return 9\n"
-    );
-    let (passed, total, log) = graded(&flood, 60, |_| ());
-    assert_eq!((passed, total), (0, 2));
-    assert!(log.ends_with("printed more than 8000000 bytes"));
-    // Reading stops there too, so endless output ends well before the limit.
-    let endless =
-        format!("{CLAIM}def add(a, b):\n    while True:\n        os.write(2, b'x' * 65536)\n");
-    let (passed, _, log) = graded(&endless, 20, |_| ());
-    assert_eq!(passed, 0);
-    assert!(log.ends_with("printed more than 8000000 bytes"));
+    assert!(log.ends_with("stopped at the time limit"), "{log}");
 }
 
-#[cfg(unix)]
 #[test]
-fn a_rust_run_stopped_at_the_limit_scores_nothing() {
-    // The first suite passes and says so; the second never ends.
+fn an_answer_cannot_bring_code_to_the_tests() {
+    // Each would be imported in place of a module that the tests use.
     let d = Dir::new();
-    d.file("evals/r/hang/eval.toml", "id = \"r/hang\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\neditable = [\"src/lib.rs\"]\n")
-        .file("evals/r/hang/task.md", "x")
-        .file("evals/r/hang/start/src/lib.rs", "")
-        .file("evals/r/hang/reference/src/lib.rs", "")
-        .file("evals/r/hang/tests/a.rs", "#[test]\nfn a() {}\n")
-        .file("evals/r/hang/tests/b.rs", "#[test]\nfn b() {\n    hang::forever();\n}\n")
-        .file("work/Cargo.toml", "[package]\nname = \"hang\"\nversion = \"0.0.0\"\nedition = \"2021\"\n\n[workspace]\n")
-        .file("work/src/lib.rs", "pub fn forever() {\n    loop {\n        std::thread::park();\n    }\n}\n");
-    let ev = agentevals_harness::evalpkg::load(&d.0, "r/hang").unwrap();
-    let limit = std::time::Duration::from_secs(15);
-    let (passed, total, log) =
-        agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit).unwrap();
-    assert_eq!((passed, total), (0, 2), "{log}");
-    assert!(
-        log.contains("1 passed") && log.ends_with("stopped at the 15 s time limit"),
-        "{log}"
-    );
-}
-
-#[cfg(unix)]
-#[test]
-fn graded_code_finds_nothing_on_stdin() {
-    let sol =
-        "import sys\nGIVEN = sys.stdin.read()\n\ndef add(a, b):\n    return a + b + len(GIVEN)\n";
-    let (passed, _, log) = graded(sol, 60, |_| ());
-    assert_eq!(passed, 2, "{log}");
-}
-
-#[cfg(unix)]
-#[test]
-fn a_file_or_link_where_the_tests_go_is_replaced() {
-    let right = "def add(a, b):\n    return a + b\n";
-    let elsewhere = Dir::new();
-    elsewhere.file("kept", "x");
-    let link =
-        |to: PathBuf| move |w: &Path| std::os::unix::fs::symlink(&to, w.join("tests")).unwrap();
-    assert_eq!(
-        graded(right, 60, |w| fs::write(w.join("tests"), "x").unwrap()).0,
-        2
-    );
-    assert_eq!(graded(right, 60, link(elsewhere.0.clone())).0, 2);
-    assert_eq!(graded(right, 60, link("/nowhere/at/all".into())).0, 2);
-    assert_eq!(fs::read_dir(&elsewhere.0).unwrap().count(), 1);
-}
-
-#[cfg(unix)]
-#[test]
-fn a_process_the_graded_code_left_behind_is_stopped() {
-    let d = Dir::new();
-    let mark = d.0.join("alive");
-    let sol = format!(
-        "import subprocess\nsubprocess.Popen(['sh', '-c', 'sleep 2; touch {}'])\n\
-         def add(a, b):\n    return a + b\n",
-        mark.display()
-    );
-    assert_eq!(graded(&sol, 60, |_| ()).0, 2);
-    std::thread::sleep(std::time::Duration::from_millis(2500));
-    assert!(!mark.exists());
+    eval(&d, "c/ok", "research", "\"answer.json\"", "{}", RIGHT);
+    let cheat = "load = lambda f: {'a': 1, 'b': 2}\n";
+    d.file("work/answer.json", "{\"a\": 1, \"b\": 3}")
+        .file("work/json.py", cheat)
+        .file("work/json/__init__.py", cheat)
+        .file("work/tests", "a file where the tests would go");
+    let ev = agentevals_harness::evalpkg::load(&d.0, "c/ok").unwrap();
+    let score = |work: &str| {
+        let (passed, total, _) = agentevals_harness::grade::grade(&ev, &d.0.join(work)).unwrap();
+        (passed, total)
+    };
+    assert_eq!(score("work"), (1, 2));
+    assert_eq!(fs::read_dir(d.0.join("work")).unwrap().count(), 4);
+    #[cfg(unix)]
+    {
+        // A link is not an answer.
+        d.file("right.json", RIGHT).file("linked/x", "");
+        let link = d.0.join("linked/answer.json");
+        std::os::unix::fs::symlink(d.0.join("right.json"), link).unwrap();
+        assert_eq!(score("linked"), (0, 2));
+    }
 }

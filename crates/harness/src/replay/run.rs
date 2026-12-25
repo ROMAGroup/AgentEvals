@@ -37,6 +37,9 @@ pub enum Run {
     Crashed(String),
 }
 
+/// Runs a unittest file and says how each test did. The graders use it too.
+pub(crate) const RUNNER: &str = include_str!("../../../../harness/graded/runner.py");
+
 /// Where test runs keep build output and their empty home folder.
 pub struct Env {
     pub cache: PathBuf,
@@ -228,6 +231,12 @@ pub fn target(
     })
 }
 
+/// What marks the lines of `runner.py` as its own.
+pub(crate) fn new_secret() -> String {
+    let part = || RandomState::new().build_hasher().finish();
+    format!("{:016x}{:016x}", part(), part())
+}
+
 fn is_named(test: &str, name: &str) -> bool {
     let own = test.rsplit([':', '.']).next().unwrap_or(test);
     own == name || own.strip_prefix("test_") == Some(name)
@@ -246,13 +255,12 @@ fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
         }
         Kind::Python { top, dir, file } => {
             let mut c = Command::new(crate::grade::python());
-            c.args(["-I", "-B", "-c", include_str!("runner.py")])
+            c.args(["-I", "-B", "-c", RUNNER])
                 .arg(tree.join(dir))
                 .arg(tree.join(top))
                 .arg(file)
                 .current_dir(tree.join(top));
-            let part = || RandomState::new().build_hasher().finish();
-            secret = format!("{:016x}{:016x}", part(), part());
+            secret = new_secret();
             c
         }
     };
@@ -265,7 +273,7 @@ fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
         .env("CARGO_TARGET_DIR", env.cache.join("target"))
         // With one test thread libtest splits a test's line in two.
         .env("RUST_TEST_THREADS", "4");
-    let Printed { out, err, end, .. } = capture(cmd, &secret, env.timeout, MOST)?;
+    let Printed { out, err, end, .. } = capture(cmd, &secret, env.timeout, Keep::First(MOST))?;
     let code = match end {
         End::TimedOut => {
             let secs = env.timeout.as_secs();
@@ -305,16 +313,24 @@ pub(crate) struct Printed {
     pub out: String,
     pub err: String,
     pub end: End,
-    /// It printed `most` bytes or more; the rest was not read.
+    /// It printed more than was to be kept, and the rest was not read.
     pub full: bool,
 }
 
-/// Reads a pipe to its end, or until it gave `most` bytes, on a thread of its
-/// own.
+/// How much of what a command prints is kept.
+#[derive(Clone, Copy)]
+pub(crate) enum Keep {
+    /// This many bytes; then reading stops.
+    First(usize),
+    /// The last ones, however much came before.
+    Last(usize),
+}
+
+/// Reads a pipe on a thread of its own.
 struct Reader(Arc<Mutex<Vec<u8>>>, JoinHandle<()>);
 
 impl Reader {
-    fn new(mut from: impl Read + Send + 'static, most: usize) -> Reader {
+    fn new(mut from: impl Read + Send + 'static, keep: Keep) -> Reader {
         let text = Arc::new(Mutex::new(Vec::new()));
         let to = Arc::clone(&text);
         let read = move || {
@@ -322,8 +338,13 @@ impl Reader {
             while let Ok(n @ 1..) = from.read(&mut buf) {
                 let mut to = to.lock().unwrap_or_else(|p| p.into_inner());
                 to.extend_from_slice(&buf[..n]);
-                if to.len() >= most {
-                    break;
+                match keep {
+                    Keep::First(most) if to.len() >= most => break,
+                    Keep::First(_) => {}
+                    Keep::Last(most) => {
+                        let old = to.len().saturating_sub(most);
+                        to.drain(..old);
+                    }
                 }
             }
         };
@@ -346,7 +367,7 @@ pub(crate) fn capture(
     mut cmd: Command,
     input: &str,
     timeout: Duration,
-    most: usize,
+    keep: Keep,
 ) -> Result<Printed, String> {
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -360,8 +381,8 @@ pub(crate) fn capture(
         let _ = writeln!(to, "{input}");
     }
     drop(to);
-    let out = Reader::new(child.stdout.take().ok_or("no stdout")?, most);
-    let err = Reader::new(child.stderr.take().ok_or("no stderr")?, most);
+    let out = Reader::new(child.stdout.take().ok_or("no stdout")?, keep);
+    let err = Reader::new(child.stderr.take().ok_or("no stderr")?, keep);
     let start = Instant::now();
     let end = loop {
         if let Some(st) = child.try_wait().map_err(|e| e.to_string())? {
@@ -388,7 +409,7 @@ pub(crate) fn capture(
         std::thread::sleep(Duration::from_millis(5));
     }
     Ok(Printed {
-        full: out.len() >= most || err.len() >= most,
+        full: matches!(keep, Keep::First(most) if out.len().max(err.len()) >= most),
         out: out.text(),
         err: err.text(),
         end,
@@ -410,7 +431,10 @@ fn parse_rust(out: &str, err: &str, code: Option<i32>) -> Run {
     }
     let mut tests = BTreeMap::new();
     let line = re(r"(?m)^test (.+?)(?: - should panic)? \.\.\. (ok|FAILED|ignored)\b");
-    for c in line.captures_iter(out) {
+    // The code under test can print the start of a line before libtest does,
+    // so a failure counts wherever it stands, and so does a second summary.
+    let late = re(r"(?m)^.+?test (\S+)(?: - should panic)? \.\.\. (FAILED)\b");
+    for c in line.captures_iter(out).chain(late.captures_iter(out)) {
         let how = match &c[2] {
             "ok" => Outcome::Pass,
             "ignored" => Outcome::Skip,
@@ -422,14 +446,16 @@ fn parse_rust(out: &str, err: &str, code: Option<i32>) -> Run {
             *e = how;
         }
     }
-    let sums = re(r"(?m)^test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;");
+    let sums = re(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;");
     let sums: Vec<_> = sums.captures_iter(out).collect();
     let [sum] = &sums[..] else {
         return Run::Crashed(last_lines(&format!("{out}\n{err}"), 15));
     };
     let count = |o| tests.values().filter(|t| **t == o).count().to_string();
     let agree = count(Outcome::Pass) == sum[1] && count(Outcome::Fail) == sum[2];
-    if !agree || (code == Some(0)) != (&sum[2] == "0") {
+    // libtest ends with 0 or 101; anything else is a crash or someone's exit.
+    let ended = if &sum[2] == "0" { 0 } else { 101 };
+    if !agree || code != Some(ended) {
         return Run::Crashed("the test lines, their totals and the exit code disagree".into());
     }
     Run::Ran(tests)
@@ -441,8 +467,22 @@ fn unhex(s: &str) -> Option<String> {
     Some(String::from_utf8_lossy(&bytes?).into_owned())
 }
 
+/// The tests that failed, each with how and why, from what `runner.py` said.
+pub(crate) fn failures(out: &str, secret: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    for line in out.lines().filter_map(|l| l.strip_prefix(secret)) {
+        let parts: Vec<Option<String>> = line.split(' ').map(unhex).collect();
+        if let [Some(kind), Some(test), Some(why)] = &parts[..] {
+            if matches!(kind.as_str(), "load" | "fail" | "error") {
+                found.push(format!("{kind}: {test}\n{why}\n"));
+            }
+        }
+    }
+    found
+}
+
 /// Reads what `runner.py` said: lines marked with `secret`, the rest is noise.
-fn parse_python(out: &str, err: &str, secret: &str, code: Option<i32>) -> Run {
+pub(crate) fn parse_python(out: &str, err: &str, secret: &str, code: Option<i32>) -> Run {
     let mut tests = BTreeMap::new();
     let missing = re(concat!(
         r"^(?:AttributeError: .*has no attribute|ImportError: cannot import name",
@@ -552,6 +592,19 @@ mod tests {
                 Some(101)
             ),
             "two totals: one was printed by the code under test"
+        );
+        assert!(
+            crashed(
+                &format!("{RUST}\n#test result: FAILED. 1 passed; 1 failed;\n"),
+                Some(101)
+            ),
+            "two totals, one after something the code printed"
+        );
+        assert!(crashed(RUST, None), "a signal, not the test runner's end");
+        assert!(crashed(RUST, Some(1)), "nor an exit of the code's own");
+        assert!(
+            crashed(&format!("#test a::b ... FAILED\n{RUST}"), Some(101)),
+            "a failure counts after something the code printed"
         );
         assert!(matches!(
             parse_rust("", "error[E0425]", Some(101)),

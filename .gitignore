@@ -5,3 +5,6 @@ Cargo.lock
 
 # The Rust harness pins its dependencies.
 !/crates/harness/Cargo.lock
+
+# Full-mark answers, kept on the machine that ran them.
+/answers/

@@ -20,8 +20,10 @@ def load_all():
 
 def key(r):
     """Runs that share a key are pooled. A web eval run kept from the answer
-    keys (`isolated`) is a different setup from one that wasn't."""
+    keys (`isolated`) is a different setup from one that wasn't, and so is a
+    run whose answers weren't locked in while they were graded."""
     setup = (r.get("setup") or "") + (" isolated" if r.get("isolated") else "")
+    setup += " unprotected" if r.get("protected") is False else ""
     return (r["eval_id"], r["eval_version"], r["runner"], r["model"], setup)
 
 

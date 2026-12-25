@@ -55,16 +55,6 @@ pub fn forbidden(language: &str) -> &'static [(&'static str, &'static str)] {
             (r#"extern\s+\"C\"|#\[link"#, "links foreign code"),
             (r"catch_unwind|set_hook", "intercepts panics"),
         ],
-        "python" => &[
-            (
-                r"^\s*(import|from)\s+(os|sys|subprocess|inspect|builtins|importlib|unittest|ctypes|socket|pathlib|shutil)\b",
-                "imports a module that can tamper with the test run",
-            ),
-            (
-                r"__import__|\beval\s*\(|\bexec\s*\(|\bopen\s*\(|globals\s*\(\)",
-                "dynamic code or file access",
-            ),
-        ],
         _ => &[],
     }
 }
@@ -73,7 +63,6 @@ pub fn forbidden(language: &str) -> &'static [(&'static str, &'static str)] {
 fn comment(language: &str) -> Option<&'static str> {
     match language {
         "rust" => Some(r"//[^\n]*"),
-        "python" => Some(r"#[^\n]*"),
         _ => None,
     }
 }
