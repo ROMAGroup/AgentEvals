@@ -1,0 +1,20 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-25-sourcecontrol-vault-get",
+ "reviewed_on": "2026-12-25",
+ "reviewer": "session_01DUMY7oGXURxXNokBpeqmBh",
+ "prs": [
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 143,
+   "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+   "author_model": "Claude Opus 5.6"
+  },
+  {
+   "repo": "ROMAGroup/SourceControl",
+   "pr": 150,
+   "author_session": "session_01DUMY7orbLnV483BLVyhqDF",
+   "author_model": "Claude Opus 5.6"
+  }
+ ]
+}
