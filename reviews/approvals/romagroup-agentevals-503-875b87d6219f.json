@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 503,
+  "head_sha": "875b87d6219fd28025838139eb16e6e85b7cff04",
+  "reviewer": "session_01DUMY7o61T4XUqJPUCvgxri",
+  "reviewed_at": "2026-12-25T15:13:52Z",
+  "result": "pass",
+  "notes": "Automated review by an AI agent session, separate from the author's. Verdict: pass. #503 follows up the locked-down Rust grader (#434): an answer whose program ends before it reports \"protected\" now scores 0 instead of dropping out of the average; a Rust that does not know the forbid lints grades nothing instead of building without them; and a Windows CI job checks the refusal. Run on head 875b87d under the pinned Rust 1.101: reference scores full, start low; harness check and the full crates/harness cargo test pass; the new unit and Python tests pass (early end -> 0 on a locking machine; an unknown lint name -> couldn't grade, not 0). On a real kernel refusal, run still stops up front with couldn't grade and exit 1, runs no agent, and never scores 0; --unprotected still grades and is marked unprotected. The distinction holds: the machine-can't-lock case prints \"unprotected: <why>\" and is left ungraded, while any other early end is the answer's own doing and scores 0, reached only after run has seen this machine lock the reference in. The lint guard is a toolchain fault, so couldn't grade, not the answer's 0. The Windows job runs a non-skipped test asserting the exact refusal message with no agent run, and fails if it skips; it passed on windows-latest. No saved scores change: only grading code, tests, the workflow and docs changed. Rivet's passport is for this head. macOS not run (paused)."
+}
