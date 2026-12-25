@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-25",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 59,
+ "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+ "author_model": "Claude Opus 5.6",
+ "caught_by": "author-later",
+ "status": "fixed",
+ "issue": "",
+ "reviewer": "session_01DUMY7sgjNCTDmbpLkJ1ShU",
+ "id": "2026-12-25-rivet-59-one-name-stops-the-search",
+ "kind": "logic-bug",
+ "severity": "medium",
+ "how": "manual-run",
+ "summary": "One stored name that could not be read as a repository's name made `Store::repositories` (crates/rivet-store/src/changes.rs) fail as a whole, so a start skipped the search for missed pull requests of every repository, and only a warning in the log said so. The author found it; this reviewer confirmed it and its fix with a real server and worker. The review of #59, by the same reviewer, missed it.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/64"
+}

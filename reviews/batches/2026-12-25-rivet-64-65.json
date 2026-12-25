@@ -1,0 +1,20 @@
+{
+ "schema": "roma.review-batch/1",
+ "id": "2026-12-25-rivet-64-65",
+ "reviewed_on": "2026-12-25",
+ "reviewer": "session_01DUMY7sgjNCTDmbpLkJ1ShU",
+ "prs": [
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 64,
+   "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+   "author_model": "Claude Opus 5.6"
+  },
+  {
+   "repo": "ROMAGroup/Rivet",
+   "pr": 65,
+   "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+   "author_model": "Claude Opus 5.6"
+  }
+ ]
+}
