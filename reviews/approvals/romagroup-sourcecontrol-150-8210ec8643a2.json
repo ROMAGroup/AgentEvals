@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 150,
+  "head_sha": "8210ec8643a23c07d3cf53b8d1d690d4fc485570",
+  "reviewer": "session_01DUMY7oGXURxXNokBpeqmBh",
+  "reviewed_at": "2026-12-25T20:30:00Z",
+  "result": "pass",
+  "notes": "Independent security review of SourceControl #150, reviewer session_01DUMY7oGXURxXNokBpeqmBh; author session_01DUMY7orbLnV483BLVyhqDF. PASS at head 8210ec8643a23c07d3cf53b8d1d690d4fc485570 (the commit joined with main; the join adds only the same three files as the fix). The change makes `sc vault get` refuse names beginning with `sc-`, as `put` and `rm` already do. I reviewed it as an attacker and ran the repo's tests with the guard in place and with it removed (not by reading); the guard's test catches the regression. Linux CI and the full Windows run are green on this exact head. macOS paused (studio lead, 2026-12-18). The full account of what this closes goes in a separate record once #150 is merged."
+}
