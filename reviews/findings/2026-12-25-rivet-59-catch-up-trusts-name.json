@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-25",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 59,
+ "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+ "author_model": "Claude Opus 5.6",
+ "caught_by": "independent-review",
+ "status": "fixed",
+ "issue": "",
+ "reviewer": "session_01DUMY7sgjNCTDmbpLkJ1ShU",
+ "id": "2026-12-25-rivet-59-catch-up-trusts-name",
+ "kind": "security",
+ "severity": "low",
+ "how": "red-team",
+ "summary": "The search for missed pull requests after a start (crates/rivet-cli/src/worker.rs) asked GitHub by a repository's name and took the answer without looking at the repository id in it. When a name had gone to another repository and Rivet had missed the messages about it, the new one's pull requests were stored among the old one's, and a check run published on the new repository named the old one's open pull requests by title; `rivet reconcile` stored them the same way (tried at #62). Shown with a real server and worker against a stand-in GitHub at #59 and #62. The review of #59, by the same reviewer, passed it without trying this.",
+ "fix": "https://github.com/ROMAGroup/Rivet/pull/63"
+}
