@@ -79,14 +79,15 @@ def predictors(board):
 def eval_signal(rows=None):
     """The current version of each eval: is it still separating anything?
     A row is one recorded run (results/*.json) with per-trial `scores`;
-    runs of older versions are not comparable and are left out."""
+    runs of older versions are not comparable and are left out, and so are
+    runs whose answers could have written their own scores."""
     rows = results.load_all() if rows is None else rows
     known = {p.parent.relative_to(EVALS).as_posix() for p in EVALS.glob("*/*/eval.toml")}
     out = []
     for eid in sorted(known):
         version = evalpkg.load(eid).version
         real = [r for r in rows if r["eval_id"] == eid and r["eval_version"] == version
-                and r["runner"] not in ("reference", "empty")]
+                and r["runner"] not in ("reference", "empty") and r.get("protected") is not False]
         trials = [(r["model"], s) for r in real for s in r.get("scores") or []]
         scores = [s for _, s in trials]
         models = {m for m, _ in trials}

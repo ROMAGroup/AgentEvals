@@ -82,6 +82,8 @@ class LearnTest(unittest.TestCase):
         got = {r["eval"]: r for r in learn.eval_signal(old + [run("a", [0.4, 0.6])])}
         self.assertTrue(got[eid]["verdict"].startswith("not enough runs"),
                         "an older version's runs say nothing about the current one")
+        open_ = [dict(run(m, [1.0] * 5), protected=False) for m in "ab"]
+        self.assertEqual({r["eval"]: r for r in learn.eval_signal(open_)}[eid]["trials"], 0)
 
     def test_candidates_from_scoreboard_and_drafts(self):
         board = {"prs": [pr(5, held=False, reverted_by=7), pr(6, fixups=[8]), pr(9),

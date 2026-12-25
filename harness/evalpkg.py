@@ -38,7 +38,9 @@ def load(eval_id):
         raise SystemExit(f"{meta_path}: missing {missing}")
     if meta["id"] != eval_id:
         raise SystemExit(f"{meta_path}: id {meta['id']!r} doesn't match folder {eval_id!r}")
-    for sub in ("task.md", "start", "reference", "tests"):
+    if meta["language"] not in ("rust", "research"):
+        raise SystemExit(f"{meta_path}: no grader for language {meta['language']!r}")
+    for sub in ("task.md", "start", "reference", "tests", *(["judge"] if meta["language"] == "rust" else [])):
         if not (d / sub).exists():
             raise SystemExit(f"{d}: missing {sub}")
     known = {k: v for k, v in meta.items() if k in Eval.__dataclass_fields__}

@@ -1,6 +1,6 @@
 id = "<category>/<kebab-case-id>"   # must match the folder path under evals/
-version = 1          # bump on any change to task.md, start/, tests/ or reference/
-language = "rust"    # rust | python | research (report.json, see docs/design.md)
+version = 1          # bump on any change to task.md, start/, tests/, judge/ or reference/
+language = "rust"    # rust | research (report.json, no judge/; see docs/design.md)
 category = "<gameplay | engine | tooling | consistency | research>"
 subject = "agent"    # agent | workflow | skill
 timeout_s = 1200
