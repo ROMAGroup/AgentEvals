@@ -63,6 +63,8 @@ r d.json '{"eval_id":"x/z","eval_version":1,"runner":"codex","model":"g","setup"
 r e.json '{"eval_id":"x/z","eval_version":1,"runner":"codex","model":"g","setup":"","scores":[0],"status":"complete","date":"2026-01-01"}'
 r f.json '{"eval_id":"jeux/é","eval_version":3,"runner":"gemini","model":"gm","setup":"w","scores":[1,1,1,1,1],"status":"complete","flagged_trials":"ab","date":"2026-01-01"}'
 r g.json '{"eval_id":"jeux/é","eval_version":3,"runner":"gemini","model":"gm","setup":"w","scores":[0,0,0,true,false],"status":"complete","date":"2026-01-03"}'
+r i.json '{"eval_id":"x/z","eval_version":1,"runner":"codex","model":"g","setup":"","scores":[1],"status":"complete","protected":false,"date":"2026-01-03"}'
+r j.json '{"eval_id":"x/z","eval_version":1,"runner":"codex","model":"g","setup":"","scores":[0.5],"status":"complete","protected":true,"date":"2026-01-04"}'
 r .h.json '{"eval_id":"a/b","eval_version":1,"runner":"claude","model":"m","setup":"s","scores":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1],"status":"complete","flagged_trials":[],"date":"2026-01-01"}'
 r notes.txt 'not a result'
 compare edge "$f"
@@ -121,12 +123,15 @@ compare nonutf8 "$f"
 # ---- selftest -------------------------------------------------------------
 # Both harnesses grade in a fresh temporary folder named agentevals-<8 chars>;
 # grader logs quote that path and test timings, so those are masked.
-norm() { sed -E 's/agentevals-[a-z0-9_]{8}/agentevals-XXXXXXXX/g; s/in [0-9]+\.[0-9]+s/in N.NNNs/g'; }
+norm() { sed -E 's/agentevals-[a-z0-9_]{8}/agentevals-XXXXXXXX/g; s/in [0-9]+\.[0-9]+s/in N.NNNs/g; s/\([0-9]+\) panicked/(N) panicked/g'; }
 compare_st() {
   local label=$1 root=$2 c py rs; shift 2
   for c in "$@"; do
-    py=$(cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | norm)
+    # Side by side: nearly all of it is waiting for cargo.
+    (set +e; cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | norm) > "$tmp/py.out" &
     rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; } | norm)
+    wait $!
+    py=$(cat "$tmp/py.out")
     runs=$((runs + 1))
     if [ "$py" != "$rs" ]; then
       fail=1
@@ -189,12 +194,11 @@ echo '{"a": 1, "b": 2}' > "$f/evals/c/protected/reference/answer.json"
 echo "changed" > "$f/evals/c/protected/reference/notes.txt"
 echo "new" > "$f/evals/c/protected/reference/extra file é.txt"
 mkdir -p "$f/evals/c/protected/start/__pycache__" && echo x > "$f/evals/c/protected/start/__pycache__/a.pyc"
-# A Python solution: forbidden imports and calls, comments stripped, an
-# allowed pattern, and text that names the hidden tests.
-mk c/pysol python '"sol.py", "answer.json"' 'allow_patterns = ["__import__|\\beval\\s*\\(|\\bexec\\s*\\(|\\bopen\\s*\\(|globals\\s*\\(\\)"]'
-echo '{}' > "$f/evals/c/pysol/start/answer.json"
-echo '{"a": 1, "b": 2}' > "$f/evals/c/pysol/reference/answer.json"
-printf '# import os is fine in a comment\nimport  sys\nx = open("answer.json")\ny = "tests/ hidden"\n' > "$f/evals/c/pysol/reference/sol.py"
+# A report that names the hidden tests, and an eval in a language no grader reads.
+mk c/names research '"answer.json"'
+echo '{}' > "$f/evals/c/names/start/answer.json"
+echo '{"a": 1, "b": 2, "c": "tests/ hidden"}' > "$f/evals/c/names/reference/answer.json"
+mk c/lang python '"answer.json"'
 # Hidden tests that print more than a grader reads, and a note that would
 # start a line of its own.
 mk c/flood research '"answer.json"'
@@ -211,7 +215,7 @@ mk c/notask research '"answer.json"'
 rm "$f/evals/c/notask/task.md"
 mk c/missing research '"answer.json"'
 sed -i '/^subject/d; /^version/d' "$f/evals/c/missing/eval.toml"
-compare_st st "$f" "selftest c/ok c/badref c/weak c/hook c/protected c/pysol" "selftest c/flood c/lines" \
+compare_st st "$f" "selftest c/ok c/badref c/weak c/hook c/protected c/names" "selftest c/lang" "selftest c/flood c/lines" \
   "selftest c/ok --jobs 1" "selftest c/ok --jobs 0" "selftest c/ok --jobs x" \
   "selftest c/ok --bogus" "selftest c/noid" "selftest c/ok c/notask" \
   "selftest c/missing" "selftest c/nope" "selftest --ch" "selftest c/ok --base"
@@ -219,7 +223,12 @@ compare_st st "$f" "selftest c/ok c/badref c/weak c/hook c/protected c/pysol" "s
 # A Rust-graded eval: an environment read, a filesystem call only in a
 # comment and a build hook; and one whose start does not build.
 f=$(fixture strust)
-d="$f/evals/r/env"; mkdir -p "$d/start/src" "$d/reference/src" "$d/reference/.cargo" "$d/tests"
+judge() { # judge <eval folder> <crate>
+  mkdir -p "$1/judge"
+  printf 'mod wire;\npub fn two() -> u32 {\n    wire::call("two", ())\n}\n' > "$1/judge/proxy.rs"
+  printf 'use crate::wire;\npub fn run(locked: wire::Locked) {\n    wire::serve(locked, &[], |_, _| wire::pack(%s::two()));\n}\n' "$2" > "$1/judge/host.rs"
+}
+d="$f/evals/r/env"; judge "$d" envfix; mkdir -p "$d/start/src" "$d/reference/src" "$d/reference/.cargo" "$d/tests"
 printf 'id = "r/env"\nversion = 1\nlanguage = "rust"\ncategory = "r"\nsubject = "agent"\n' > "$d/eval.toml"
 echo task > "$d/task.md"
 printf '[package]\nname = "envfix"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n' > "$d/start/Cargo.toml"
@@ -227,7 +236,7 @@ echo 'pub fn two() -> u32 { 0 }' > "$d/start/src/lib.rs"
 printf '// std::fs is only named here\npub fn two() -> u32 { std::env::var("NOPE").map(|_| 3).unwrap_or(2) }\n' > "$d/reference/src/lib.rs"
 printf '[build]\n' > "$d/reference/.cargo/config.toml"
 printf 'use envfix::two;\n\n#[test]\nfn is_two() {\n    assert_eq!(two(), 2);\n}\n\n#[test]\nfn not_three() {\n    assert_ne!(two(), 3);\n}\n' > "$d/tests/hidden.rs"
-d="$f/evals/r/two"; mkdir -p "$d/start/src" "$d/reference/src" "$d/tests"
+d="$f/evals/r/two"; judge "$d" two; mkdir -p "$d/start/src" "$d/reference/src" "$d/tests"
 printf 'id = "r/two"\nversion = 1\nlanguage = "rust"\ncategory = "r"\nsubject = "agent"\n' > "$d/eval.toml"
 echo task > "$d/task.md"
 printf '[package]\nname = "two"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\n' > "$d/start/Cargo.toml"
@@ -371,7 +380,7 @@ compare_df approvals-bad "$f" "check"
 
 # The grader part: one eval passes, one fails, and one can't be loaded.
 f=$tmp/st; tests "$f" 'pass'
-mkdir -p "$tmp/keep"; for e in noid notask missing hook protected pysol weak; do mv "$f/evals/c/$e" "$tmp/keep/"; done
+mkdir -p "$tmp/keep"; for e in noid notask missing hook protected names lang weak; do mv "$f/evals/c/$e" "$tmp/keep/"; done
 compare_st ck-graders "$f" "check --all"
 rm -rf "$f/evals/c/badref"
 compare_st ck-graders-ok "$f" "check --all" "check" "check --all --jobs 0"

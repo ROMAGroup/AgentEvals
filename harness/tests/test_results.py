@@ -64,3 +64,10 @@ class TestIsolatedRunsAreTheirOwnSetup(unittest.TestCase):
         self.assertNotEqual(results.key(dict(base, isolated=True)),
                             results.key(dict(base, isolated=False)))
         self.assertEqual(results.key(dict(base, isolated=None)), results.key(base))
+
+    def test_scores_an_answer_could_have_written_are_kept_apart(self):
+        from harness import results
+        base = {"eval_id": "a/b", "eval_version": 1, "runner": "claude", "model": "m", "setup": "claude"}
+        self.assertEqual(results.key(dict(base, protected=False))[-1], "claude unprotected")
+        for other in (True, None):  # None: no code of the answer's runs
+            self.assertEqual(results.key(dict(base, protected=other)), results.key(base))

@@ -1,6 +1,6 @@
-"""Runs one unittest file and says how each test did (see run.rs).
+"""Runs unittest files and says how each test did (see grade.py and run.rs).
 
-Used as `python -I -B -c <this> DIR TOP FILE`, with a secret on stdin.
+Used as `python -I -B -c <this> DIR TOP FILES`, with a secret on stdin.
 Results go out through a copy of stdout taken before any code under test
 loads, one line per result, each marked with the secret. A test whose result
 nobody reported has none, so losing a failure can't turn it into a pass.
