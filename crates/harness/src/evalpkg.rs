@@ -124,11 +124,18 @@ fn git(root: &Path, args: &[&str]) -> Option<Vec<String>> {
     )
 }
 
-/// Paths whose change can alter every eval's result: both harnesses and CI.
-pub const AFFECT_ALL: [&str; 3] = ["harness/", "crates/harness/", ".github/"];
+/// Paths whose change can alter every eval's result: both harnesses, CI
+/// and the Rust version.
+pub const AFFECT_ALL: [&str; 4] = [
+    "harness/",
+    "crates/harness/",
+    ".github/",
+    "rust-toolchain.toml",
+];
 
 /// Evals touched since `base`, including uncommitted changes, as Python's
-/// `evalpkg.changed_ids`. A change to either harness or to CI returns all.
+/// `evalpkg.changed_ids`. A change to either harness, to CI or
+/// to the Rust version returns all.
 pub fn changed_ids(root: &Path, base: &str) -> Result<Vec<String>, String> {
     let evals = root.join("evals");
     let Some(committed) = git(root, &["diff", "--name-only", &format!("{base}...HEAD")]) else {
@@ -160,4 +167,20 @@ pub fn changed_ids(root: &Path, base: &str) -> Result<Vec<String>, String> {
     ids.sort();
     ids.dedup();
     Ok(ids)
+}
+
+#[cfg(test)]
+mod affect_all_tests {
+    use super::*;
+
+    #[test]
+    fn affect_all_matches_python() {
+        let py = include_str!("../../../harness/evalpkg.py");
+        let line = py
+            .lines()
+            .find(|l| l.starts_with("AFFECT_ALL = "))
+            .expect("the Python list");
+        let listed: Vec<&str> = line.split('"').skip(1).step_by(2).collect();
+        assert_eq!(listed, AFFECT_ALL);
+    }
 }

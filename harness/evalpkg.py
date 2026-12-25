@@ -53,12 +53,13 @@ def all_ids():
 
 # Paths whose change can alter every eval's result: the Python harness, its
 # Rust port (crates/harness, which CI's selftest will run) and CI.
-AFFECT_ALL = ("harness/", "crates/harness/", ".github/")
+AFFECT_ALL = ("harness/", "crates/harness/", ".github/", "rust-toolchain.toml")
 
 
 def changed_ids(base="origin/main"):
-    """Evals touched since `base`, including uncommitted changes. Harness and CI
-    workflow changes affect every eval, so they return all (AFFECT_ALL)."""
+    """Evals touched since `base`, including uncommitted changes. Harness, CI
+    workflow and Rust version changes affect every eval, so they return all
+    (AFFECT_ALL)."""
     def git(*args):
         # -z: NUL-separated and unquoted, so names with spaces or non-ASCII
         # characters keep their path (git otherwise quotes them).

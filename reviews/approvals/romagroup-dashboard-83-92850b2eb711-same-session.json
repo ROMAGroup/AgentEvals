@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/Dashboard",
+  "pr": 83,
+  "head_sha": "92850b2eb71100b9631d0a7ee044b306728cfa59",
+  "reviewer": "session_01DUMY7qFkPtZcXs8YspwbAf",
+  "reviewed_at": "2026-12-23T16:46:23Z",
+  "result": "pass",
+  "notes": "Same-session review by a fresh subagent in its own clone, one round at 92850b2: pass. Both jobs' own shell steps, taken from main, from the head and from sabotaged copies, run under bash -e on about 35 real commits: page moved out of, into and within pages/, deleted page, names with an accent, space, quote, tab and newline, README only, page plus guide, page test only, server only. The description's table holds; no needless demand for a guide found; nothing else in .github/ or scripts/ reads names the old way. Sabotage, seen in those runs, no committed test catches any: changes job without quotePath -> web/é.txt skips web; without --no-renames -> page moved to docs/ skips web, server file moved out skips server; guide job without quotePath -> a new é.tsx passes; without --no-renames -> page moved out passes. Low, open: a page edit plus a guide picture moved away now passes the guide job, as deleting one already did; names with a quote, backslash, tab or newline are still quoted, as on main (-z would fix it); a name that isn't UTF-8 still escapes the guide job. Not tested: such a change as a live pull request; the runner's newer Git. CI green. Rivet's passport matches the head, right about the full suite and no collisions; it doesn't see what the change does to the jobs.",
+  "review_kind": "same-session"
+}
