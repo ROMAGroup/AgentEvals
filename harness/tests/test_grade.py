@@ -327,6 +327,14 @@ class TestRust(unittest.TestCase):
             'extern "C" {}', '#[cfg_attr(all(), link (name = "c"))] extern "system" {}', "unsafe extern {}",
             "macro_rules! e { ($a:literal) => { extern $a {} } } e!(\"C\");", "mod m { fn f() { extern {} } }")], (0, 9), right=True)
 
+    def test_a_rust_that_does_not_know_a_lint_grades_nothing(self):
+        # One it never had, and one it has under a new name.
+        for gone in ("unsafe_codes", "bare_trait_object"):
+            with self.subTest(gone), mock.patch.object(grade_module, "LINTS", ("unsafe_code", gone)):
+                with self.assertRaisesRegex(grade_module.Unprotected, gone):
+                    self.score("", right=True)
+                self.assertIn(gone, grade_module.unprotected_because(self.ev))
+
     def test_no_eval_can_let_an_answer_change_how_it_is_built(self):
         self.ev = dataclasses.replace(self.ev, editable=["*"])
         (self.work / "build.rs").write_text("fn main() { panic!() }")
@@ -466,6 +474,28 @@ class TestRust(unittest.TestCase):
             # Locked in all the same where it can be.
             self.graded('assert!(std::fs::read("/etc/hostname").is_err());', "", True, self.work)
             self.assertEqual(grade(self.ev, self.work, unprotected=True)[0], 9)
+
+    def test_an_answer_whose_program_ends_before_the_lock_scores_nothing(self):
+        # It built, so the program can still end on its way to main().
+        for program in (shutil.which("true"), str(Path(self.tmp.name) / "none")):
+            with self.subTest(program), mock.patch.object(grade_module, "_build_answer", return_value=(program, "pathfind")):
+                for unprotected in (False, True):
+                    passed, total, log = grade(self.ev, self.work, unprotected=unprotected)
+                    self.assertEqual((passed, total), (0, 9))
+                    self.assertIn("ended before it was locked in", log)
+                # This repo's own answer can't be built and started here.
+                self.assertIn("ended before", grade_module.unprotected_because(self.ev))
+
+    @unittest.skipIf(sys.platform == "linux", "Linux can lock an answer in")
+    def test_another_system_says_why_it_grades_nothing(self):
+        args = ["harness", "run", self.ev.id, "--runner", "claude", "--model", "m", "--trials", "1", "--no-save"]
+        with mock.patch.object(sys, "argv", args), mock.patch.object(cli, "check_available"), \
+                mock.patch.object(cli, "run_agent", side_effect=AssertionError("an agent ran")), \
+                self.assertRaises(SystemExit) as stop:
+            cli.main()
+        self.assertEqual(str(stop.exception), f"Can't grade {self.ev.id} on this machine: only Linux on x86-64 or Arm can lock "
+                         "an answer in. An answer could give itself full marks, so nothing was run. --unprotected runs it "
+                         "anyway and marks the result.")
 
     def test_a_run_without_a_lock_is_refused_or_marked(self):
         def agent(runner, prompt, model, work, timeout, web):

@@ -1,0 +1,52 @@
+name: platforms
+# Answers are only graded where they can be locked in, which is Linux
+# (docs/design.md). This checks that Windows says so and runs nothing. It isn't
+# the whole suite, so it runs only when that code changed.
+on:
+  pull_request:
+    paths:
+      - harness/grade.py
+      - harness/graded/**
+      - harness/__main__.py
+      - harness/tests/test_grade.py
+      - rust-toolchain.toml
+      - .github/workflows/platforms.yml
+  push:
+    branches: [main]
+    paths:
+      - harness/grade.py
+      - harness/graded/**
+      - harness/__main__.py
+      - harness/tests/test_grade.py
+      - rust-toolchain.toml
+      - .github/workflows/platforms.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install the Rust in rust-toolchain.toml
+        run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
+      - name: A run on Windows is refused, and says why
+        run: |
+          set -o pipefail  # or tee hides a failure
+          python -m unittest -v harness.tests.test_grade.TestRust.test_another_system_says_why_it_grades_nothing 2>&1 | tee run.log
+          if grep -q skipped run.log; then echo "The test was skipped."; exit 1; fi
+  budget:
+    # Fails a run that breaks the time budgets (handbook: speed.md).
+    needs: [windows]
+    if: ${{ !cancelled() }}
+    permissions:
+      actions: read
+      contents: read
+    uses: ROMAGroup/DevelopmentHandbook/.github/workflows/ci-budget.yml@main

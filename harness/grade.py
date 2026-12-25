@@ -26,6 +26,9 @@ PIPE_WAIT = 5  # seconds for the last output, once the graded code has ended
 MAX_OUTPUT = 8_000_000  # bytes of what a grader reads
 LOG = 10_000  # bytes at the end of what it only shows
 RUST_TEST = re.compile(r"^\s*#\[test\](?:\s*(?:#\[[^\n]*\]|//[^\n]*))*\s*(?:pub\s+)?fn\s+\w+\s*\(\s*\)\s*\{", re.M)
+# All that needs `unsafe`, and `extern` blocks, which can link in a file with
+# code that runs before main().
+LINTS = ("unsafe_code", "missing_unsafe_on_extern")
 CONST = re.compile(r"([A-Z][A-Z0-9_]*) (f32|f64|bool|[iu](?:8|16|32|64|size)) (-?\d+(?:\.\d+)?(?:e-?\d+)?|true|false)")
 
 
@@ -144,11 +147,12 @@ def _build_answer(eval_, work, tmp, end):
     copy_answer(eval_, work, answer, only="src/")
     manifest = answer / "Cargo.toml"
     name = tomllib.loads(manifest.read_text())["package"]["name"]
-    # The compiler refuses what could change the program around the answer: all
-    # that needs `unsafe`, and `extern` blocks, which can link in a file with
-    # code that runs before main().
-    manifest.write_text(manifest.read_text() + '\n[lints.rust]\nunsafe_code = "forbid"\n'
-                        'missing_unsafe_on_extern = "forbid"\n')
+    # The compiler refuses what could change the program around the answer.
+    manifest.write_text(manifest.read_text() + "\n[lints.rust]\n" + "".join(f'{l} = "forbid"\n' for l in LINTS))
+    # It only warns about a lint it doesn't know, which it then doesn't apply.
+    said = _run(["rustc", *(f"-F{l}" for l in LINTS), "--crate-type=lib", "--emit=metadata", "-"], tmp, end)
+    if any(said):
+        raise Unprotected(f"this Rust can't refuse unsafe code: {''.join(said[:2]).split(chr(10))[0]}")
     _package(host, "graded-answer", {"main.rs": GRADED / "main.rs", "host.rs": eval_.dir / "judge" / "host.rs"},
              f'\n[dependencies]\n{name} = {{ path = "../answer" }}\n')
     out, err, code = _cargo("build", host, end)
@@ -169,10 +173,15 @@ def _build_answer(eval_, work, tmp, end):
 def _constants(program, tmp, end, unprotected):
     """The constants that tests read, as Rust. The answer's program says first
     whether it is locked down, before any of the answer's code can run."""
-    out, _, _ = _run([str(program), "constants", *(["unprotected"] if unprotected else [])], tmp, end, env={})
-    state, *said = out.splitlines() or ["it didn't start"]
-    if state != "protected" and not unprotected:
+    out = ""
+    with contextlib.suppress(OSError):  # the system can't start it
+        out, _, _ = _run([str(program), "constants", *(["unprotected"] if unprotected else [])], tmp, end, env={})
+    state, *said = out.splitlines() or [""]
+    if state.startswith("unprotected: ") and not unprotected:
         raise Unprotected(state.removeprefix("unprotected: "))
+    if state != "protected" and not state.startswith("unprotected: "):
+        # Not this machine's doing, so not left ungraded.
+        raise Unscored("not scored: the answer's program ended before it was locked in")
     found = [CONST.fullmatch(line) for line in said if line]
     if not all(found):
         raise Unscored("not scored: a constant that tests read isn't a plain number or bool")
@@ -189,7 +198,7 @@ def unprotected_because(eval_):
             shutil.copytree(eval_.dir / part, tmp / "work", dirs_exist_ok=True)
         try:
             _constants(_build_answer(eval_, tmp / "work", tmp, end)[0], tmp, end, unprotected=False)
-        except Unprotected as why:
+        except (Unprotected, Unscored) as why:
             return str(why)
     return None
 
