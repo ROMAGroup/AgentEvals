@@ -12,6 +12,7 @@ on:
     paths:
       - "systems/**"
       - "harness/systems.py"
+      - "rust-toolchain.toml"
       - ".github/workflows/systems.yml"
 permissions:
   contents: read
@@ -31,12 +32,14 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install the Rust in rust-toolchain.toml
+        run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: sc-checkout
-      - name: Build sc
-        run: cargo build --release -p sc --manifest-path sc-checkout/Cargo.toml
+      - name: Build sc # from its own folder, so with the Rust it pins
+        working-directory: sc-checkout
+        run: cargo build --release -p sc
       - name: Speed and memory probes
         run: >
           python3 -m harness system run sourcecontrol --checkout sc-checkout --no-build

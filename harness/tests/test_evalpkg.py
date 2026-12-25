@@ -39,6 +39,17 @@ class TestEvalPackages(unittest.TestCase):
                     mock.patch.object(evalpkg, "EVALS", root / "evals"):
                 self.assertEqual(evalpkg.changed_ids("HEAD"), ["engine/x"])
 
+    def test_a_new_rust_version_selects_every_eval(self):
+        with tempfile.TemporaryDirectory() as d:
+            git = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True)
+            git("init", "-q")
+            git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base", "--allow-empty")
+            with mock.patch.object(evalpkg, "ROOT", Path(d)), \
+                    mock.patch.object(evalpkg, "all_ids", lambda: ["engine/x", "engine/y"]):
+                self.assertEqual(evalpkg.changed_ids("HEAD"), [])
+                (Path(d) / "rust-toolchain.toml").write_text("")
+                self.assertEqual(evalpkg.changed_ids("HEAD"), ["engine/x", "engine/y"])
+
     def test_template_is_not_an_eval(self):
         self.assertFalse(any(i.startswith("_") for i in evalpkg.all_ids()))
 
