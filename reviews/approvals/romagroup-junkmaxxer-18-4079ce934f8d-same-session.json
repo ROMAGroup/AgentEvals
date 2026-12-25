@@ -1,0 +1,11 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/JunkMaxxer",
+  "pr": 18,
+  "head_sha": "4079ce934f8dbe9a48ba488c0751776a0bce68a5",
+  "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+  "reviewed_at": "2026-12-25T01:53:44Z",
+  "result": "pass",
+  "review_kind": "same-session",
+  "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning. The same subagent reviewed both heads.\n4300d90: changes requested. Medium, reproduced: 16 requests that announce a body and never send it held every download place with no time limit. Low: the drive that a link leads to was not looked at; no test for a mapped network drive or for half requests counting as strangers; the drive was asked about once per protected folder.\n4079ce9: pass; all four closed. Left open, low: the link checks are skipped on a Windows account that may not make symlinks (the PC used here), and the reviewer did not check in the CI log that they ran there; the link-to-a-share check could fail wrongly with Developer Mode on and no administrator rights.\nRan: package tests on Windows for the changed parts, CI on Linux and Windows including jm check with Lean. Not tested: a real net use letter, symlinks on the PC used, undo through a link made later, -race, macOS (paused), a second computer. The full jm check -strict has not run on this head; on main before it, it failed on the author's overloaded PC (gate, grade, remote; green in CI).\nSabotage: bodies waited for -> TestHalfARequestTakesNoDownloadsPlace; half requests not strangers -> TestHalfARequestCountsAsAStranger; write deadline removed -> TestAStalledDownloadEndsByItself; realDrive not called, or once per folder -> TestADriveLetterIsNoWayIntoAProtectedFolder; net use letter, failing net.exe or subst.exe accepted -> TestWhatTheToolsSayAboutADrive; findings kept at switch-off -> TestOldFindingsDoNotOutliveTheSwitch; any numeric pair kept -> TestNamesInAddressesGoAndCountsStay; share not passed on -> TestTheCommandsOfATaskGetItsShare; stop request not withdrawn -> TestAnUpdateGivesUpOnABusyService; raw mode or restore does nothing -> TestRawInARealTerminal; proof scan left out -> TestProofs; path not resolved in guarded(), or a resolved share accepted -> nothing fails on the PC used (no symlink right)."
+}
