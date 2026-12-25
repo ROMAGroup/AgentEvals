@@ -1,0 +1,18 @@
+{
+ "schema": "roma.review-finding/1",
+ "found_on": "2026-12-25",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 143,
+ "author_session": "session_01DUMY7os7bAyhHCysCNCfSY",
+ "author_model": "Claude Opus 5.6",
+ "caught_by": "independent-review",
+ "status": "fixed",
+ "issue": "",
+ "reviewer": "session_01DUMY7oGXURxXNokBpeqmBh",
+ "id": "2026-12-25-sourcecontrol-143-vault-get-reads-key",
+ "kind": "security",
+ "severity": "high",
+ "how": "read",
+ "summary": "`sc vault get` had no guard on reserved names, so `sc vault get sc-person/key` wrote the person's everyday private key as plaintext to stdout or a redirected file, and likewise for the repository keys (sc-repo/) and the rings (sc-ring/); `vault get` is not agent-gated, so any agent with the vault's key (which it has on its own machine, T56) could read the key out, defeating the keys-in-the-app rule that no secret leaves `sc`. #143 (crates/sc/src/main.rs) added the reserved-name guard to `sc vault put` and `rm` but left the read path `get` open for the same names. Caught by reading the keys-in-the-app design (the get path was unguarded) and confirmed by running the fix's test with the guard removed: `sc vault get sc-person/key` emits the key on stdout. Fixed in #150 by adding Get to the Put/Rm guard, so all three refuse names beginning with `sc-`.",
+ "fix": "https://github.com/ROMAGroup/SourceControl/pull/150"
+}
