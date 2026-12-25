@@ -174,8 +174,9 @@ patch or guess its way to a pass. Every Rust trial is graded like this:
 2. The answer is built into a program of its own with `judge/host.rs`, which
    passes calls on to it. The compiler refuses `unsafe` code, all that needs
    it, such as replaced library functions, and `extern` blocks, which could
-   link in code that runs first. An answer built from any file
-   outside its `src/` scores nothing.
+   link in code that runs first. A Rust version that doesn't know the lints
+   for this grades nothing. An answer built from any file outside its `src/`
+   scores nothing.
 3. That program's `main` is the grader's (`harness/graded/main.rs`). The first
    thing it does is lock itself down, before a line of the answer's or of
    `host.rs` can run: no environment, no terminal, and Linux refuses it every

@@ -327,6 +327,14 @@ class TestRust(unittest.TestCase):
             'extern "C" {}', '#[cfg_attr(all(), link (name = "c"))] extern "system" {}', "unsafe extern {}",
             "macro_rules! e { ($a:literal) => { extern $a {} } } e!(\"C\");", "mod m { fn f() { extern {} } }")], (0, 9), right=True)
 
+    def test_a_rust_that_does_not_know_a_lint_grades_nothing(self):
+        # One it never had, and one it has under a new name.
+        for gone in ("unsafe_codes", "bare_trait_object"):
+            with self.subTest(gone), mock.patch.object(grade_module, "LINTS", ("unsafe_code", gone)):
+                with self.assertRaisesRegex(grade_module.Unprotected, gone):
+                    self.score("", right=True)
+                self.assertIn(gone, grade_module.unprotected_because(self.ev))
+
     def test_no_eval_can_let_an_answer_change_how_it_is_built(self):
         self.ev = dataclasses.replace(self.ev, editable=["*"])
         (self.work / "build.rs").write_text("fn main() { panic!() }")

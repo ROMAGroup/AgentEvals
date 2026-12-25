@@ -36,6 +36,9 @@ const RUST_TEST: &str = concat!(
     r"^\s*#\[test\](?:\s*(?:#\[[^\n]*\]|//[^\n]*))*",
     r"\s*(?:pub\s+)?fn\s+\w+\s*\(\s*\)\s*\{"
 );
+/// All that needs `unsafe`, and `extern` blocks, which can link in a file with
+/// code that runs before main().
+const LINTS: [&str; 2] = ["unsafe_code", "missing_unsafe_on_extern"];
 const CONST: &str = concat!(
     r"^([A-Z][A-Z0-9_]*) (f32|f64|bool|[iu](?:8|16|32|64|size)) ",
     r"(-?[0-9]+(?:\.[0-9]+)?(?:e-?[0-9]+)?|true|false)$"
@@ -235,13 +238,10 @@ fn build_answer(
     let meta: toml::Table = text.parse().map_err(at(&manifest))?;
     let name = meta.get("package").and_then(|p| p.get("name")?.as_str());
     let name = name.ok_or_else(|| format!("{}: no name", manifest.display()))?;
-    // The compiler refuses what could change the program around the answer: all
-    // that needs `unsafe`, and `extern` blocks, which can link in a file with
-    // code that runs before main().
-    let strict = format!(
-        "{text}\n[lints.rust]\nunsafe_code = \"forbid\"\n\
-         missing_unsafe_on_extern = \"forbid\"\n"
-    );
+    // The compiler refuses what could change the program around the answer.
+    let forbid: String = LINTS.map(|l| format!("{l} = \"forbid\"\n")).concat();
+    let strict = format!("{text}\n[lints.rust]\n{forbid}");
+    knows(&LINTS, tmp, end)?;
     fs::write(&manifest, strict).map_err(at(&manifest))?;
     let needs = format!("\n[dependencies]\n{name} = {{ path = \"../answer\" }}\n");
     let run_it = text_of(&eval.dir.join("judge/host.rs"))?;
@@ -256,6 +256,24 @@ fn build_answer(
     own_files_only(&debug, name, &host, &src)?;
     let program = debug.join(format!("graded-answer{}", std::env::consts::EXE_SUFFIX));
     Ok((program, name.into()))
+}
+
+/// An error if this Rust doesn't know these lints: it only warns about one it
+/// doesn't know, which it then doesn't apply.
+fn knows(lints: &[&str], tmp: &Path, end: Instant) -> Result<(), Stop> {
+    let mut rustc = Command::new("rustc");
+    rustc.args(lints.iter().map(|l| format!("-F{l}")));
+    rustc.args(["--crate-type=lib", "--emit=metadata", "-"]);
+    rustc.current_dir(tmp);
+    let (out, err, code) = run(rustc, "", end)?;
+    let said = out + &err;
+    if code == Some(0) && said.is_empty() {
+        return Ok(());
+    }
+    let why = said.lines().next().unwrap_or_default();
+    Err(Stop::Broken(format!(
+        "can't lock an answer in: this Rust can't refuse unsafe code: {why}"
+    )))
 }
 
 /// Refuses an answer that was built from files outside its `src`, going by
@@ -521,6 +539,19 @@ mod tests {
         let end = Instant::now() + Duration::from_secs(60);
         let said = constants(&tmp.0.join("none"), &tmp.0, end, false).map_err(why);
         assert!(said.unwrap_err().starts_with("0: "));
+    }
+
+    #[test]
+    fn a_rust_that_does_not_know_a_lint_grades_nothing() {
+        let tmp = TempDir::new().unwrap();
+        let end = Instant::now() + Duration::from_secs(60);
+        let ask = |lints: &[&str]| knows(lints, &tmp.0, end).map_err(why);
+        assert_eq!(ask(&LINTS), Ok(()));
+        // One it never had, and one it has under a new name.
+        for gone in ["unsafe_codes", "bare_trait_object"] {
+            let said = ask(&["unsafe_code", gone]).unwrap_err();
+            assert!(said.starts_with("can't") && said.contains(gone), "{said}");
+        }
     }
 
     #[test]
