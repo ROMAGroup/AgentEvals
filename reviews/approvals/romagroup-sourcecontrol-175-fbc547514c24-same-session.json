@@ -1,0 +1,189 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 175,
+  "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+  "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+  "reviewed_at": "2026-12-26T21:21:51Z",
+  "result": "pass",
+  "notes": "Two reviews by fresh subagents of the session that wrote the change.\n\nThe first, at 28fe1a9c4, asked for changes: three tests with time limits failed on Windows with three to four tests for each core, nothing tested the group of tests that mostly wait, and a test program that can't start could be taken for one without tests. All three are met: there are now as many tests at once as cores and twice as many that wait, and both cases have a test.\n\nThe second, at this head, found no fault in the code and one false number in the PR's text (385 s given as a longest Windows job; it is the shortest of that run). The text now gives 706, 807 and 997 s, the longest job of each full Windows run on the branch. By name, Windows runs the same tests as before and one new one. `sc` in the build folder followed a change to its help text in each part whose tests use it.\n\nSabotage, by `review_record.py sabotage`:\n- a failure counts as passed -> tests::each_test_counts_once_as_what_it_is\n- the tests that wait never run -> tests::each_test_counts_once_as_what_it_is\n- a program that did not list its tests is no failure -> tests::each_test_counts_once_as_what_it_is\n- how a test ended is not asked -> tests::a_test_runs_by_itself_and_has_to_say_that_it_passed\n- it need not say that one test passed -> tests::a_test_runs_by_itself_and_has_to_say_that_it_passed, tests::each_test_counts_once_as_what_it_is\n- a run with a failure passes -> tests::only_a_run_without_failures_passes, tests::a_test_runs_by_itself_and_has_to_say_that_it_passed\n- sc is built with other features for the host -> tests::every_part_builds_the_same_packages\n- a test that could not start counts as passed -> tests::a_test_runs_by_itself_and_has_to_say_that_it_passed",
+  "review_kind": "same-session",
+  "evidence": {
+    "runs": [
+      {
+        "id": 51991542092,
+        "conclusion": "success",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "tests": {
+          "check (found)": [
+            705,
+            0
+          ],
+          "app": [
+            697,
+            0
+          ],
+          "runs": [
+            25,
+            0
+          ],
+          "queue": [
+            251,
+            0
+          ],
+          "audit": [
+            44,
+            0
+          ],
+          "unit": [
+            497,
+            0
+          ],
+          "check (core)": [
+            479,
+            0
+          ],
+          "outside (outside-found)": [
+            293,
+            0
+          ],
+          "host": [
+            294,
+            0
+          ],
+          "outside (outside)": [
+            184,
+            0
+          ],
+          "ui": [
+            63,
+            0
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "run": "cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 0,
+        "tests": [
+          25,
+          0
+        ],
+        "said": "test result: ok. 25 passed; 0 failed"
+      },
+      {
+        "run": "with the break \"a failure counts as passed\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          24,
+          1
+        ],
+        "said": "test result: FAILED. 24 passed; 1 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      },
+      {
+        "run": "with the break \"the tests that wait never run\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          24,
+          1
+        ],
+        "said": "test result: FAILED. 24 passed; 1 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      },
+      {
+        "run": "with the break \"a program that did not list its tests is no failure\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          24,
+          1
+        ],
+        "said": "test result: FAILED. 24 passed; 1 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      },
+      {
+        "run": "with the break \"how a test ended is not asked\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          24,
+          1
+        ],
+        "said": "test result: FAILED. 24 passed; 1 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      },
+      {
+        "run": "with the break \"it need not say that one test passed\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          25,
+          2
+        ],
+        "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 1 passed; 0 failed\ntest result: FAILED. 23 passed; 2 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      },
+      {
+        "run": "with the break \"a run with a failure passes\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          23,
+          3
+        ],
+        "said": "test result: FAILED. 0 passed; 1 failed\ntest result: FAILED. 23 passed; 2 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      },
+      {
+        "run": "with the break \"sc is built with other features for the host\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          24,
+          1
+        ],
+        "said": "test result: FAILED. 24 passed; 1 failed",
+        "changed": [
+          "crates/sc/Cargo.toml"
+        ]
+      },
+      {
+        "run": "with the break \"a test that could not start counts as passed\": cargo test -q -p xtask",
+        "head_sha": "fbc547514c24561ab926d33e595c7536cf635a6c",
+        "exit": 101,
+        "tests": [
+          25,
+          1
+        ],
+        "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: FAILED. 24 passed; 1 failed",
+        "changed": [
+          "xtask/src/main.rs"
+        ]
+      }
+    ],
+    "refs": [],
+    "findings": [],
+    "not_checked": [
+      "cargo xtask check in full on this machine by the second review: CI ran it on this head",
+      "A Windows run with a saved build for the job that runs the host's tests",
+      "macOS (paused)"
+    ]
+  }
+}
