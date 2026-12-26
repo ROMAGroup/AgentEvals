@@ -1,0 +1,87 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 162,
+ "head_sha": "0cd9d1b1560b0390a0f50c373059c2b002b6e15c",
+ "reviewer": "session_01DUMY7pnKe4E6m6DDvcRNgm",
+ "reviewed_at": "2026-12-26T03:50:39Z",
+ "result": "pass",
+ "notes": "Debugger for the SourceControl editor (DAP over the shared, env_clear + absolute-cwd server start from #160). Reviewed the net change since the previously-passed 40aafdd: the T479 Windows output-channel fix. On Windows LLDB hands a debugged program LLDB's own stream, the one DAP messages travel on, so program output could be taken for or forge debugger messages. The fix routes program stdout/stderr to two dedicated local-only named pipes (random 16-byte names, first_pipe_instance+reject_remote_clients+max_instances(1)) via LLDB target.output-path/error-path, keeping program bytes off the DAP channel; if LLDB did not open the pipes the session ends MIXED rather than carrying a silent mixed channel. On Linux the adapter uses structured DAP output events / its own pty. Neither program output nor child processes can reach or forge DAP messages on either platform. Also reviewed: breakpoint `when` conditions now pass through the secret-scrub (Hide); threat ids renumbered to T470+. No new hole; no blocking finding. Relay stays a 0700/sandbox Unix socket, accept-once, adapter from the person's PATH or VS Code, never the project.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51892177432,
+    "conclusion": "success",
+    "head_sha": "0cd9d1b1560b0390a0f50c373059c2b002b6e15c",
+    "tests": {
+     "host": [
+      293,
+      0
+     ],
+     "queue": [
+      246,
+      0
+     ],
+     "audit": [
+      36,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "outside (outside)": [
+      182,
+      0
+     ],
+     "unit": [
+      471,
+      0
+     ],
+     "app": [
+      648,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "outside (outside-found)": [
+      292,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51883685029,
+    "conclusion": "success",
+    "head_sha": "90b920dfa3a0066d1d52dfd15f8dcb64b6438ca3",
+    "why": "The head is a plain, single-feature join of the reviewed 90b920d with current main (#157/#151/#163); the join changed no debugger or language feature file, so 90b920d's platforms run proves the editor feature on real Windows.",
+    "tests": {
+     "test (windows-latest)": [
+      2140,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      648,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      624,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused: no Mac tester hooked up)"
+  ]
+ }
+}
