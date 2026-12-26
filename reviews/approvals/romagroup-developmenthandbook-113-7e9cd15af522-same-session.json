@@ -1,0 +1,214 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 113,
+ "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+ "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+ "reviewed_at": "2026-12-26T21:24:23Z",
+ "result": "pass",
+ "notes": "Round 7, only what changed since 369b3b5: one commit that adds one test, 18 lines in `tools/test_review_record.py`. Rounds 1 to 3 found ten points (among them old bytecode, builds left behind and signals), a pipe that hid a broken build, and a shortened time limit that made false catches. Rounds 3 to 5 also found lines about signals that no test held. Round 6 asked for one thing, a test of `done.check_returncode()`, and listed two small gaps.\n\nThat test is there: without the line it fails. It also closes one of the two small gaps, as it fails when git's own words are kept back. The other gap, of microseconds, stays as a finding that doesn't block.\n\nSabotage, by `review_record.py sabotage`:\n- a signal breaks the work off where it is -> test_stopped_it_leaves_nothing_and_records_nothing\n- what runs is not ended by a signal -> test_stopped_it_leaves_nothing_and_records_nothing\n- the copies stay in git's list -> test_each_break_is_told_with_the_test_that_caught_it, test_stopped_it_leaves_nothing_and_records_nothing\n- a pipe hides a broken build -> test_a_pipe_hides_no_broken_build\n- git gets the terminal's Ctrl-C too -> test_stopped_it_leaves_nothing_and_records_nothing\n- a run that begins just after the signal goes on -> test_stopped_it_leaves_nothing_and_records_nothing\n- what a test says when it is ended is told -> test_stopped_it_leaves_nothing_and_records_nothing\n- after a signal the result is recorded -> test_stopped_it_leaves_nothing_and_records_nothing\n- a git that fails is taken for one that worked -> test_a_copy_that_git_can_not_put_back_ends_it\n\nSabotage, by `review_record.py sabotage`:\n- what git says is kept back -> test_a_copy_that_git_can_not_put_back_ends_it\n- the last look at a signal comes before the handlers go -> no test (NOT CAUGHT)",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52010505399,
+    "conclusion": "success",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "tests": {
+     "check": [
+      300,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 0,
+    "tests": [
+     54,
+     0
+    ],
+    "said": "Ran 54 tests in 19.848s\n\nOK"
+   },
+   {
+    "run": "with the break \"a signal breaks the work off where it is\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     51,
+     3
+    ],
+    "said": "Ran 54 tests in 18.549s\n\nFAILED (failures=3)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"what runs is not ended by a signal\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     51,
+     3
+    ],
+    "said": "Ran 54 tests in 198.892s\n\nFAILED (failures=1, errors=2)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"the copies stay in git's list\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     48,
+     6
+    ],
+    "said": "Ran 54 tests in 47.768s\n\nFAILED (failures=6)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a pipe hides a broken build\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     53,
+     1
+    ],
+    "said": "Ran 54 tests in 19.685s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"git gets the terminal's Ctrl-C too\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     51,
+     3
+    ],
+    "said": "Ran 54 tests in 18.921s\n\nFAILED (failures=3)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a run that begins just after the signal goes on\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     53,
+     1
+    ],
+    "said": "Ran 54 tests in 44.864s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"what a test says when it is ended is told\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     52,
+     2
+    ],
+    "said": "Ran 54 tests in 19.917s\n\nFAILED (failures=2)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"after a signal the result is recorded\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     53,
+     1
+    ],
+    "said": "Ran 54 tests in 20.215s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a git that fails is taken for one that worked\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     53,
+     1
+    ],
+    "said": "Ran 54 tests in 20.135s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "python3 tools/check.py",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 0,
+    "tests": null,
+    "said": "OK: 59 pages, 0 problems"
+   },
+   {
+    "run": "python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 0,
+    "tests": [
+     54,
+     0
+    ],
+    "said": "Ran 54 tests in 20.100s\n\nOK"
+   },
+   {
+    "run": "with the break \"what git says is kept back\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 1,
+    "tests": [
+     53,
+     1
+    ],
+    "said": "Ran 54 tests in 19.811s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"the last look at a signal comes before the handlers go\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "7e9cd15af522cc88bc06b04879934cb1919db619",
+    "exit": 0,
+    "tests": [
+     54,
+     0
+    ],
+    "said": "Ran 54 tests in 19.766s\n\nOK",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "No test notices when the last look at a signal goes back to before the handlers go. The gap is microseconds, so I would leave it.",
+    "at": "tools/review_record.py:619",
+    "says": "still()",
+    "shown_by": "with the break \"the last look at a signal comes before the handlers go\": python3 -m unittest -q tools.test_review_record"
+   }
+  ],
+  "not_checked": [
+   "Windows and macOS",
+   "SourceControl, or any other large build, under the tool",
+   "a signal that hits git in one of the threads before the main thread has seen it",
+   "code that did not change since 369b3b5, beyond the breaks above"
+  ]
+ }
+}
