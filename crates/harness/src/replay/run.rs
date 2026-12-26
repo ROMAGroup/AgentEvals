@@ -391,7 +391,7 @@ pub(crate) fn capture(
         if start.elapsed() > timeout {
             break End::TimedOut;
         }
-        std::thread::sleep(Duration::from_millis(20));
+        std::thread::sleep(Duration::from_millis(2));
     };
     // The whole group: cargo's test binary is a grandchild, and nothing the
     // tests started may live on.

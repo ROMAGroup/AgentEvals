@@ -158,8 +158,9 @@ writes. A UI PR runs it on before and after frames and pastes both.
    tests passed; a build failure scores 0, and so does a run stopped at the
    time limit. Processes it left behind are stopped, unless they made a session
    of their own.
-5. Grade a second time. If the two disagree, flag the trial as
-   nondeterministic.
+5. Run the hidden tests a second time, on the same build. If the two disagree,
+   flag the trial as nondeterministic. An answer whose tests got no end, or that
+   didn't build, is graded a second time from the start.
 6. Repeat for N trials, optionally in parallel (`--jobs`). Write one result
    file to `results/`, and copy each full-mark answer to `answers/` (not
    committed).

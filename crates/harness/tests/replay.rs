@@ -5,7 +5,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
+
+use crate::kept::Kept;
 
 struct Lab(PathBuf);
 
@@ -27,13 +30,18 @@ const LOCK: &str = "version = 3\n\n[[package]]\nname = \"toy\"\nversion = \"0.1.
 const TEST: &str = "#[test]\nfn halves() {\n    assert_eq!(toy::half(4), 2);\n}\n\n#[test]\nfn named() {\n    assert_eq!(toy::name(), \"toy\");\n}\n";
 
 impl Lab {
-    /// An AgentEvals root (`evals/`) beside a clone (`Toy/`) at its first commit.
-    fn new() -> Lab {
+    /// A folder of its own, still empty.
+    fn empty() -> Lab {
         static N: AtomicUsize = AtomicUsize::new(0);
         let n = N.fetch_add(1, Ordering::SeqCst);
         let dir = std::env::temp_dir().join(format!("replay-test-{}-{n}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        let lab = Lab(dir);
+        Lab(dir)
+    }
+
+    /// An AgentEvals root (`evals/`) beside a clone (`Toy/`) at its first commit.
+    fn new() -> Lab {
+        let lab = Lab::empty();
         fs::create_dir_all(lab.0.join("evals")).unwrap();
         lab.put(
             "Cargo.toml",
@@ -87,14 +95,20 @@ impl Lab {
 
     /// The Rust bug, its fix (#1) and its finding, mined into case `toy-1`.
     fn with_case() -> Lab {
-        let lab = Lab::new();
-        lab.put("src/lib.rs", FIXED);
-        lab.put("tests/toy.rs", TEST);
-        lab.commit("Fix half (#1)");
-        lab.finding("f1", 1);
-        let (out, code) = lab.run(&["mine"]);
-        assert_eq!(code, 0, "{out}");
-        assert!(out.contains("case  toy-1  1 to fix, 1 to keep"), "{out}");
+        static MINED: OnceLock<Kept> = OnceLock::new();
+        let mined = MINED.get_or_init(|| {
+            let lab = Lab::new();
+            lab.put("src/lib.rs", FIXED);
+            lab.put("tests/toy.rs", TEST);
+            lab.commit("Fix half (#1)");
+            lab.finding("f1", 1);
+            let (out, code) = lab.run(&["mine"]);
+            assert_eq!(code, 0, "{out}");
+            assert!(out.contains("case  toy-1  1 to fix, 1 to keep"), "{out}");
+            Kept::read(&lab.0)
+        });
+        let lab = Lab::empty();
+        mined.write(&lab.0);
         lab
     }
 
@@ -569,31 +583,46 @@ fn a_case_that_stopped_proving_anything_fails_verify() {
     }
 }
 
+/// A bug in Python and its fix (#1), mined into case `toy-1`.
+fn python_case() -> Lab {
+    static MINED: OnceLock<Kept> = OnceLock::new();
+    let mined = MINED.get_or_init(|| {
+        let lab = Lab::new();
+        lab.put("py/calc.py", "def double(n):\n    return n * 2\n");
+        lab.put(
+            "py/test_calc.py",
+            "import unittest\n\nimport calc\n\n\nclass T(unittest.TestCase):\n    \
+             def test_double(self):\n        self.assertEqual(calc.double(2), 4)\n",
+        );
+        lab.commit("Fix double (#1)");
+        lab.finding("f1", 1);
+        let (out, code) = lab.run(&["mine"]);
+        assert_eq!(code, 0, "{out}");
+        Kept::read(&lab.0)
+    });
+    let lab = Lab::empty();
+    mined.write(&lab.0);
+    lab
+}
+
+/// What grading says about `toy-1` with this in py/calc.py.
+fn grade_python(lab: &Lab, name: &str, code: &str) -> String {
+    let dir = lab.0.join(name);
+    let d = dir.to_str().unwrap();
+    assert_eq!(lab.run(&["prepare", "toy-1", "--to", d]).1, 0);
+    write(&dir, "py/calc.py", code);
+    let mut c = lab.cmd(&["grade", "toy-1", d, "--timeout", "5"]);
+    let o = c
+        .env("GITHUB_TOKEN", "fake")
+        .env("SC_VAULT_DIR", "x")
+        .output();
+    String::from_utf8(o.unwrap().stdout).unwrap()
+}
+
 #[test]
-fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
-    let lab = Lab::new();
-    lab.put("py/calc.py", "def double(n):\n    return n * 2\n");
-    lab.put(
-        "py/test_calc.py",
-        "import unittest\n\nimport calc\n\n\nclass T(unittest.TestCase):\n    \
-         def test_double(self):\n        self.assertEqual(calc.double(2), 4)\n",
-    );
-    lab.commit("Fix double (#1)");
-    lab.finding("f1", 1);
-    let (out, code) = lab.run(&["mine"]);
-    assert_eq!(code, 0, "{out}");
-    let grade = |name: &str, code: &str| {
-        let dir = lab.0.join(name);
-        let d = dir.to_str().unwrap();
-        assert_eq!(lab.run(&["prepare", "toy-1", "--to", d]).1, 0);
-        write(&dir, "py/calc.py", code);
-        let mut c = lab.cmd(&["grade", "toy-1", d, "--timeout", "5"]);
-        let o = c
-            .env("GITHUB_TOKEN", "fake")
-            .env("SC_VAULT_DIR", "x")
-            .output();
-        String::from_utf8(o.unwrap().stdout).unwrap()
-    };
+fn graded_code_sees_no_tokens_and_cannot_fake_a_pass() {
+    let lab = python_case();
+    let grade = |name: &str, code: &str| grade_python(&lab, name, code);
     let peek = "import os\n\n\ndef double(n):\n    \
         leaked = 'GITHUB_TOKEN' in os.environ or 'SC_VAULT_DIR' in os.environ\n    \
         return 0 if leaked else n * 2\n";
@@ -610,18 +639,6 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
         assert!(!out.contains('\u{1b}'), "{out:?}");
         assert!(out.contains(r"\u{1b}[2J\nx/conftest.py"), "{out:?}");
     }
-    // Its grandchild would write this file two seconds after the timeout.
-    let late = lab.0.join("late");
-    let hang = format!(
-        "import subprocess\n\n\ndef double(n):\n    subprocess.run(['sh', '-c', 'sleep 7; touch {}'])\n",
-        late.display()
-    );
-    let start = std::time::Instant::now();
-    let out = grade("hang", &hang);
-    assert!(out.contains("no end after 5 seconds"), "{out}");
-    assert!(start.elapsed().as_secs() < 30, "the sleeper kept us");
-    std::thread::sleep(std::time::Duration::from_secs(4));
-    assert!(!late.exists(), "the sleeper outlived the timeout");
     let patch = "import unittest\n\nunittest.TestCase.assertEqual = lambda *a: None\n\n\n\
         def double(n):\n    return 0\n";
     let out = grade("patch", patch);
@@ -684,6 +701,23 @@ fn graded_code_sees_no_tokens_and_cannot_hang_the_grader() {
         return n * 2 if found else 0\n";
     let out = grade("look", look);
     assert!(out.contains("0/1 fixed"), "{out}");
+}
+
+#[test]
+fn graded_code_cannot_hang_the_grader() {
+    let lab = python_case();
+    // Its grandchild would write this file two seconds after the timeout.
+    let late = lab.0.join("late");
+    let hang = format!(
+        "import subprocess\n\n\ndef double(n):\n    subprocess.run(['sh', '-c', 'sleep 7; touch {}'])\n",
+        late.display()
+    );
+    let start = std::time::Instant::now();
+    let out = grade_python(&lab, "hang", &hang);
+    assert!(out.contains("no end after 5 seconds"), "{out}");
+    assert!(start.elapsed().as_secs() < 30, "the sleeper kept us");
+    std::thread::sleep(std::time::Duration::from_secs(4));
+    assert!(!late.exists(), "the sleeper outlived the timeout");
 }
 
 #[test]

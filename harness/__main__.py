@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from . import audit, evalpkg, frames, integrity, learn, prs, results, reviews, sessions, sources, systems, unittests
-from .grade import Unprotected, copy_answer, grade, unprotected_because
+from .grade import Unprotected, copy_answer, grade_twice, unprotected_because
 from .runners import RUNNERS, check_available, run_agent
 
 ANSWERS = evalpkg.ROOT / "answers"  # full-mark answers, never committed
@@ -88,9 +88,8 @@ def trial(ev, runner, model, timeout, n, keep=None, unprotected=False):
         # What `reference` and `empty` hand in is this repo's own code.
         unprotected = unprotected or RUNNERS[runner]["cmd"] is None
         try:
-            passed, total, log = grade(ev, work, unprotected)
-            # Grade twice: a result that changes between identical runs can't be trusted.
-            passed2, _, _ = grade(ev, work, unprotected)
+            # Twice: a result that changes between identical runs can't be trusted.
+            passed, total, log, passed2 = grade_twice(ev, work, unprotected)
         except Unprotected as why:
             status, passed, passed2, total, log = "ungraded", 0, 0, 0, f"not graded: {why}"
         if passed2 != passed:

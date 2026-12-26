@@ -346,6 +346,25 @@ fn check_fails_when_only_a_grader_does() {
 /// graded on `source` within `secs` seconds.
 fn graded(source: &str, secs: u64, put: impl Fn(&Path)) -> (usize, usize, String) {
     let d = Dir::new();
+    rust_eval(&d);
+    // Not part of an answer, whatever the eval says.
+    d.file("work/build.rs", "fn main() {\n    panic!();\n}\n")
+        .file(
+            "work/Cargo.toml",
+            &fs::read_to_string(d.0.join("evals/r/one/start/Cargo.toml")).unwrap(),
+        )
+        .file(
+            "work/src/lib.rs",
+            &format!("pub const MOST: u8 = 9;\n{source}"),
+        );
+    put(&d.0.join("work"));
+    let ev = agentevals_harness::evalpkg::load(&d.0, "r/one").unwrap();
+    let limit = std::time::Duration::from_secs(secs);
+    agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit, false).unwrap()
+}
+
+/// The eval that `graded` grades on, `r/one`.
+fn rust_eval(d: &Dir) {
     let toml = "[package]\nname = \"one\"\nversion = \"0.0.0\"\nedition = \"2021\"\n";
     d.file("evals/r/one/eval.toml", "id = \"r/one\"\nversion = 1\nlanguage = \"rust\"\ncategory = \"r\"\nsubject = \"agent\"\neditable = [\"*\"]\n")
         .file("evals/r/one/task.md", "x")
@@ -355,15 +374,7 @@ fn graded(source: &str, secs: u64, put: impl Fn(&Path)) -> (usize, usize, String
         .file("evals/r/one/judge/proxy.rs", "mod wire;\ninclude!(\"constants.rs\");\npub fn one() -> u8 {\n    wire::call(\"one\", ())\n}\n")
         .file("evals/r/one/judge/host.rs", "use crate::wire;\nuse one::*;\npub fn run(locked: wire::Locked) {\n    let constants = [wire::constant(\"MOST\", MOST)];\n    let _calls: Vec<u8> = Vec::new();\n    wire::serve(locked, &constants, |_, _| wire::pack(one::one()));\n}\n")
         .file("evals/r/one/tests/a.rs", "use one::*;\n#[test]\nfn a() {\n    assert_eq!(one(), 1);\n}\n")
-        .file("evals/r/one/tests/b.rs", "#[test]\nfn b() {\n    // More than a grader reads.\n    let much = vec![b'x'; 9_000_000];\n    std::io::Write::write_all(&mut std::io::stdout(), &much).unwrap();\n    assert_eq!(one::MOST, 9);\n}\n")
-        // Not part of an answer, whatever the eval says.
-        .file("work/build.rs", "fn main() {\n    panic!();\n}\n")
-        .file("work/Cargo.toml", toml)
-        .file("work/src/lib.rs", &format!("pub const MOST: u8 = 9;\n{source}"));
-    put(&d.0.join("work"));
-    let ev = agentevals_harness::evalpkg::load(&d.0, "r/one").unwrap();
-    let limit = std::time::Duration::from_secs(secs);
-    agentevals_harness::grade::grade_within(&ev, &d.0.join("work"), limit, false).unwrap()
+        .file("evals/r/one/tests/b.rs", "#[test]\nfn b() {\n    // More than a grader reads.\n    let much = vec![b'x'; 9_000_000];\n    std::io::Write::write_all(&mut std::io::stdout(), &much).unwrap();\n    assert_eq!(one::MOST, 9);\n}\n");
 }
 
 /// `one()`, which runs `body` first.
@@ -387,7 +398,9 @@ fn a_rust_answer_gets_what_it_earns_whatever_it_does() {
         // Heavy printing, by the answer or about it, costs nothing.
         (
             one(
-                "for _ in 0..900 { eprintln!(\"{:9999}\", 1); println!(\"{:9999}\", 1); }",
+                // Whole lines: padding goes to stderr byte by byte.
+                "let line = format!(\"{:9999}\", 1);
+                 for _ in 0..900 { eprintln!(\"{line}\"); println!(\"{line}\"); }",
                 1,
             ),
             2,
@@ -432,10 +445,42 @@ fn a_rust_answer_gets_what_it_earns_whatever_it_does() {
         }"#;
         cases.push((one(tries, 1), 2));
     }
-    for (source, score) in cases {
-        let (passed, total, log) = graded(&source, 120, |w| fs::write(w.join("x.rs"), "").unwrap());
-        assert_eq!((passed, total), (score, 2), "{source}\n{log}");
-    }
+    let check = |(source, score): &(String, usize)| {
+        let (passed, total, log) = graded(source, 120, |w| fs::write(w.join("x.rs"), "").unwrap());
+        assert_eq!((passed, total), (*score, 2), "{source}\n{log}");
+    };
+    // Each has a folder of its own.
+    std::thread::scope(|s| {
+        for some in cases.chunks(cases.len().div_ceil(4)) {
+            s.spawn(|| some.iter().for_each(check));
+        }
+    });
+}
+
+#[test]
+fn a_rust_grader_whose_result_changes_between_runs_is_flagged() {
+    // The answer is built once, and its tests run twice: `flips` passes the
+    // first time only, since it leaves a folder elsewhere.
+    let d = Dir::new();
+    rust_eval(&d);
+    let ran = d.0.join("ran");
+    d.file(
+        "evals/r/one/tests/flips.rs",
+        &format!("#[test]\nfn flips() {{\n    std::fs::create_dir({ran:?}).unwrap();\n}}\n"),
+    )
+    .file(
+        "evals/r/one/reference/src/lib.rs",
+        "pub const MOST: u8 = 9;\npub fn one() -> u8 {\n    1\n}\n",
+    );
+    let (out, code) = d.run(&["selftest", "r/one"]);
+    assert_eq!(code, 1);
+    assert!(
+        out.starts_with(
+            "FAIL  r/one  reference 3/3  empty 0/3\n      reference scored 3/3 \
+             ['warn: nondeterministic: 3 then 2 tests passed']\n"
+        ),
+        "{out}"
+    );
 }
 
 #[test]

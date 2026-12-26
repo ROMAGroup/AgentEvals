@@ -15,6 +15,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 PRE = r"""
 set -eu
 mount -t tmpfs none /srv
+# `hide` lists /tmp, where other tests' files come and go.
+mount -t tmpfs none /tmp
 mkdir -p /work; mount -t tmpfs none /work
 cp /etc/hosts "$T/hosts"; mount --bind "$T/hosts" /etc/hosts
 export PATH="$T/bin:$PATH" AGENTEVALS_ROOT="$T/agentevals"
@@ -74,7 +76,7 @@ class ReplayLab(unittest.TestCase):
 
     def test_end_clears_what_agents_left_in_tmp(self):
         r = self.run_sh(
-            'mount -t tmpfs none /tmp; cp "$T/agentevals/tools/replay-lab.sh" /srv/x\n'
+            'cp "$T/agentevals/tools/replay-lab.sh" /srv/x\n'
             'cd /; bash "$T/agentevals/tools/replay-lab.sh" hide >&2\n'
             'mkdir -p /work/abc123/repo; sleep 1.1\n'
             'touch /tmp/env-fix.patch /tmp/claude-fix.patch /tmp/replay-fix.diff /tmp/fix.patch\n'
@@ -115,7 +117,7 @@ class ReplayLab(unittest.TestCase):
 
     def test_end_keeps_the_folder_where_only_see_reaches(self):
         r = self.run_sh(
-            'mount -t tmpfs none /tmp; touch /tmp/before\n'
+            'touch /tmp/before\n'
             'cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd /\n'
             'mkdir -p /work/abc123/repo/target; echo fix > /work/abc123/repo/a.rs\n'
             '/work/replay-lab.sh end abc123 >&2\n'
@@ -125,7 +127,7 @@ class ReplayLab(unittest.TestCase):
 
     def test_work_trials_go_out_and_come_back_with_their_times(self):
         r = self.run_sh(
-            'mount -t tmpfs none /tmp; mkdir -p /srv/lab/w/abc/repo/a/target /srv/lab/w/abc/repo/target; touch /srv/lab/w/abc/repo/a/Cargo.toml\n'
+            'mkdir -p /srv/lab/w/abc/repo/a/target /srv/lab/w/abc/repo/target; touch /srv/lab/w/abc/repo/a/Cargo.toml\n'
             'echo hi > /srv/lab/w/abc/TASK.md; touch -ad "2001-01-01 UTC" /srv/lab/w/abc/TASK.md\n'
             'cd "$T/agentevals"; tools/replay-lab.sh hide >&2; cd /\n'
             '/work/replay-lab.sh out /srv/lab/w abc >&2; ls /work\n'

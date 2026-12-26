@@ -1,5 +1,5 @@
-"""Runs the harness's unit tests side by side, one process per CPU, and not
-again on files they passed on before.
+"""Runs the harness's unit tests side by side, three processes for two CPUs, and
+not again on files they passed on before.
 
     python3 -m harness.unittests <tests folder> <top folder>
 
@@ -152,7 +152,8 @@ def run_now(tests, top, jobs=None):
     wasn't kept)."""
     global GROUPS
     suite = unittest.defaultTestLoader.discover(str(tests), top_level_dir=str(top))
-    jobs = jobs or os.cpu_count() or 1
+    # Some tests only wait, so more than one for each CPU.
+    jobs = jobs or (os.cpu_count() or 1) * 3 // 2
     GROUPS = grouped(flat(suite))
     if jobs == 1 or len(GROUPS) < 2 or os.name != "posix":
         return unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful(), None
