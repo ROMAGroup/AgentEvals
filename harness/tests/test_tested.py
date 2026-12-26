@@ -90,7 +90,8 @@ class TestedTest(unittest.TestCase):
         for files, remove in (({"harness/a.py": "2"}, ()), ({".github/workflows/check.yml": ""}, ()),
                               ({"reviews/findings/old.json": "[]"}, ()), ({}, ("reviews/findings/old.json",)),
                               ({"reviews/approvals/notes.txt": ""}, ()), ({"reviews/approvals/a/b.json": ""}, ()),
-                              ({"reviews/other/b.json": ""}, ()), ({"reviews/approvals/b.json.txt": ""}, ()), ({"results/reviews/approvals/b.json": ""}, ()),
+                              ({"reviews/other/b.json": ""}, ()), ({"reviews/approvals/b.json.txt": ""}, ()),
+                              ({"results/reviews/approvals/b.json": ""}, ()),
                               ({"reviews/approvals/ü.json": ""}, ()), ({"reviews/approvals/a\nb.json": ""}, ())):
             with self.subTest(files=files, remove=remove):
                 start = self.git("rev-parse", "HEAD")
