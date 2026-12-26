@@ -39,7 +39,7 @@ ledger whose rows merge, tie and hold non-ASCII, big and `-0` values; for
 `check`, each of its three parts passing, failing or stopping the run, and
 every way an approval is refused) and
 diffs stdout and exit code, with temporary folder names, test timings and
-bad-JSON wording masked. CI runs all of it (`rust-harness` job
+bad-JSON wording masked. CI runs all of it (`parity` job
 in `.github/workflows/check.yml`).
 
 ## Status
@@ -150,9 +150,12 @@ warm-ups, the repo's 90 findings and 24 batches, 2026-12-21; Python was
 slower than in the startup table above on the same machine that day).
 
 `check --help` starts in 1.5 ms (1.1-3.5) against Python's 124 ms (103-163;
-medians of 20 after 3 warm-ups, 2026-12-22). A whole `check --all` is not
-faster: 63 and 64 s here, 63 and 67 s in Python (2 runs each,
-2026-12-23), nearly all of it the Python unit tests and the graders.
+medians of 20 after 3 warm-ups, 2026-12-22). A whole `check --all` takes the
+same in both, nearly all of it the Python unit tests and the graders. Since
+2026-12-26 `harness/unittests.py` runs the unit tests side by side, and not
+again on files they passed on: 45 s before, now 14 s the first time and 0.13 s
+again; the whole `check --all` 48 s before, now about 20 s and 3.5 s; `parity.sh`
+126 s before, now 56 s (4 CPUs, 1 to 3 runs each).
 
 `selftest` is not faster: on this repo's 5 evals both take 4.2 to 4.4 s
 (3 runs each, 2026-12-23), nearly all of it cargo, which builds each answer

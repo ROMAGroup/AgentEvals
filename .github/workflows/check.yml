@@ -68,9 +68,7 @@ jobs:
             echo "Result files above were produced with uncommitted harness changes."; exit 1
           fi
   rust-harness:
-    # The Rust port of the harness (crates/harness/README.md). parity.sh runs
-    # each ported command with both implementations and fails on any
-    # difference in stdout or exit code.
+    # The Rust port of the harness (crates/harness/README.md).
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -105,6 +103,36 @@ jobs:
       - name: Tests
         if: ${{ !steps.tested.outputs.run }}
         run: cargo test --locked
+  parity:
+    # parity.sh runs each ported command with both implementations and fails on
+    # any difference in stdout or exit code. Next to the tests, not after them:
+    # together they were the longest job by far.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: crates/harness
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Was everything but new review records tested before?
+        id: tested
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "run=$(../../tools/tested.sh "$RUNNER_TEMP/tested")" >> "$GITHUB_OUTPUT"
+      - name: Install the Rust in rust-toolchain.toml
+        if: ${{ !steps.tested.outputs.run }}
+        run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
+      - uses: Swatinem/rust-cache@v2
+        if: ${{ !steps.tested.outputs.run }}
+        with:
+          workspaces: crates/harness
+          key: release
       - name: Release build
         if: ${{ !steps.tested.outputs.run }}
         run: cargo build --locked --release
@@ -124,7 +152,7 @@ jobs:
           retention-days: 14
   budget:
     # Fails a run that breaks the time budgets (handbook: speed.md).
-    needs: [repo-standard, check, rust-harness]
+    needs: [repo-standard, check, rust-harness, parity]
     if: ${{ !cancelled() }}
     permissions:
       actions: read

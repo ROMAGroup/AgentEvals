@@ -7,14 +7,9 @@ use std::process::Command;
 use crate::grade::python;
 use crate::reviews;
 
-/// What `cmd_check` does with unittest, in its own words: unlike
-/// `python3 -m unittest`, a folder with no tests in it passes.
-const UNIT_TESTS: &str = "\
-import sys, unittest
-suite = unittest.defaultTestLoader.discover(sys.argv[1], top_level_dir=sys.argv[2])
-ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
-sys.exit(0 if ok else 1)
-";
+/// What `cmd_check` runs them with: side by side, and not again on files
+/// they passed on before.
+const UNIT_TESTS: &str = include_str!("../../../harness/unittests.py");
 
 /// Runs the Python harness's unit tests, which guard the reference until
 /// the port is complete. Their output goes straight to this process's own.
