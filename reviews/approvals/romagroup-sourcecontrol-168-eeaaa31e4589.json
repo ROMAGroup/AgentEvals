@@ -1,0 +1,107 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 168,
+  "head_sha": "eeaaa31e4589e053ae0a62d6f253ad237347e151",
+  "reviewer": "session_01DUMY7oyqegNogYtreCV47h",
+  "reviewed_at": "2026-12-26T05:01:37Z",
+  "result": "pass",
+  "notes": "Independent review of SourceControl #168 by a session that wrote none of it. PASS. One place in the app now tells `sc` who the app works for, and every screen's `sc` goes through it.\n\nWhat was read where: the change itself at 6cf833fc, in full. 98729b33 changes two lines of a test after that: a folder's name, which the audit had taken for a real one. The rest is `main` joined twice, cleanly: git merge-tree gives the same tree as each join.\n\nWhich run proves what:\n- the ci run in the evidence: all Linux tests, the audit and the app's tests with a real `sc`, on this head.\n- the platforms run in the evidence: the whole Windows run on this head, `for_agent_test.dart` with a real `sc` among it, and both installers.\n- the command in the evidence: the new tests once more here, on this head, with an `sc` built at 6cf833fc. No file of `crates/sc/src` changed since.\n\nSabotage, one line of `app/lib/main.dart` at a time, each -> `for_agent_test.dart` fails: `sourceFor` gives no environment; `--agent` is not handed on; a blank `SC_AGENT` counts as a name.\n\nLow, may wait: that a repository made from the Folders screen goes the same way has no test. `sc init` keeps no name, so nothing comes of it.",
+  "evidence": {
+    "runs": [
+      {
+        "id": 51897775791,
+        "conclusion": "success",
+        "head_sha": "eeaaa31e4589e053ae0a62d6f253ad237347e151",
+        "tests": {
+          "outside (outside)": [
+            182,
+            0
+          ],
+          "audit": [
+            36,
+            0
+          ],
+          "unit": [
+            472,
+            0
+          ],
+          "outside (outside-found)": [
+            292,
+            0
+          ],
+          "host": [
+            293,
+            0
+          ],
+          "ui": [
+            63,
+            0
+          ],
+          "queue": [
+            246,
+            0
+          ],
+          "check (core)": [
+            479,
+            0
+          ],
+          "check (found)": [
+            705,
+            0
+          ],
+          "app": [
+            656,
+            0
+          ]
+        }
+      },
+      {
+        "id": 51897769181,
+        "conclusion": "success",
+        "head_sha": "eeaaa31e4589e053ae0a62d6f253ad237347e151",
+        "tests": {
+          "test (windows-latest, found queue)": [
+            819,
+            0
+          ],
+          "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+            632,
+            0
+          ],
+          "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+            656,
+            0
+          ],
+          "test (windows-latest, unit outside)": [
+            673,
+            0
+          ],
+          "test (windows-latest, core outside-found)": [
+            433,
+            0
+          ],
+          "test (windows-latest, host)": [
+            281,
+            0
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "run": "flutter test --no-pub -r failures-only test/for_agent_test.dart",
+        "head_sha": "eeaaa31e4589e053ae0a62d6f253ad237347e151",
+        "exit": 0,
+        "tests": null,
+        "said": "   Woah! You appear to be trying to run flutter as root.\n   We strongly recommend running the flutter tool without superuser privileges.\n  /\n📎\n+8: All tests passed!"
+      }
+    ],
+    "refs": [],
+    "findings": [],
+    "not_checked": [
+      "macOS (paused)",
+      "an app started by hand on Windows"
+    ]
+  }
+}
