@@ -59,6 +59,11 @@ files (`tools/tested.sh`), and both harnesses check the whole ledger. Changing
 or deleting a record runs everything. Check records here first, in a second:
 `crates/harness/parity.sh ledger` after a release build.
 
+`evidence` holds what the verdict rests on: CI runs, commands, places in the
+code, findings and what was not checked. It is optional, and only its kind is
+checked here: the handbook's `tools/review_record.py` writes it and compares it
+with GitHub and the code (DevelopmentHandbook #111).
+
 ## Fix PRs
 A fix PR for a finding, in the defect's repo, has the line
 `Review-Finding: <id>` in its body, and the finding's `fix` is that PR's

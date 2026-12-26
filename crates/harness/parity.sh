@@ -369,6 +369,7 @@ t=2026-12-12T09:30:00Z
 ap o-x-1-0123456789ab.json O/X 1 $sha $t pass ""
 ap o-x-2-0123456789ab.json O/X 2 $sha $t changes-requested n ',"review_kind":"independent"'
 ap o-x-3-0123456789ab-same-session.json O/X 3 $sha $t pass n ',"review_kind":"same-session"'
+ap o-x-5-0123456789ab.json o/x 5 $sha $t pass n ',"evidence":{"runs":[]}'
 ap é-ß-4-0123456789ab.json É/ß 4 $sha ٢026-12-12T09:30:00Z pass ""
 echo "read me" > "$f/reviews/approvals/README.md"
 rmdir "$f/reviews/approvals/dir"
@@ -379,6 +380,8 @@ ap o-x-5-0123456789ab.json o/x 5 $sha $t pass n ',"review_kind":"same-session"'
 ap o-x-6-0123456789ab-same-session.json o/x 6 $sha $t pass '\u001c \u00a0' ',"review_kind":"same-session"'
 ap o-x-7.json o/x 7 $sha $t pass n ",\"review_kind\":\"it's\""
 ap o-x-8.json o/x 8 $sha $t pass n ',"review_kind":null,"extra":1'
+ap o-x-15-0123456789ab.json o/x 15 $sha $t pass n ',"evidence":[],"review_kind":1'
+ap o-x-16-0123456789ab.json o/x 16 $sha $t pass n ',"evidence":null,"evidences":{}'
 ap o-x-9.json ox 9 0123 2026-12-12 maybe n
 ap o-x-10.json o/x 10 ${sha^^} "$t\\n" pass n
 ap o-x-11.json o/x 11 "$sha\\n" $t pass n
