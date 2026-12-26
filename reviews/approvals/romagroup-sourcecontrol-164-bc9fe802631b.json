@@ -1,0 +1,71 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 164,
+ "head_sha": "bc9fe802631bc326c9b45f2922c965d99d5d3f45",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T02:23:44Z",
+ "result": "changes-requested",
+ "notes": "Independent review of SourceControl #164 (Windows tests run in parts, side by side). CHANGES REQUESTED over one missing test; the split itself is right. The reviewer wrote none of it.\n\nWhat to do: add this test to xtask, beside the one for ci.yml. It passes on the head, and fails when a part is left out or `unit` isn't first:\n```rust\n// xtask/src/main.rs, in mod tests\n#[test]\nfn the_windows_run_has_every_part_once() {\n    let yml = include_str!(\"../../.github/workflows/platforms.yml\").replace(\"\\r\\n\", \"\\n\");\n    let line = yml.lines().find_map(|l| l.trim().strip_prefix(\"parts: [\"));\n    let jobs: Vec<_> = line.unwrap().strip_suffix(']').unwrap().split(',').collect();\n    let mut run: Vec<_> = jobs.iter().flat_map(|j| j.split_whitespace()).collect();\n    run.sort_unstable();\n    let mut parts = super::Part::ALL.map(|(name, _)| name).to_vec();\n    parts.sort_unstable();\n    assert_eq!(run, parts);\n    // What isn't a test of the workspace runs in the job that starts with it.\n    let unit = jobs.iter().filter(|j| j.trim().starts_with(\"unit\"));\n    assert_eq!(unit.count(), 1);\n}\n```\n\nThe same tests: the logs of the old run on `main` and of the four-job trial were compared by file and by name. 159 test programs in each, with the same results file by file: 2086 passed, 24 ignored, none failed. No file runs in two parts; the two called `locks` are of two packages. Two names didn't show in my comparison, because other output stands on their lines in the log; I found both there by hand, and their files' counts agree.\n\nNew test files can't fall between the parts: a file's part is told from the file, with `core` or `host` for the rest, and a part refuses to run when cargo built another number of files than it holds.\n\nRed when it should be: each part's failure sets the job's result while the other parts of that job still run; one job doesn't cancel another; any failed, cancelled or timed-out job leaves the run without success. No merge check asks for this run, before or after: it starts after a merge, and red there stops merges by the rule in AGENTS.md. The new limit of 45 minutes leaves room: the longest job took 19.\n\nMachine minutes, Windows tests: 62 in the old job, 56 in the four together. The wait: 65 minutes before, 20 now, both with little queueing. One run each. So it costs no more, and most of the gain in minutes is the faster disk.\n\nRivet can't trace YAML.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51870808808,
+    "conclusion": "success",
+    "head_sha": "c36578a0e262a9158b1facb18304bba738f8d338",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [581, 0],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [557, 0],
+     "test (windows-latest)": [2086, 0]
+    },
+    "why": "the old way, on main, to compare with"
+   },
+   {
+    "id": 51880617479,
+    "conclusion": "success",
+    "head_sha": "00ea39e8c743ca5c0e5314796597b056a3c426dc",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [581, 0],
+     "test (windows-latest, core outside-found)": [425, 0],
+     "test (windows-latest, unit outside)": [618, 0],
+     "test (windows-latest, host)": [277, 0],
+     "test (windows-latest, found queue)": [766, 0],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [557, 0]
+    },
+    "why": "the four-job trial of this change, to compare with"
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash ~/w/gap.sh",
+    "head_sha": "bc9fe802631bc326c9b45f2922c965d99d5d3f45",
+    "exit": 0,
+    "tests": null,
+    "said": " 1 file changed, 1 insertion(+), 1 deletion(-)\nwith the part `found` left out, xtask says: ok."
+   },
+   {
+    "run": "bash ~/w/cmp.sh",
+    "head_sha": "bc9fe802631bc326c9b45f2922c965d99d5d3f45",
+    "exit": 0,
+    "tests": null,
+    "said": "old results 159 [2086, 0, 24, 0]\nnew results 159 [2086, 0, 24, 0]\nfiles only old []\nfiles only new []\nfiles in more than one part {'locks': ['n_core', 'n_host']}\ntests seen 2110 2108\ndifferent 2 [(('redteam_queue', ('round2::rq2_a_busy_shared_repository_blames_nobody', 'ok')), 1, 0), (('whole', ('t359_backups_killed_while_people_push_leave_only_good_ones', 'ok')), 1, 0)]\nper file results differ: [] []"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "Nothing notices when a part is missing from the Windows run. `cargo test --workspace` ran every test by itself; now a list in platforms.yml does, and the test that guards the parts reads only ci.yml. With `found` taken out, the repo's own tests still pass, and Windows would be green without those tests. The same happens when a part is added later, or when `unit` is no longer first in its job: then the UI engine's tests and the real GitHub step run nowhere.",
+    "at": ".github/workflows/platforms.yml:29",
+    "says": "",
+    "shown_by": "bash ~/w/gap.sh"
+   }
+  ],
+  "not_checked": [
+   "this head on Windows: the trial run was made before `main` with its FAT disk step was merged in",
+   "a second run, to see how much the times vary",
+   "whether four caches in place of one push others out of the repo's cache space",
+   "macOS (paused)"
+  ]
+ }
+}
