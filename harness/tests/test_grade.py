@@ -383,6 +383,22 @@ class TestRust(unittest.TestCase):
                          (10, 10, ["warn: nondeterministic: 10 then 9 tests passed"]))
         self.assertEqual((built.count(["cargo", "build"]), built.count(["cargo", "test"])), (1, 2))
 
+    def test_the_second_run_has_all_the_time_that_the_first_had(self):
+        # A slow answer that is right would seem to pass the first time only.
+        self.answer("", "", True, self.work)
+        cargo, clock, later, left = grade_module._cargo, time.monotonic, [0], []
+
+        def slow(command, folder, end, *a, **k):
+            if command == "test":
+                left.append(end - time.monotonic())
+                later[0] += 200  # and it took as long
+            return cargo(command, folder, end, *a, **k)
+        with mock.patch.object(grade_module, "_cargo", slow), \
+                mock.patch.object(grade_module.time, "monotonic", lambda: clock() + later[0]):
+            runs = grade_module._runs_rust(self.ev, self.work, 2, 300, False)
+        self.assertEqual([r[:2] for r in runs], [(9, 9), (9, 9)])
+        self.assertTrue(len(left) == 2 and min(left) > 200, left)
+
     def test_an_answer_whose_tests_had_no_end_is_graded_again_from_the_start(self):
         self.answer("", "", True, self.work)
         run, ends = grade_module._run, [1]

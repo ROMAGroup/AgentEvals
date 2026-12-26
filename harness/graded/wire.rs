@@ -41,13 +41,17 @@ impl Wire for u8 {
         out.push(*self);
     }
     fn take(from: &mut &[u8]) -> Option<Self> {
-        Some(*from.split_off_first()?)
+        let (first, rest) = from.split_first()?;
+        *from = rest;
+        Some(*first)
     }
     fn put_all(all: &[u8], out: &mut Vec<u8>) {
         out.extend_from_slice(all);
     }
     fn take_all(n: usize, from: &mut &[u8]) -> Option<Vec<u8>> {
-        Some(from.split_off(..n)?.to_vec())
+        let (all, rest) = from.split_at_checked(n)?;
+        *from = rest;
+        Some(all.to_vec())
     }
 }
 

@@ -17,7 +17,9 @@ export PYTHONDONTWRITEBYTECODE=1
 # Both run the unit tests, instead of one hearing that the other's passed.
 export AGENTEVALS_FRESH=1
 tmp=$(mktemp -d)
-trap 'kill $(jobs -rp) 2>/dev/null || true; wait; rm -rf "$tmp"' EXIT
+# Each comparison is a process group, so that what it started ends with it too.
+set -m
+trap 'for job in $(jobs -rp); do kill -- "-$job" 2>/dev/null || true; done; wait; rm -rf "$tmp"' EXIT
 
 commands=("list" "report" "report --regressions" "report --reg")
 

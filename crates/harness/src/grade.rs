@@ -365,7 +365,7 @@ fn grade_rust(
     timeout: Duration,
     unprotected: bool,
 ) -> Result<Vec<Marks>, String> {
-    let mut end = Instant::now() + timeout;
+    let end = Instant::now() + timeout;
     let tests = eval.dir.join("tests");
     let total = count_in(&suites(&tests, "", ".rs")?, r"^\s*#\[test\]");
     let tmp = TempDir::new()?;
@@ -383,12 +383,9 @@ fn grade_rust(
         for file in suites(&judge.join("tests"), "", ".rs")? {
             n = guard(&file, n)?;
         }
-        for run in 0..runs {
+        each_in_time(runs, end, timeout, |run, end| {
             let results = tmp.0.join(format!("results{run}"));
             fs::write(&results, "").map_err(at(&results))?;
-            if run > 0 {
-                end = Instant::now() + timeout;
-            }
             let mut cmd = cargo("test", &judge);
             cmd.args(["--no-fail-fast", "--test", "*"])
                 .env("GRADED_ANSWER", &program)
@@ -400,8 +397,8 @@ fn grade_rust(
             let said = text_of(&results)?;
             let passed: BTreeSet<&str> = said.lines().filter(|l| l.ends_with(" ok")).collect();
             done.push((passed.len(), total, tail(&(out + &err), 2000)));
-        }
-        Ok(())
+            Ok(())
+        })
     };
     match judged() {
         Ok(()) => {}
@@ -409,6 +406,27 @@ fn grade_rust(
         Err(Stop::Broken(why)) => return Err(why),
     }
     Ok(done)
+}
+
+/// Runs `test` with its number and its end: the first by `end`, and each later
+/// one has all of `timeout`, so that a slow answer passes as often as before.
+fn each_in_time(
+    runs: usize,
+    end: Instant,
+    timeout: Duration,
+    mut test: impl FnMut(usize, Instant) -> Result<(), Stop>,
+) -> Result<(), Stop> {
+    for run in 0..runs {
+        test(
+            run,
+            if run == 0 {
+                end
+            } else {
+                Instant::now() + timeout
+            },
+        )?;
+    }
+    Ok(())
 }
 
 /// The interpreter for research evals' tests: `PYTHON`, or `python3`.
@@ -519,6 +537,35 @@ mod tests {
             Stop::Unscored(why) => format!("0: {why}"),
             Stop::Broken(why) => why,
         }
+    }
+
+    #[test]
+    fn the_second_run_has_all_the_time_that_the_first_had() {
+        let timeout = Duration::from_secs(300);
+        let first = Instant::now() + Duration::from_secs(1); // building took the rest
+        let mut ends = Vec::new();
+        let ran = each_in_time(3, first, timeout, |run, end| {
+            ends.push((run, end, Instant::now()));
+            std::thread::sleep(Duration::from_millis(20));
+            Ok(())
+        });
+        assert!(ran.is_ok());
+        assert_eq!(ends[0].1, first);
+        for (n, (run, end, began)) in ends.iter().enumerate() {
+            assert_eq!(*run, n);
+            let left = *end - *began;
+            assert!(
+                n == 0 || (timeout - left) < Duration::from_secs(60),
+                "{n}: {left:?}"
+            );
+        }
+        // One that can't be scored is the last.
+        let mut ran = 0;
+        let stopped = each_in_time(2, first, timeout, |_, _| {
+            ran += 1;
+            Err(Stop::Unscored("no".into()))
+        });
+        assert!(stopped.is_err() && ran == 1);
     }
 
     #[test]
