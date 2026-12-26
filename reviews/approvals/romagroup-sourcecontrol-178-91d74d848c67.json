@@ -1,0 +1,413 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 178,
+ "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+ "reviewer": "session_01DUMY7q1bc3mwr3ySiuXzUG",
+ "reviewed_at": "2026-12-26T23:00:51Z",
+ "result": "changes-requested",
+ "notes": "Separate session's second look at SourceControl #178, of what changed since 9c543bae. CHANGES REQUESTED on 91d74d84: every finding of the first look is fixed and Windows is green, but the older test that was reworked no longer fails when lanes run one after another, which it was written for. Taking one file away in it mends that; the change is given to the author.\n\nThe first look's findings:\n- A file in the place of a lander's copy on Windows: fixed. Whatever stands there and is no folder is refused before anything is made. The test that was red on Windows is green there, and now reads the file afterwards. The other renames of folders go to a name that was made, checked or found free first, where I looked.\n- How a step of a run ended, and what is two steps below a program: tested, and each break is caught.\n- A program without its first thread: ended now; the first look's test for it passes.\n- The place of the service's bubblewrap: one test compares the four files.\n- The conflict with main: merged, with main's side.\n\nWindows: the run on this head is green in every job. By name, the only tests that ran in the first look's Windows run and not in this one are three of xtask's that #175 had replaced on main. Those that are ignored are no longer listed, also since #175.\n\nSabotage, by review_record.py sabotage, all caught: only what a program started itself is ended; the first program says that all went well; any program that ends first is taken for the step; what a step left goes on; a program without its first thread is over; the bubblewrap elsewhere in sc, in the service and in Ubuntu's setting. A ninth break, one lane that tests four at once, changed nothing as it was written; made so that it does, it is caught.\n\nSabotage of lanes_run_together: two lanes at most, one lane that tests four at once, and lanes that wait for each other are caught. Lanes that run one after another are not: each that waited in vain leaves its file, so the fourth finds four and passes, and all land. As it is, that took 362 seconds and passed. Main's test fails for the same break (8.6 s against 8.4 s). With the file taken away before it gives up, the test fails for that break and passes without it.\n\nRivet's passport is of this head and names only #167.\n\nTwo of these runs were made a second time, because another checkout had shared their build folder; only the second ones are listed.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52020204160,
+    "conclusion": "success",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "tests": {
+     "outside (outside)": [
+      194,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "unit": [
+      518,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "runs": [
+      28,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "host": [
+      295,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52020200527,
+    "conclusion": "success",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "tests": {
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      738,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      294,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test rv178_into --test rv178_low",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/tests/rv178_into.rs",
+     "crates/sc/tests/rv178_low.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs",
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "sabotage: lanes run one after another; the test waits 6 s for the others, not 120"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs",
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "sabotage: two lanes at most; the test waits 6 s for the others, not 120"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs",
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "sabotage: one lane tests four at once; the test waits 6 s for the others, not 120"
+   },
+   {
+    "run": "cargo test -q -p sc --lib t468_a_clean_up_that_hangs",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test boxed a_step_of_a_run_ends_as_its_program_does",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib t468_a_program_without_its_first_thread_goes_on",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib the_runners_own_program_has_one_place",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"only what a program started itself is ended\": cargo test -q -p sc --lib t468_a_clean_up_that_hangs",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the first program always says that all went well\": cargo test -q -p sc --test boxed a_step_of_a_run_ends_as_its_program_does",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"any program that ends first is taken for the step\": cargo test -q -p sc --test boxed a_step_of_a_run_ends_as_its_program_does",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a step left goes on\": cargo test -q -p sc --test boxed a_step_of_a_run_ends_as_its_program_does",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a program without its first thread is over\": cargo test -q -p sc --lib t468_a_program_without_its_first_thread_goes_on",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"sc looks for the service's bubblewrap elsewhere\": cargo test -q -p sc --lib the_runners_own_program_has_one_place",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/boxed.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the service has its bubblewrap elsewhere\": cargo test -q -p sc --lib the_runners_own_program_has_one_place",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/deploy/sc-runner@.service"
+    ]
+   },
+   {
+    "run": "with the break \"Ubuntu's setting is for another place\": cargo test -q -p sc --lib the_runners_own_program_has_one_place",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/deploy/sc-runner.apparmor"
+    ]
+   },
+   {
+    "run": "with the break \"one lane tests four at once\": cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs",
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "sabotage: lanes wait for each other; the test waits 6 s, not 120"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs",
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "sabotage: lanes run one after another, with a test that takes its file away when nobody comes"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "no sabotage, with a test that takes its file away when nobody comes"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs",
+     "crates/sc/tests/queue_batch.rs"
+    ],
+    "why": "sabotage: lanes run one after another, with main's test"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "91d74d848c677999815f6b00a0746cef3c3ce2a9",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ],
+    "why": "sabotage: lanes run one after another, with the test as it is"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "Medium, a check that got weaker. The reworked lanes_run_together passes when four lanes run one after another, which is what it is there to catch and what main's test does catch. A check that waited in vain for the others leaves its file behind, so the fourth one finds four files and passes, and the lander lands all four. Take the file away before the panic. Tried: with that the test fails for this break and passes without it.",
+    "at": "crates/sc/tests/queue_batch.rs:264",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test queue_batch lanes_run_together"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "What did not change since 9c543bae was not read or attacked again",
+   "The reworked test's behaviour on Windows under a break: no Windows computer was at hand",
+   "The runner's service on a real Ubuntu computer"
+  ]
+ }
+}
