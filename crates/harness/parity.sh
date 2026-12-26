@@ -4,6 +4,7 @@
 # and exit code. Exits non-zero on any difference.
 #
 #   crates/harness/parity.sh            # from the repo root, after a release build
+#   crates/harness/parity.sh ledger     # only the review ledger, a second
 #   HARNESS_BIN=path/to/harness PYTHON=python3.12 crates/harness/parity.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -43,6 +44,43 @@ compare() {
 }
 
 fixture() { mkdir -p "$tmp/$1"; cp -r "$repo/harness" "$tmp/$1/harness"; echo "$tmp/$1"; }
+
+# Review ledger: Python's and serde's words for bad JSON differ (README,
+# Known differences), so lines for files named bad* keep only the file name.
+# `check` on this repo prints commit ids a unit test makes up as it runs.
+jmask() { sed -E 's/^(bad[^:]*\.json): .*/\1: <unreadable>/; s/\([0-9a-f]{9} to [0-9a-f]{9}\)/(SHA to SHA)/'; }
+compare_df() {
+  local label=$1 root=$2 c py rs; shift 2
+  for c in "$@"; do
+    py=$(cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | jmask)
+    rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; } | jmask)
+    runs=$((runs + 1))
+    if [ "$py" != "$rs" ]; then
+      fail=1
+      echo "DIFF  $label: $c"
+      diff <(echo "$py") <(echo "$rs") | sed 's/^/      /' || true
+    else
+      echo "same  $label: $c ($(echo "$py" | tail -1))"
+    fi
+  done
+}
+# Puts one test in place of the harness's own, so each part of `check` can
+# pass, fail or stop the run by itself.
+tests() { # tests <root> <body of the one test>
+  rm -rf "$1/harness/tests"; mkdir -p "$1/harness/tests"; touch "$1/harness/tests/__init__.py"
+  printf 'import unittest\n\n\nclass T(unittest.TestCase):\n    def test_it(self):\n        %s\n' "$2" > "$1/harness/tests/test_it.py"
+}
+
+if [ "${1:-}" = ledger ]; then
+  # Only what review records can change: both must accept this repo's records
+  # and count them alike. CI runs this alone when nothing else changed.
+  f=$(fixture ledger); tests "$f" 'pass'; cp -r "$repo/reviews" "$f/reviews"
+  compare_df ledger "$f" "check" "defects" "defects --json" | tee "$tmp/said"
+  cd "$f" && "$python" -m harness check
+  if grep -q '^DIFF' "$tmp/said"; then echo "parity FAILED"; exit 1; fi
+  echo "parity passed: the review ledger, with $($python --version)"
+  exit 0
+fi
 
 compare repo "$repo"
 
@@ -245,26 +283,7 @@ printf 'pub fn two() -> u32 {\n    2\n}\n' > "$d/reference/src/lib.rs"
 printf 'use two::two;\n\n#[test]\nfn is_two() {\n    assert_eq!(two(), 2);\n}\n\n  #[test]\nfn not_three() {\n    assert_ne!(two(), 3);\n}\n' > "$d/tests/hidden.rs"
 compare_st strust "$f" "selftest" "selftest r/env --jobs 3"
 # ---- defects --------------------------------------------------------------
-# The review ledger (docs/reviews.md). Python's and serde's words for bad
-# JSON differ (README, Known differences), so lines for files named bad*
-# keep only the file name.
-# `check` on this repo prints commit ids a unit test makes up as it runs.
-jmask() { sed -E 's/^(bad[^:]*\.json): .*/\1: <unreadable>/; s/\([0-9a-f]{9} to [0-9a-f]{9}\)/(SHA to SHA)/'; }
-compare_df() {
-  local label=$1 root=$2 c py rs; shift 2
-  for c in "$@"; do
-    py=$(cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | jmask)
-    rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; } | jmask)
-    runs=$((runs + 1))
-    if [ "$py" != "$rs" ]; then
-      fail=1
-      echo "DIFF  $label: $c"
-      diff <(echo "$py") <(echo "$rs") | sed 's/^/      /' || true
-    else
-      echo "same  $label: $c ($(echo "$py" | tail -1))"
-    fi
-  done
-}
+# The review ledger (docs/reviews.md).
 compare_df repo "$repo" "defects" "defects --json"
 compare_df none "$(fixture none)" "defects" "defects --json"
 
@@ -326,12 +345,7 @@ w batches/noprs.json '{"schema":"roma.review-batch/1","id":"noprs","reviewed_on"
 compare_df errs "$f" "defects" "defects --json"
 
 # ---- check ----------------------------------------------------------------
-# Its own harness/tests (a copy of the real ones would run them once per
-# fixture), so each part can pass, fail or stop the run by itself.
-tests() { # tests <root> <body of the one test>
-  rm -rf "$1/harness/tests"; mkdir -p "$1/harness/tests"; touch "$1/harness/tests/__init__.py"
-  printf 'import unittest\n\n\nclass T(unittest.TestCase):\n    def test_it(self):\n        %s\n' "$2" > "$1/harness/tests/test_it.py"
-}
+# With `tests`, because a copy of the real ones would run them once per fixture.
 compare_df repo "$repo" "check --base HEAD"
 f=$(fixture ck); tests "$f" 'print("said by a test")'
 compare_df ck "$f" "check" "check --all" "check --al --jobs=2" "check --base" "check --bogus" \
