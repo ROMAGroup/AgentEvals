@@ -1,0 +1,231 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 177,
+ "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+ "reviewer": "session_01DUMY7r9xRB2PiXQ15TzGGe",
+ "reviewed_at": "2026-12-26T19:47:35Z",
+ "result": "changes-requested",
+ "notes": "Separate session's review and red team of SourceControl #177. CHANGES REQUESTED on c0744040: two gaps in what is new for audit scripts whose first line names Python, and two guards for private files without a test. Nothing found that deletes private files or lets others read a sign-in.\n\nAttacked hardest: private files whose note is lost, old rules that start to bind, sign-in files that were open, and what an audit's script loads.\n\nHolds:\n- Private files: with a probe in the check for \"neither note nor list\", all of sc's tests were run. Only the new u39 test came to a folder whose list was there from a look alone.\n- A release build does not have the word SC_TEST_NAMES in it. With api.github.com and github.com at 127.0.0.2 in the hosts file the eight test files of #121 pass, and with the setting ignored 21 tests in four of them fail.\n- By name, no test is gone. Fifteen are new and one is no longer ignored.\n- Windows: run 51994944763 on this head is green in every job, the new sign-in tests among them.\n- Trial merges with #175 and #167: no conflict in the text. Not built together.\n\nSabotage, as change -> failing test:\n- a list read with the key counted as come; a commit without the key always counted as come -> u39_a_note_that_is_gone_deletes_nothing\n- the list not marked as come after an undo -> u13_what_a_pull_brought_stays_after_an_undo; after a switch -> u13, u15 and u16\n- both sides with the same private files taken for a clash -> u40_the_same_private_files_on_both_sides_are_no_clash\n- ./ not from the root, . not everything, a backslash not read -> every_way_to_name_a_path_covers_it\n- python DIR, uv run DIR -> t130_python_run_on_a_directory_however_it_is_written\n- python -c: what is beside it, sys.path, from, any word, a path named -> t130_python_code_on_the_command_line\n- launchers in a first line, a first line without #! -> t130_a_first_line_that_names_python_protects_what_is_beside_the_script\n- held-out tests in the second run and in the audits' copy -> the two new rv138 tests; in a resolution -> t134_a_red_team_on_a_resolution_has_the_held_out_tests\n- a file of a copy over another -> no_file_of_a_copy_is_written_over_another\n- a git started another way -> t177_every_git_is_started_so_that_it_ends_with_sc\n- not noticed: the two in the third finding, and the two in the sixth.\n\ns2_stopped_at_any_moment failed once here. The tests had been started in the background, where the shell has programs ignore Ctrl-C, which that test sends. Started in the foreground it passed, as it did in CI.\n\nRivet's passport is for this head. Right: the changed files, sc-host as what depends on them, and #175 in the same file. It cannot say which of the 209 validation targets matter, and has no word on the rules merged from two branches, where the hole is.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51994947693,
+    "conclusion": "success",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "tests": {
+     "unit": [
+      507,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "outside (outside)": [
+      192,
+      0
+     ],
+     "runs": [
+      25,
+      0
+     ],
+     "host": [
+      295,
+      0
+     ],
+     "app": [
+      709,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "queue": [
+      251,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "check (core)": [
+      483,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51994944763,
+    "conclusion": "success",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      709,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      835,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      684,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ],
+     "test (windows-latest, runs core outside-found)": [
+      450,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      729,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test rv177",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "exit": 101,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "test result: FAILED. 0 passed; 2 failed",
+    "changed": [
+     "crates/sc/tests/unseen.rs",
+     "crates/sc/tests/rv177.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test unseen",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "exit": 0,
+    "tests": [
+     42,
+     0
+    ],
+    "said": "test result: ok. 42 passed; 0 failed",
+    "changed": [
+     "crates/sc/tests/unseen.rs",
+     "crates/sc/tests/rv177.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test unseen",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 41 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs",
+     "crates/sc/tests/unseen.rs",
+     "crates/sc/tests/rv177.rs"
+    ],
+    "why": "sabotage: a list taken over from another commit always says that the files came"
+   },
+   {
+    "run": "cargo test -q -p sc --test unseen",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 41 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs",
+     "crates/sc/tests/unseen.rs",
+     "crates/sc/tests/rv177.rs"
+    ],
+    "why": "sabotage: a commit after a merge that saw no private files says that they came"
+   },
+   {
+    "run": "cargo test -q -p sc --test rv177_low -- --nocapture",
+    "head_sha": "c0744040d2cd641bfd33b61cb8205a387d19c287",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/sc/tests/unseen.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_low.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "Medium, a hole in what is new for #71. Where a branch has the same rules text as main, the merged rules are main's alone, so what is beside a script that is Python's only on that branch is not protected. On a protected `release` whose tools/run.sh starts with python3 -E, while main's is a shell script, a clean change that adds tools/json.py lands with nobody asked, and after it a change that the audit had refused lands too. The PR and threat T130 say that the first line on that branch counts. Taking over the branch's own list where the two texts are equal would close it.",
+    "at": "crates/sc/src/gov.rs:379",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv177"
+   },
+   {
+    "blocks": true,
+    "what": "Medium, the same promise. A first line where env has Python joined to its flag (-Spython3, --split-string=python3) or in quotes starts Python, and is not read as Python's. Run on Linux with -E, each of the three loaded a planted json.py.",
+    "at": "crates/sc/src/gov.rs:1715",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv177"
+   },
+   {
+    "blocks": true,
+    "what": "Medium, a missing test for the change itself. Two of the new lines that keep a lost note from deleting private files can be broken and every test in unseen stays green: a list taken over from another commit always counted as come, and a commit after a merge that saw no private files counted as come. With either broken, the next commit with the key deletes the private files. The code as it is does right. Two tests that fail then are given to the author.",
+    "at": "crates/sc/src/repo.rs:2376",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test unseen"
+   },
+   {
+    "blocks": false,
+    "what": "Low: for a rule that runs a script like ./tools/run.sh, the rules of each commit judged read the list of all its files. sc evidence on 50 commits of 4,000 files took 996 to 1029 ms instead of 116 to 408 ms (five runs each, debug build), and it grows with commits times files.",
+    "at": "crates/sc/src/repo.rs:5493",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv177_low -- --nocapture"
+   },
+   {
+    "blocks": false,
+    "what": "Low: T130 says that python -c protects the modules its code imports by whatever words. import_module with a relative name and a package, and pkgutil.resolve_name with name:object, are not read. Read them or say less.",
+    "at": "crates/sc/src/gov.rs:1654",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv177_low -- --nocapture"
+   },
+   {
+    "blocks": false,
+    "what": "Low: a script that cannot be read is taken for Python's, and no test fails when that is turned round. The same for the lists that a Git import keeps.",
+    "at": "crates/sc/src/repo.rs:5496",
+    "says": "",
+    "shown_by": 51994947693
+   },
+   {
+    "blocks": false,
+    "what": "Low: the description still has RIVETLINE and WINDOWSLINE where the results belong, and Rivet names #175 as a possible collision, which needs its line before a merge.",
+    "at": "xtask/src/main.rs:1523",
+    "says": "",
+    "shown_by": 51994947693
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The Windows guards were not broken one by one, because no Windows computer was at hand: their tests passed in CI's Windows run",
+   "sc evidence on a release build or a real large repository",
+   "A home folder on a disk without access rights on Windows, where a sign-in is now refused"
+  ]
+ }
+}

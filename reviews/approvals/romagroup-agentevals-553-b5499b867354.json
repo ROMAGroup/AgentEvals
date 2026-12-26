@@ -1,0 +1,99 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 553,
+ "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+ "reviewer": "https://claude.ai/code/session_01DUMY7rCUUXZxMX6ictXUw7",
+ "reviewed_at": "2026-12-26T20:20:54Z",
+ "result": "pass",
+ "notes": "Second round of AgentEvals #553, by the same reviewer, on what changed since 60efd7e55 (review_record.py delta). PASS. The four findings of the first round are fixed.\n\n- The second run's own time limit now has a test in each harness. With the limit taken out again, both fail.\n- The README and the description give one set of times.\n- wire.rs no longer uses split_off, so nothing in the change needs a newer Rust than the crate says, as far as the reviewer knows.\n- parity.sh ended after 3, 6 and 12 seconds left no process and no temporary folder behind.\n\nSabotage, as change -> failing test:\n- the second run gets the first one's end, Python -> test_the_second_run_has_all_the_time_that_the_first_had; Rust -> the_second_run_has_all_the_time_that_the_first_had\n- a byte block shorter than it says, or read without moving on -> a_value_that_ends_early_is_none\n- both harnesses killed at each start -> parity.sh says DIED for each comparison and fails\n\nSpeed, main and this head in turn on another machine with 4 CPUs, 2 runs each: check --all with nothing kept 30.5 and 24.9 s, then 16.8 and 17.7 s; the same files again 4.6 and 4.7 s, then 2.5 and 2.9 s; parity.sh 83.2 and 82.3 s, then 52.8 and 48.7 s. That machine is slower than the author's, and the gain is about the one claimed. parity.sh made the same comparisons on both, in the same order.\n\nRivet's passport matches this head. It still can't see that tests/wire.rs tests wire.rs, and says so.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51998778966,
+    "conclusion": "success",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "tests": {
+     "windows": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51998779031,
+    "conclusion": "success",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "tests": {}
+   },
+   {
+    "id": 51998778953,
+    "conclusion": "success",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "tests": {
+     "check": [
+      280,
+      0
+     ],
+     "rust-harness": [
+      165,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test --locked --manifest-path crates/harness/Cargo.toml",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "exit": 0,
+    "tests": [
+     165,
+     0
+    ],
+    "said": "test result: ok. 52 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 113 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "env AGENTEVALS_FRESH=1 python3 -m harness check --all",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "exit": 0,
+    "tests": [
+     280,
+     0
+    ],
+    "said": "Ran 281 tests in 15.155s\n\nOK (skipped=1)"
+   },
+   {
+    "run": "crates/harness/parity.sh",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "exit": 0,
+    "tests": null,
+    "said": ")\nsame  ck: check -- (exit 2)\nsame  ck: check --all -- (exit 2)\nsame  ck: check -- --all (exit 2)\nsame  ck: check --jobs 2 -- x (exit 2)\nsame  ck-tests-fail: check (exit 1)\nsame  ck-no-tests: check (exit 0)\nsame  ck-no-folder: check (exit 1)\nsame  approvals-good: check (exit 0)\nsame  approvals-bad: check (exit 1)\nsame  ck-graders: check --all (exit 1)\nsame  ck-graders-ok: check --all (exit 1)\nsame  ck-graders-ok: check (exit 1)\nsame  ck-graders-ok: check --all --jobs 0 (exit 1)\nsame  ck-broken-eval: check --all (exit 1)\nparity passed: 95 runs with Python 3.13.18, stdout and exit code identical"
+   },
+   {
+    "run": "python3 -m unittest harness.tests.test_grade.TestRust.test_the_second_run_has_all_the_time_that_the_first_had",
+    "head_sha": "b5499b867354d3460e244f0e4b0d55ddaa76975b",
+    "exit": 1,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "Ran 1 test in 1.003s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/grade.py"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "What the first round read and did not change since",
+   "Windows beyond CI's job",
+   "macOS (paused)",
+   "A run with a real agent and model",
+   "The time of cargo test in this round",
+   "A build with Rust 1.85"
+  ]
+ },
+ "review_kind": "independent"
+}
