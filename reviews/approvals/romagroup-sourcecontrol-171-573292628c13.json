@@ -1,0 +1,66 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 171,
+ "head_sha": "573292628c13c32c29fb7bd062bbc0709970fb17",
+ "reviewer": "session_01DUMY7pihMyvADLR8EDqjpi",
+ "reviewed_at": "2026-12-26T05:38:38Z",
+ "result": "pass",
+ "notes": "Independent review by a separate session, which wrote no code in it. PASS.\n\nIt makes the job faster; the limit of 300 seconds stays as it is.\n\nMEASURED, from the logs of the job `runs`\n- main at cc534089, without a cache: 313 seconds. Between the check that root is refused and the two tests in the service it stood still for 36 seconds: that is cargo, building again.\n- this head, with a cache: 186 seconds, and 0.1 seconds at that place.\n- So without a cache it would be about 277 seconds. (Reckoned, not run.)\n\nNO TEST IS LEFT OUT\nOn this head the job ran the same as on main: 12 and 9 tests, the refusal of root, and the two whole runs inside the service, among them the one that tries the limits of memory and processes.\n\nCAN IT PASS WITHOUT TESTING?\nTried here with the same lines: a search that finds nothing -> the step fails; a search that finds another test program -> the step fails, as the tests it asks for are not in there. With an older build of the same program beside it, the newest is taken, and the step before has just built or checked that one.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51903138172,
+    "conclusion": "success",
+    "head_sha": "573292628c13c32c29fb7bd062bbc0709970fb17",
+    "tests": {
+     "audit": [36, 0],
+     "unit": [487, 0],
+     "check (found)": [705, 0],
+     "ui": [63, 0],
+     "app": [656, 0],
+     "outside (outside-found)": [292, 0],
+     "host": [294, 0],
+     "check (core)": [479, 0],
+     "queue": [246, 0],
+     "runs": [25, 0],
+     "outside (outside)": [183, 0]
+    }
+   },
+   {
+    "id": 51901566061,
+    "conclusion": "failure",
+    "head_sha": "cc534089c3c576fc56251e04f1653754f8abcc71",
+    "tests": {
+     "host": [294, 0],
+     "check (found)": [705, 0],
+     "queue": [246, 0],
+     "audit": [36, 0],
+     "outside (outside)": [183, 0],
+     "runs": [25, 0],
+     "unit": [487, 0],
+     "outside (outside-found)": [292, 0],
+     "app": [656, 0],
+     "check (core)": [479, 0],
+     "ui": [63, 0]
+    },
+    "why": "main's run, whose red time limit this change is for: what it is measured against"
+   }
+  ],
+  "commands": [],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Without a cache, as after a change of Cargo.toml, the job has only some 20 seconds left of its 300. It holds, but the next test there may break it. The service's first start alone takes over 20 seconds.",
+    "at": ".github/workflows/ci.yml:138",
+    "says": "",
+    "shown_by": 51901566061
+   }
+  ],
+  "not_checked": [
+   "The job without a cache on this head",
+   "Windows and macOS: the step is only for Linux"
+  ]
+ }
+}
