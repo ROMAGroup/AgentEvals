@@ -1,0 +1,75 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 164,
+ "head_sha": "e6da2ccf2eb42c611b2fb5ff42ad17e879474767",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T03:08:52Z",
+ "result": "pass",
+ "notes": "Independent review, only what changed since the round at bc9fe80. The reviewer wrote none of it. PASS.\n\nThe missing test is there, and works: seven ways to break the Windows run's list were each caught (a part left out, twice or unknown; `unit` not first or in two jobs; a step that asks for another part; a list over lines).\n\nOn the head before this one, six tests of key files failed on Windows, in run 51884060328. They came in with #158, and the temporary folder that this change had moved to D: was open to everyone who uses the computer, which those tests rightly refuse. My first round had listed this head on Windows as not checked. The folder is now its user's alone, as a person's is, and all six pass.\n\nRun 51885937163 is this head on Windows, all four parts green. Its logs next to the old run's, by file and name: no test of the old run is missing, no file ran in two parts, and what is new came in with #158 and this change. One name was hidden by other output on its line; I found it by hand.\n\nTime, one run: 19 minutes to wait and 46 machine minutes for the Windows tests, where the old job took 65 and 62. Rivet can't trace YAML.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51885944465,
+    "conclusion": "success",
+    "head_sha": "e6da2ccf2eb42c611b2fb5ff42ad17e879474767",
+    "tests": {
+     "queue": [193, 0],
+     "app": [638, 0],
+     "audit": [25, 0],
+     "host": [293, 0],
+     "check (core)": [471, 0],
+     "ui": [63, 0],
+     "check (found)": [705, 0],
+     "outside (outside)": [168, 0],
+     "unit": [454, 0],
+     "outside (outside-found)": [292, 0]
+    }
+   },
+   {
+    "id": 51885937163,
+    "conclusion": "success",
+    "head_sha": "e6da2ccf2eb42c611b2fb5ff42ad17e879474767",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [614, 0],
+     "test (windows-latest, found queue)": [766, 0],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [638, 0],
+     "test (windows-latest, unit outside)": [640, 0],
+     "test (windows-latest, host)": [281, 0],
+     "test (windows-latest, core outside-found)": [425, 0]
+    }
+   },
+   {
+    "id": 51870808808,
+    "conclusion": "success",
+    "head_sha": "c36578a0e262a9158b1facb18304bba738f8d338",
+    "tests": {},
+    "why": "the old way, on main, to compare names with"
+   },
+   {
+    "id": 51884060328,
+    "conclusion": "cancelled",
+    "head_sha": "632a4012ff1bdd38cf8009c254662fea92ec76d3",
+    "tests": {},
+    "why": "the head before this one, where the tests of key files failed"
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash ~/w/gap2.sh",
+    "head_sha": "e6da2ccf2eb42c611b2fb5ff42ad17e879474767",
+    "exit": 0,
+    "tests": null,
+    "said": "as it is: ok\nfound left out: FAILED\nfound twice: FAILED\na part that does not exist: FAILED\nunit not first: FAILED\na second job that starts with unit: FAILED\nthe UI step asks for another part: FAILED\nparts as a list over lines: FAILED"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "a second run, to see how much the times vary",
+   "whether four caches in place of one push others out of the repo's cache space",
+   "the tests that main got in #157, which came after this head",
+   "macOS (paused)"
+  ]
+ }
+}
