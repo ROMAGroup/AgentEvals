@@ -1,0 +1,106 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 176,
+ "head_sha": "528ba429390be628f01d3093149ca9a6b83ab5bf",
+ "reviewer": "session_01DUMY7qFBfTReunyiqwspYH",
+ "reviewed_at": "2026-12-26T18:57:46Z",
+ "result": "pass",
+ "notes": "Review of SourceControl #176 by fresh subagents of the session that wrote it. PASS on the fifth head.\n\nRound 1, b2c9635: changes asked for. A real-Dart test failed on a Windows machine without Dart; a build's log shrank under whoever followed it (its end lost in 1 to 3 of 8 failed builds); Dart's --entry missed the beginning with a condition or a closure on main's first line; GDB's words about an unknown file or a refused condition came as the program's output; two missing tests.\nRound 2, 44ae230: those fixed but for main over several lines and a text with ${...} above it; lines of a repository that is away were deleted too early; one test could not fail.\nRound 3, dd2dd2f: a list as a parameter's default gave a wrong line; two halves of fixes had no test.\nRound 4, 302835d: typed map literals still did. The one line is not worked out any more: the debugger is told each line from the name of main to its body.\nRound 5, 528ba42: pass, driven with real Dart 3.14.3.\n\nSabotage, as change -> failing test:\n- GDB's `terminated` ends at once; its words before the program not known -> what_gdb_says_before_the_program_starts_is_its_own\n- a word counted twice -> what_gdb_says_of_a_line_is_not_the_programs\n- a refused line's word not counted, or an accepted one's early word counted -> what_gdb_says_of_a_line_that_it_refuses_is_its_own\n- the beginning's line kept after the first stop -> a_dart_program_stops_at_its_beginning\n- a stop told before its lines are answered -> a_stop_waits_for_its_lines\n- Cargo's words in the log -> the_log_of_a_build_can_be_read; a part of a line lost -> what_cargo_says_for_a_program_is_kept_apart\n- the relay waits for a debugger nobody speaks to -> t474_a_debugger_that_nobody_speaks_to_is_not_waited_for\n- app: lines to stop at of a repository, their age, a half-written file, the folder not closed when listed, a key that is a link, the folder left at the start: a test in unsaved_test, private_test or for_agent_test each.\n\nCI's `runs` job failed on 302835d and 528ba42 in t467_one_run_never_takes_the_whole_computer and passed when started again. The change touches nothing that this test runs but the log of a job; the likely cause (the system ends `sc` first when many small programs use up a run's memory) is older and is fixed in a later pull request.\n\nSmall, not blocking:\n- A condition of one's own that is false on the line where Dart stops before main keeps --entry from stopping there; one that is true only later is called the beginning. Rare, and older than this change.\n- No test takes away damaged files of kept lines after 30 days.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51990874518,
+    "conclusion": "success",
+    "head_sha": "528ba429390be628f01d3093149ca9a6b83ab5bf",
+    "tests": {
+     "runs": [
+      25,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "unit": [
+      504,
+      0
+     ],
+     "queue": [
+      251,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "app": [
+      709,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "outside (outside)": [
+      192,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "host": [
+      295,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51990866812,
+    "conclusion": "success",
+    "head_sha": "528ba429390be628f01d3093149ca9a6b83ab5bf",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      684,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      709,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      723,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      831,
+      0
+     ],
+     "test (windows-latest, runs core outside-found)": [
+      446,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused)",
+   "Windows 10 or 11 on a real computer",
+   "The hint about a missing DLL on Windows",
+   "The installer's icon on a real desktop"
+  ]
+ }
+}
