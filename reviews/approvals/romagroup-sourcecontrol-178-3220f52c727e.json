@@ -1,0 +1,139 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 178,
+ "head_sha": "3220f52c727e49cd66767deddd892d370a14382b",
+ "reviewer": "session_01DUMY7q1bc3mwr3ySiuXzUG",
+ "reviewed_at": "2026-12-26T23:32:40Z",
+ "result": "pass",
+ "notes": "Separate session's third look at SourceControl #178, of what changed since 91d74d84. PASS on 3220f52c.\n\n- The change is one test file. A check that waited in vain takes its file away before it gives up, and waits 60 seconds where it waited 120. In the Windows run the whole test took 5.4 s, so there is room.\n- lanes_run_together passes on this head in 2.4 s, and with it the other ten tests of its file. With lanes made to run one after another it fails, after 543 s: every check waits in vain. That is what blocked the second look.\n- Windows: the run is of this head, was started for it and is its first try. The four test jobs ran at the same time, 6 to 8 minutes each; every part says PASS, and the same 2311 tests are named as in the second look's run.\n- Rivet's passport is of this head and names only #167.\n\nThe first two looks' records have the rest of the change.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52024401907,
+    "conclusion": "success",
+    "head_sha": "3220f52c727e49cd66767deddd892d370a14382b",
+    "tests": {
+     "unit": [
+      518,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "host": [
+      295,
+      0
+     ],
+     "outside (outside)": [
+      194,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "runs": [
+      28,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52024395510,
+    "conclusion": "success",
+    "head_sha": "3220f52c727e49cd66767deddd892d370a14382b",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      294,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      738,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "3220f52c727e49cd66767deddd892d370a14382b",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch",
+    "head_sha": "3220f52c727e49cd66767deddd892d370a14382b",
+    "exit": 0,
+    "tests": [
+     11,
+     0
+    ],
+    "said": "test result: ok. 11 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue_batch lanes_run_together",
+    "head_sha": "3220f52c727e49cd66767deddd892d370a14382b",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ],
+    "why": "sabotage: lanes run one after another, with the test as it is"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused)",
+   "What did not change since 91d74d84 was not read or attacked again",
+   "The runner's service on a real Ubuntu computer"
+  ]
+ }
+}
