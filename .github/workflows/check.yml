@@ -9,9 +9,10 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-# When a change only adds review records to a commit that passed on main, the
+# When a pull request only adds review records to files that passed on main, the
 # steps that ask for `tested` are left out: they passed there on the same files.
-# tools/tested.sh decides; the records are checked every time.
+# tools/tested.sh decides; the records are checked every time. On main
+# everything always runs (handbook: speed.md).
 jobs:
   repo-standard:
     uses: ROMAGroup/DevelopmentHandbook/.github/workflows/repo-standard.yml@main
@@ -27,6 +28,7 @@ jobs:
           python-version: "3.12"
       - name: Was everything but new review records tested before?
         id: tested
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "run=$(tools/tested.sh crates/harness/target/release)" >> "$GITHUB_OUTPUT"
@@ -42,7 +44,7 @@ jobs:
         if: ${{ !steps.tested.outputs.run && github.event_name == 'pull_request' }}
         run: python3 -m harness check --base "origin/${{ github.base_ref }}"
       - name: Harness unit tests and grader selftest (all evals)
-        if: ${{ !steps.tested.outputs.run && github.event_name != 'pull_request' }}
+        if: github.event_name != 'pull_request'
         run: python3 -m harness check --all
       - name: Replay lab script (needs root, so the unit tests above skip it)
         if: ${{ !steps.tested.outputs.run }}
@@ -83,6 +85,7 @@ jobs:
           python-version: "3.12"
       - name: Was everything but new review records tested before?
         id: tested
+        if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "run=$(../../tools/tested.sh "$RUNNER_TEMP/tested")" >> "$GITHUB_OUTPUT"
@@ -113,7 +116,7 @@ jobs:
         run: ./target/release/harness replay list
       # For later runs that only add records (tools/tested.sh).
       - uses: actions/upload-artifact@v7
-        if: ${{ !steps.tested.outputs.run && github.event_name == 'push' }}
+        if: github.event_name == 'push'
         with:
           name: harness
           path: crates/harness/target/release/harness

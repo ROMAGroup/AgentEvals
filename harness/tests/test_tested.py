@@ -71,15 +71,16 @@ class TestedTest(unittest.TestCase):
         return {"id": id, "head_sha": sha, "event": "push", "head_branch": "main", "conclusion": "success",
                 "created_at": at.strftime("%Y-%m-%dT%H:%M:%SZ")} | more
 
-    def ask(self, **state):
+    def ask(self, folder=None, **state):
         (self.tmp / "state.json").write_text(json.dumps({"runs": self.runs} | state))
-        r = subprocess.run([str(SCRIPT), str(self.tmp / "got")], cwd=self.repo, text=True, capture_output=True,
+        r = subprocess.run([str(SCRIPT), str(self.tmp / "got")], cwd=folder or self.repo, text=True, capture_output=True,
                            env=dict(os.environ, PATH=f"{self.tmp / 'bin'}:{os.environ['PATH']}",
                                     FAKE_GH=str(self.tmp / "state.json"), GITHUB_REPOSITORY="o/r"))
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.strip()
 
     def test_added_records_were_tested_with_the_commit_before_them(self):
+        self.runs.append(self.run_of(self.code, id=6))  # one is enough
         self.assertEqual(self.ask(), "7")
         self.assertEqual((self.tmp / "got" / "harness").read_text(), "7")
         # And on a pull request's branch.
@@ -108,17 +109,33 @@ class TestedTest(unittest.TestCase):
         self.commit({"reviews/approvals/a.py.json": "1"}, on_main=False, remove=["harness/a.py"])
         self.assertEqual(self.ask(), "")
 
-    def test_a_commit_with_changes_of_its_own_runs_everything(self):
-        sha = self.commit({"harness/a.py": "2"})
-        self.runs = [self.run_of(self.code), self.run_of(sha, id=8)]  # also when run again
-        self.assertEqual(self.ask(), "")
+    def test_the_newest_run_on_the_same_files_is_named(self):
+        edited = self.commit({"harness/a.py": "2"})
+        self.assertEqual(self.ask(), "")  # its own run hasn't passed yet
+        self.runs.insert(0, self.run_of(edited, id=8))
         self.commit({"reviews/approvals/two.json": "{}"})
         self.assertEqual(self.ask(), "8")
+        self.commit({"harness/a.py": "1"})  # and back: the first run had these files, but for a record
+        self.assertEqual(self.ask(), "7")
+
+    def test_a_run_after_an_edited_record_counts(self):
+        later = self.commit({"reviews/findings/old.json": "[]"})
+        self.assertEqual(self.ask(), "")
+        self.runs.insert(0, self.run_of(later, id=9))
+        self.assertEqual(self.ask(), "9")
+
+    def test_the_folder_it_runs_in_does_not_matter(self):
+        # check.yml's rust-harness job runs it from crates/harness.
+        self.runs = [self.run_of(self.commit({"crates/harness/a.rs": "1"}), id=8)]
+        self.git("config", "diff.relative", "true")
+        inside = self.repo / "crates" / "harness"
+        self.assertEqual((self.ask(), self.ask(inside)), ("8", "8"))
+        self.commit({"docs/a.md": "1"}, on_main=False)
+        self.assertEqual((self.ask(), self.ask(inside)), ("", ""))
 
     def test_only_a_recent_passed_run_on_main_counts(self):
         for run in ({"conclusion": "failure"}, {"conclusion": None}, {"event": "pull_request"},
-                    {"event": "workflow_dispatch"}, {"head_branch": "other"}, {"days": 8},
-                    {"head_sha": self.git("rev-parse", "HEAD")}):
+                    {"event": "workflow_dispatch"}, {"head_branch": "other"}, {"days": 8}, {"head_sha": "0" * 40}):
             with self.subTest(run):
                 self.runs = [self.run_of(self.code) | run if "days" not in run else self.run_of(self.code, **run)]
                 self.assertEqual(self.ask(), "")
@@ -128,7 +145,9 @@ class TestedTest(unittest.TestCase):
     def test_in_doubt_everything_is_tested(self):
         self.assertEqual(self.ask(down=True), "")
         self.assertEqual(self.ask(artifact=False), "")
-        self.git("update-ref", "-d", "refs/remotes/origin/main")
+        # A grep that can't say anything says nothing.
+        (self.tmp / "bin" / "grep").write_text("#!/bin/sh\nexit 2\n")
+        (self.tmp / "bin" / "grep").chmod(0o755)
         self.assertEqual(self.ask(), "")
 
 
