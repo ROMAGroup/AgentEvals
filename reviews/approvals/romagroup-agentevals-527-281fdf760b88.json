@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/AgentEvals",
+  "pr": 527,
+  "head_sha": "281fdf760b8803fe7062f30e2ab3ffbfbe5d016b",
+  "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+  "reviewed_at": "2026-12-26T01:34:59Z",
+  "result": "pass",
+  "notes": "Independent review of AgentEvals #527 (review records may hold evidence). PASS, no findings. The reviewer wrote none of it.\n\nIt is not a speed change and claims none: both harnesses accept an optional field `evidence`, which must be an object. DevelopmentHandbook #111 needs it.\n\nSame results as before: records without the field are read as they were. `parity.sh ledger` accepts the whole ledger with both harnesses. Ten records were given to the Python and to the Rust harness: a real one written by #111's tool, none, a list, null, text, an empty object, a misspelt field, a wrong `evidence` beside a wrong `review_kind`, a missing `notes`, and a wrong name for a same-session review. Both gave the same words in the same order each time, and only the real one, the one without and the empty object pass.\n\nNo test, case or check was dropped: the diff only adds three records to parity.sh and one test's lines. It doesn't touch what decides on left-out tests, and as a code change it ran everything.\n\nWhat `evidence` holds isn't checked here, as docs/reviews.md says; a later PR adds that.\n\nSabotage: `dict` widened to any kind, the field dropped, and optional fields made required, all three caught by test_reviews. The Rust side was not sabotaged; CI's parity compared the new records with both harnesses: \"95 runs ... identical\".\n\nRan on the head: test_reviews OK, `cargo test --test cli`: 38 passed. CI is green. Rivet's passport lists 11 consumers, rightly; the unit suites that it names ran in CI. The head is on the current `main`."
+}
