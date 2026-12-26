@@ -1,0 +1,59 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 112,
+ "head_sha": "7b9bd98077fd866dfef9b7c1f860772681637236",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T02:05:40Z",
+ "result": "changes-requested",
+ "notes": "Independent review of DevelopmentHandbook #112 (a cancelled twin of a passed check no longer holds a merge; logs with colours are read). CHANGES REQUESTED over one way past it. The reviewer wrote none of it.\n\nWhat to do: compare the workflow too, not only the name and the app. All of GitHub's own checks have the same app. The runs of the head (`actions/runs?head_sha=`) give the workflow's path for each check's `check_suite.id`; leave it blocked when that isn't known. A test: two checks of one name on one head, the cancelled one from check.yml and the passed one from platforms.yml, must still say \"ended cancelled\".\n\nIt isn't only made up: on the head of AgentEvals #531 today check.yml's `budget / ci-budget` was still queued while platforms.yml's had passed. Had the first been cancelled then, with its other jobs done, this version would have merged. The version on `main` refuses.\n\nTried to get past it. Still refused, each with the right reason: a failed and a cancelled one, with or without a pass beside them; a required check that is missing, or only cancelled; the same name from another app; a twin that still runs or was skipped. A pass on another head can't count: only the checks of the PR's current head are asked for. One push with two sets, the first cancelled, may merge, as meant.\n\nThe other half is fine: `gh` is asked again with the flag only when it names that flag itself, and only for logs.\n\nSabotage, 6 edits one at a time, all caught. Examples: any cancelled check passed over, or any failed one with a twin -> test_a_cancelled_check_counts_for_nothing_when_its_twin_passed; the flag never sent -> test_a_log_with_colours_is_read_by_a_newer_gh_too.\n\nFound while filing this, in the tool as it is on `main`, so it doesn't hold this change: `merge_pr.py --record` can't put a record in from a cloud session. It makes the branch with `POST git/refs`, and the sessions' GitHub proxy answers 403: \"commit and `git push` instead\". The person running it sees only a Python traceback without that answer. Nothing was left half done. It has to commit and push with git, and print what GitHub said. Until then: push the record to your own branch, open the PR, then run the command with `--record-branch`; it goes on from there.\n\nRan on the head: 279 tests pass. CI is green.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51880713857,
+    "conclusion": "success",
+    "head_sha": "7b9bd98077fd866dfef9b7c1f860772681637236",
+    "tests": {
+     "check": [
+      279,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 ~/w/a112.py",
+    "head_sha": "7b9bd98077fd866dfef9b7c1f860772681637236",
+    "exit": 0,
+    "tests": null,
+    "said": "check check ended cancelled']\nBLOCKED  failed, cancelled and passed ['check check ended failure']\nBLOCKED  required one missing ['required check budget / ci-budget has not started']\nBLOCKED  required one only cancelled ['check budget / ci-budget ended cancelled']\nBLOCKED  same name from another app ['check budget / ci-budget ended cancelled']\nBLOCKED  twin still running ['check budget / ci-budget ended cancelled', 'check budget / ci-budget is in_progress']\nBLOCKED  twin skipped ['check budget / ci-budget ended cancelled']\nMAY MERGE check.yml's budget cancelled, platforms.yml's budget passed []"
+   },
+   {
+    "run": "python3 -m unittest discover -s tools",
+    "head_sha": "7b9bd98077fd866dfef9b7c1f860772681637236",
+    "exit": 0,
+    "tests": [
+     279,
+     0
+    ],
+    "said": "Ran 279 tests in 32.115s\n\nOK"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "A cancelled check is passed over when a check of the same name from another workflow passed. In AgentEvals four workflows that run on pull requests end in `budget / ci-budget`: when check.yml's is cancelled and platforms.yml's passed, the PR may merge, though the required time budget of the main checks never ran.",
+    "at": "tools/merge_pr.py:73",
+    "says": "return check.get(\"name\"), (check.get(\"app\") or {}).get(\"slug\")",
+    "shown_by": "python3 ~/w/a112.py"
+   }
+  ],
+  "not_checked": [
+   "a merge with a real cancelled set",
+   "the flag --allow-escape-sequences with a real newer gh: the one here doesn't know it",
+   "why GitHub starts the checks twice"
+  ]
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 531,
+ "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T02:05:38Z",
+ "result": "changes-requested",
+ "notes": "Independent review of AgentEvals #531 (the harness's own tests run side by side). CHANGES REQUESTED: two findings block, both small to fix. The speed is real and no test became shaky. The reviewer wrote none of it.\n\nWhat to do:\n1. A process that ended must never turn into a silent pass. After the second try, fail the run, or at least count it as a problem and name the groups that were under way.\n2. Give the Rust run its own fresh pass: `AGENTEVALS_FRESH=1` for that comparison in parity.sh, or say in the description that it is only told the stored one.\n\nTest for the first; it fails on the head:\n```python\n# harness/tests/test_unittests.py, in SideBySide\ndef test_a_crash_is_never_a_silent_pass(self):\n    self.write(\"t/test_a.py\", GOOD)\n    self.write(\"t/test_bad.py\", \"import os, unittest\\nclass D(unittest.TestCase):\\n    def test_bad(self):\\n\"\n               \"        if not os.path.exists('once'): open('once', 'w').close(); os.kill(os.getpid(), 11)\\n\")\n    passed, _, err = self.run_tests()\n    self.assertFalse(passed, err)\n```\n\nSame tests, same results: every test of `main` is still there with the same id, five are new, none is doubled. The same single test is skipped here as before.\n\nOrder and shared state: each test was run in a process of its own, in two random orders: nothing failed. The full run was repeated 8 times with 4 processes and 3 times with 16: all passed, with the same number skipped. No test here has a class or module set-up, so all of them may run apart.\n\nStored results: a new, removed, edited or linked file, a changed mode, an old date on an edited file and git's assume-unchanged all make the tests run, by its own tests and by mine. A failure is never stored. reviews/ is left out, and `check` reads the ledger each time.\n\nSpeed, on 4 CPUs, one after another: `check --all` on `main` 53.8 s, on this head 21.2 s, again on the same files 3.4 to 3.6 s. The unit tests alone 54 s before, 14 to 20 s now. `parity.sh` 48.7 s now; not measured before. In CI on this head: check 40 s, rust-harness 66 s, parity 141 s with a cold cache. Before, the longest job took a median of 227 s.\n\nCI: the new `parity` job is in the budget job's `needs`, so its failure stops a merge, and it asks for pull requests only whether it may be left out.\n\nSabotage, 13 edits to unittests.py one at a time, 12 caught. Examples: `return True` -> test_every_way_to_fail_fails; no second look at the files -> test_files_that_change_while_tests_run_are_not_noted. Left: no test notices when the Python version is taken out of what a stored pass depends on. Low.\n\nRivet's passport matches the head (e8e9e0f..2077c42). It rightly names check.rs as without a test that imports it, which is where the second finding is.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51880430835,
+    "conclusion": "success",
+    "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+    "tests": {
+     "windows": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51880430994,
+    "conclusion": "success",
+    "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+    "tests": {
+     "rust-harness": [
+      161,
+      0
+     ],
+     "check": [
+      276,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash ~/w/store.sh",
+    "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+    "exit": 0,
+    "tests": null,
+    "said": "python: Ran 277 tests in 16.194s\nrust, right after it, as parity.sh does: The unit tests passed on these files before (AGENTEVALS_FRESH=1 runs them again)."
+   },
+   {
+    "run": "python3 -m harness.unittests harness/tests .",
+    "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+    "exit": 0,
+    "tests": [
+     276,
+     0
+    ],
+    "said": "Ran 277 tests in 15.860s\n\nOK (skipped=1)"
+   },
+   {
+    "run": "bash ~/w/crash.sh harness/unittests.py",
+    "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+    "exit": 0,
+    "tests": null,
+    "said": "new runner: exit 0\n~/w/crash.sh: line 6:  3175 Segmentation fault      python3 -B -m unittest discover -s t -t . > /dev/null 2>&1\nunittest as before: exit 139"
+   },
+   {
+    "run": "bash ~/w/stored.sh",
+    "head_sha": "2077c42f5493ebca0738834068e688f472e91e28",
+    "exit": 0,
+    "tests": null,
+    "said": "first -> ran, exit 0\nagain -> stored, exit 0\nenvironment variable that fails a test -> stored, exit 0\na skipped test's tool is installed, and it would fail -> stored, exit 0\nignored failing test file, .gitignore changed -> ran, exit 1\nremoved -> ran, exit 0\nagain -> stored, exit 0\nignored failing test file added after a pass -> stored, exit 0\ntest changed, old mtime -> ran, exit 1\nassume-unchanged -> ran, exit 1\nback -> stored, exit 0\nlink added -> ran, exit 0\nfile in reviews/ -> stored, exit 0"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "A test that crashes its process the first time and passes when run again now counts as passed, and nothing says so. Before, the whole run ended with an error.",
+    "at": "harness/unittests.py:174",
+    "says": "run them again, each group alone.",
+    "shown_by": "bash ~/w/crash.sh harness/unittests.py"
+   },
+   {
+    "blocks": true,
+    "what": "In CI the comparison `repo: check --base HEAD` no longer runs the tests through the Rust harness: it gets the pass that Python's run stored a moment before. The description says that CI always runs them and that no comparison was dropped.",
+    "at": "crates/harness/parity.sh:349",
+    "says": "compare_df repo \"$repo\" \"check --base HEAD\"",
+    "shown_by": "bash ~/w/store.sh"
+   },
+   {
+    "blocks": false,
+    "what": "On someone's own machine a stored pass is also given when an environment variable, a tool on PATH that a test was skipped for, or a test file that git ignores has changed. It doesn't say how many tests were skipped the first time.",
+    "at": "harness/unittests.py:108",
+    "says": "platform.uname(), user",
+    "shown_by": "bash ~/w/stored.sh"
+   }
+  ],
+  "not_checked": [
+   "macOS and Windows with tests side by side (the runner uses one process there)",
+   "the Rust tests on this machine: CI ran them",
+   "the claim that 15 broken lines were each caught: 13 of the reviewer's own were tried instead"
+  ]
+ }
+}
