@@ -5,9 +5,14 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read # tools/tested.sh asks how a commit's run on main ended
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# When a pull request only adds review records to files that passed on main, the
+# steps that ask for `tested` are left out: they passed there on the same files.
+# tools/tested.sh decides; the records are checked every time. On main
+# everything always runs (handbook: speed.md).
 jobs:
   repo-standard:
     uses: ROMAGroup/DevelopmentHandbook/.github/workflows/repo-standard.yml@main
@@ -21,17 +26,28 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Was everything but new review records tested before?
+        id: tested
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "run=$(tools/tested.sh crates/harness/target/release)" >> "$GITHUB_OUTPUT"
+      - name: Review ledger, with both harnesses
+        if: steps.tested.outputs.run
+        run: crates/harness/parity.sh ledger
       - name: Install the Rust in rust-toolchain.toml
+        if: ${{ !steps.tested.outputs.run }}
         run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       # A PR checks only the evals it changed (a harness, workflow or Rust
       # version change counts as all of them), so PR time stays flat as evals are added. main checks all.
       - name: Harness unit tests and grader selftest (changed evals)
-        if: github.event_name == 'pull_request'
+        if: ${{ !steps.tested.outputs.run && github.event_name == 'pull_request' }}
         run: python3 -m harness check --base "origin/${{ github.base_ref }}"
       - name: Harness unit tests and grader selftest (all evals)
         if: github.event_name != 'pull_request'
         run: python3 -m harness check --all
       - name: Replay lab script (needs root, so the unit tests above skip it)
+        if: ${{ !steps.tested.outputs.run }}
         run: |
           set -o pipefail  # or tee hides a failure
           sudo env "PATH=$PATH" python3 -m unittest -v harness.tests.test_replay_lab 2>&1 | tee lab.log
@@ -62,26 +78,50 @@ jobs:
         working-directory: crates/harness
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Was everything but new review records tested before?
+        id: tested
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "run=$(../../tools/tested.sh "$RUNNER_TEMP/tested")" >> "$GITHUB_OUTPUT"
       - name: Install the Rust in rust-toolchain.toml
+        if: ${{ !steps.tested.outputs.run }}
         run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - uses: Swatinem/rust-cache@v2
+        if: ${{ !steps.tested.outputs.run }}
         with:
           workspaces: crates/harness
       - name: Format
+        if: ${{ !steps.tested.outputs.run }}
         run: cargo fmt --check
       - name: Lint
+        if: ${{ !steps.tested.outputs.run }}
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Tests
+        if: ${{ !steps.tested.outputs.run }}
         run: cargo test --locked
       - name: Release build
+        if: ${{ !steps.tested.outputs.run }}
         run: cargo build --locked --release
       - name: Parity with the Python harness
+        if: ${{ !steps.tested.outputs.run }}
         run: ./parity.sh
       - name: Replay cases are well-formed and name real findings
+        if: ${{ !steps.tested.outputs.run }}
         run: ./target/release/harness replay list
+      # For later runs that only add records (tools/tested.sh).
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: harness
+          path: crates/harness/target/release/harness
+          if-no-files-found: error
+          retention-days: 14
   budget:
     # Fails a run that breaks the time budgets (handbook: speed.md).
     needs: [repo-standard, check, rust-harness]
