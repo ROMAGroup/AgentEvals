@@ -151,6 +151,11 @@ jobs:
           key: release
       - name: Release build
         if: ${{ !steps.tested.outputs.run }}
+        # Without optimising across all crates at once, which took most of it. What
+        # is compared is what the program says.
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
         run: cargo build --locked --release
       - name: Parity with the Python harness
         if: ${{ !steps.tested.outputs.run }}
