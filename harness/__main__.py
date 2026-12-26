@@ -18,12 +18,11 @@ import subprocess
 import sys
 import tempfile
 import time
-import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import audit, evalpkg, frames, integrity, learn, prs, results, reviews, sessions, sources, systems
+from . import audit, evalpkg, frames, integrity, learn, prs, results, reviews, sessions, sources, systems, unittests
 from .grade import Unprotected, copy_answer, grade, unprotected_because
 from .runners import RUNNERS, check_available, run_agent
 
@@ -242,9 +241,7 @@ def cmd_selftest(a):
 
 def cmd_check(a):
     print("== harness unit tests")
-    suite = unittest.defaultTestLoader.discover(str(Path(__file__).parent / "tests"),
-                                                top_level_dir=str(evalpkg.ROOT))
-    ok = unittest.TextTestRunner(verbosity=1).run(suite).wasSuccessful()
+    ok = unittests.run(Path(__file__).parent / "tests", evalpkg.ROOT)
     print("== review ledger")
     errs = reviews.load()[2] + reviews.load_approvals()[1]
     print("\n".join(errs) if errs else "ok")

@@ -14,6 +14,8 @@ bin=${HARNESS_BIN:-$repo/crates/harness/target/release/harness}
 bin=$(cd "$(dirname "$bin")" && pwd)/$(basename "$bin")
 [ -x "$bin" ] || { echo "no binary at $bin; run: cargo build --release --manifest-path crates/harness/Cargo.toml"; exit 2; }
 export PYTHONDONTWRITEBYTECODE=1
+# Both run the unit tests, instead of one hearing that the other's passed.
+export AGENTEVALS_FRESH=1
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

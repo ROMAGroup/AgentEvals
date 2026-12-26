@@ -31,7 +31,7 @@ class TestWorkflows(unittest.TestCase):
         # whatever names a tested run is asked for pull requests alone.
         text = (WORKFLOWS / "check.yml").read_text()
         asks = [s for s in steps(text) if re.search(r"run:.*tested\.sh", s)]
-        self.assertEqual(len(asks), 2)
+        self.assertEqual(len(asks), 3)
         for step in asks:
             self.assertRegex(step, r"\n\s+if: github\.event_name == 'pull_request'\n")
 
