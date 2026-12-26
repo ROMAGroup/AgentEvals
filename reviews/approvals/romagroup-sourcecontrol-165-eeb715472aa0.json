@@ -1,0 +1,110 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 165,
+ "head_sha": "eeb715472aa0cc76ca98454c6391a6f5b17950b3",
+ "reviewer": "session_01DUMY7pihMyvADLR8EDqjpi",
+ "reviewed_at": "2026-12-26T05:12:15Z",
+ "result": "pass",
+ "notes": "Independent review by a separate session, which wrote no code in it. PASS.\n\nHOW IT WAS REVIEWED\nThe change was looked at four times before it was public, each time by attacking it: as a hostile program in a run, as a runner, as the host and as somebody without the right. What was found then (what a run may write, what stays hidden from it, the runner as root, a copied sign-in, language servers on a runner) was mended, and every attack was tried again.\n\nON GITHUB, FIRST ROUND (26e1e12): not yet\n- The full Windows run failed in one test, t465: it gave a run three seconds to end, and a slow computer needed longer. Made to happen here by asking four seconds late. t463 had the same kind of limit and failed here five seconds late. Faults of the tests, not of the host.\n- The guide did not say how to take the AppArmor profile back, nor what to do on a computer that also has a host.\n\nSECOND ROUND (21aff00): both mended\n- t465 and t463 no longer depend on how fast the computer is: with the sign-ins five seconds late, all of that file passes.\n- t346 waits until the new certificate is really used.\n- main brought a debugger for agents. It stays off a runner, as language servers do, and the test asks for both.\n- The full Windows run and Linux are green there. After it only main came in (#168).\n\nTHE APPARMOR PROFILE, for Ubuntu\nNothing installs it but whoever follows the guide (and CI, on its own machine). The guide says what it costs: every user of that computer may make user namespaces through bwrap. What an agent runs cannot, as its sandbox forbids that itself.\n\nSABOTAGE\n- a runner offers language servers and the debugger -> t467_a_hostile_run_gets_nothing_of_its_runner\n- the programs of a run keep their rights -> t462_what_hides_a_folder_cannot_be_taken_off_from_inside, and no runner starts\n- no sandbox can be made in the one that hides -> the same test\n- a run that was told to end has no limit, or no time at all -> t465_what_is_left_alone_ends\n- a right that was taken away ends no run -> t463_a_run_ends_with_the_right_to_it\n- a new certificate is not used -> t346_a_new_certificate_is_used_without_a_restart_and_a_broken_one_is_not\n- root is not refused, or its owner's exceptions are not said -> t462_root_is_refused_unless_the_owner_says_so, t468_a_runner_beside_a_host_has_to_show_that_it_cannot_reach_it\n\nSEEN IN CI'S LOG\nThe limits of memory and processes were really tried, in control groups, in the job `runs`: once with the other tests, and once inside the service of the guide. The test of what hides a folder ran in the job `unit`, where it fails instead of being left out. The tests of agent runs now run at the same time; each has its own folder, host, runner and names of programs.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51900475724,
+    "conclusion": "success",
+    "head_sha": "eeb715472aa0cc76ca98454c6391a6f5b17950b3",
+    "tests": {
+     "host": [294, 0],
+     "app": [656, 0],
+     "unit": [487, 0],
+     "runs": [25, 0],
+     "audit": [36, 0],
+     "queue": [246, 0],
+     "check (core)": [479, 0],
+     "ui": [63, 0],
+     "outside (outside)": [183, 0],
+     "outside (outside-found)": [292, 0],
+     "check (found)": [705, 0]
+    }
+   },
+   {
+    "id": 51897946307,
+    "conclusion": "success",
+    "head_sha": "21aff00c3fdf8fdd54be689f7e824beeec6ccf4c",
+    "tests": {
+     "host": [294, 0],
+     "check (found)": [705, 0],
+     "unit": [487, 0],
+     "runs": [25, 0],
+     "ui": [63, 0],
+     "check (core)": [479, 0],
+     "outside (outside-found)": [292, 0],
+     "outside (outside)": [183, 0],
+     "queue": [246, 0],
+     "app": [648, 0],
+     "audit": [36, 0]
+    },
+    "why": "The head is this commit and a plain join of main (#168), which changes the app and one document, nothing that this change touches."
+   },
+   {
+    "id": 51897940009,
+    "conclusion": "success",
+    "head_sha": "21aff00c3fdf8fdd54be689f7e824beeec6ccf4c",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [648, 0],
+     "test (windows-latest, unit outside)": [685, 0],
+     "test (windows-latest, runs core outside-found)": [445, 0],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [624, 0],
+     "test (windows-latest, host)": [282, 0],
+     "test (windows-latest, found queue)": [819, 0]
+    },
+    "why": "The head is this commit and a plain join of main (#168), which changes the app and one document, nothing that this change touches."
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo xtask check runs",
+    "head_sha": "eeb715472aa0cc76ca98454c6391a6f5b17950b3",
+    "exit": 0,
+    "tests": [21, 0],
+    "said": "test result: ok. 12 passed; 0 failed\ntest result: ok. 9 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner t467_a_hostile",
+    "head_sha": "eeb715472aa0cc76ca98454c6391a6f5b17950b3",
+    "exit": 101,
+    "tests": [0, 1],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/mcp.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runs t465",
+    "head_sha": "eeb715472aa0cc76ca98454c6391a6f5b17950b3",
+    "exit": 101,
+    "tests": [0, 1],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "The profile is for bwrap whoever starts it, so Ubuntu's own protection goes for every user of that computer. A profile that only the runner's service gets might do and leave the rest as it is; not tried.",
+    "at": "crates/sc/deploy/bwrap.apparmor:8",
+    "says": "",
+    "shown_by": 51900475724
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "Windows on this very head (its run is on the commit before the last join)",
+   "A real runner on a computer of its own",
+   "Ubuntu before 26.04"
+  ]
+ }
+}
