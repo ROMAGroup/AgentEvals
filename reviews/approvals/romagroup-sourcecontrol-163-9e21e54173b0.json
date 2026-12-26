@@ -1,0 +1,215 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 163,
+ "head_sha": "9e21e54173b00944dd9a71985bcf0277a08c8449",
+ "reviewer": "session_01DUMY7qU1LZQrbXU2MQZ6xS",
+ "reviewed_at": "2026-12-26T02:56:00Z",
+ "result": "pass",
+ "notes": "Independent review of SourceControl #163 by a separate session, which wrote no code in it. It asked for some of the tests and gave failing ones. PASS on 9e21e54.\n\nHEAD\nReviewed in private as three versions: 41292fb, 810b912 and f823ce9. 79887f4 joins f823ce9 with main 6b3eec9 and nothing else: Git makes the same tree from the two by itself (1923352b). 9e21e54 joins that with main 79190dc (#158). One clash was settled by hand, in docs/private-files.md: both had added a paragraph, and both are there. Git joins the rest by itself, and the change to code and tests against main is the same, line for line.\n\nWHAT IT DOES\nSomebody without the key can settle clashes in public files, where the merge can also be ended without it. Where it can't, the merge is refused before anything changes. A damaged note about private files is not trusted, and two refusals say what to do next.\n\nROUNDS\n1. A pass on 41292fb. Found beside it: a clash in public files could not be settled without the key. The author did that next.\n2. A pass on 810b912, with one test asked for: none had two clashes at once, so breaking the rule for that went unnoticed.\n3. A pass on f823ce9, which adds that test, a sentence in docs/merge.md put right, and a join with main.\n\nLOOKED AT HARDEST: can a merge without the key lose or show what is private?\nNot found. Random merges in which either side or both make files private, write to them, or change the rules, settled by a person or an agent with no vault or their own, and gone on from with the key: about 3,500 on 810b912, and 300 more on 79887f4. A person without the key who drops the rule that keeps a file private is refused, and with a confirmation its contents still stay private.\nThe changed test m24 in crates/sc/tests/merge_private.rs is not weaker: it checks the refusal on a branch that still can't be told, and the new answer beside it.\n\nSABOTAGE (change -> failing test)\nOn 79887f4:\n- one public clash speaks for all of them -> u38\n- a merge begins although both sides changed private files -> u36\n- a file made private on one side counts as deleted there -> u37\nOn the earlier versions 30 parts were broken one at a time, and 27 noticed. Of the other three, one is the first above, which has its test now. One changes nothing, and one only makes the rule stricter.\n\nSMALL, DOES NOT BLOCK\nOnce somebody with the key has looked, in the same folder, at the side that changed private files, a merge without the key does not begin there. Nothing is lost, it was so before, and docs/merge.md says it.\n\nRIVET\nThe passport names repo.rs and about 200 places that use it, sc-host among them: CI runs their tests. #158 is on main and joined here. #157, #162 and #165 are open: whichever merges later is joined with main and tested again.\n\nCI\nLinux ran twice on this head. One run is green. In the other, one test failed once: g8_a_rewrite_pull_killed_anywhere, in crates/sc/tests/rv_follow2.rs. It kills a pull from GitHub half-way and pulls again, and git said that a branch had just moved. The likely cause is git from the killed pull, still running; that was not proved. This change touches neither that test nor the code that fetches, and the test passed 17 times here on this head. That job was started once more.\nThe second time it is green too (run 51883041958).\nWindows on 79887f4, before the join with #158: the full run is green (run 51880124080).",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51883043198,
+    "conclusion": "success",
+    "head_sha": "9e21e54173b00944dd9a71985bcf0277a08c8449",
+    "tests": {
+     "unit": [
+      454,
+      0
+     ],
+     "outside (outside)": [
+      168,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "host": [
+      293,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "queue": [
+      193,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "audit": [
+      25,
+      0
+     ],
+     "app": [
+      638,
+      0
+     ],
+     "outside (outside-found)": [
+      292,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51883041958,
+    "conclusion": "success",
+    "head_sha": "9e21e54173b00944dd9a71985bcf0277a08c8449",
+    "tests": {
+     "outside (outside-found)": [
+      292,
+      0
+     ],
+     "queue": [
+      193,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "audit": [
+      25,
+      0
+     ],
+     "app": [
+      638,
+      0
+     ],
+     "unit": [
+      454,
+      0
+     ],
+     "outside (outside)": [
+      168,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "host": [
+      293,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51880124080,
+    "conclusion": "success",
+    "head_sha": "79887f4ce6e33442b18cf28c1bc2f9be4b57c3b4",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      579,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      603,
+      0
+     ],
+     "test (windows-latest)": [
+      2095,
+      0
+     ]
+    },
+    "why": "the full Windows run, on 79887f4: this head joins it with main #158"
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -p sc --test unseen --test merge_private",
+    "head_sha": "9e21e54173b00944dd9a71985bcf0277a08c8449",
+    "exit": 0,
+    "tests": [
+     74,
+     0
+    ],
+    "said": "test result: ok. 36 passed; 0 failed\ntest result: ok. 38 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -p sc --test rv_follow2 g8_a_rewrite",
+    "head_sha": "9e21e54173b00944dd9a71985bcf0277a08c8449",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "why": "failed once in CI on this head"
+   },
+   {
+    "run": "cargo test -p sc --test unseen u38",
+    "head_sha": "79887f4ce6e33442b18cf28c1bc2f9be4b57c3b4",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/unseen.rs"
+    ],
+    "why": "broken on purpose: one public clash speaks for all of them; run on 79887f4, where these lines are the same"
+   },
+   {
+    "run": "cargo test -p sc --test unseen u36",
+    "head_sha": "79887f4ce6e33442b18cf28c1bc2f9be4b57c3b4",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/unseen.rs"
+    ],
+    "why": "broken on purpose: a merge begins although both sides changed private files; run on 79887f4, where these lines are the same"
+   },
+   {
+    "run": "cargo test -p sc --test unseen u37",
+    "head_sha": "79887f4ce6e33442b18cf28c1bc2f9be4b57c3b4",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/unseen.rs"
+    ],
+    "why": "broken on purpose: a file made private on one side counts as deleted there; run on 79887f4, where these lines are the same"
+   },
+   {
+    "run": "cargo test -p sc --test unseen x37",
+    "head_sha": "79887f4ce6e33442b18cf28c1bc2f9be4b57c3b4",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/tests/unseen.rs"
+    ],
+    "why": "the reviewer's random test added to unseen.rs, 300 cases; run on 79887f4, where these lines are the same"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused)",
+   "Windows on this head: its full run was on 79887f4, before the join with #158, which changed code",
+   "The app by hand: this change has no Dart file",
+   "How this goes together with #157, #162 and #165, which are still open"
+  ]
+ }
+}
