@@ -1,0 +1,92 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 173,
+ "head_sha": "d18660851fe5d5a78c734096f3964633664262c3",
+ "reviewer": "session_01DUMY7pN6ciDURcZQjHAPpL",
+ "reviewed_at": "2026-12-26T08:34:06Z",
+ "result": "pass",
+ "notes": "Independent review of SourceControl #173 by a session that wrote none of it. PASS in round 2. One file, `crates/sc/src/debug/relay.rs`: the relay looks ten times a second instead of waiting in `read`, and ends 2 seconds after its debugger did if the line stays open.\n\nRound 1, on 6b67a8ee, asked for changes. All three are in this head, and round 2 read only that difference:\n- No test showed that a silent debugger which still runs is kept.\n- No test showed that the error reaches the caller of `through`.\n- What was said last could be lost on macOS, which is said to refuse a read timeout once the other side has closed. Seen only with an imitation on Linux that refuses it: 65 of 1,216 runs with 3 MB before the close were cut, none of 1,220 with the old code, none of 1,217 with the fix.\n\nOn Windows, with a small crate made of this file (run 51919734957, on a reviewer's branch, first version): a debugger silent for 6 seconds is kept, 3 MB before a close come whole in 1,255 runs. The PR's numbers (12 hangs of 62,897; 0 of 69,644; 0 of 11,121) are the sums in the logs of 51916222504 and 51917020741.\n\nT473 and T479: the change touches neither the socket's folder nor who may connect.\n\nSabotage, each run in that small crate on Linux, the last two lines on the first version:\n- any debugger silent for 2 seconds is ended -> t473_a_silent_debugger_that_runs_is_waited_for\n- the error is dropped in `through` -> t473_a_session_says_that_its_line_stayed_open\n- a refused timeout ends it, under the imitation -> t473_what_was_said_before_it_closed_is_heard\n- ended at once; WouldBlock taken for the end; stopping after the first write -> t473_a_line_that_stays_open_ends_with_its_debugger\n- no limit; no read timeout -> the tests hang",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51920581030,
+    "conclusion": "success",
+    "head_sha": "d18660851fe5d5a78c734096f3964633664262c3",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [670, 0],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [696, 0],
+     "test (windows-latest, runs core outside-found)": [445, 0],
+     "test (windows-latest, found queue)": [821, 0],
+     "test (windows-latest, host)": [282, 0],
+     "test (windows-latest, unit outside)": [699, 0]
+    }
+   },
+   {
+    "id": 51920579974,
+    "conclusion": "success",
+    "head_sha": "d18660851fe5d5a78c734096f3964633664262c3",
+    "tests": {
+     "audit": [44, 0],
+     "app": [696, 0],
+     "queue": [248, 0],
+     "check (core)": [479, 0],
+     "outside (outside-found)": [293, 0],
+     "runs": [25, 0],
+     "outside (outside)": [184, 0],
+     "unit": [498, 0],
+     "check (found)": [705, 0],
+     "ui": [63, 0],
+     "host": [294, 0]
+    }
+   },
+   {
+    "id": 51919734957,
+    "conclusion": "success",
+    "head_sha": "fc768a14144f696ebad610143dcd1909fd1fef3c",
+    "tests": {},
+    "why": "the reviewer's own runs of round 1, on a branch made from the first head"
+   },
+   {
+    "id": 51916222504,
+    "conclusion": "success",
+    "head_sha": "0eb7e91f3bae4ed7061f895c4ab63304c220bcf5",
+    "tests": {},
+    "why": "the numbers that the PR gives"
+   },
+   {
+    "id": 51917020741,
+    "conclusion": "success",
+    "head_sha": "7709feaea25a1edea2bb4a970f7d3600b5fd4b38",
+    "tests": {
+     "test": [5, 0]
+    },
+    "why": "the numbers that the PR gives"
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --lib debug::relay",
+    "head_sha": "d18660851fe5d5a78c734096f3964633664262c3",
+    "exit": 0,
+    "tests": [12, 0],
+    "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 1 passed; 0 failed\ntest result: ok. 1 passed; 0 failed\ntest result: ok. 9 passed; 0 failed"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "On Windows a debugger that doesn't end when sc stops speaking to it is waited for until it ends: sc's own shutdown wakes neither the old read nor WSAPoll (25 seconds, both ways). It was so before this change.",
+    "at": "crates/sc/src/debug/relay.rs:155",
+    "says": "",
+    "shown_by": 51919734957
+   }
+  ],
+  "not_checked": [
+   "a real Mac (paused)",
+   "Delve on real Windows",
+   "sabotage on Windows"
+  ]
+ }
+}
