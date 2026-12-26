@@ -1,0 +1,215 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 177,
+ "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+ "reviewer": "session_01DUMY7r9xRB2PiXQ15TzGGe",
+ "reviewed_at": "2026-12-26T20:59:19Z",
+ "result": "pass",
+ "notes": "Separate session's review and red team of SourceControl #177, second round. PASS on 749a5503. Read: what changed since c0744040, where changes were asked for (AgentEvals #556).\n\nThe three that blocked are fixed:\n- The way past an audit. The same rules text with other scripts is not taken for the same rules any more, neither where a change lands nor in sc evidence. The first round's test passes: the planted module is refused, and so is the change that the audit had refused. Looked for the same shortcut elsewhere: the places left that compare rules by their text decide about freezes, where records go, results of checks that are used again, and a fast-forward that was judged before. None of them says which path needs a person.\n- First lines. 48 spellings were run, each with a planted json.py beside the script, and what loaded it compared with what is protected. Two load it and are not protected: both hand env's command to a shell that puts the word python together itself. That is a script reached some way the line does not name, which T130 lists as not covered.\n- The two guards for private files have a test each.\n\nAlso fixed: the time of sc evidence, the words about python -c, tests for an unreadable script and for a Git import's lists, and the description.\n\nThe search for scripts passes over folders now. 400,000 made-up commands and paths, 205,859 of them a script that is named: no folder above one was passed over.\n\nSabotage, as change -> failing test:\n- a list taken over from another commit counted as come -> u41_a_list_that_another_commit_takes_over_says_as_much\n- a commit after a merge without the private files counted as come -> u42_a_merge_without_the_private_files_does_not_say_that_they_came\n- the same text taken for the same rules where a change lands -> t130_nothing_lands_beside_a_script_that_only_one_branch_has_as_python; in sc evidence -> t130_evidence_reads_both_scripts_where_the_rules_are_the_same\n- the merged rules under two names -> t130_the_same_rules_with_another_script_are_not_the_same\n- an unreadable script taken for no Python -> t130_a_script_that_cannot_be_read_may_be_pythons\n- joined flags, variables or the plain reading left out -> t130_a_first_line_names_python_however_it_is_written\n- all folders read -> scripts_are_found_without_reading_the_rest\n- an import's list counted as come -> t177_the_list_of_an_import_says_whether_the_files_came\n- not noticed: the two in the second finding.\n\nCI: the first try of run 52004295307 failed only in the time budget: job app took 337 s, over 300. Restoring its cache took 90 s and 22 s in the second try, its tests 145 s and 84 s. So downloads were a part of it and a slow machine the rest. The job takes 149 to 191 s on main. No test failed. Windows: run 52004289249 on this head is green in every job.\n\nRivet's passport is for this head and names #175 in the same file. #175 and #167 merge without a conflict in the text.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52004295307,
+    "conclusion": "success",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "tests": {
+     "app": [
+      709,
+      0
+     ],
+     "host": [
+      295,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "queue": [
+      251,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "unit": [
+      511,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "runs": [
+      25,
+      0
+     ],
+     "outside (outside)": [
+      192,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52004289249,
+    "conclusion": "success",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "tests": {
+     "test (windows-latest, runs core outside-found)": [
+      455,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      709,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      684,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      733,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      835,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test rv177",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/gov.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_time.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --lib rv177_fuzz",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/gov.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_time.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test rv177_time",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/gov.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_time.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test unseen",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "exit": 0,
+    "tests": [
+     42,
+     0
+    ],
+    "said": "test result: ok. 42 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/gov.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_time.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test unseen u4",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs",
+     "crates/sc/src/repo.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_time.rs"
+    ],
+    "why": "sabotage: a list taken over from another commit always says that the files came"
+   },
+   {
+    "run": "cargo test -q -p sc --test unseen u4",
+    "head_sha": "749a5503f7c2ec36f28d7a1b66fd9aaaa1eeb161",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs",
+     "crates/sc/src/repo.rs",
+     "crates/sc/tests/rv177.rs",
+     "crates/sc/tests/rv177_time.rs"
+    ],
+    "why": "sabotage: a commit after a merge that saw no private files says that they came"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low: where the place of a script is unknown (a command that goes to a folder in a variable first), all folders of each commit are still read: sc evidence on 50 commits of 4,000 files took 709 to 1001 ms, and 137 to 144 ms for ./tools/run.sh (five runs each, debug build).",
+    "at": "crates/sc/src/repo.rs:5506",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv177_time"
+   },
+   {
+    "blocks": false,
+    "what": "Low: a first line with quotes and a backslash for a space together is read right, and no test fails when the quotes are left in for that reading. The same for the early yes for a folder with a backslash in its name, which the lines after it seem to answer as well.",
+    "at": "crates/sc/src/gov.rs:1754",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv177"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The Windows guards were not broken one by one: their tests passed in CI's Windows run",
+   "sc evidence on a release build or a real large repository",
+   "A tree merged with #175 or #167 was not built"
+  ]
+ }
+}
