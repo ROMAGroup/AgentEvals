@@ -1,0 +1,80 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 169,
+  "head_sha": "09b35c793f39773a2bc91ca66f33b9cd2e80ca6d",
+  "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+  "reviewed_at": "2026-12-26T04:33:41Z",
+  "result": "pass",
+  "notes": "Review of SourceControl #169 by a fresh subagent of the author's session, not independent. PASS, no findings.\n\nThe cause holds: #164 set CARGO_PROFILE_DEV_DEBUG=0 for the Windows jobs, and the small program the test debugs was built with it. With that variable set, `real_a_rust_program` fails without the fix and passes with it, under GDB and under LLDB, on Linux. Without the variable it passes too. The failure is the one main's Windows run had after #164: the breakpoint is not taken, and the program ends instead of stopping.\n\nNot weakened: no assertion changed, and `sc` hands on its caller's Cargo settings as it should.\n\nSabotage: the line taken out -> real_a_rust_program, with that variable set.\n\nBy search, no other test builds a program with Cargo to debug it, and the jobs `app` and `installer` don't set the variable.",
+  "review_kind": "same-session",
+  "evidence": {
+    "runs": [
+      {
+        "id": 51896645756,
+        "conclusion": "success",
+        "head_sha": "09b35c793f39773a2bc91ca66f33b9cd2e80ca6d",
+        "tests": {
+          "outside (outside-found)": [
+            292,
+            0
+          ],
+          "host": [
+            293,
+            0
+          ],
+          "unit": [
+            472,
+            0
+          ],
+          "app": [
+            648,
+            0
+          ],
+          "check (found)": [
+            705,
+            0
+          ],
+          "outside (outside)": [
+            182,
+            0
+          ],
+          "check (core)": [
+            479,
+            0
+          ],
+          "audit": [
+            36,
+            0
+          ],
+          "queue": [
+            246,
+            0
+          ],
+          "ui": [
+            63,
+            0
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "run": "env CARGO_PROFILE_DEV_DEBUG=0 cargo test -q -p sc --test debug -- --ignored real_a_rust",
+        "head_sha": "09b35c793f39773a2bc91ca66f33b9cd2e80ca6d",
+        "exit": 0,
+        "tests": [
+          1,
+          0
+        ],
+        "said": "test result: ok. 1 passed; 0 failed"
+      }
+    ],
+    "refs": [],
+    "findings": [],
+    "not_checked": [
+      "the fix on Windows and with CodeLLDB: main's own run after the merge shows it",
+      "macOS (paused)"
+    ]
+  }
+}
