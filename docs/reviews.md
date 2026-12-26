@@ -53,6 +53,12 @@ another session can still file its own verdict on the same head. Without
 the field another session reviewed. Not
 measured yet: whether same-session reviews let more defects through.
 
+A pull request that only adds records waits for seconds of CI, not minutes:
+the harness's own tests are left out when they passed on `main` with the same
+files (`tools/tested.sh`), and both harnesses check the whole ledger. Changing
+or deleting a record runs everything. Check records here first, in a second:
+`crates/harness/parity.sh ledger` after a release build.
+
 ## Fix PRs
 A fix PR for a finding, in the defect's repo, has the line
 `Review-Finding: <id>` in its body, and the finding's `fix` is that PR's
