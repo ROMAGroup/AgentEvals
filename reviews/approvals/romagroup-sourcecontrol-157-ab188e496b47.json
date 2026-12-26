@@ -1,0 +1,70 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 157,
+ "head_sha": "ab188e496b47d2157d410d1bde2f6fc2f94eed9c",
+ "reviewer": "session_01DUMY7qdtfMV7MMXnzryeqf",
+ "reviewed_at": "2026-12-26T02:49:27Z",
+ "result": "pass",
+ "notes": "Independent review by a separate session, which wrote no code in the PR. PASS. The review was made on earlier heads, the last one 3983e54, and is carried over two plain joins with main, 8b60bd2 and ab188e4: each merge was done again by hand and gives the same files, and no line of the PR differs.\n\nREAD: the whole change, 19 files: the landing queue's testing of several changes as one, its lanes, the search for what a change clashes with, its tests and docs.\n\nCHECKED\n- Only what was tested lands: 85 random lines of changes, some taken out, replaced or put first meanwhile, main and its rules moved by hand, landers stopped and started again. Every place main moved to had exactly the files and rules of a run that passed. A second lander for the same repository is refused. Landers killed under load, 12 rounds: nothing lost.\n- Rules or private text that change while a batch is on its way to main are always seen before main moves.\n- One author learns nothing of another's private files or secrets: lanes that run at the same time do not see each other and have no network, and what the queue says of a returned change names only its own words and what is on main already.\n- A batch leaves what landing one by one leaves: same files, own commits and answers. Also with private files added, changed and deleted, by people with and without the key: same result, and none lost or brought back. So this holds together with #154.\n- The test of #154 that commits are made in one place now looks in every folder below `repo`. A second place planted in the subfolder -> it fails.\n- Three tests failed on Windows at an earlier head and were mended. The fault was in the tests: a rule there hid the name of the script that a check runs, and hiding it on Linux gives the same failure.\n\nSABOTAGE, 15 changes of the lander, 10 noticed when made. Examples:\n- the end of a batch is not tested again without what some of its changes did to the tests -> rb_13_an_edited_script_does_not_switch_off_a_neighbours_new_test\n- scripts that a check names are not protected -> the same test\n- held-out tests left out of those extra runs -> rb_h_13_held_out_tests_are_there_in_every_run (new; nothing noticed it before)\n- never several at once, or never looks for a clash -> t363_several_land_as_one_from_another_computer\n- the message leaves out the folder that is gone -> status_says_why_nothing_can_land_here\nFour are still not noticed and open no hole: two are caught by a second check, two cost only time.\n\nLOW, no change asked\n- Two changes that each bring a helper can together hide that one of them breaks a neighbour's new test. One by one the same three land too when the helper comes first. The docs promise this for any two only.\n- The field `failed_on` of an entry is not checked like the fields beside it (read, not run). A bad value only ends that one search.\n\nRIVET: its passport is for this head: 19 files, 200 downstream consumers, 6 unknowns. It asks for the full suite, which ran on GitHub.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51885969717,
+    "conclusion": "success",
+    "head_sha": "ab188e496b47d2157d410d1bde2f6fc2f94eed9c",
+    "tests": {
+     "check (found)": [705, 0],
+     "queue": [246, 0],
+     "unit": [458, 0],
+     "check (core)": [471, 0],
+     "app": [638, 0],
+     "ui": [63, 0],
+     "outside (outside)": [168, 0],
+     "outside (outside-found)": [292, 0],
+     "host": [293, 0],
+     "audit": [25, 0]
+    }
+   },
+   {
+    "id": 51878526380,
+    "conclusion": "success",
+    "head_sha": "8b60bd28dfd0655fbb2eaa65bc30bb21e45d382a",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [581, 0],
+     "test (windows-latest)": [2142, 0],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [557, 0]
+    },
+    "why": "The full Windows run, on the commit before the last join with main. That join is a plain merge that changes no line of this PR. main's own Windows run follows the merge."
+   }
+  ],
+  "commands": [
+   {
+    "run": "env SC_TEST_BOX=must cargo test -p sc --no-fail-fast --lib --test queue --test queue_batch --test redteam_batch --test redteam_queue --test redteam_queue_box --test rv_queue_rules --test unseen --test merge_private",
+    "head_sha": "ab188e496b47d2157d410d1bde2f6fc2f94eed9c",
+    "exit": 0,
+    "tests": [693, 0],
+    "said": "test result: ok. 428 passed; 0 failed\ntest result: ok. 36 passed; 0 failed\ntest result: ok. 32 passed; 0 failed\ntest result: ok. 10 passed; 0 failed\ntest result: ok. 41 passed; 0 failed\ntest result: ok. 98 passed; 0 failed\ntest result: ok. 14 passed; 0 failed\ntest result: ok. 4 passed; 0 failed\ntest result: ok. 30 passed; 0 failed"
+   },
+   {
+    "run": "env SC_TEST_BOX=must SEEDS=8 FROM=400 cargo test -p sc --no-fail-fast --test redteam_rvb --test redteam_rvg rv_",
+    "head_sha": "ab188e496b47d2157d410d1bde2f6fc2f94eed9c",
+    "exit": 0,
+    "tests": [10, 0],
+    "said": "test result: ok. 8 passed; 0 failed\ntest result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/sc/tests/redteam_rvb.rs",
+     "crates/sc/tests/redteam_rvg.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "Windows on the head itself, after the last join with main (#158, #161)",
+   "macOS (paused)",
+   "the app, by hand: its tests ran on GitHub",
+   "the speed numbers in docs/queue.md: read, not measured again"
+  ]
+ }
+}
