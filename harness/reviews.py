@@ -36,6 +36,9 @@ PR_FIELDS = {"repo": str, "pr": int, "author_session": str, "author_model": str}
 APPROVAL_SCHEMA = "roma.review-approval/1"
 APPROVAL_FIELDS = {"schema": str, "repo": str, "pr": int, "head_sha": str, "reviewer": str,
                    "reviewed_at": str, "result": str, "notes": str}
+# Checked where they are given. What `evidence` holds is compared with GitHub
+# by the handbook's tools/review_record.py.
+APPROVAL_OPTIONAL = {"review_kind": str, "evidence": dict}
 REVIEW_KINDS = {"independent", "same-session"}
 
 
@@ -120,7 +123,7 @@ def approval_name(a):
 def validate_approval(a, where="approval"):
     """Pre-merge pass records the review gate reads (DevelopmentHandbook
     standards/review-before-merge.md). The gate re-checks them too."""
-    errs = _check(a, APPROVAL_FIELDS | ({"review_kind": str} if "review_kind" in a else {}), where)
+    errs = _check(a, APPROVAL_FIELDS | {k: t for k, t in APPROVAL_OPTIONAL.items() if k in a}, where)
     if errs:
         return errs
     if a["schema"] != APPROVAL_SCHEMA:

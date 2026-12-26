@@ -14,6 +14,7 @@ enum Ty {
     Str,
     Int,
     List,
+    Dict,
 }
 
 impl Ty {
@@ -22,11 +23,12 @@ impl Ty {
             Ty::Str => "str",
             Ty::Int => "int",
             Ty::List => "list",
+            Ty::Dict => "dict",
         }
     }
 }
 
-use Ty::{Int, List, Str};
+use Ty::{Dict, Int, List, Str};
 
 const FINDING_FIELDS: [(&str, Ty); 16] = [
     ("schema", Str),
@@ -131,6 +133,7 @@ fn check_fields(o: &Map<String, Value>, fields: &[(&str, Ty)], at: &str) -> Vec<
             (Some(v), Str) => v.is_string(),
             (Some(v), Int) => int_text(v).is_some(),
             (Some(v), List) => v.is_array(),
+            (Some(v), Dict) => v.is_object(),
         };
         if !ok {
             errs.push(format!("{at}: `{k}` must be {}", t.name()));
@@ -293,7 +296,7 @@ pub fn load(root: &Path) -> Ledger {
 }
 
 const APPROVAL_SCHEMA: &str = "roma.review-approval/1";
-const APPROVAL_FIELDS: [(&str, Ty); 9] = [
+const APPROVAL_FIELDS: [(&str, Ty); 10] = [
     ("schema", Str),
     ("repo", Str),
     ("pr", Int),
@@ -302,9 +305,12 @@ const APPROVAL_FIELDS: [(&str, Ty); 9] = [
     ("reviewed_at", Str),
     ("result", Str),
     ("notes", Str),
-    // Optional, so only checked where it is given.
+    // Optional, so only checked where they are given. What `evidence` holds is
+    // compared with GitHub by the handbook's tools/review_record.py.
     ("review_kind", Str),
+    ("evidence", Dict),
 ];
+const APPROVAL_OPTIONAL: [&str; 2] = ["review_kind", "evidence"];
 const REVIEW_KINDS: [&str; 2] = ["independent", "same-session"];
 
 /// `approval_name`: the file name the gate looks up, less `.json`.
@@ -335,8 +341,9 @@ fn is_utc_time(text: &str) -> bool {
 }
 
 fn validate_approval(a: &Map<String, Value>, at: &str) -> Vec<String> {
-    let given = APPROVAL_FIELDS.len() - usize::from(!a.contains_key("review_kind"));
-    let mut errs = check_fields(a, &APPROVAL_FIELDS[..given], at);
+    let mut fields = APPROVAL_FIELDS.to_vec();
+    fields.retain(|(f, _)| !APPROVAL_OPTIONAL.contains(f) || a.contains_key(*f));
+    let mut errs = check_fields(a, &fields, at);
     if !errs.is_empty() {
         return errs;
     }

@@ -141,6 +141,9 @@ class TestApprovals(unittest.TestCase):
             self.assertEqual(sum("bbbbbbbbbbbb" in e for e in errs), 3)
 
     def test_a_same_session_review_says_so_and_says_what_it_ran(self):
+        self.assertEqual(reviews.validate_approval(approval(evidence={"runs": []})), [])
+        for bad in ([], None, "read it"):
+            self.assertEqual(reviews.validate_approval(approval(evidence=bad)), ["approval: `evidence` must be dict"])
         ok = approval(review_kind="same-session", notes="cargo test: 9 passed")
         self.assertEqual(reviews.validate_approval(ok), [])
         self.assertEqual(reviews.validate_approval(approval(review_kind="independent")), [])
