@@ -1,0 +1,133 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 174,
+ "head_sha": "93ffcc4cd6f28667c7cb1d771bee589038de99b0",
+ "reviewer": "session_01DUMY7oyqegNogYtreCV47h",
+ "reviewed_at": "2026-12-26T08:53:07Z",
+ "result": "pass",
+ "notes": "Independent review of SourceControl #174 by a session that wrote none of it. PASS. Two things: on Windows a lander can be held to writing in its copy (`sc queue run --writes-only`, T210), and what a check, audit or red team leaves running on Windows now ends with it (T131).\n\nWhat was read where: the whole change at fe0ac031, before the PR; the one commit after it, 76ce6a40, which only moves the new CI step from the `found` job to the `unit` job so the safeguard `the_windows_run_has_every_part_once` holds; and the head now, 93ffcc4, a plain join of 76ce6a40 with main at df45208. The join's tree equals the clean merge of the two (0d7ac51), so nothing was settled by hand, and the one change on main since (#173) is in debug/relay.rs, which this PR does not touch. So the look and the Windows run on 76ce6a40 carry to 93ffcc4.\n\nIt does what it says, and not more:\n- Held to writing: a command runs at Windows' low integrity in a job that ends with it; it refuses to start from an administrator's prompt (the token's level); before each start and when a check fails it makes a file and a folder, writes, removes and restores a file by robocopy /B, beside the tests, in the shared repository, in the clone and through this computer's file shares, and refuses where any works, so FAT and other computers are out. It does not hold reads or the network, and the command, `sc queue`, the app and docs all say so; an agent cannot choose it; one test at a time.\n- Left-running ended: a job object, closed when the command ends, in the queue and in `sc verify`, `sc audits`, `sc merge`.\n\nWhich run proves what (both on 76ce6a40, carried by the plain join):\n- the ci run 51922068528: all Linux tests, the audit and the app's tests.\n- the platforms run 51922036560: the whole Windows run. Its `unit outside` job ran the new tests once more from an ordinary account made for them; all eight `queue_writes_only` and the sc-host `t210_held` passed, and it printed `all well`.\n- the command: the Linux part of `queue_writes_only` again here on the join (the rest is #[cfg(windows)]).\n\nEarlier faults I found, now fixed: a held test wrote a person's files as administrator (now refused, and the check tries a backup too); a FAT drive let it start (the check makes a folder now); Git's Unix tools do not run held (a plain note, not a false failure).",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51922068528,
+    "conclusion": "success",
+    "head_sha": "76ce6a40a7b14caf5f04d99cd1b63fbd7240208c",
+    "tests": {
+     "audit": [
+      36,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "host": [
+      294,
+      0
+     ],
+     "outside (outside)": [
+      184,
+      0
+     ],
+     "unit": [
+      490,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "app": [
+      697,
+      0
+     ],
+     "runs": [
+      25,
+      0
+     ],
+     "queue": [
+      251,
+      0
+     ]
+    },
+    "why": "A plain join of 76ce6a40 (the head reviewed and tested) with main at df45208; its tree equals the clean merge of the two, nothing settled by hand, and the one change on main since (#173, debug/relay.rs) touches no file of this PR."
+   },
+   {
+    "id": 51922036560,
+    "conclusion": "success",
+    "head_sha": "76ce6a40a7b14caf5f04d99cd1b63fbd7240208c",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      671,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      700,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      697,
+      0
+     ],
+     "test (windows-latest, runs core outside-found)": [
+      446,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      831,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ]
+    },
+    "why": "A plain join of 76ce6a40 (the head reviewed and tested) with main at df45208; its tree equals the clean merge of the two, nothing settled by hand, and the one change on main since (#173, debug/relay.rs) touches no file of this PR."
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test queue_writes_only",
+    "head_sha": "93ffcc4cd6f28667c7cb1d771bee589038de99b0",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "A branch's test can pop up Windows' prompt for administrator rights in its own window; docs say to say no, but nothing stops it. Fair for a half sandbox.",
+    "at": "docs/queue.md:180",
+    "says": "",
+    "shown_by": 51922036560
+   },
+   {
+    "blocks": false,
+    "what": "Reads, the network, AppData\\LocalLow, HKCU\\Software\\AppDataLow, exFAT and another computer's folder are not held; a test beside a key can send it away. All named in docs.",
+    "at": "crates/sc/src/boxed/low.rs:75",
+    "says": "",
+    "shown_by": 51922036560
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "exFAT",
+   "a real desktop with administrator prompts on",
+   "another computer's folder as the drive"
+  ]
+ }
+}
