@@ -1,0 +1,74 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 536,
+ "head_sha": "b043ca1c6ec7dc991dcdf822c51091200c7619d6",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T02:49:53Z",
+ "result": "pass",
+ "notes": "CI now compares every added review record with GitHub and the code. The step's own command on 16 records made for this review: honest ones pass, and it refuses an invented count, a run that doesn't exist, ran on another commit or was red, a count or run only told in the notes, another pull request's head, a pass that nothing backs and half-written evidence. Two ways round it are left, both held by the review gate (first finding). The 50 records added since 25 December pass, in 12 seconds together. A record without evidence still passes until 28 December, then the message says what to do. The two steps took 2 seconds in CI with no record in the pull request. The tool comes from the handbook's main and the token only reads. Rivet's passport matches this head and names nothing downstream.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51885873737,
+    "conclusion": "success",
+    "head_sha": "b043ca1c6ec7dc991dcdf822c51091200c7619d6",
+    "tests": {
+     "rust-harness": [161, 0],
+     "check": [277, 0]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 ../atk536.py",
+    "head_sha": "b043ca1c6ec7dc991dcdf822c51091200c7619d6",
+    "exit": 0,
+    "tests": null,
+    "said": "oes not exist: exit 1\nas meant run on another commit, said to be the head: exit 1\nas meant red run said to be green: exit 1\nas meant count only in the notes: exit 1\nas meant run only in the notes: exit 1\nas meant head of another PR: exit 1\nas meant pass with a blocking finding: exit 1\nas meant nothing ran: exit 1\nas meant no evidence, before the 28th: exit 0\nas meant no evidence, dated after the 28th: exit 1\nas meant evidence by hand, lists missing: exit 1\nas meant command that never ran: exit 0\nGOT THROUGH EDIT a stored record: exit 0\nGOT THROUGH false record in place of a deleted one: exit 0"
+   },
+   {
+    "run": "python3 target/handbook/tools/review_record.py check --added 28e6df317e47f9f0fe036caf7efe9b1f572a9600",
+    "head_sha": "b043ca1c6ec7dc991dcdf822c51091200c7619d6",
+    "exit": 0,
+    "tests": null,
+    "said": "a.json\nok  romagroup-sourcecontrol-150-8210ec8643a2.json\nok  romagroup-sourcecontrol-152-1c0eabc8e1a7.json\nok  romagroup-sourcecontrol-153-35beb745f174.json\nok  romagroup-sourcecontrol-154-aa52850e7eb2.json\nok  romagroup-sourcecontrol-155-8a5242892f00.json\nok  romagroup-sourcecontrol-156-5e429c074c14.json\nok  romagroup-sourcecontrol-158-c98a3bd4dc8f.json\nok  romagroup-sourcecontrol-159-79e1a699c4e0.json\nok  romagroup-sourcecontrol-160-50be52df5a4d.json\nok  romagroup-sourcecontrol-161-e7330169971b.json\nok  romagroup-sourcecontrol-164-bc9fe802631b.json\n50 record(s), 0 with claims that don't hold"
+   },
+   {
+    "run": "python3 -m harness check --base origin/main",
+    "head_sha": "b043ca1c6ec7dc991dcdf822c51091200c7619d6",
+    "exit": 0,
+    "tests": null,
+    "said": "uring the run (01e17893f to 47b47906f); recorded as -dirty.\nWarning: harness/ or evals/ changed during the run (01e17893f to 01e17893f); recorded as -dirty.\nThe unit tests passed on these files before (AGENTEVALS_FRESH=1 runs them again).\n== review ledger\nok\n== grader selftest (changed evals)\nok    engine/fixed-timestep-loop  reference 10/10  empty 0/10\nok    gameplay/grid-pathfinding  reference 9/9  empty 0/9\nok    gameplay/platformer-jump  reference 12/12  empty 1/12\nok    research/market-sizing  reference 6/6  empty 0/6\nok    research/platform-terms  reference 10/10  empty 0/10\ncheck passed"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "A stored record that is edited, or deleted and put back under a new name, is not looked at: --added takes only files git calls added, and git calls the second one a rename. The review gate skips review only for pull requests whose files are all added, so such a change still needs a review of its own. In the handbook's review_record.py, --no-renames and --diff-filter=AM would close it.",
+    "at": ".github/workflows/check.yml:50",
+    "says": "check --added \"origin/$BASE\"",
+    "shown_by": "python3 ../atk536.py"
+   },
+   {
+    "blocks": false,
+    "what": "A command that never ran, typed into the evidence by hand, passes. The handbook says so itself; only the reviewer's honesty covers it.",
+    "at": ".github/workflows/check.yml:50",
+    "says": "check --added \"origin/$BASE\"",
+    "shown_by": "python3 ../atk536.py"
+   },
+   {
+    "blocks": false,
+    "what": "The message for a record without evidence says to use tools/review_record.py, which is in the handbook and not here. docs/reviews.md does say so.",
+    "at": ".github/workflows/check.yml:50",
+    "says": "check --added \"origin/$BASE\"",
+    "shown_by": "python3 ../atk536.py"
+   }
+  ],
+  "not_checked": [
+   "a false record in CI itself: the command was run here, on the same files, and exits 1",
+   "GitHub being down while CI checks a record: the code then fails with 'try again'"
+  ]
+ }
+}
