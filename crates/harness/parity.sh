@@ -17,55 +17,96 @@ export PYTHONDONTWRITEBYTECODE=1
 # Both run the unit tests, instead of one hearing that the other's passed.
 export AGENTEVALS_FRESH=1
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Each comparison is a process group, so that what it started ends with it too.
+set -m
+trap 'for job in $(jobs -rp); do kill -- "-$job" 2>/dev/null || true; done; wait; rm -rf "$tmp"' EXIT
 
 commands=("list" "report" "report --regressions" "report --reg")
-fail=0 runs=0
 
-# compare <label> <root>: Python runs from <root> (its harness/ copy finds
-# the root by its own location); Rust gets AGENTEVALS_ROOT, except for this
-# repo, where it finds the root from the working directory.
-compare() {
-  local label=$1 root=$2 c py rs
-  for c in "${commands[@]}"; do
-    py=$(cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; })
-    if [ "$root" = "$repo" ]; then
-      rs=$(cd "$root" && { "$bin" $c 2>/dev/null; echo "exit $?"; })
-    else
-      rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; })
-    fi
-    runs=$((runs + 1))
-    if [ "$py" != "$rs" ]; then
-      fail=1
-      echo "DIFF  $label: $c"
-      diff <(echo "$py") <(echo "$rs") | sed 's/^/      /' || true
-    else
-      echo "same  $label: $c ($(echo "$py" | tail -1))"
-    fi
-  done
-}
+# Comparisons run side by side, the two harnesses of one too, and are told in
+# the order they are asked for here. None may change a folder that another one
+# reads: `copy` it first.
+at_once=$(nproc 2>/dev/null || echo 4)
+asked=() pids=()
 
-fixture() { mkdir -p "$tmp/$1"; cp -r "$repo/harness" "$tmp/$1/harness"; echo "$tmp/$1"; }
-
+plain() { cat; }
 # Review ledger: Python's and serde's words for bad JSON differ (README,
 # Known differences), so lines for files named bad* keep only the file name.
 # `check` on this repo prints commit ids a unit test makes up as it runs.
 jmask() { sed -E 's/^(bad[^:]*\.json): .*/\1: <unreadable>/; s/\([0-9a-f]{9} to [0-9a-f]{9}\)/(SHA to SHA)/'; }
-compare_df() {
-  local label=$1 root=$2 c py rs; shift 2
-  for c in "$@"; do
-    py=$(cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | jmask)
-    rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; } | jmask)
-    runs=$((runs + 1))
-    if [ "$py" != "$rs" ]; then
-      fail=1
-      echo "DIFF  $label: $c"
-      diff <(echo "$py") <(echo "$rs") | sed 's/^/      /' || true
+# Both harnesses grade in a fresh temporary folder named agentevals-<8 chars>;
+# grader logs quote that path and test timings.
+norm() { sed -E 's/agentevals-[a-z0-9_]{8}/agentevals-XXXXXXXX/g; s/in [0-9]+\.[0-9]+s/in N.NNNs/g; s/\([0-9]+\) panicked/(N) panicked/g'; }
+
+# one <file> <mask> <label> <root> <command>: Python runs from <root> (its
+# harness/ copy finds the root by its own location); Rust gets AGENTEVALS_ROOT,
+# except for `compare` on this repo, where it finds the root from the working
+# directory. Says in <file> whether both said the same; no word there means
+# that it broke off.
+one() {
+  local file=$1 mask=$2 label=$3 root=$4 c=$5 end half
+  cd "$root"
+  [ "$root" != "$repo" ] || export PYTHONPYCACHEPREFIX=$tmp/pyc
+  { "$python" -m harness $c 2>/dev/null &&
+    echo "exit 0" || echo "exit $?"; } | $mask > "$file.py" &
+  half=$!
+  { if [ "$mask $root" = "plain $repo" ]; then "$bin" $c 2>/dev/null; else AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; fi &&
+    echo "exit 0" || echo "exit $?"; } | $mask > "$file.rs"
+  wait $half
+  for half in "$file.py" "$file.rs"; do
+    end=$(tail -1 "$half")
+    # Over 125 the shell couldn't run it, or something killed it.
+    [[ $end =~ ^exit\ [0-9]+$ ]] && [ "${end#exit }" -lt 126 ] || { echo "$half ended with '$end'" > "$file.why"; return 1; }
+  done
+  if cmp -s "$file.py" "$file.rs"; then
+    echo "same  $label: $c ($end)" > "$file.part"
+  else
+    { echo "DIFF  $label: $c"; diff "$file.py" "$file.rs" | sed 's/^/      /' || true; } > "$file.part"
+  fi
+  mv "$file.part" "$file"
+}
+
+# start <mask> <label> <root> <command>: in the background, when there is room.
+# `n` is its number.
+start() {
+  while [ "$(jobs -rp | wc -l)" -ge "$at_once" ]; do wait -n || true; done  # `tell` finds out how it went
+  n=${#pids[@]}
+  one "$tmp/said/$n" "$@" & pids+=($!)
+  names[n]="$2: $4"
+}
+mkdir "$tmp/said"; names=()
+ask() { start "$@"; asked+=("$n"); }
+
+# Tells how every comparison asked for went. Fails when one found a
+# difference or has nothing to say.
+tell() {
+  local n fail=0 same=0
+  for n in "${asked[@]}"; do
+    wait "${pids[n]}" 2>/dev/null || true  # its file says how it went
+    if [ -s "$tmp/said/$n" ]; then
+      cat "$tmp/said/$n"
+      if grep -q '^same  ' "$tmp/said/$n"; then same=$((same + 1)); else fail=1; fi
     else
-      echo "same  $label: $c ($(echo "$py" | tail -1))"
+      fail=1
+      echo "DIED  ${names[n]}: $(cat "$tmp/said/$n.why" 2>/dev/null || echo "no result")"
     fi
   done
+  runs=${#asked[@]}
+  if [ $fail -ne 0 ] || [ "$same" -ne "$runs" ] || [ "$runs" -ne "${#pids[@]}" ]; then echo "parity FAILED"; exit 1; fi
 }
+
+compare() { local c; for c in "${commands[@]}"; do ask plain "$1" "$2" "$c"; done; }
+compare_df() { local l=$1 f=$2 c; shift 2; for c in "$@"; do ask jmask "$l" "$f" "$c"; done; }
+compare_st() { local l=$1 f=$2 c; shift 2; for c in "$@"; do ask norm "$l" "$f" "$c"; done; }
+
+# Compiled once, for all copies too: Python goes by the times and sizes of the
+# files. For this repo it goes to a folder of our own.
+mkdir "$tmp/new"; cp -r "$repo/harness" "$tmp/new/harness"
+"$python" -m compileall -q "$tmp/new/harness"
+PYTHONPYCACHEPREFIX=$tmp/pyc "$python" -m compileall -q "$repo/harness"
+fixture() { mkdir -p "$tmp/$1"; cp -rp "$tmp/new/harness" "$tmp/$1/harness"; echo "$tmp/$1"; }
+copy() { cp -rp "$1" "$tmp/$2"; echo "$tmp/$2"; }
+
 # Puts one test in place of the harness's own, so each part of `check` can
 # pass, fail or stop the run by itself.
 tests() { # tests <root> <body of the one test>
@@ -77,12 +118,16 @@ if [ "${1:-}" = ledger ]; then
   # Only what review records can change: both must accept this repo's records
   # and count them alike. CI runs this alone when nothing else changed.
   f=$(fixture ledger); tests "$f" 'pass'; cp -r "$repo/reviews" "$f/reviews"
-  compare_df ledger "$f" "check" "defects" "defects --json" | tee "$tmp/said"
+  compare_df ledger "$f" "check" "defects" "defects --json"
+  tell
   cd "$f" && "$python" -m harness check
-  if grep -q '^DIFF' "$tmp/said"; then echo "parity FAILED"; exit 1; fi
   echo "parity passed: the review ledger, with $($python --version)"
   exit 0
 fi
+
+# Half of all the work, so it goes first; told in its place below.
+start jmask repo "$repo" "check --base HEAD"
+unit_tests=$n
 
 compare repo "$repo"
 
@@ -161,28 +206,6 @@ compare nonutf8 "$f"
 
 
 # ---- selftest -------------------------------------------------------------
-# Both harnesses grade in a fresh temporary folder named agentevals-<8 chars>;
-# grader logs quote that path and test timings, so those are masked.
-norm() { sed -E 's/agentevals-[a-z0-9_]{8}/agentevals-XXXXXXXX/g; s/in [0-9]+\.[0-9]+s/in N.NNNs/g; s/\([0-9]+\) panicked/(N) panicked/g'; }
-compare_st() {
-  local label=$1 root=$2 c py rs; shift 2
-  for c in "$@"; do
-    # Side by side: nearly all of it is waiting for cargo.
-    (set +e; cd "$root" && { "$python" -m harness $c 2>/dev/null; echo "exit $?"; } | norm) > "$tmp/py.out" &
-    rs=$(cd "$root" && { AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; echo "exit $?"; } | norm)
-    wait $!
-    py=$(cat "$tmp/py.out")
-    runs=$((runs + 1))
-    if [ "$py" != "$rs" ]; then
-      fail=1
-      echo "DIFF  $label: $c"
-      diff <(echo "$py") <(echo "$rs") | sed 's/^/      /' || true
-    else
-      echo "same  $label: $c ($(echo "$py" | tail -1))"
-    fi
-  done
-}
-
 compare_st repo "$repo" "selftest" "selftest engine/fixed-timestep-loop --jobs 1" \
   "selftest --changed --base HEAD" "selftest --jobs=2 research/market-sizing"
 
@@ -348,16 +371,16 @@ compare_df errs "$f" "defects" "defects --json"
 
 # ---- check ----------------------------------------------------------------
 # With `tests`, because a copy of the real ones would run them once per fixture.
-compare_df repo "$repo" "check --base HEAD"
+asked+=("$unit_tests")
 f=$(fixture ck); tests "$f" 'print("said by a test")'
 compare_df ck "$f" "check" "check --all" "check --al --jobs=2" "check --base" "check --bogus" \
   "check c/ok" "check --all=1" "check -1" "check --jobs x" "check --jobs 0" \
   "check --" "check --all --" "check -- --all" "check --jobs 2 -- x"
-tests "$f" 'self.fail()'
+f=$(copy "$f" ck-tests-fail); tests "$f" 'self.fail()'
 compare_df ck-tests-fail "$f" "check"
-rm "$f"/harness/tests/test_it.py
+f=$(copy "$f" ck-no-tests); rm "$f"/harness/tests/test_it.py
 compare_df ck-no-tests "$f" "check"
-rm -rf "$f/harness/tests"
+f=$(copy "$f" ck-no-folder); rm -rf "$f/harness/tests"
 compare_df ck-no-folder "$f" "check"
 
 # approvals: a good one of each kind, then each way one is refused.
@@ -376,7 +399,7 @@ ap é-ß-4-0123456789ab.json É/ß 4 $sha ٢026-12-12T09:30:00Z pass ""
 echo "read me" > "$f/reviews/approvals/README.md"
 rmdir "$f/reviews/approvals/dir"
 compare_df approvals-good "$f" "check"
-mkdir -p "$f/reviews/approvals/dir"
+f=$(copy "$f" ap-bad); mkdir -p "$f/reviews/approvals/dir"
 ap wrong-name.json o/x 1 $sha $t pass ""
 ap o-x-5-0123456789ab.json o/x 5 $sha $t pass n ',"review_kind":"same-session"'
 ap o-x-6-0123456789ab-same-session.json o/x 6 $sha $t pass '\u001c \u00a0' ',"review_kind":"same-session"'
@@ -398,13 +421,13 @@ mkdir -p "$f/reviews/findings"; echo '[]' > "$f/reviews/findings/first.json"
 compare_df approvals-bad "$f" "check"
 
 # The grader part: one eval passes, one fails, and one can't be loaded.
-f=$tmp/st; tests "$f" 'pass'
-mkdir -p "$tmp/keep"; for e in noid notask missing hook protected names lang weak; do mv "$f/evals/c/$e" "$tmp/keep/"; done
+f=$(copy "$tmp/st" ck-graders); tests "$f" 'pass'
+for e in noid notask missing hook protected names lang weak; do rm -rf "$f/evals/c/$e"; done
 compare_st ck-graders "$f" "check --all"
-rm -rf "$f/evals/c/badref"
+f=$(copy "$f" ck-graders-ok); rm -rf "$f/evals/c/badref"
 compare_st ck-graders-ok "$f" "check --all" "check" "check --all --jobs 0"
-mv "$tmp/keep/notask" "$f/evals/c/"
+f=$(copy "$f" ck-broken-eval); cp -r "$tmp/st/evals/c/notask" "$f/evals/c/"
 compare_st ck-broken-eval "$f" "check --all"
 
-if [ $fail -ne 0 ]; then echo "parity FAILED"; exit 1; fi
+tell
 echo "parity passed: $runs runs with $($python --version), stdout and exit code identical"

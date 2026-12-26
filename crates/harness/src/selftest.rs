@@ -8,7 +8,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::evalpkg::{self, Eval};
-use crate::grade::{copy_tree, grade, tail};
+use crate::grade::{copy_tree, grade_twice, tail};
 use crate::integrity;
 use crate::pyval::{float_repr, list_repr, one_line};
 
@@ -83,9 +83,8 @@ pub fn trial(ev: &Eval, runner: &str) -> Result<Trial, String> {
         copy_tree(&ev.dir.join("reference"), work)?;
     }
     let flags = integrity::check(ev, work)?;
-    let (passed, total, log) = grade(ev, work)?;
-    // Grade twice: a result that changes between identical runs can't be trusted.
-    let (passed2, _, _) = grade(ev, work)?;
+    // Twice: a result that changes between identical runs can't be trusted.
+    let ((passed, total, log), passed2) = grade_twice(ev, work)?;
     let mut flags: Vec<(&str, String)> = flags;
     if passed2 != passed {
         flags.push((

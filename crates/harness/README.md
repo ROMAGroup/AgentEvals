@@ -60,7 +60,8 @@ and `regex` (the integrity checks, with the same patterns as Python).
 
 `replay` is new in Rust and has no Python version, so no parity: its tests
 are `tests/replay.rs` and the unit tests in `src/replay/`. The same goes for
-`tuneup` (`tests/tuneup.rs`) and `work` (`tests/work.rs`).
+`tuneup` (`tests/tuneup.rs`) and `work` (`tests/work.rs`). They are one program,
+`tests/main.rs`; `cargo test replay::` runs one file of it.
 
 ## Startup
 Wall time of the whole process, 20 runs after 3 warm-ups, output to
@@ -155,8 +156,12 @@ same in both, nearly all of it the Python unit tests and the graders. Since
 2026-12-26 `harness/unittests.py` runs the unit tests side by side, and not
 again on files they passed on: 45 s before, now 14 s the first time and 0.13 s
 again; the whole `check --all` 48 s before, now about 20 s and 3.5 s; `parity.sh`
-126 s before, now 56 s (4 CPUs, 1 to 3 runs each).
+126 s before, now 56 s (4 CPUs, 1 to 3 runs each). Later that day, before
+and after in turn on the same 4 CPUs: `parity.sh` 65 to 69 s, then 44 to 48 s
+(3 runs each); `check --all` 21 s, then 14 to 15 s; the same files again 3.6 s,
+then 1.9 s; `cargo test` with its own crate to build 49 s, then 29 to 30 s (2 runs
+each).
 
-`selftest` is not faster: on this repo's 5 evals both take 4.2 to 4.4 s
+`selftest` is not faster: on this repo's 5 evals both took 4.2 to 4.4 s
 (3 runs each, 2026-12-23), nearly all of it cargo, which builds each answer
-and its tests anew, twice.
+and its tests anew. Since 2026-12-26 they are built once for both runs.

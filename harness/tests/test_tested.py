@@ -12,16 +12,16 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools" / "tested.sh"
-GH = r'''#!/usr/bin/env python3
-import json, os, re, subprocess, sys
+# -I -S and no second process: it starts some fifty times.
+GH = r'''#!/usr/bin/env -S python3 -I -S
+import json, os, sys
 state = json.load(open(os.environ["FAKE_GH"]))
 if state.get("down"):
     sys.exit("gh: HTTP 502")
 if sys.argv[1] == "api":
     # The script must filter by itself: GitHub's own filters are not trusted here.
     jq = sys.argv[sys.argv.index("--jq") + 1]
-    print(subprocess.run(["jq", "-r", jq], input=json.dumps({"workflow_runs": state["runs"]}),
-                         text=True, capture_output=True, check=True).stdout, end="")
+    os.execlp("jq", "jq", "-r", f".runs as $runs | {{workflow_runs: $runs}} | ({jq})", os.environ["FAKE_GH"])
 elif sys.argv[1:3] == ["run", "download"]:
     if not state.get("artifact", True):
         sys.exit("no artifact matches any of the names")

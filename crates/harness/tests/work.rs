@@ -6,10 +6,13 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
+
+use crate::kept::Kept;
 
 struct Lab(PathBuf);
 
@@ -40,13 +43,27 @@ case = "toy-2"
 "#;
 
 impl Lab {
-    /// Toy's #1 brings a bug, #2 fixes it with a test, mined as `toy-2`.
+    /// A copy of what `mined` made.
     fn new() -> Lab {
+        static MINED: OnceLock<Kept> = OnceLock::new();
+        let mined = MINED.get_or_init(|| Kept::read(&Lab::mined().0));
+        let lab = Lab::empty();
+        mined.write(&lab.0);
+        lab
+    }
+
+    /// A folder of its own, still empty.
+    fn empty() -> Lab {
         static N: AtomicUsize = AtomicUsize::new(0);
         let n = N.fetch_add(1, Ordering::SeqCst);
         let dir = std::env::temp_dir().join(format!("work-test-{}-{n}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        let lab = Lab(dir);
+        Lab(dir)
+    }
+
+    /// Toy's #1 brings a bug, #2 fixes it with a test, mined as `toy-2`.
+    fn mined() -> Lab {
+        let lab = Lab::empty();
         lab.put(
             "Toy/Cargo.toml",
             "[package]\nname = \"toy\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",

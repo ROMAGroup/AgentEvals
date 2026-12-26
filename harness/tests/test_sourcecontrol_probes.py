@@ -9,14 +9,11 @@ from harness import systems
 
 # A stand-in for `sc`: every command succeeds except `commit` in the
 # working copy named in FAIL_IN, which is refused.
-FAKE_SC = '''#!/usr/bin/env python3
-import os, sys
-from pathlib import Path
-cmd = sys.argv[1]
-if cmd == "clone":
-    Path(sys.argv[3]).mkdir()
-if cmd == "commit" and Path.cwd().name == os.environ.get("FAIL_IN"):
-    sys.stderr.write("refused\\n"); sys.exit(2)
+FAKE_SC = '''#!/bin/sh
+case $1 in
+clone) mkdir "$3" ;;
+commit) if [ "${PWD##*/}" = "$FAIL_IN" ]; then echo refused >&2; exit 2; fi ;;
+esac
 '''
 
 

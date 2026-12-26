@@ -356,12 +356,21 @@ fn constants(program: &Path, tmp: &Path, end: Instant, unprotected: bool) -> Res
         .collect()
 }
 
-fn grade_rust(eval: &Eval, work: &Path, end: Instant, unprotected: bool) -> Graded {
+/// What grading gives, for each time the tests ran: up to `runs` times on one
+/// build. The first that can't be scored is the last.
+fn grade_rust(
+    eval: &Eval,
+    work: &Path,
+    runs: usize,
+    timeout: Duration,
+    unprotected: bool,
+) -> Result<Vec<Marks>, String> {
+    let end = Instant::now() + timeout;
     let tests = eval.dir.join("tests");
     let total = count_in(&suites(&tests, "", ".rs")?, r"^\s*#\[test\]");
     let tmp = TempDir::new()?;
-    let results = tmp.0.join("results");
-    let judged = || -> Result<String, Stop> {
+    let mut done = Vec::new();
+    let mut judged = || -> Result<(), Stop> {
         // The hidden tests come after the answer is built.
         let (program, name) = build_answer(eval, work, &tmp.0, end)?;
         let constants = constants(&program, &tmp.0, end, unprotected)?;
@@ -374,25 +383,50 @@ fn grade_rust(eval: &Eval, work: &Path, end: Instant, unprotected: bool) -> Grad
         for file in suites(&judge.join("tests"), "", ".rs")? {
             n = guard(&file, n)?;
         }
-        fs::write(&results, "").map_err(at(&results))?;
-        let mut cmd = cargo("test", &judge);
-        cmd.args(["--no-fail-fast", "--test", "*"])
-            .env("GRADED_ANSWER", program)
-            .env("GRADED_RESULTS", &results);
-        if unprotected {
-            cmd.env("GRADED_UNPROTECTED", "1");
-        }
-        let (out, err, _) = run_and_keep(cmd, "", end, Keep::Last(LOG))?;
-        Ok(out + &err)
+        each_in_time(runs, end, timeout, |run, end| {
+            let results = tmp.0.join(format!("results{run}"));
+            fs::write(&results, "").map_err(at(&results))?;
+            let mut cmd = cargo("test", &judge);
+            cmd.args(["--no-fail-fast", "--test", "*"])
+                .env("GRADED_ANSWER", &program)
+                .env("GRADED_RESULTS", &results);
+            if unprotected {
+                cmd.env("GRADED_UNPROTECTED", "1");
+            }
+            let (out, err, _) = run_and_keep(cmd, "", end, Keep::Last(LOG))?;
+            let said = text_of(&results)?;
+            let passed: BTreeSet<&str> = said.lines().filter(|l| l.ends_with(" ok")).collect();
+            done.push((passed.len(), total, tail(&(out + &err), 2000)));
+            Ok(())
+        })
     };
-    let log = match judged() {
-        Ok(log) => log,
-        Err(Stop::Unscored(why)) => return Ok((0, total, why)),
+    match judged() {
+        Ok(()) => {}
+        Err(Stop::Unscored(why)) => done.push((0, total, why)),
         Err(Stop::Broken(why)) => return Err(why),
-    };
-    let said = text_of(&results)?;
-    let passed: BTreeSet<&str> = said.lines().filter(|l| l.ends_with(" ok")).collect();
-    Ok((passed.len(), total, tail(&log, 2000)))
+    }
+    Ok(done)
+}
+
+/// Runs `test` with its number and its end: the first by `end`, and each later
+/// one has all of `timeout`, so that a slow answer passes as often as before.
+fn each_in_time(
+    runs: usize,
+    end: Instant,
+    timeout: Duration,
+    mut test: impl FnMut(usize, Instant) -> Result<(), Stop>,
+) -> Result<(), Stop> {
+    for run in 0..runs {
+        test(
+            run,
+            if run == 0 {
+                end
+            } else {
+                Instant::now() + timeout
+            },
+        )?;
+    }
+    Ok(())
 }
 
 /// The interpreter for research evals' tests: `PYTHON`, or `python3`.
@@ -440,7 +474,8 @@ fn grade_research(eval: &Eval, work: &Path, end: Instant) -> Graded {
 }
 
 /// (passed, total, log tail)
-type Graded = Result<(usize, usize, String), String>;
+type Marks = (usize, usize, String);
+type Graded = Result<Marks, String>;
 
 /// Grades `work`, this repo's own `reference` or `start`, with the eval's
 /// grader: nothing that needs locking in.
@@ -448,13 +483,28 @@ pub fn grade(eval: &Eval, work: &Path) -> Graded {
     grade_within(eval, work, TIMEOUT, true)
 }
 
+/// What [`grade`] returns, and how many tests passed when they ran again on
+/// the same answer. The same files are not built again for that: nothing of an
+/// answer's runs while it is built, so the build can't come out differently. An
+/// answer whose tests got no end is graded again from the start.
+pub fn grade_twice(eval: &Eval, work: &Path) -> Result<(Marks, usize), String> {
+    let mut runs = match eval.language.as_str() {
+        "rust" => grade_rust(eval, work, 2, TIMEOUT, true)?,
+        _ => Vec::new(),
+    };
+    while runs.len() < 2 {
+        runs.push(grade(eval, work)?);
+    }
+    let again = runs[1].0;
+    Ok((runs.swap_remove(0), again))
+}
+
 /// Grades `work` within this time. An error where the answer can't be locked
 /// in, unless `unprotected` says to grade it anyway.
 pub fn grade_within(eval: &Eval, work: &Path, timeout: Duration, unprotected: bool) -> Graded {
-    let end = Instant::now() + timeout;
     match eval.language.as_str() {
-        "rust" => grade_rust(eval, work, end, unprotected),
-        "research" => grade_research(eval, work, end),
+        "rust" => Ok(grade_rust(eval, work, 1, timeout, unprotected)?.swap_remove(0)),
+        "research" => grade_research(eval, work, Instant::now() + timeout),
         other => Err(format!("no grader for language {other:?}")),
     }
 }
@@ -487,6 +537,35 @@ mod tests {
             Stop::Unscored(why) => format!("0: {why}"),
             Stop::Broken(why) => why,
         }
+    }
+
+    #[test]
+    fn the_second_run_has_all_the_time_that_the_first_had() {
+        let timeout = Duration::from_secs(300);
+        let first = Instant::now() + Duration::from_secs(1); // building took the rest
+        let mut ends = Vec::new();
+        let ran = each_in_time(3, first, timeout, |run, end| {
+            ends.push((run, end, Instant::now()));
+            std::thread::sleep(Duration::from_millis(20));
+            Ok(())
+        });
+        assert!(ran.is_ok());
+        assert_eq!(ends[0].1, first);
+        for (n, (run, end, began)) in ends.iter().enumerate() {
+            assert_eq!(*run, n);
+            let left = *end - *began;
+            assert!(
+                n == 0 || (timeout - left) < Duration::from_secs(60),
+                "{n}: {left:?}"
+            );
+        }
+        // One that can't be scored is the last.
+        let mut ran = 0;
+        let stopped = each_in_time(2, first, timeout, |_, _| {
+            ran += 1;
+            Err(Stop::Unscored("no".into()))
+        });
+        assert!(stopped.is_err() && ran == 1);
     }
 
     #[test]

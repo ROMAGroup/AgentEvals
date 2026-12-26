@@ -203,12 +203,14 @@ def unprotected_because(eval_):
     return None
 
 
-def grade_rust(eval_, work, timeout=300, unprotected=False):
-    end = time.monotonic() + timeout
+def _runs_rust(eval_, work, runs, timeout, unprotected):
+    """What `grade_rust` returns, for each time the tests ran: up to `runs`
+    times on one build. The first that can't be scored is the last."""
+    end, done = time.monotonic() + timeout, []
     with tempfile.TemporaryDirectory(prefix="agentevals-") as tmp:
         tmp, tests = Path(tmp), sorted((eval_.dir / "tests").glob("*.rs"))
         total = sum(len(re.findall(r"^\s*#\[test\]", f.read_text(), re.M)) for f in tests)
-        judge, results, n = tmp / "judge", tmp / "results", 0
+        judge, n = tmp / "judge", 0
         try:
             # The hidden tests come after the answer is built.
             program, name = _build_answer(eval_, work, tmp, end)
@@ -218,14 +220,23 @@ def grade_rust(eval_, work, timeout=300, unprotected=False):
             shutil.copytree(eval_.dir / "tests", judge / "tests")
             for file in tests:
                 n = _guard(judge / "tests" / file.name, n)
-            results.touch()
-            out, err, _ = _cargo("test", judge, end, "--no-fail-fast", "--test", "*", cut=True,
-                                 GRADED_ANSWER=str(program), GRADED_RESULTS=str(results),
-                                 **({"GRADED_UNPROTECTED": "1"} if unprotected else {}))
+            for run in range(runs):
+                results = tmp / f"results{run}"
+                results.touch()
+                if run:
+                    end = time.monotonic() + timeout
+                out, err, _ = _cargo("test", judge, end, "--no-fail-fast", "--test", "*", cut=True,
+                                     GRADED_ANSWER=str(program), GRADED_RESULTS=str(results),
+                                     **({"GRADED_UNPROTECTED": "1"} if unprotected else {}))
+                passed = {line for line in results.read_text().splitlines() if line.endswith(" ok")}
+                done.append((len(passed), total, (out + err)[-2000:]))
         except Unscored as why:
-            return 0, total, str(why)
-        passed = {line for line in results.read_text().splitlines() if line.endswith(" ok")}
-    return len(passed), total, (out + err)[-2000:]
+            done.append((0, total, str(why)))
+    return done
+
+
+def grade_rust(eval_, work, timeout=300, unprotected=False):
+    return _runs_rust(eval_, work, 1, timeout, unprotected)[0]
 
 
 def _python_results(out, secret, code):
@@ -282,3 +293,14 @@ def grade(eval_, work, unprotected=False):
     """Raises Unprotected where the answer can't be locked in, unless
     `unprotected` says to grade it anyway."""
     return GRADERS[eval_.language](eval_, work, unprotected=unprotected)
+
+
+def grade_twice(eval_, work, unprotected=False):
+    """What `grade` returns, and how many tests passed when they ran again on
+    the same answer. The same files are not built again for that: nothing of an
+    answer's runs while it is built, so the build can't come out differently. An
+    answer whose tests got no end is graded again from the start."""
+    runs = _runs_rust(eval_, work, 2, 300, unprotected) if eval_.language == "rust" else []
+    while len(runs) < 2:
+        runs.append(grade(eval_, work, unprotected))
+    return *runs[0], runs[1][0]

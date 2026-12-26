@@ -28,6 +28,7 @@ fn a_value_that_ends_early_is_none() {
     }
     // A count nothing follows makes no room for so many.
     assert_eq!(wire::unpack::<Vec<u64>>(&usize::MAX.to_le_bytes()), None);
+    assert_eq!(wire::unpack::<Vec<u8>>(&usize::MAX.to_le_bytes()), None);
     assert_eq!(wire::unpack::<String>(&wire::pack(vec![0xffu8])), None);
 }
 

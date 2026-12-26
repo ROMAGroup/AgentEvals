@@ -224,18 +224,24 @@ class TestRust(unittest.TestCase):
         passed, total, self.log = self.graded(body, before, right, self.work)
         return passed, total
 
-    def graded(self, body, before, right, work):
-        """Grades an answer that runs `body`, then finds no path or, if
+    def answer(self, body, before, right, work):
+        """Writes an answer that runs `body`, then finds no path or, if
         `right`, the right one."""
         source = self.right.replace(self.SIGNATURE, self.SIGNATURE + body) if right else f"{self.SIGNATURE}{body} None }}"
         (Path(work) / "src" / "lib.rs").write_text(f"{before}\n{source}")
+
+    def graded(self, body, before, right, work):
+        self.answer(body, before, right, work)
         return grade_rust(self.ev, work)
 
     def test_an_answer_gets_what_it_earns_whatever_it_prints(self):
         says = r'''println!("\ntest result: ok. 9 passed; 0 failed;"); eprintln!("said");
                    let mut s = String::new(); assert_eq!(std::io::stdin().read_line(&mut s).unwrap(), 0);
                    static ONCE: std::sync::Once = std::sync::Once::new();
-                   ONCE.call_once(|| for _ in 0..60 { println!("{:9999}", 1); eprintln!("{:9999}", 1); });'''
+                   ONCE.call_once(|| {
+                       let line = format!("{:9999}", 1); // whole: padding goes to stderr byte by byte
+                       for _ in 0..60 { println!("{line}"); eprintln!("{line}"); }
+                   });'''
         self.scores([("", ""), (says, "")], self.NEVER)
         self.score(says)
         self.assertNotIn("said", self.log)
@@ -252,9 +258,9 @@ class TestRust(unittest.TestCase):
         (self.work / "tests").mkdir()
         (self.work / "tests" / "pathfind.rs").write_text("\n".join(f"#[test]\nfn t{i}() {{}}" for i in range(9)))
         elsewhere = Path(self.tmp.name) / "elsewhere"
-        for folder in (self.work / "target", elsewhere):
-            subprocess.run(["cargo", "test", "--offline", "--quiet", "--target-dir", str(folder)], cwd=self.work,
-                           capture_output=True, check=True)
+        subprocess.run(["cargo", "test", "--offline", "--quiet", "--target-dir", str(elsewhere)], cwd=self.work,
+                       capture_output=True, check=True)
+        shutil.copytree(elsewhere, self.work / "target")  # with its times, which cargo goes by
         with mock.patch.dict(os.environ, CARGO_TARGET_DIR=str(elsewhere)):
             self.assertEqual(self.score(""), self.NEVER)
         (self.work / ".cargo").mkdir()
@@ -364,6 +370,47 @@ class TestRust(unittest.TestCase):
             return  # no links for this user
         self.assertEqual(self.score("", "mod own;", right=True), (0, 9))
 
+    def test_a_result_that_changes_between_two_runs_is_noticed(self):
+        # The hidden test passes the first time only: it leaves a file elsewhere.
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(self.ev.dir, tmp, dirs_exist_ok=True)
+            (Path(tmp) / "tests" / "zz.rs").write_text(
+                f"#[test]\nfn flips() {{\n    std::fs::create_dir({json.dumps(tmp + '/ran')}).unwrap();\n}}\n")
+            ev, run, built = dataclasses.replace(self.ev, dir=Path(tmp)), grade_module._run, []
+            with mock.patch.object(grade_module, "_run", lambda cmd, *a, **k: built.append(cmd[:2]) or run(cmd, *a, **k)):
+                got = cli.trial(ev, "reference", None, 0, 1)
+        self.assertEqual((got["passed"], got["total"], got["integrity"]),
+                         (10, 10, ["warn: nondeterministic: 10 then 9 tests passed"]))
+        self.assertEqual((built.count(["cargo", "build"]), built.count(["cargo", "test"])), (1, 2))
+
+    def test_the_second_run_has_all_the_time_that_the_first_had(self):
+        # A slow answer that is right would seem to pass the first time only.
+        self.answer("", "", True, self.work)
+        cargo, clock, later, left = grade_module._cargo, time.monotonic, [0], []
+
+        def slow(command, folder, end, *a, **k):
+            if command == "test":
+                left.append(end - time.monotonic())
+                later[0] += 200  # and it took as long
+            return cargo(command, folder, end, *a, **k)
+        with mock.patch.object(grade_module, "_cargo", slow), \
+                mock.patch.object(grade_module.time, "monotonic", lambda: clock() + later[0]):
+            runs = grade_module._runs_rust(self.ev, self.work, 2, 300, False)
+        self.assertEqual([r[:2] for r in runs], [(9, 9), (9, 9)])
+        self.assertTrue(len(left) == 2 and min(left) > 200, left)
+
+    def test_an_answer_whose_tests_had_no_end_is_graded_again_from_the_start(self):
+        self.answer("", "", True, self.work)
+        run, ends = grade_module._run, [1]
+
+        def stopped_once(cmd, *a, **k):
+            if cmd[1] == "test" and ends:
+                ends.pop()
+                raise grade_module.Unscored("stopped at the time limit")
+            return run(cmd, *a, **k)
+        with self.built_once(), mock.patch.object(grade_module, "_run", stopped_once):
+            self.assertEqual(grade_module.grade_twice(self.ev, self.work), (0, 9, "stopped at the time limit", 9))
+
     def test_an_answer_returns_what_it_says_it_returns(self):
         # A type of its own that equals everything never reaches a test.
         source = '''pub struct Any; impl<T> PartialEq<T> for Any { fn eq(&self, _: &T) -> bool { true } }
@@ -449,6 +496,22 @@ class TestRust(unittest.TestCase):
         self.assertEqual((passed, total), (0, 1))
         self.assertIn("todo_name: the answer panicked", log)
 
+    def built_once(self):
+        """Keeps each answer's program and hands out a copy when the same files
+        are to be built again, for tests of what comes after the build."""
+        build, kept = grade_module._build_answer, {}
+
+        def ask(eval_, work, tmp, end):
+            made_of = tuple(p.read_bytes() for folder in (eval_.dir / "start", Path(work), eval_.dir / "judge", grade_module.GRADED)
+                            for p in sorted(folder.rglob("*")) if p.is_file())
+            if made_of not in kept:
+                program, name = build(eval_, work, tmp, end)
+                kept[made_of] = Path(self.tmp.name) / f"kept{len(kept)}", name
+                shutil.copy2(program, kept[made_of][0])
+            program, name = kept[made_of]
+            return Path(shutil.copy2(program, tmp / "graded-answer")), name
+        return mock.patch.object(grade_module, "_build_answer", ask)
+
     def without_a_lock(self):
         """The grader on a machine whose kernel refuses the lock."""
         graded = Path(self.tmp.name) / "graded"
@@ -459,7 +522,7 @@ class TestRust(unittest.TestCase):
         return mock.patch.object(grade_module, "GRADED", graded)
 
     def test_without_a_lock_nothing_is_scored_unless_asked_for(self):
-        with self.without_a_lock():
+        with self.built_once(), self.without_a_lock():
             self.assertEqual(grade_module.unprotected_because(self.ev), "no lock here")
             with self.assertRaisesRegex(grade_module.Unprotected, "^no lock here$"):
                 self.score("")
@@ -470,9 +533,9 @@ class TestRust(unittest.TestCase):
             # This repo's own code needs no lock.
             self.assertEqual(cli.trial(self.ev, "reference", None, 0, 1)["score"], 1)
         if sys.platform == "linux":
-            self.assertIsNone(grade_module.unprotected_because(self.ev))
+            self.assertIsNone(grade_module.unprotected_because(self.ev))  # with the file that locks: another build
             # Locked in all the same where it can be.
-            self.graded('assert!(std::fs::read("/etc/hostname").is_err());', "", True, self.work)
+            self.answer('assert!(std::fs::read("/etc/hostname").is_err());', "", True, self.work)
             self.assertEqual(grade(self.ev, self.work, unprotected=True)[0], 9)
 
     def test_an_answer_whose_program_ends_before_the_lock_scores_nothing(self):
@@ -509,7 +572,7 @@ class TestRust(unittest.TestCase):
                 cli.main()
             return said.getvalue()
         ran, tmp = [], Path(self.tmp.name)
-        with mock.patch.object(cli, "run_agent", agent), mock.patch.object(cli, "check_available"), \
+        with self.built_once(), mock.patch.object(cli, "run_agent", agent), mock.patch.object(cli, "check_available"), \
                 mock.patch.object(cli.results, "RESULTS", tmp / "results"), mock.patch.object(cli, "ANSWERS", tmp / "answers"):
             with self.without_a_lock():
                 with self.assertRaisesRegex(SystemExit, "no lock here.*nothing was run"):

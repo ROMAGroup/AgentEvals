@@ -10,6 +10,13 @@ use std::io::{Read, Write};
 pub trait Wire: Sized {
     fn put(&self, out: &mut Vec<u8>);
     fn take(from: &mut &[u8]) -> Option<Self>;
+    fn put_all(all: &[Self], out: &mut Vec<u8>) {
+        all.iter().for_each(|x| x.put(out));
+    }
+    fn take_all(n: usize, from: &mut &[u8]) -> Option<Vec<Self>> {
+        // Never makes room for more than arrived.
+        (0..n).map(|_| Self::take(from)).collect()
+    }
 }
 
 macro_rules! numbers {
@@ -26,7 +33,27 @@ macro_rules! numbers {
         }
     )*};
 }
-numbers!(u8 u16 u32 u64 usize i8 i16 i32 i64 isize f32 f64);
+numbers!(u16 u32 u64 usize i8 i16 i32 i64 isize f32 f64);
+
+// Every message is bytes in bytes: they cross whole, not one by one.
+impl Wire for u8 {
+    fn put(&self, out: &mut Vec<u8>) {
+        out.push(*self);
+    }
+    fn take(from: &mut &[u8]) -> Option<Self> {
+        let (first, rest) = from.split_first()?;
+        *from = rest;
+        Some(*first)
+    }
+    fn put_all(all: &[u8], out: &mut Vec<u8>) {
+        out.extend_from_slice(all);
+    }
+    fn take_all(n: usize, from: &mut &[u8]) -> Option<Vec<u8>> {
+        let (all, rest) = from.split_at_checked(n)?;
+        *from = rest;
+        Some(all.to_vec())
+    }
+}
 
 macro_rules! tuples {
     ($(($($t:ident $i:tt)*))*) => {$(
@@ -54,11 +81,10 @@ impl Wire for bool {
 impl<T: Wire> Wire for Vec<T> {
     fn put(&self, out: &mut Vec<u8>) {
         self.len().put(out);
-        self.iter().for_each(|x| x.put(out));
+        T::put_all(self, out);
     }
     fn take(from: &mut &[u8]) -> Option<Self> {
-        // Never makes room for more than arrived.
-        (0..usize::take(from)?).map(|_| T::take(from)).collect()
+        T::take_all(usize::take(from)?, from)
     }
 }
 
