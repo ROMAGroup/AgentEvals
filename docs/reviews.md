@@ -60,9 +60,9 @@ or deleting a record runs everything. Check records here first, in a second:
 `crates/harness/parity.sh ledger` after a release build.
 
 `evidence` holds what the verdict rests on: CI runs, commands, places in the
-code, findings and what was not checked. It is optional, and only its kind is
-checked here: the handbook's `tools/review_record.py` writes it and compares it
-with GitHub and the code (DevelopmentHandbook #111).
+code, findings and what was not checked. The handbook's
+`tools/review_record.py` writes it, and CI's `check` job compares every added
+record with GitHub and the code. A record written before 2026-12-28 may lack it.
 
 ## Fix PRs
 A fix PR for a finding, in the defect's repo, has the line

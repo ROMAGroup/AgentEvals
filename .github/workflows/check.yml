@@ -35,6 +35,22 @@ jobs:
       - name: Review ledger, with both harnesses
         if: steps.tested.outputs.run
         run: crates/harness/parity.sh ledger
+      # What an added review record claims, compared with GitHub and the code it
+      # is about: runs, test counts, places, quotes. The tool comes from the
+      # handbook's main, never from the pull request.
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          repository: ROMAGroup/DevelopmentHandbook
+          path: target/handbook
+          sparse-checkout: tools
+          persist-credentials: false
+      - name: Claims of added review records
+        if: github.event_name == 'pull_request'
+        run: python3 target/handbook/tools/review_record.py check --added "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
+          GH_TOKEN: ${{ github.token }}
       - name: Install the Rust in rust-toolchain.toml
         if: ${{ !steps.tested.outputs.run }}
         run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
