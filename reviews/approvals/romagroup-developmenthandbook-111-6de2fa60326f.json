@@ -1,0 +1,10 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/DevelopmentHandbook",
+  "pr": 111,
+  "head_sha": "6de2fa60326fc835b68458a79f45303e3155f5bb",
+  "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+  "reviewed_at": "2026-12-26T01:41:29Z",
+  "result": "pass",
+  "notes": "Independent review of DevelopmentHandbook #111, third round: the difference from 68d5496 (passed, AgentEvals #526) to 6de2fa6. PASS, one low finding. The reviewer wrote none of it. Still merge AgentEvals #527 first.\n\n- No part of a key becomes public: `run` now takes keys out before it shortens the output, and a private key goes as a whole block. Tried with made-up keys: one across the 600 character cut, a bearer header across it, a private key cut in its middle, two private keys with text between, a private key in JSON, and a key beside test counts. Nothing of a key was left, and the counts stayed right.\n- What blocks: now every bug does, not only one \"someone can meet\". The rest, \"like wording or tidiness\", is listed and doesn't hold the merge. The studio lead was asked this and said yes on 2026-12-25; the page says so.\n\nSabotage, 5 edits, 3 caught: keys taken out after the cut, and the private key block taken out in two ways -> test_no_part_of_a_key_becomes_public. Left: cutting everything after a private key's first line, which only cuts too much, and the one below.\n\nLow, may wait: no test notices when output without test counts is kept whole instead of its last 600 characters.\n\nRan on the head: `python3 -m unittest discover -s tools`: 277 tests OK; `tools/check.py`: 0 problems; CI is green. 20 MB of output takes 4.4 s to clean. Not tested: `--record` against the real GitHub, which needs #527. Rivet's passport matches the head (16882ed..6de2fa6)."
+}
