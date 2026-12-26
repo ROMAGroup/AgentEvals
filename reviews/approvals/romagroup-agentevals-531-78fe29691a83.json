@@ -1,0 +1,57 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 531,
+ "head_sha": "78fe29691a83af45799aae5c034d47e688f2f80e",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T02:25:06Z",
+ "result": "pass",
+ "notes": "Independent review of AgentEvals #531, second round: the difference from 2077c42 (changes requested, #532) to f731df2; the head recorded here only merges `main` into that. PASS, no new findings. The reviewer wrote none of it.\n\n- A test that crashes its process fails the run, also when it passes alone afterwards, and the groups that were under way are named.\n- In parity.sh both harnesses run the unit tests themselves: 278 each, seen on this head. The whole script takes 64 s here, 49 s before this fix.\n- The Python version in what a stored pass depends on has a test.\nThe low finding of round 1 stays listed: a stored pass on someone's own machine doesn't notice a changed environment variable, tool or git-ignored test file. CI starts without stored passes.\n\nSpeed, from round 1 on 4 CPUs: `check --all` 53.8 s on `main`, 21.2 s here, 3.5 s on the same files. 11 full runs then, and those of this round, all passed.\n\nSabotage, 4 edits one at a time, all caught: the crash left out, or always counted twice -> SideBySide's crash tests; the versions left out -> test_not_again_on_the_same_files.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51883516575,
+    "conclusion": "success",
+    "head_sha": "78fe29691a83af45799aae5c034d47e688f2f80e",
+    "tests": {
+     "windows": [
+      1,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash ~/w/crash.sh harness/unittests.py",
+    "head_sha": "78fe29691a83af45799aae5c034d47e688f2f80e",
+    "exit": 0,
+    "tests": null,
+    "said": "new runner: exit 1\n~/w/crash.sh: line 6: 17035 Segmentation fault      python3 -B -m unittest discover -s t -t . > /dev/null 2>&1\nunittest as before: exit 139"
+   },
+   {
+    "run": "bash ~/w/par531.sh",
+    "head_sha": "78fe29691a83af45799aae5c034d47e688f2f80e",
+    "exit": 0,
+    "tests": null,
+    "said": "python: Ran 278 tests in 16.846s\nrust: Ran 278 tests in 17.497s"
+   },
+   {
+    "run": "python3 -m harness.unittests harness/tests .",
+    "head_sha": "78fe29691a83af45799aae5c034d47e688f2f80e",
+    "exit": 0,
+    "tests": [
+     277,
+     0
+    ],
+    "said": "Ran 278 tests in 17.221s\n\nOK (skipped=1)"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS and Windows with tests side by side",
+   "the description's own speed numbers beyond those measured in round 1"
+  ]
+ }
+}
