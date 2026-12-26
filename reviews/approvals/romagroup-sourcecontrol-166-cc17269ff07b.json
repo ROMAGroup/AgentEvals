@@ -1,0 +1,181 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 166,
+ "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+ "reviewer": "session_01DUMY7orh3WYmUkKh3ukUFW",
+ "reviewed_at": "2026-12-26T05:45:30Z",
+ "result": "pass",
+ "notes": "Independent review by a separate session, which wrote no code in it. PASS.\n\nFIRST ROUND (c3920817): not yet\n- What others may have put in the folder of kept text before it was closed was not looked at.\n- Two Windows parts had no test: that the git of a killed pull ends with it, and which command the app has sc run to close the folder.\n\nSECOND ROUND: all mended\n- A link in the folder, or in its place, is an error and nothing is kept; each text goes into a new file. On Unix the app looks again before each write.\n- A pull is killed while GitHub's stand-in answers without end; on Windows its git has to go within 20 seconds. With that part switched on under Linux, where nothing ends git, the test fails.\n- The app's own wiring is run with a stand-in sc: another command, or one that does not go through the app's one place, fails the test.\n\nTHIS HEAD is the version of the second round joined with main (#165, #168): the lines that the PR adds and takes away are the same.\n\nSABOTAGE, each fails a test\n- text back in the dump -> what waits for other repositories can be read and copied where its repository is gone\n- an error from closing ignored, or sc not asked -> `sc` closes it to others before anything is in it\n- the app does not look for links in the folder, at the folder itself, or before each write -> nothing is written where a link leads\n- text goes into the file that is there -> nor into a file that somebody has open\n- another command -> on Windows the app has `sc` close the folder\n- the folder not closed, or a link in it let through (Unix) -> config t456_the_folder_of_unsaved_text_is_closed\n- git does not hold the lock, or a pull gives up when the copy is in use -> g8_a_pull_does_not_meet_the_git_of_a_killed_one\n\nREAD IN THE WINDOWS LOG, as passed: the t456 tests of sc-rights and config, with a FAT disk there; g8_the_git_of_a_killed_pull_is_in_nobodys_way; and in the app `sc` itself closes it, for one person, and on Windows the app has `sc` close the folder.\n\nTHE WAIT ends after SC_LOCK_WAIT (60 seconds unless set); then the pull brings everything anew. The job object holds only the git that the pull itself started. How an error of a fetch is shown did not change.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51902624938,
+    "conclusion": "success",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "tests": {
+     "ui": [
+      63,
+      0
+     ],
+     "audit": [
+      36,
+      0
+     ],
+     "queue": [
+      246,
+      0
+     ],
+     "runs": [
+      25,
+      0
+     ],
+     "host": [
+      294,
+      0
+     ],
+     "app": [
+      661,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "outside (outside)": [
+      184,
+      0
+     ],
+     "unit": [
+      488,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51902615908,
+    "conclusion": "success",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "tests": {
+     "test (windows-latest, runs core outside-found)": [
+      445,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      689,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      819,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      661,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      635,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --lib t456",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 4 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test github g8_the_git_of_a_killed",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test rv_follow2 g8_a_pull_does",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --lib t456",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/config.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test github g8_the_git_of_a_killed",
+    "head_sha": "cc17269ff07b21fdaf957d5fbb5b355ac6b4def0",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/tests/github.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "On Windows only the git that fetches is in the job object. The short git commands on the kept copy (init, update-ref) are not, so one of them can go on for a moment after a kill.",
+    "at": "crates/sc/src/github/fetch.rs:457",
+    "says": "",
+    "shown_by": 51902615908
+   },
+   {
+    "blocks": false,
+    "what": "Kept text that an older version left is closed to others when a repository is opened, not yet when only the list of folders is shown.",
+    "at": "app/lib/unsaved.dart:160",
+    "says": "",
+    "shown_by": 51902615908
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The app itself with SC_HOME on a disk without access lists; the function under it is tested on one",
+   "Swapping the folder above app-unsaved while the app runs, on Windows",
+   "The Windows parts taken out one by one on Windows itself: the reviewer has none",
+   "The PR's own numbers for pulls after a killed one"
+  ]
+ }
+}
