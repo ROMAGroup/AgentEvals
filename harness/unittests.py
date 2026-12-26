@@ -171,7 +171,9 @@ def run_now(tests, top, jobs=None):
                 done[n] = (b"", len(GROUPS[n]), "E", [("ERROR", str(GROUPS[n][0]), traceback.format_exc())], 0)
             err.flush()
     # One test ended its worker, and every test then under way or waiting has
-    # no result. Which one can't be told from here: run them again, each group alone.
+    # no result. Which one can't be told from here: run them again, each group
+    # alone. The run has failed either way: when none does it again, that is said.
+    again = []
     for n in sorted(broken):
         with ProcessPoolExecutor(1, mp_context=get_context("fork")) as pool:
             try:
@@ -179,12 +181,16 @@ def run_now(tests, top, jobs=None):
                 err.write(done[n][2])
             except BrokenProcessPool:
                 names = ", ".join(t.id() for t in GROUPS[n])
+                again.append(n)
                 done[n] = (b"", len(GROUPS[n]), "E", [("ERROR", names, "ended the process it ran in\n")], 0)
     results = [done[n] for n in range(len(GROUPS))]
     said = b"".join(r[0] for r in results)
     write(said)
     err.write("\n")
     bad = [b for r in results for b in r[3]]
+    if broken and not again:
+        bad.append(("ERROR", "a test ended the process it ran in, but not when run again alone",
+                    "one of: " + ", ".join(t.id() for n in sorted(broken) for t in GROUPS[n]) + "\n"))
     for kind, title, why in bad:
         err.write(f"{'=' * 70}\n{kind}: {title}\n{'-' * 70}\n{why}\n")
     skipped = sum(r[4] for r in results)

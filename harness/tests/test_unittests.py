@@ -5,6 +5,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from harness import unittests
 
 RUNNER = Path(__file__).resolve().parents[1] / "unittests.py"
 GOOD = """import os, subprocess, sys, unittest
@@ -67,6 +70,17 @@ class SideBySide(unittest.TestCase):
                 self.assertIn("FAILED (problems=1)", err)
                 self.assertTrue(out.endswith("fine\n"), out)
 
+    def test_a_crash_is_never_a_silent_pass(self):
+        # It ends the process it runs in the first time only.
+        self.write("t/test_a.py", GOOD)
+        self.write("t/test_bad.py", "import os, unittest\nclass D(unittest.TestCase):\n    def test_bad(self):\n"
+                                    "        if not os.path.exists('once'): open('once', 'w').close(); os.kill(os.getpid(), 11)\n")
+        passed, _, err = self.run_tests()
+        self.assertFalse(passed, err)
+        self.assertIn("not when run again alone", err)
+        self.assertIn("test_bad", err)
+        self.assertIn("FAILED (problems=1)", err)
+
     def test_other_ways_to_fail(self):
         for text, words in (("import nothing_like_it", "nothing_like_it"),
                             ("import unittest\nclass D(unittest.TestCase):\n    @unittest.expectedFailure\n    def test_it(self): pass\n",
@@ -112,6 +126,9 @@ class SideBySide(unittest.TestCase):
         self.assertEqual([ran(), ran()], [(False, "x")] * 2)  # a failure is never noted
         self.write("data", "good")
         self.assertEqual(ran(), (True, ""))
+        before = unittests.note(self.top)
+        with mock.patch.object(unittests.sys, "version", "another Python"):
+            self.assertNotEqual(unittests.note(self.top), before)
         log.write_text("")
         self.run_tests(LOG=str(log), AGENTEVALS_FRESH="1")
         self.assertEqual(log.read_text(), "x")
