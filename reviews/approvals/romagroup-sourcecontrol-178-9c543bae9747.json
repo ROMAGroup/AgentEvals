@@ -1,0 +1,873 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 178,
+ "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+ "reviewer": "session_01DUMY7q1bc3mwr3ySiuXzUG",
+ "reviewed_at": "2026-12-26T22:22:06Z",
+ "result": "changes-requested",
+ "notes": "Separate session's review and red team of SourceControl #178. CHANGES REQUESTED on 9c543bae: Windows is red on a real bug, two new lines that agent runs rest on have no test, and the branch conflicts with main since #175.\n\nAttacked hardest: who may queue a branch, the search for a clash, what outlives a run, and a folder that a lander clears.\n\nHolds:\n- Who may queue: entries made up by hand, a key taken out of main while a change for another branch is tested, a commit to start from that is nowhere, and a signature of 900,000 letters got nothing run and stopped no lander.\n- A run's program whose first thread has ended is gone with its run, with the run's tools killed, and with its runner killed too.\n- sc evidence, 51 commits of 4,000 files, a script that can be anywhere, debug builds: 183 to 278 ms on this head, 685 to 1111 ms on its base, six runs each, the same answer.\n- Ubuntu: the run that the description links has whole runs on 24.04 and 26.04, and others refused. It is of a commit that differs from this head in its own workflow and the audit page only.\n- Windows' containers: the author's probe on Windows Server 2025 shows NUL refused in each kind tried, as docs/queue.md says.\n- No test function was removed or newly ignored. The test files that redteam ran before are all still picked. Two counts of runs went up, as the change means them to.\n- Rivet's passport is of this head and named the clash with #175. It counts six unknowns and does not follow the service file or the AppArmor profile. Trial merge with #167: no conflict.\n\nSabotage: 29 of 32 breaks caught, with review_record.py sabotage. Not caught: what is further below a program than its own children is not ended; the first program of a step always says that all went well; sc looks for the service's bubblewrap elsewhere. In the list of commands the first two of these also stand as caught once, in a run of several at a time: that was void. Programs that two earlier breaks had left going, under the same number of seconds, failed that test. One at a time, with those gone, neither is caught, and the second passes the whole runner suite too.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52011805774,
+    "conclusion": "success",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "tests": {
+     "queue": [
+      266,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "host": [
+      295,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "runs": [
+      28,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "unit": [
+      517,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "outside (outside)": [
+      193,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52011795331,
+    "conclusion": "failure",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, runs core outside-found)": [
+      455,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      738,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      848,
+      1
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     12,
+     0
+    ],
+    "said": "test result: ok. 12 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib gov::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     9,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib heard::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib scan::tests::approver_keys_are_blocked",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue a_copy_that_was_not_finished_does_not_stay",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib remembered_scripts_are_those_that_are_there",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test boxed commands_are_the_first_to_go",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib an_empty_place_is_no_program",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test redteam_batch rb_23",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib t468_a_clean_up_that_hangs",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the lander never asks who signed\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     8,
+     4
+    ],
+    "said": "test result: FAILED. 8 passed; 4 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the lander fetches before it asks\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the clash search does not ask who signed\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     10,
+     2
+    ],
+    "said": "test result: FAILED. 10 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the clash search starts from any commit\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"adding by sc does not ask\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     9,
+     3
+    ],
+    "said": "test result: FAILED. 9 passed; 3 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an unsigned entry is not taken over\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a branch taken back as not allowed counts against its agent\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander elsewhere changes the signature\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"signed_by is believed from the record\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a junk signature stays in the record\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"failed_on need not be a commit id\": cargo test -q -p sc --test redteam_who",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     11,
+     1
+    ],
+    "said": "test result: FAILED. 11 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a signature holds for another commit\": cargo test -q -p sc --lib gov::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a signature holds for another branch\": cargo test -q -p sc --lib gov::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one of two rules files is enough\": cargo test -q -p sc --lib gov::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the signature itself is not checked\": cargo test -q -p sc --lib gov::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a host's word for who signed is not checked\": cargo test -q -p sc --lib heard::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the scanner does not know queue keys\": cargo test -q -p sc --lib scan::tests::approver_keys_are_blocked",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/scan.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a killed lander left stays\": cargo test -q -p sc --test queue a_copy_that_was_not_finished_does_not_stay",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a folder with somebody's files is cleared\": cargo test -q -p sc --test queue a_copy_that_was_not_finished_does_not_stay",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"scripts found are remembered without the place\": cargo test -q -p sc --lib remembered_scripts_are_those_that_are_there",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"scripts found are remembered for other rules too\": cargo test -q -p sc --lib remembered_scripts_are_those_that_are_there",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"commands go no sooner than sc when memory runs out\": cargo test -q -p sc --test boxed commands_are_the_first_to_go",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/boxed.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an empty file is taken for bubblewrap\": cargo test -q -p sc --lib an_empty_place_is_no_program",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/boxed.rs"
+    ]
+   },
+   {
+    "run": "with the break \"tests are left out one at a time, not all behind\": cargo test -q -p sc --test redteam_batch rb_23",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a clean-up that hangs keeps what it started\": cargo test -q -p sc --lib t468_a_clean_up_that_hangs",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner t468",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test landing t600",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --test queue a_copy_that_was_not_finished_does_not_stay",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the first program adopts nothing\": cargo test -q -p sc-host --test runner t468",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the first program ends and leaves the rest\": cargo test -q -p sc-host --test runner t468",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"only what a program started itself is ended, against whole runs\": cargo test -q -p sc-host --test runner t468",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the first program always says that all went well\": cargo test -q -p sc-host --test runner t468",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the host puts what is unsigned in line\": cargo test -q -p sc-host --test landing t600",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"two landers make the copy at once\": cargo test -q -p sc --test queue a_copy_that_was_not_finished_does_not_stay",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the page of the queue says nobody signed\": cargo test -q -p sc-host --test landing t600",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/queue.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner t468_what_no_list_names",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --lib boxed::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"only what a program started itself is ended, against whole runs, one at a time\": cargo test -q -p sc-host --test runner t468_what_no_list_names",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the first program always says that all went well, one at a time\": cargo test -q -p sc-host --test runner t468_what_no_list_names",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"sc looks for the service's bubblewrap elsewhere\": cargo test -q -p sc --lib boxed::tests",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/boxed.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- --test-threads=3",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     12,
+     0
+    ],
+    "said": "test result: ok. 12 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ],
+    "why": "sabotage: the first program of a step always says that all went well, against the whole suite"
+   },
+   {
+    "run": "cargo test -q -p sc --test rv178_into",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs",
+     "crates/sc/tests/rv178_into.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --lib t468_a_clean_up",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs",
+     "crates/sc/tests/rv178_into.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --test rv178_into",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs",
+     "crates/sc/tests/rv178_into.rs"
+    ],
+    "why": "sabotage: the first program always says that all went well; only what a program started itself is ended"
+   },
+   {
+    "run": "cargo test -q -p sc --lib t468_a_clean_up",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs",
+     "crates/sc/tests/rv178_into.rs"
+    ],
+    "why": "sabotage: the first program always says that all went well; only what a program started itself is ended"
+   },
+   {
+    "run": "cargo test -q -p sc --test rv178_low",
+    "head_sha": "9c543bae9747e2004bd1ae8dc49864a287e8d3e1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs",
+     "crates/sc/tests/rv178_into.rs",
+     "crates/sc/tests/rv178_low.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p xtask",
+    "head_sha": "4c33e5aed895031c64a880901e981d31d2f03917",
+    "exit": 101,
+    "tests": null,
+    "said": "error: could not compile `xtask` (bin \"xtask\" test) due to 4 previous errors",
+    "changed": [
+     "AGENTS.md",
+     "app/lib/landing_model.dart",
+     "app/test/landing_test.dart",
+     "crates/sc-host/src/landing.rs",
+     "crates/sc-host/tests/landing.rs",
+     "crates/sc-host/tests/records.rs",
+     "crates/sc-host/tests/runner.rs",
+     "crates/sc-host/tests/runs.rs",
+     "crates/sc-host/tests/server.rs",
+     "crates/sc/deploy/bwrap.apparmor",
+     "crates/sc/deploy/sc-runner.apparmor",
+     "crates/sc/deploy/sc-runner@.service",
+     "crates/sc/src/boxed.rs",
+     "crates/sc/src/boxed/low.rs",
+     "crates/sc/src/cli_queue.rs",
+     "crates/sc/src/cli_runner.rs",
+     "crates/sc/src/config.rs",
+     "crates/sc/src/gov.rs",
+     "crates/sc/src/heard.rs",
+     "crates/sc/src/remote/landing.rs"
+    ],
+    "why": "the trial merge of this head into main, with both sides of the imports kept"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "Medium, somebody's file is lost on Windows, and the Windows run is red for it. A lander's copy that is to go where a file is takes the file's place: a_copy_that_was_not_finished_does_not_stay fails at its last part, where the new test expects a refusal and gets a copy. Windows lets a folder be renamed over a file; Linux does not. A bench named X with a file X-host beside it is enough. The rename is as it was on main, so main has it too; this test is the first to show it. Refuse before anything is made when there is something at that place that is no folder.",
+    "at": "crates/sc/src/repo/lander.rs:2012",
+    "says": "",
+    "shown_by": 52011795331
+   },
+   {
+    "blocks": true,
+    "what": "Medium, a missing test for the change itself. The runner knows by the exit code of the first program of a step whether the work got to the host. That program used to become the step and now passes its code on. With the code always 0 all 12 tests of the runner pass, and a push that failed would count as done. The code as it is does right. A test that fails then is given to the author.",
+    "at": "crates/sc/src/runner.rs:778",
+    "says": "",
+    "shown_by": "cargo test -q -p sc-host --test runner -- --test-threads=3"
+   },
+   {
+    "blocks": true,
+    "what": "Medium, a missing test for the change itself. A clean-up that hangs is ended with what it started and what that started, but only its own children are tested. With only those ended, a program one step further down goes on, and no test fails. A test that fails then is given to the author.",
+    "at": "crates/sc/src/runner.rs:639",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --lib t468_a_clean_up"
+   },
+   {
+    "blocks": true,
+    "what": "The branch conflicts with main since #175 merged, and the description says that both sides of the imports in xtask's tests stay. They cannot: run_binaries, binary_command and tests_outcome are gone, and with both sides xtask does not build. With main's side alone xtask builds and its 27 tests pass.",
+    "at": "xtask/src/main.rs:1166",
+    "says": "",
+    "shown_by": "cargo test -q -p xtask"
+   },
+   {
+    "blocks": false,
+    "what": "Low: a program whose first thread has ended shows as over while its others go on, so it is not ended. Started right below the first program of a step it went on after that one had ended. In a whole run it did not, since a sandbox ends all that is in it.",
+    "at": "crates/sc/src/runner.rs:631",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test rv178_low"
+   },
+   {
+    "blocks": false,
+    "what": "Low: the place of the service's own bubblewrap stands in the program, in the service file and in two AppArmor profiles, and no test compares them. With another place in the program the tests of boxed pass, and on Ubuntu a runner would say that it is not ready.",
+    "at": "crates/sc/src/boxed.rs:137",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --lib boxed::tests"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The Windows guards were not broken one by one: no Windows computer was at hand",
+   "The runner's service on a real Ubuntu computer: only its CI run was read",
+   "How often memory's order holds on a busy computer (0 of 40): only its test was run",
+   "The app was not opened: its tests passed in CI",
+   "The merged tree of this and main, but for xtask"
+  ]
+ }
+}
