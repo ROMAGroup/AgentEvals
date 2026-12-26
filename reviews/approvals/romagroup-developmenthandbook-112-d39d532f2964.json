@@ -1,0 +1,48 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 112,
+ "head_sha": "d39d532f2964d3e02841d2ed01756c128f2c86e9",
+ "reviewer": "session_01DUMY7oomS4szjVAFXFrn7P",
+ "reviewed_at": "2026-12-26T02:19:55Z",
+ "result": "pass",
+ "notes": "Independent review of DevelopmentHandbook #112, second round: the difference from 7b9bd98 (changes requested, AgentEvals #532) to d39d532. PASS, one low finding. The reviewer wrote none of it.\n\n- A cancelled check is passed over only when the same job of the same workflow, started by the same event, passed on this head. The way past it from the first round, check.yml's budget cancelled and platforms.yml's passed, is refused now. So are: no list of runs from GitHub, a failed and a cancelled one with or without a pass, a missing required check, a pass by another event, the same name from another app, and a twin that still runs. One push with two sets, the first cancelled, may merge, as meant.\n- `--record` puts the record in with git, from a clone of its own, never by force, and an error is said without a traceback. This record went in that way, from a cloud session, with this head's tool.\n- `new --dir` makes the folder.\n\nSabotage, 10 edits one at a time, all caught. Examples: the workflow or the event left out of what makes a twin -> test_a_cancelled_check_counts_for_nothing_when_its_twin_passed; a push by force -> test_the_record_is_pushed_with_git_and_never_by_force.\n\nRan on the head: 281 tests pass; `tools/check.py`: 0 problems. CI is green.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51882885904,
+    "conclusion": "success",
+    "head_sha": "d39d532f2964d3e02841d2ed01756c128f2c86e9",
+    "tests": {
+     "check": [
+      281,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 ~/w/a112b.py",
+    "head_sha": "d39d532f2964d3e02841d2ed01756c128f2c86e9",
+    "exit": 0,
+    "tests": null,
+    "said": "d']\nBLOCKED   failed and cancelled ['check check ended failure', 'check check ended cancelled']\nBLOCKED   passed, failed and cancelled ['check check ended failure']\nBLOCKED   required one missing ['required check budget / ci-budget has not started']\nBLOCKED   passed by another event ['check budget / ci-budget ended cancelled']\nBLOCKED   another app, same suite id unknown ['check budget / ci-budget ended cancelled']\nBLOCKED   twin still running ['check budget / ci-budget ended cancelled', 'check budget / ci-budget is in_progress']\nMAY MERGE two jobs of one name in the same run, one cancelled []"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Two jobs of one name in the same run count as twins too, so when one is cancelled and the other passed the merge goes on. No ROMA workflow with a budget job names two jobs alike today. Asking for another check suite would close it.",
+    "at": "tools/merge_pr.py:87",
+    "says": "conclusion\") == \"cancelled\" and job(c) in passed",
+    "shown_by": "python3 ~/w/a112b.py"
+   }
+  ],
+  "not_checked": [
+   "a merge with a real cancelled set",
+   "the flag --allow-escape-sequences with a real newer gh"
+  ]
+ }
+}
