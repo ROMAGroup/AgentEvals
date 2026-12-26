@@ -1,0 +1,130 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 170,
+ "head_sha": "ed0b46774d4170e3c3ab3a0b1b6aaddcceed6a84",
+ "reviewer": "session_01DUMY7oyqegNogYtreCV47h",
+ "reviewed_at": "2026-12-26T06:51:34Z",
+ "result": "pass",
+ "notes": "Independent review of SourceControl #170 by a session that wrote none of it. PASS. The app gets a Landing screen, and a lander killed at its very first start no longer blocks the next one.\n\nWhat was read where: the screen and the fix at 903be965, before the PR was opened. fd5054f6 joined main with it; its Windows run was red in the tests of a sandbox option that was still in it. bd9cb0b takes that option out: no word of it is left in code, tests, docs or the app, and against main only the app, `lander.rs`, `tests/queue.rs` and two lines of docs/queue.md differ. ed0b4677 joins main again, cleanly: git merge-tree gives the same tree.\n\nThe fix clears nothing of anyone's. A leftover mark counts only if it is a file named `.tmp-` and 16 hex digits with the start of this repository's id, alone in the folder. A copy of a host's repository is made in a new folder beside its place; only that folder or an empty one is ever removed.\n\nWhich run proves what:\n- the ci run in the evidence: all Linux tests, the audit and the app's tests with a real `sc`, on this head.\n- the platforms run in the evidence: Windows, the app and both installers on this head. Its part `unit outside` hung in the unit tests of `sc` until its limit of 45 minutes, and passed when it was run again. The log doesn't say which test hung. The same part passed on main 616c441a and on fd5054f6.\n\nSabotage at 903be965, one line at a time, each made a test fail: every condition on the leftover mark but \"is a file\" (redundant: reading a folder fails anyway); making the copy in its place; removing a full folder with the check before it gone; in the app, who it works for on this screen, `resume` for an agent, bringing in the newest main, ending a read that hangs.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51905664994,
+    "conclusion": "success",
+    "head_sha": "ed0b46774d4170e3c3ab3a0b1b6aaddcceed6a84",
+    "tests": {
+     "unit": [
+      488,
+      0
+     ],
+     "host": [
+      294,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "queue": [
+      248,
+      0
+     ],
+     "outside (outside)": [
+      184,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "runs": [
+      25,
+      0
+     ],
+     "audit": [
+      36,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "app": [
+      696,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51905658906,
+    "conclusion": "success",
+    "head_sha": "ed0b46774d4170e3c3ab3a0b1b6aaddcceed6a84",
+    "tests": {
+     "test (windows-latest, unit outside)": [
+      689,
+      0
+     ],
+     "test (windows-latest, runs core outside-found)": [
+      445,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      821,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      696,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      670,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc --test queue",
+    "head_sha": "ed0b46774d4170e3c3ab3a0b1b6aaddcceed6a84",
+    "exit": 0,
+    "tests": [
+     34,
+     0
+    ],
+    "said": "test result: ok. 34 passed; 0 failed"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "A lander killed while it makes its copy of a host's repository leaves a `.part-` folder beside it for good. Harmless.",
+    "at": "crates/sc/src/repo/lander.rs:1954",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test queue"
+   },
+   {
+    "blocks": false,
+    "what": "No test covers that this folder is removed when making the copy fails.",
+    "at": "crates/sc/src/repo/lander.rs:1963",
+    "says": "",
+    "shown_by": "cargo test -q -p sc --test queue"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "an app started by hand on Windows",
+   "why the Windows unit tests hung once"
+  ]
+ }
+}
