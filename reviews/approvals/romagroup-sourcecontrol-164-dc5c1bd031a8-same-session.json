@@ -1,0 +1,81 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 164,
+  "head_sha": "dc5c1bd031a80e99ceecc6c2ea0f3ec788247fc2",
+  "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+  "reviewed_at": "2026-12-26T04:05:32Z",
+  "result": "pass",
+  "notes": "Second and third rounds on SourceControl #164, by two fresh subagents of the author's session, not independent. An independent review passed e6da2ccf; since then only `main` came in and two small commits. PASS, two low findings.\n\nRound 2, on 08546c0a: `main` merged in cleanly (git merge-tree gives the same tree). #162's step with real debuggers was written for one job and would have run in all four, so its condition got `startsWith(matrix.parts, 'unit')`. The change was right, and no test noticed when it was taken back: changes asked for.\n\nRound 3, on dc5c1bd0, read only that difference: xtask's test now asks the condition of every step after the tests. Sabotage, one edit of platforms.yml at a time, each -> the_windows_run_has_every_part_once: the condition lost, the whole `if` lost, a new step without `if`, another prefix, `!startsWith`, a part missing, a part twice, `unit` not first.\n\nLow, may wait:\n- the test stays green for `always() || ... && startsWith(...)`, for a condition on Linux, which no job here has, and for a new step before the tests, which runs in all four jobs. The version before missed these too.\n\nThe test files that came with `main` are in one part each: `debug` in outside, `queue_batch` and `redteam_batch` in queue.",
+  "review_kind": "same-session",
+  "evidence": {
+    "runs": [
+      {
+        "id": 51893629140,
+        "conclusion": "success",
+        "head_sha": "dc5c1bd031a80e99ceecc6c2ea0f3ec788247fc2",
+        "tests": {
+          "app": [
+            648,
+            0
+          ],
+          "queue": [
+            246,
+            0
+          ],
+          "outside (outside)": [
+            182,
+            0
+          ],
+          "ui": [
+            63,
+            0
+          ],
+          "unit": [
+            472,
+            0
+          ],
+          "audit": [
+            36,
+            0
+          ],
+          "outside (outside-found)": [
+            292,
+            0
+          ],
+          "check (found)": [
+            705,
+            0
+          ],
+          "check (core)": [
+            479,
+            0
+          ],
+          "host": [
+            293,
+            0
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "run": "cargo test -q -p xtask",
+        "head_sha": "dc5c1bd031a80e99ceecc6c2ea0f3ec788247fc2",
+        "exit": 0,
+        "tests": [
+          21,
+          0
+        ],
+        "said": "test result: ok. 21 passed; 0 failed"
+      }
+    ],
+    "refs": [],
+    "findings": [],
+    "not_checked": [
+      "a run on Windows of this head: the last full one was on e6da2ccf, before main came in",
+      "the 45-minute limit with the debugger step added",
+      "macOS (paused)"
+    ]
+  }
+}
