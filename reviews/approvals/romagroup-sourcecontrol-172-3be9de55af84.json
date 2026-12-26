@@ -1,0 +1,130 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 172,
+ "head_sha": "3be9de55af84c31b9ff8e68bec4a892395285908",
+ "reviewer": "session_01DUMY7oyqegNogYtreCV47h",
+ "reviewed_at": "2026-12-26T07:31:37Z",
+ "result": "pass",
+ "notes": "Independent review of SourceControl #172 by a session that wrote none of it. PASS. One file, `xtask/src/main.rs`. A test program that hangs is ended after 25 minutes, fails the check and shows what it said until then.\n\n- A hang still fails: by the new test, and by hand with a test program of mine that hangs. It is named both ways: with several threads by the runner's line about 60 seconds, with one thread as the last line, without a result.\n- A slow one is not killed too soon: the slowest in six Windows runs is the host's `push`, 909 seconds of the 1,500.\n- None is skipped: on Windows the parts have as many passed tests as main 616c441a and the two that each of `queue` (#170) and `xtask` (here) got since.\n- What a normal failure prints still shows: by the new test.\n- The first head, e0123180, was red on Windows: it failed `redteam_queue.rs`, whose tests had all passed, because a program that one of them started went on for over 30 seconds. Now that is a note and no failure. Which program it is, is not known.\n\nSabotage, one line at a time, each made a test fail: no limit; a stop at the limit that doesn't count; the exit status ignored; a failure not counted; what is left running not said; waiting for it without end.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51913844228,
+    "conclusion": "success",
+    "head_sha": "3be9de55af84c31b9ff8e68bec4a892395285908",
+    "tests": {
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "host": [
+      294,
+      0
+     ],
+     "runs": [
+      25,
+      0
+     ],
+     "app": [
+      696,
+      0
+     ],
+     "outside (outside)": [
+      184,
+      0
+     ],
+     "check (core)": [
+      479,
+      0
+     ],
+     "unit": [
+      490,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "audit": [
+      36,
+      0
+     ],
+     "check (found)": [
+      705,
+      0
+     ],
+     "queue": [
+      248,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51913837757,
+    "conclusion": "success",
+    "head_sha": "3be9de55af84c31b9ff8e68bec4a892395285908",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      670,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      821,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      696,
+      0
+     ],
+     "test (windows-latest, runs core outside-found)": [
+      445,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      691,
+      0
+     ],
+     "test (windows-latest, host)": [
+      282,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p xtask",
+    "head_sha": "3be9de55af84c31b9ff8e68bec4a892395285908",
+    "exit": 0,
+    "tests": [
+     23,
+     0
+    ],
+    "said": "test result: ok. 23 passed; 0 failed"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "On Windows the check notes a program left running by xtask's own tests in every run: the one that the new test leaves for 40 seconds. A shorter sleep would end that.",
+    "at": "xtask/src/main.rs:1105",
+    "says": "",
+    "shown_by": 51913837757
+   },
+   {
+    "blocks": false,
+    "what": "With one test thread, as in most parts, no line says that a test took over 60 seconds. The one that hangs is then the last line. The message could say so.",
+    "at": "xtask/src/main.rs:531",
+    "says": "",
+    "shown_by": "cargo test -q -p xtask"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "a computer so slow that a test program needs over 25 minutes",
+   "which program redteam_queue.rs leaves on Windows"
+  ]
+ }
+}
