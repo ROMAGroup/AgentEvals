@@ -1,0 +1,1825 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 180,
+ "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+ "reviewer": "session_01DUMY7rTuBBoUM1FvqUybnk",
+ "reviewed_at": "2026-12-27T06:19:01Z",
+ "result": "pass",
+ "notes": "Separate session's review and red team of SourceControl #180 at e8be60ab. PASS, with two low findings.\n\nThe cipher. sc-seal gives the published XChaCha20-Poly1305 example (draft-irtf-cfrg-xchacha-03, A.3.1), built for tests and for release. A release build of main and one of this head read each other's private files, both ways, take the same recovery key, and refuse a sealed file with one byte changed. The shipped code gains no build feature, no setting and no environment variable, and what is cheaper for tests is only how the crate is built in the dev profile.\n\nPaths. The old and the new rules, side by side in one program, gave the same answers and the same words on 6,000,000 names, 3,000,000 lists of paths (for new data and for history), and every character alone and beside a name.\n\nThe tests. By name, none is gone, skipped or in another job, on Linux and on Windows, against a run of main at ad4ea777. The Windows run of this head is green at the first try.\n\nSabotage: 59 breaks, 42 caught, 2 void and made anew by hand, 15 not caught. Of the 15:\n- 11 were run again with the tests of main on the same broken code, which do not see them either: other checks stand behind the one that was broken, or it changes nothing. Harder forms of three of them were caught by the old tests and by the new: an agent's denied paths (f20), what a check left running where there is no sandbox (t131), a language server without its sandbox (t441).\n- rv96_33 could not be made to fail with three of its guards broken at once, before or after. Its body is the same as before.\n- \"a tree is always sound\" is caught by t42 in guards_history, which the first command did not run.\n- \"a setting for one address\" changes nothing: the names are compared whole afterwards.\n- The other two are the findings.\nThe race of rx_1 was caught 8 times of 8 by the old test and by the new.\n\nt81. Caught, twice each: an old lock file that counts as held, one that is waited for 6 seconds, saves that are 3 seconds slower. With 24 busy loops and 16 programs that write to the disk it passed 8 times of 8, in at most 1.8 seconds. One stall of 6 seconds and three in a row pass, where the old test fails; a stall every time fails. What it gives up, as the studio lead agreed: a save that is slow only now and then.\n\nShared setups: a panic in one of several cases fails the whole test; each case has folders of its own. The one shared start in rules_add_to_main is read only and copied. The numbers planted in the commit graph's tests are written by nothing in that loop.\n\nTimes. On one machine with 4 processors, in turns, the 15 rewritten test files and sc's unit tests took 317 and 321 s on main and 186 and 189 s here. In CI the rewritten tests take about half of what they did beside the rest, on Linux and on Windows. All tests together: 13 and 23 % less on Linux than the middle of eight runs without the change; on Windows nothing can be seen. The description says so for Windows, but counts one run of main: seven more runs without the change have 1160 to 1704 s for `host runs`, not 2749. The bench figures hold: a push of one small commit 13.9 to 7.8 ms, 100 agents that pull, merge and push 20 to 12 s.\n\nUp to date with main at ad4ea777. #167 joins without a conflict; the joined tree was not built.\n\nRivet: the passport is of this head, and the changed functions it names are right. It asks for the full tests, as the build changed: CI ran them. It could not say what two imports reach (the new test helpers). It names #167 for the same Cargo.lock.\n\nSabotage, by `review_record.py sabotage`:\n- the cipher leaves out what goes with the text, both ways -> crypto::tests::wrong_key_aad_or_byte_fails\n- the cipher uses 16 of the 24 bytes of the nonce, both ways -> crypto::tests::wrong_key_aad_or_byte_fails\n- the cipher uses 16 of the 32 bytes of the key, both ways -> no test (NOT CAUGHT)\n- an id may have capitals -> repo::checkout_paths_tests::a_name_is_good_or_bad_as_letter_by_letter\n- a delete character may be in a name -> repo::checkout_paths_tests::a_name_is_good_or_bad_as_letter_by_letter\n- LPT1 is a good name -> repo::checkout_paths_tests::a_name_is_good_or_bad_as_letter_by_letter\n- a short name of Windows is a good name -> repo::checkout_paths_tests::a_name_is_good_or_bad_as_letter_by_letter\n- paths always go together -> repo::checkout_paths_tests::a_file_that_is_also_a_folder_is_found_wherever_it_sorts\n- the short way knows no device with a raised digit -> repo::checkout_paths_tests::paths_go_together_where_the_long_way_says_so\n- the short way knows no character that Windows forbids -> repo::checkout_paths_tests::paths_go_together_where_the_long_way_says_so\n- the short way compares names as they are written -> repo::checkout_paths_tests::a_file_that_is_also_a_folder_is_found_wherever_it_sorts, repo::checkout_paths_tests::paths_go_together_where_the_long_way_says_so\n- a tree is always sound -> no test (NOT CAUGHT)\n- a bad name fits -> repo::shape::tests::a_tree_is_judged_as_when_all_of_it_is_read\n- a path that is too long fits -> repo::shape::tests::a_tree_is_judged_as_when_all_of_it_is_read\n- a control character is good in a directory -> repo::shape::tests::a_tree_is_judged_as_when_all_of_it_is_read\n- names in one directory never clash -> repo::shape::tests::a_tree_is_judged_as_when_all_of_it_is_read, repo::shape::tests::one_change_looks_at_the_directories_above_it\n- of a setting that is there twice the first counts -> github::fetch::tests::the_network_settings_are_those_that_git_names_one_by_one\n- a setting for one address counts for all -> no test (NOT CAUGHT)\n- an address may have a part of four digits -> scan::tests::addresses_are_those_of_the_rule\n- text that is not ASCII ends an address -> scan::tests::addresses_are_those_of_the_rule, scan::tests::triggers_miss_nothing\n- a wrong generation is believed -> it broke the build or the run, so no test judged it\n- commits land before their files -> repo::parcel::tests::t375_what_is_there_after_a_stop_lacks_nothing_beneath_it\n- what lies in the kept copy stays there -> no test (NOT CAUGHT)\n- files that new rules open are not held -> no test (NOT CAUGHT)\n- packs of the kept copy are not compared -> no test (NOT CAUGHT)\n- an agent moves along with a rewrite -> no test (NOT CAUGHT)\n- no backup is made -> g4_the_ways_out_with_work_of_mine\n- a rewrite is not noted before the import -> no test (NOT CAUGHT)\n- a pull that was stopped does not go on -> g17_a_pull_stopped_between_the_files_and_the_branch_goes_on\n- a pull goes on over work of mine -> g17_a_pull_stopped_between_the_files_and_the_branch_goes_on\n- a rewrite takes a locked file -> g18_a_rewrite_does_not_take_a_locked_file\n- main's rules do not bind another branch -> each_file_needs_its_own_approver_owner_and_number, every_way_in_gives_the_same_answer, every_way_in_takes_a_freeze_only_while_it_lasts\n- a branch's own rules do not count beside main's -> each_file_needs_its_own_approver_owner_and_number, every_way_in_gives_the_same_answer, every_way_in_takes_a_freeze_only_while_it_lasts\n- the smaller number of approvals counts -> each_file_needs_its_own_approver_owner_and_number\n- a new file is made by its path -> rx_1_a_folder_swapped_for_a_link_leads_the_tools_out\n\nSabotage, by `review_record.py sabotage`:\n- a lock file that an old build left counts as held -> t81_a_crashed_command_cannot_leave_the_repository_locked\n- every save takes 3 seconds more -> t81_a_crashed_command_cannot_leave_the_repository_locked\n- a save waits 6 seconds where an old lock file is -> t81_a_crashed_command_cannot_leave_the_repository_locked\n- a fast-forward landing walks the whole history -> t90_a_fast_forward_landing_does_not_walk_the_whole_history\n- the journal is read for every move -> rp_10_a_long_journal_does_not_stall_branch_creation\n- every move is looked for from the tip -> rp_10_a_long_journal_does_not_stall_branch_creation failed once and not again (NOT CAUGHT)\n- rules of a branch are read with its whole tree -> rr_12_unique_rules_per_branch_defeat_the_index\n- a server gets what the project chose -> t442_a_server_gets_nothing_the_project_chose\n- a silent server is waited for without end -> a_server_that_says_nothing_of_a_file_is_not_waited_for_without_end\n- a server is in no sandbox -> it broke the build or the run, so no test judged it\n- a test file over 8 MiB is not read -> a_padded_test_file_is_still_judged\n- a test file of any size is read -> a_padded_test_file_is_still_judged\n- one taken out or replaced lands all the same -> t203_one_of_a_batch_changes_during_the_test\n- tests go on when one is taken out -> t203_one_of_a_batch_changes_during_the_test\n- a batch that fails lands up to its last but one -> no test (NOT CAUGHT)\n- one that is taken out lands all the same, in a search -> no test (NOT CAUGHT)\n- a change may switch off a new test ahead of it -> no test (NOT CAUGHT)\n- what a check that ended left goes on -> no test (NOT CAUGHT)\n- a check that takes too long is not stopped -> t131_what_a_check_left_running_ends_with_it\n- the kept copy is believed as it lies there -> rv96_26_a_bad_ref_in_the_kept_copy_ends_every_pull\n- files that new rules open are not held at all -> no test (NOT CAUGHT)\n- an agent counts as a person when GitHub rewrites -> no test (NOT CAUGHT)\n- a wrong generation is believed -> repo::graph::tests::one_wrong_generation_never_changes_an_answer, repo::graph::tests::wrong_generations_only_ever_make_answers_stricter\n- a tree is always sound when it is read -> t42_a_tree_that_hides_its_paths_is_refused_when_read",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52059090641,
+    "conclusion": "success",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "tests": {
+     "audit": [
+      49,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "unit": [
+      530,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52059084939,
+    "conclusion": "success",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      750,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 4 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- repo::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     161,
+     0
+    ],
+    "said": "test result: ok. 161 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 4 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- the_network_settings",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- scan::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     42,
+     0
+    ],
+    "said": "test result: ok. 42 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- repo::graph",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- t375",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rt96_2 -- rv96_26",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rt96_3 -- rv96_33",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow -- f14",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow -- f20",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow2 -- g4",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow2 -- g8",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow2 -- g17",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow2 -- g18",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rules_add_to_main --test rv_follow2 -- every_way each_file g6",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed\ntest result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rules_add_to_main -- every_way each_file",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rx_agent -- rx_1",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the cipher leaves out what goes with the text, both ways\": cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher leaves out what goes with the text, both ways\", again: cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 24 bytes of the nonce, both ways\": cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 24 bytes of the nonce, both ways\", again: cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 32 bytes of the key, both ways\": cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an id may have capitals\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an id may have capitals\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a delete character may be in a name\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a delete character may be in a name\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"LPT1 is a good name\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"LPT1 is a good name\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a short name of Windows is a good name\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a short name of Windows is a good name\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"paths always go together\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"paths always go together\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the short way knows no device with a raised digit\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the short way knows no device with a raised digit\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the short way knows no character that Windows forbids\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the short way knows no character that Windows forbids\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the short way compares names as they are written\": cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     2,
+     2
+    ],
+    "said": "test result: FAILED. 2 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the short way compares names as they are written\", again: cargo test --workspace --locked --lib -- checkout_paths_tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     2,
+     2
+    ],
+    "said": "test result: FAILED. 2 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a tree is always sound\": cargo test --workspace --locked --lib -- repo::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     161,
+     0
+    ],
+    "said": "test result: ok. 161 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a bad name fits\": cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a bad name fits\", again: cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a path that is too long fits\": cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a path that is too long fits\", again: cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a control character is good in a directory\": cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a control character is good in a directory\", again: cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"names in one directory never clash\": cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     2,
+     2
+    ],
+    "said": "test result: FAILED. 2 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"names in one directory never clash\", again: cargo test --workspace --locked --lib -- repo::shape",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     2,
+     2
+    ],
+    "said": "test result: FAILED. 2 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo/shape.rs"
+    ]
+   },
+   {
+    "run": "with the break \"of a setting that is there twice the first counts\": cargo test --workspace --locked --lib -- the_network_settings",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"of a setting that is there twice the first counts\", again: cargo test --workspace --locked --lib -- the_network_settings",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a setting for one address counts for all\": cargo test --workspace --locked --lib -- the_network_settings",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an address may have a part of four digits\": cargo test --workspace --locked --lib -- scan::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 41 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/scan.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an address may have a part of four digits\", again: cargo test --workspace --locked --lib -- scan::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 41 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/scan.rs"
+    ]
+   },
+   {
+    "run": "with the break \"text that is not ASCII ends an address\": cargo test --workspace --locked --lib -- scan::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     40,
+     2
+    ],
+    "said": "test result: FAILED. 40 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/scan.rs"
+    ]
+   },
+   {
+    "run": "with the break \"text that is not ASCII ends an address\", again: cargo test --workspace --locked --lib -- scan::",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     40,
+     2
+    ],
+    "said": "test result: FAILED. 40 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/scan.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a wrong generation is believed\": cargo test --workspace --locked --lib -- repo::graph",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": null,
+    "said": "206:44\n    |\n206 |             if pn >= n && n == u32::MAX as _ {\n    |                                            ^ cannot infer type\n    |\n    = note: multiple `impl`s satisfying `u64: PartialEq<_>` found in the following crates: `core`, `serde_json`:\n            - impl PartialEq for u64;\n            - impl PartialEq<serde_json::Value> for u64;\nFor more information about this error, try `rustc --explain E0283`.\nerror: could not compile `sc` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `sc` (lib test) due to 1 previous error",
+    "changed": [
+     "crates/sc/src/repo/graph.rs"
+    ]
+   },
+   {
+    "run": "with the break \"commits land before their files\": cargo test --workspace --locked --lib -- t375",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/parcel.rs"
+    ]
+   },
+   {
+    "run": "with the break \"commits land before their files\", again: cargo test --workspace --locked --lib -- t375",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/parcel.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what lies in the kept copy stays there\": cargo test --workspace --locked --test rt96_2 -- rv96_26",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"files that new rules open are not held\": cargo test --workspace --locked --test rt96_3 -- rv96_33",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/held.rs"
+    ]
+   },
+   {
+    "run": "with the break \"packs of the kept copy are not compared\": cargo test --workspace --locked --test rv_follow -- f14",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an agent moves along with a rewrite\": cargo test --workspace --locked --test rv_follow -- f20",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/git.rs"
+    ]
+   },
+   {
+    "run": "with the break \"no backup is made\": cargo test --workspace --locked --test rv_follow2 -- g4",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/git.rs"
+    ]
+   },
+   {
+    "run": "with the break \"no backup is made\", again: cargo test --workspace --locked --test rv_follow2 -- g4",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/git.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a rewrite is not noted before the import\": cargo test --workspace --locked --test rv_follow2 -- g8",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/github/link.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a pull that was stopped does not go on\": cargo test --workspace --locked --test rv_follow2 -- g17",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a pull that was stopped does not go on\", again: cargo test --workspace --locked --test rv_follow2 -- g17",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a pull goes on over work of mine\": cargo test --workspace --locked --test rv_follow2 -- g17",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a pull goes on over work of mine\", again: cargo test --workspace --locked --test rv_follow2 -- g17",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a rewrite takes a locked file\": cargo test --workspace --locked --test rv_follow2 -- g18",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/git.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a rewrite takes a locked file\", again: cargo test --workspace --locked --test rv_follow2 -- g18",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/git.rs"
+    ]
+   },
+   {
+    "run": "with the break \"main's rules do not bind another branch\": cargo test --workspace --locked --test rules_add_to_main --test rv_follow2 -- every_way each_file g6",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     3
+    ],
+    "said": "test result: FAILED. 0 passed; 3 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"main's rules do not bind another branch\", again: cargo test --workspace --locked --test rules_add_to_main --test rv_follow2 -- every_way each_file g6",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     3
+    ],
+    "said": "test result: FAILED. 0 passed; 3 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a branch's own rules do not count beside main's\": cargo test --workspace --locked --test rules_add_to_main -- every_way each_file",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     3
+    ],
+    "said": "test result: FAILED. 0 passed; 3 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a branch's own rules do not count beside main's\", again: cargo test --workspace --locked --test rules_add_to_main -- every_way each_file",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     3
+    ],
+    "said": "test result: FAILED. 0 passed; 3 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the smaller number of approvals counts\": cargo test --workspace --locked --test rules_add_to_main -- every_way each_file",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the smaller number of approvals counts\", again: cargo test --workspace --locked --test rules_add_to_main -- every_way each_file",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/gov.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a new file is made by its path\": cargo test --workspace --locked --test rx_agent -- rx_1",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/within.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a new file is made by its path\", again: cargo test --workspace --locked --test rx_agent -- rx_1",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/within.rs"
+    ]
+   },
+   {
+    "run": "cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test agents -- t90",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_rules_index -- rr_12",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test language -- t442",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test language -- a_server_that_says_nothing",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test language -- t441",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test large_files -- a_padded",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test queue_batch -- t203",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test queue_batch -- batches_decide",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_batch -- rb_h_",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 17 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_batch -- rb_13",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_queue -- t131",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rt96_2 --test rv_follow -- rv96_26 f14",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed\ntest result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rt96_3 -- rv96_33",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test rv_follow -- f20",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- repo::graph",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test guards_history -- t42",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a lock file that an old build left counts as held\": cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lock file that an old build left counts as held\", again: cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every save takes 3 seconds more\": cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every save takes 3 seconds more\", again: cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a save waits 6 seconds where an old lock file is\": cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a save waits 6 seconds where an old lock file is\", again: cargo test --workspace --locked --test agents -- t81",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/lockfile.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a fast-forward landing walks the whole history\": cargo test --workspace --locked --test agents -- t90",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/graph.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a fast-forward landing walks the whole history\", again: cargo test --workspace --locked --test agents -- t90",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/graph.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the journal is read for every move\": cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the journal is read for every move\", again: cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every move is looked for from the tip\": cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every move is looked for from the tip\", again: cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"rules of a branch are read with its whole tree\": cargo test --workspace --locked --test redteam_rules_index -- rr_12",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"rules of a branch are read with its whole tree\", again: cargo test --workspace --locked --test redteam_rules_index -- rr_12",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a server gets what the project chose\": cargo test --workspace --locked --test language -- t442",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/language/talk.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a server gets what the project chose\", again: cargo test --workspace --locked --test language -- t442",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/language/talk.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a silent server is waited for without end\": cargo test --workspace --locked --test language -- a_server_that_says_nothing",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/language/talk.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a silent server is waited for without end\", again: cargo test --workspace --locked --test language -- a_server_that_says_nothing",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/language/talk.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a server is in no sandbox\": cargo test --workspace --locked --test language -- t441",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": null,
+    "said": ":option::Option<_>`\n   --> crates/sc/src/language/talk.rs:736:13\n    |\n736 |         let limits = match way {\n    |             ^^^^^^\n...\n741 |             Some(l) => Box::new(l.sees()),\n    |                                 - type must be known at this point\n    |\nhelp: consider giving `limits` an explicit type, where the placeholder `_` is specified\n    |\n736 |         let limits: std::option::Option<_> = match way {\n    |                   ++++++++++++++++++++++++\nFor more information about this error, try `rustc --explain E0282`.\nerror: could not compile `sc` (lib) due to 1 previous error",
+    "changed": [
+     "crates/sc/src/language/talk.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a test file over 8 MiB is not read\": cargo test --workspace --locked --test large_files -- a_padded",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/integrity.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a test file over 8 MiB is not read\", again: cargo test --workspace --locked --test large_files -- a_padded",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/integrity.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a test file of any size is read\": cargo test --workspace --locked --test large_files -- a_padded",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/integrity.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a test file of any size is read\", again: cargo test --workspace --locked --test large_files -- a_padded",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/integrity.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one taken out or replaced lands all the same\": cargo test --workspace --locked --test queue_batch -- t203",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one taken out or replaced lands all the same\", again: cargo test --workspace --locked --test queue_batch -- t203",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"tests go on when one is taken out\": cargo test --workspace --locked --test queue_batch -- t203",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"tests go on when one is taken out\", again: cargo test --workspace --locked --test queue_batch -- t203",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a batch that fails lands up to its last but one\": cargo test --workspace --locked --test queue_batch -- batches_decide",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that is taken out lands all the same, in a search\": cargo test --workspace --locked --test redteam_batch -- rb_h_",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 17 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/lander.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a change may switch off a new test ahead of it\": cargo test --workspace --locked --test redteam_batch -- rb_13",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/lander/batch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a check that ended left goes on\": cargo test --workspace --locked --test redteam_queue -- t131",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/audit.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a check that takes too long is not stopped\": cargo test --workspace --locked --test redteam_queue -- t131",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/audit.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a check that takes too long is not stopped\", again: cargo test --workspace --locked --test redteam_queue -- t131",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/audit.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the kept copy is believed as it lies there\": cargo test --workspace --locked --test rt96_2 --test rv_follow -- rv96_26 f14",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the kept copy is believed as it lies there\", again: cargo test --workspace --locked --test rt96_2 --test rv_follow -- rv96_26 f14",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/github/fetch.rs"
+    ]
+   },
+   {
+    "run": "with the break \"files that new rules open are not held at all\": cargo test --workspace --locked --test rt96_3 -- rv96_33",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/held.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an agent counts as a person when GitHub rewrites\": cargo test --workspace --locked --test rv_follow -- f20",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo/git.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a wrong generation is believed\": cargo test --workspace --locked --lib -- repo::graph",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     4,
+     2
+    ],
+    "said": "test result: FAILED. 4 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo/graph.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a wrong generation is believed\", again: cargo test --workspace --locked --lib -- repo::graph",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     4,
+     2
+    ],
+    "said": "test result: FAILED. 4 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/repo/graph.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a tree is always sound when it is read\": cargo test --workspace --locked --test guards_history -- t42",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a tree is always sound when it is read\", again: cargo test --workspace --locked --test guards_history -- t42",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q --workspace --locked --lib -- crypto::tests",
+    "head_sha": "e8be60abef669c283ba12691aef2fd9103461331",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/crypto.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low, on main as well. No test holds the cipher to a known answer: one that uses half of the key, for sealing and for opening, passes the tests of crypto.rs. With the calls in a crate of their own that is where a slip would hide, and what was sealed before would no longer open. By hand it is right today. A test that opens the published example passes on this head; it goes with the report of this review.",
+    "at": "crates/sc-seal/src/lib.rs:11",
+    "says": "",
+    "shown_by": "with the break \"the cipher uses 16 of the 32 bytes of the key, both ways\": cargo test --workspace --locked --lib -- crypto::tests"
+   },
+   {
+    "blocks": false,
+    "what": "Low. The limit of rp_10 is a fixed 5 seconds, and reading parents got cheaper: a walk of the history for every move takes 5.3 to 5.4 s on main and 4.8 s here, on one machine, so it is caught there and only now and then here. Unbroken it takes 0.07 s, so a limit of 2 s would catch it with room to spare.",
+    "at": "crates/sc/tests/redteam_t127.rs:359",
+    "says": "",
+    "shown_by": "with the break \"every move is looked for from the tip\": cargo test --workspace --locked --test redteam_t127 -- rp_10"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The breaks were tried on Linux only, not on Windows",
+   "The tests of this head joined with #167",
+   "The app was not run by hand; CI ran its tests",
+   "How t81 does on a Windows machine that stalls: tried on Linux only"
+  ]
+ }
+}
