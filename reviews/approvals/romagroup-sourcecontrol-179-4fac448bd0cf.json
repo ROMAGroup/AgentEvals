@@ -1,0 +1,819 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 179,
+ "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+ "reviewer": "session_01DUMY7odZG1aW5QTekKKWoH",
+ "reviewed_at": "2026-12-27T00:35:20Z",
+ "result": "changes-requested",
+ "notes": "Separate session's review of SourceControl #179 at 4fac448b: the security red team that the PR asks for. CHANGES REQUESTED for one missing test. The code itself held against everything tried here, and there is one low finding.\n\nWhat holds, by trying it:\n- A transcript is read by who may see the run, and by nobody else; a runner writes only in the runs it has, until they are over. The two places that refuse a runner who asks to read cover for each other: with one gone it is still refused (the break marked NOT CAUGHT below), with both gone t461 and t610 fail.\n- Secrets: values with quotes, line breaks and letters outside ASCII, and one printed in base64, were hidden in what had been sent and in what came after. A value that was replaced by a newer one is not hidden when it is printed later: sc does not hold it any more, as the threat model says.\n- After a `finish` that failed, language servers and the debugger start again, and the next `finish` ends them. Programs that ignore signals and left their session ended with a stop too.\n- A real rust-analyzer named the error in a small Rust project, and the run finished after it; gdb is in the PR's own test.\n- An older host (main at e619f7af) with this runner, which the PR says was not tried: runs go on without a transcript, and one with `language` is refused with the host's words, as the audit says.\n\nThe Windows run of the head before, 1565e2cd, failed in t397_who_asks_for_much_work_waits_and_the_others_do_not. Cause: the host wrote its refusal down on the refused person's account, after it had worked out the wait it told them. Made slower in those two places, main fails with the same error on Linux; this head, made slower in the same way, passes. So it is an older bug, not this PR's. The new commit changes that one line and adds a test, which fails without it. Nothing else changed since. Windows is green on this head, on its first try.\n\nUp to date with main. #167, the only other open PR, joins without a conflict, and the joined tree compiles; its tests were not run.\n\nRivet: the passport is of this head and names no open PR. It listed the host's and sc's changed files and their tests rightly. It does not follow the migration, which was read by hand, and does not see that an older host is touched too.\n\nSabotage, by `review_record.py sabotage`, the runner's tests two at a time:\n- what changed is not sent anew -> runner::notes::tests::t612_what_is_hidden_later_is_sent_anew\n- a transcript has no longest size -> runner::notes::tests::t611_a_long_transcript_is_cut_and_says_so\n- a long question is not left out -> runner::notes::tests::t611_a_long_transcript_is_cut_and_says_so\n- a long name of a tool stays -> runner::notes::tests::t611_a_line_fits_in_a_message_whatever_was_asked\n- a lost piece does not come again -> runner::notes::tests::t611_a_piece_that_was_lost_comes_again\n- a host that refuses is asked for ever -> runner::notes::tests::t611_a_piece_that_was_lost_comes_again\n- the last piece is not sent once more -> runner::notes::tests::t611_a_piece_that_was_lost_comes_again\n- a transcript that became empty stays -> runner::notes::tests::t612_what_is_hidden_later_is_sent_anew\n- debug counts though the runner began with sees-sign-in -> runner::tests::t615_debugging_is_off_until_the_owner_turns_it_on\n- debug counts though sees-sign-in was written since -> runner::tests::t615_debugging_is_off_until_the_owner_turns_it_on\n- any name is taken for a language server -> runner::tests::t614_language_servers_are_named_one_by_one\n- language without a name is accepted -> runner::tests::t614_language_servers_are_named_one_by_one\n- a host may name tools with any letters -> heard::tests::t614_what_a_run_has_besides_are_names\n- anybody reads a transcript -> t610_a_transcript_is_for_who_may_see_the_run\n- another runner writes in it -> t610_a_transcript_is_for_who_may_see_the_run\n- it is written after the end -> t610_a_transcript_is_for_who_may_see_the_run\n- a piece goes on anywhere -> t611_transcripts_have_a_size_and_an_end\n- any number of pieces -> t611_transcripts_have_a_size_and_an_end\n- more than 1 MB -> t611_transcripts_have_a_size_and_an_end\n- what was there stays when it is rewritten -> t611_transcripts_have_a_size_and_an_end\n- a rewritten one is read on from the middle -> t611_transcripts_have_a_size_and_an_end\n- old transcripts stay -> t611_transcripts_have_a_size_and_an_end\n- an account keeps more than 50 -> t611_transcripts_have_a_size_and_an_end\n- one account pushes out another's -> t611_transcripts_have_a_size_and_an_end\n- a runner names tools with any letters -> t614_a_runner_says_names_of_tools_and_nothing_else\n- a runner may ask to read -> no test (NOT CAUGHT)\n- terminal codes in texts stay -> cli_runs::tests::t613_a_transcript_shows_text_and_nothing_else\n- terminal codes in names of fields stay -> cli_runs::tests::t613_a_transcript_shows_text_and_nothing_else\n- a line of an answer looks like ours -> cli_runs::tests::t613_a_transcript_shows_text_and_nothing_else\n- a refusal is written on their account -> t397_the_wait_that_is_named_is_enough\n- an answer is cut before secrets are hidden -> t612_a_transcript_is_read_during_the_run_and_after_it\n- finish leaves servers and debuggers -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named, t615_a_run_debugs_in_its_sandbox_where_its_runners_owner_says_so\n- a stop leaves servers and debuggers -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named, t615_a_run_debugs_in_its_sandbox_where_its_runners_owner_says_so\n- any server starts -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named\n- debugging is on without a word -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named\n- the language tool is there without a word -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named, t615_a_run_debugs_in_its_sandbox_where_its_runners_owner_says_so\n- a debug tool goes on waiting when the run ends -> t615_a_run_debugs_in_its_sandbox_where_its_runners_owner_says_so\n- a language tool goes on waiting when the run ends -> no test (NOT CAUGHT)\n- the runner's file is read only when it starts -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named, t615_debugging_turned_on_later_does_not_go_with_a_sign_in_that_is_seen\n- who started a run does not hear of the tools -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named, t615_a_real_debugger_works_in_a_run, t615_a_run_debugs_in_its_sandbox_where_its_runners_owner_says_so\n- a transcript is not marked as others' words -> t612_a_transcript_is_read_during_the_run_and_after_it\n- it is not said why a server is off -> t614_a_run_starts_only_the_language_servers_its_runners_owner_named\n- the last tool of a run is not in its transcript -> t612_a_transcript_is_read_during_the_run_and_after_it",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52029340496,
+    "conclusion": "success",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "tests": {
+     "ui": [
+      63,
+      0
+     ],
+     "runs": [
+      36,
+      0
+     ],
+     "host": [
+      296,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "unit": [
+      526,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "outside (outside)": [
+      194,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52029334526,
+    "conclusion": "success",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "tests": {
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      298,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      746,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"an answer is cut before secrets are hidden\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"finish leaves servers and debuggers\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/mcp.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a stop leaves servers and debuggers\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/cli_runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"any server starts\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/language.rs"
+    ]
+   },
+   {
+    "run": "with the break \"debugging is on without a word\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/mcp.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the language tool is there without a word\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/mcp.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a debug tool goes on waiting when the run ends\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_debug.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a language tool goes on waiting when the run ends\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_language.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the runner's file is read only when it starts\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who started a run does not hear of the tools\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     2,
+     3
+    ],
+    "said": "test result: FAILED. 2 passed; 3 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a transcript is not marked as others' words\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"it is not said why a server is off\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/language/talk.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the last tool of a run is not in its transcript\": cargo test -q -p sc-host --test runner -- t612 t614 t615",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     19,
+     0
+    ],
+    "said": "test result: ok. 19 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc --bin sc -- t613 t469",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test busy -- t397_the_wait",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"what changed is not sent anew\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a transcript has no longest size\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a long question is not left out\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a long name of a tool stays\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lost piece does not come again\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a host that refuses is asked for ever\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the last piece is not sent once more\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a transcript that became empty stays\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner/notes.rs"
+    ]
+   },
+   {
+    "run": "with the break \"debug counts though the runner began with sees-sign-in\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"debug counts though sees-sign-in was written since\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"any name is taken for a language server\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"language without a name is accepted\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a host may name tools with any letters\": cargo test -q -p sc --lib -- runner:: heard::",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/heard.rs"
+    ]
+   },
+   {
+    "run": "with the break \"anybody reads a transcript\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"another runner writes in it\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"it is written after the end\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a piece goes on anywhere\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"any number of pieces\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"more than 1 MB\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what was there stays when it is rewritten\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a rewritten one is read on from the middle\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"old transcripts stay\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an account keeps more than 50\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one account pushes out another's\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a runner names tools with any letters\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a runner may ask to read\": cargo test -q -p sc-host --test runs -- t461 t610 t611 t614",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"terminal codes in texts stay\": cargo test -q -p sc --bin sc -- t613 t469",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"terminal codes in names of fields stay\": cargo test -q -p sc --bin sc -- t613 t469",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a line of an answer looks like ours\": cargo test -q -p sc --bin sc -- t613 t469",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a refusal is written on their account\": cargo test -q -p sc-host --test busy -- t397_the_wait",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runs",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     15,
+     0
+    ],
+    "said": "test result: ok. 15 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runs -- t461 t610",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     2,
+     2
+    ],
+    "said": "test result: FAILED. 2 passed; 2 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs",
+     "crates/sc-host/src/server.rs"
+    ],
+    "why": "sabotage: both places that refuse a runner who asks to read are taken out"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 17 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test busy",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     9,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv179_a_stop",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs"
+    ],
+    "why": "a test of the reviewer's, added to the file"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv179_a_secret",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs"
+    ],
+    "why": "a test of the reviewer's, added to the file: shows a low finding"
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv179_a_stop",
+    "head_sha": "4fac448bd0cf9bceef5604ed2b3bb02ab16bc666",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs",
+     "crates/sc/src/cli_language.rs"
+    ],
+    "why": "the same test, with the language tool's wait not ended"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "A missing test for a part of the change. That a language tool stops waiting when somebody ends the run is only tried for the debug tool. It works: with a server that never answers, a stop was over in about a second. Without this line the same stop took two minutes, and the work still came home, so it is the test that is missing and not the guard. The reviewer's test rv179_a_stop_does_not_wait_for_a_language_server passes here and fails without the line.",
+    "at": "crates/sc/src/cli_language.rs:263",
+    "says": "",
+    "shown_by": "with the break \"a language tool goes on waiting when the run ends\": cargo test -q -p sc-host --test runner -- t612 t614 t615"
+   },
+   {
+    "blocks": false,
+    "what": "Low. env_set with a kind that is written wrong (`Secret`) is refused, and its value stays in the transcript, which now goes to the host and is kept there. It goes when the agent then sets it rightly; if it never does, it stays for 30 days. Leaving the value out whenever env_set is refused would do.",
+    "at": "crates/sc/src/agent.rs:2466",
+    "says": "",
+    "shown_by": "cargo test -q -p sc-host --test runner -- rv179_a_secret"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "A runner in a real control group: skipped here, tried by CI's runs job",
+   "Language servers other than rust-analyzer, and debuggers other than gdb, with real programs",
+   "The Flutter app was not tried by hand: this PR does not change it",
+   "Rivet's lists past the items that its check run shows"
+  ]
+ }
+}
