@@ -1,0 +1,308 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 181,
+ "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+ "reviewer": "session_01DUMY7odZG1aW5QTekKKWoH",
+ "reviewed_at": "2026-12-27T01:56:03Z",
+ "result": "pass",
+ "notes": "Separate session's second look at SourceControl #181, at b31ee895. PASS. The four findings of the first look, at 5d588337, are fixed.\n\n1. A tool that a run was not given is on record again. The test I wrote for it at the first look (a command in a confined run, a page in a run without the web) failed on the old head and passes here. The record is there without a secret of a save: in the same runs, the 17 malformed saves of the last look at #179 and 20 of the 21 new ones left nothing in the transcript or in any file of the host, the runner and the person's computer. The one that stays is a secret given as a tool's whole name, which the description lists.\n2. The guard on a tool's name has a test, which fails without it.\n3. A `secret` line of env_change with a value leaves nothing, also as `Secret`, `secret:`, without the word, as a list, or under another field. Plain lines that were refused keep their record. See the first finding for two lines at once.\n4. The certificate: with the first look begun 0.3 s late, as made main fail t346 with the words of this PR's first Windows run, t346 passes, 6 of 6. The new test changes the certificate before the host has run, and fails when the times are noted later.\n\nWhat can't be told from ordinary text is listed in the description: a command's or another tool's words, a plain variable, a variable's name or a tool's. I found one case that is not on the list and could be told: the first finding.\n\nWindows: run 52038264628 is of this head. Its first try failed in one job (windows, core outside-found), in t81_a_crashed_command_cannot_leave_the_repository_locked: 5.18 s where 5 are allowed. The second try of that job passed, with t81 at 0.3 s. In 12 other Windows runs t81 took 0.1 to 0.2 s. The tests beside it were slow too: t80 13.0 s, t82 1.3, t83 1.6, t86 2.5.\n- Nothing in this PR is on a save's way. In sc it changes what is put on record of a run's tools, and which tools count as there; a save calls neither. On one Linux machine, 100 runs of t81 each, by turns: a median of 28.0 ms on this head and 28.6 ms on main.\n- The Windows machines differ by themselves: the 443 tests of that job took 1337 s together in the first try, 1338 s in the second, 696 s on this PR's old head, and 1295 s and 723 s for #179's last head and main, which are the same files.\n- Issue 182 states it rightly, and says that the stall is an inference. It is one.\n\nUp to date with main. #180 joins without a conflict, the joined code compiles with its tests, and t612 in sc passes there; #167 joins without a conflict.\n\nRivet: the passport is of this head. Its one collision, with #180 over how rules files are read, is answered in the description; no file is changed in both. The changed functions and tests that it shows are right. It calls 8 more changes but doesn't show them.\n\nSabotage, by `review_record.py sabotage`: 9 of 10 caught. Not caught: the second finding.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52038275735,
+    "conclusion": "success",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "tests": {
+     "unit": [
+      527,
+      0
+     ],
+     "host": [
+      297,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "outside (outside)": [
+      194,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52038264628,
+    "conclusion": "success",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "tests": {
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      747,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv181_what rv181_a_secret",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv181_two_lines",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a tool's name that is none is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a refused line for a secret is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a line for the environment doesn't know is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every refused line for the environment is left out\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a refused save is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- t612 what_was_tried",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a tool that a run was not given counts as none\": cargo test -q -p sc-host --test runner -- t612 what_was_tried",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/mcp.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every tool counts as one that there is\": cargo test -q -p sc-host --test runner -- t612 what_was_tried",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/mcp.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a refused line for a secret is kept, in a real run\": cargo test -q -p sc-host --test runner -- t612 what_was_tried",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test server -- t346",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the certificate's times are noted once the host runs\": cargo test -q -p sc-host --test server -- t346",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the certificate's times are noted after it is read\": cargo test -q -p sc-host --test server -- t346",
+    "head_sha": "b31ee8955c45f5fd7622fba3994b553fafed9f42",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low, on main as well. Two lines given to env_change at once, the first plain and the second a secret with its value (`var PORT=1`, then `secret API_KEY=...`), are refused, as an entry is one line, and stay in the transcript with the value: only the first word of the whole is looked at. The threat model says nothing is kept of a refused line that may be for a secret, and the description's list of what is left has no such case. A refused text of more than one line can be left out like the others.",
+    "at": "crates/sc/src/agent.rs:2483",
+    "says": "",
+    "shown_by": "cargo test -q -p sc-host --test runner -- rv181_two_lines"
+   },
+   {
+    "blocks": false,
+    "what": "Low. The fix notes the certificate files' times before it reads them. With those two steps swapped no test fails; the new test changes the certificate after both. What that would let back in is a change in the moment between them. The larger gap, between the read and the first look, has its test.",
+    "at": "crates/sc-host/src/server.rs:355",
+    "says": "",
+    "shown_by": "with the break \"the certificate's times are noted after it is read\": cargo test -q -p sc-host --test server -- t346"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The tests of this head joined with #180 or #167, but for t612 in sc joined with #180",
+   "What stalled the Windows machine in the first try: nothing in its log measures it",
+   "Whether the first Windows run of this PR failed in t346 for the cause that is fixed here: that cause was made to happen on Linux only",
+   "The app was not run"
+  ]
+ }
+}
