@@ -1,0 +1,217 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 67,
+ "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+ "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+ "reviewed_at": "2026-12-27T05:04:08Z",
+ "result": "pass",
+ "notes": "This round is about the PR's text and CI. The head is the one of the last record, whose only block was two sentences of the text. Both are corrected, and the job logs bear them out.\n\nBuilding the test programs, \"11 to 18 s instead of 17 to 24 s\": Cargo's own times are 11.47, 12.30, 12.84, 14.68 and 18.34 s in five tries with the change, and 17.35, 19.73 and 24.00 s in three runs before it.\n\nThe programs, \"48 to 54 s on GitHub's fast machines and 71 to 80 s on its slow ones\": from the last doc test to the last program's result it is 48.6, 51.0 and 54.0 s in three runs, and 70.7 and 79.2 s in the two tries of this head. The 80 fits the step less the build (99 less 18.34 s). \"50 s is the least\" is now said of the one machine that was measured, so 48.6 s elsewhere doesn't contradict it.\n\nThe PR's table matches GitHub's times for its six rows. I found no sentence in the text that contradicts the two corrected ones; one range that leaves out a faster run is listed as a small finding.\n\nCI on the head is green: `check`, deploy-script, start-script, repo-standard and ci-budget succeeded; Rivet's passport is neutral. The run's first try failed on a time limit (issue #68), its second passed.\n\nThe code, the sabotage and the small findings marked as carried over come from the earlier records of this same head and weren't tried again.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52057681793,
+    "conclusion": "success",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "tests": {
+     "check": [
+      582,
+      0
+     ],
+     "deploy-script": [
+      11,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52057273075,
+    "conclusion": "success",
+    "head_sha": "2a962da8032ffb4a9d5f14c54034d5f9fdbe7f33",
+    "tests": {},
+    "why": "the green run with the same scripts"
+   },
+   {
+    "id": 52021524603,
+    "conclusion": "success",
+    "head_sha": "57f1492d0786ad7601f75b457b2b87cf92e4e93c",
+    "tests": {},
+    "why": "a run in the PR's table"
+   },
+   {
+    "id": 52021039581,
+    "conclusion": "success",
+    "head_sha": "e611999a6dcbbc034034009eb0081902be4e621c",
+    "tests": {},
+    "why": "a run in the PR's table"
+   },
+   {
+    "id": 51853916703,
+    "conclusion": "success",
+    "head_sha": "3b86e8b268ace42f72ecd5402e7c7303d43c8a35",
+    "tests": {},
+    "why": "the run before the change"
+   },
+   {
+    "id": 51852346183,
+    "conclusion": "success",
+    "head_sha": "92fbd9a3f6e5ffc20a78a3f011d723b73437937c",
+    "tests": {},
+    "why": "a slow machine before the change"
+   },
+   {
+    "id": 51851089945,
+    "conclusion": "success",
+    "head_sha": "671103d077bd18b18288f199127a592526576595",
+    "tests": {},
+    "why": "a slow machine before the change"
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash <tmp>/n/rec-ci/env_diff.sh scripts/test.sh",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "cargo test: exit 0\ntest.sh: exit 0\n> CARGO_TERM_COLOR\nbash hands such a name on: 1, export -p lists it: 0",
+    "why": "from an earlier record of this same head, not run again: the environment of a test program"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci/odd.sh scripts/test.sh",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "long output read slowly: 8 pieces for 2 programs\nCARGO_TERM_COLOR=always: exit 0: \n-q: exit 1: Cargo named 0 test programs, 1 were started. Not passed:\nnothing to run: exit 1: tail: cannot open '.../*.sh' for reading: No such file or directory",
+    "why": "from an earlier record of this same head, not run again: colour, -q, long output, nothing to run"
+   },
+   {
+    "run": "with the break \"programs Cargo named are not compared with those started\": bash scripts/test_test.sh",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": [
+     11,
+     0
+    ],
+    "said": "test result: ok. 11 passed; 0 failed",
+    "changed": [
+     "scripts/test.sh"
+    ],
+    "why": "from an earlier record of this same head, not run again"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci2/odd_values.sh scripts/test.sh a=b",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "cargo test: 0\ntest.sh: 1\ndiff: 2: No such file or directory\nCargo named 2 test programs, 2 were started. Not passed:\n  <tmp>/v\\ a=bn0bY/target/debug/build/my-bin/94e86745c7d97224/out/my_bin-94e86745c7d97224 --test-threads=1\n  <tmp>/v\\ a=bn0bY/target/debug/build/my-bin/58f35b92c4e8f1ef/out/envs-58f35b92c4e8f1ef --test-threads=1",
+    "why": "from an earlier record of this same head, not run again: a checkout in a folder with = in its name"
+   },
+   {
+    "run": "bash <tmp>/n/rv4/programs.sh <tmp>/n/rv4/logs/52057681793-1.log <tmp>/n/rv4/logs/52057681793-2.log <tmp>/n/rv4/logs/52057273075-1.log <tmp>/n/rv4/logs/52021524603-1.log <tmp>/n/rv4/logs/52021039581-1.log",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "52057681793-1: build 14.68s, programs 70.7 s\n52057681793-2: build 18.34s, programs 79.2 s\n52057273075-1: build 12.30s, programs 48.6 s\n52021524603-1: build 11.47s, programs 54.0 s\n52021039581-1: build 12.84s, programs 51.0 s",
+    "why": "after the change, both tries of this head included"
+   },
+   {
+    "run": "bash <tmp>/n/rv4/programs.sh <tmp>/n/rv4/logs/51853916703-1.log <tmp>/n/rv4/logs/51852346183-1.log <tmp>/n/rv4/logs/51851089945-1.log",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "51853916703-1: build 17.35s, programs -\n51852346183-1: build 24.00s, programs -\n51851089945-1: build 19.73s, programs -",
+    "why": "before the change, with cargo test"
+   },
+   {
+    "run": "bash <tmp>/n/rv4/ci.sh d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "Rivet: Change Passport: neutral\nbudget / ci-budget: success\nstart-script: success\ndeploy-script: success\nrepo-standard / check: success\ncheck: success\ngate / review-gate: success",
+    "why": "CI on the head, now"
+   },
+   {
+    "run": "bash <tmp>/n/rv4/steps.sh 51853916703/1 52021039581/1 52021524603/1 52057681793/1 52057681793/2 52057273075/1 52016659044/1",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "51853916703/1 success: check 142, cargo test 109\n52021039581/1 success: check 93, scripts/test.sh 65\n52021524603/1 success: check 86, scripts/test.sh 66\n52057681793/1 failure: check 113, scripts/test.sh 87\n52057681793/2 success: check 125, scripts/test.sh 99\n52057273075/1 success: check 99, scripts/test_test.sh 10, scripts/test.sh 61\n52016659044/1 success: check 133, scripts/test.sh 73",
+    "why": "the times in the PR's table and first line"
+   },
+   {
+    "run": "grep -A1 intake.rs:122 <tmp>/n/rv4/logs/52057681793-1.log",
+    "head_sha": "d5be8b0de3bee36d4e757e449f288f8bdeae4aa5",
+    "exit": 0,
+    "tests": null,
+    "said": "2026-12-27T04:37:42.1962436Z thread 'unfinished_requests_do_not_keep_signed_ones_out' (6887) panicked at crates/rivet-cli/tests/intake.rs:122:5:\n2026-12-27T04:37:42.1963021Z 5.530697163s",
+    "why": "the failed first try of this head"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "The limit of 4 s of real time is still there and can turn `check` red again on a slow machine, with or without this PR. Issue #68 has it; changing the test is the studio lead's call.",
+    "at": "crates/rivet-cli/tests/intake.rs:122",
+    "says": "Duration::from_secs(4)",
+    "shown_by": "grep -A1 intake.rs:122 <tmp>/n/rv4/logs/52057681793-1.log"
+   },
+   {
+    "blocks": false,
+    "what": "The PR text's first line gives the test step as 65 to 99 s. That is the range of its table's cached runs; the step took 61 s in 52057273075, the run that the text's 48 s for the programs comes from, and which isn't in the table. It understates the gain, so it holds nothing up.",
+    "at": ".github/workflows/ci.yml:19",
+    "says": "scripts/test.sh",
+    "shown_by": "bash <tmp>/n/rv4/steps.sh 51853916703/1 52021039581/1 52021524603/1 52057681793/1 52057681793/2 52057273075/1 52016659044/1"
+   },
+   {
+    "blocks": false,
+    "what": "Carried over, not tried again: with `-q` Cargo's Running lines aren't printed, and the script fails although each program passed.",
+    "at": "scripts/test.sh:53",
+    "says": "^ +Running ",
+    "shown_by": "bash <tmp>/n/rec-ci/odd.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "Carried over, not tried again: long output (about 1 MB a program) read slowly comes out in several pieces. The verdict is read from separate files.",
+    "at": "scripts/test.sh:38",
+    "says": "its output in one piece",
+    "shown_by": "bash <tmp>/n/rec-ci/odd.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "Carried over, not tried again: A program in a folder with `=` in its path isn't started: `env` takes the path for a variable, prints the environment and returns 0. The script then fails, so it is no false pass, but cargo test passes there. New with `env -i`.",
+    "at": "scripts/test.sh:27",
+    "says": "exec env -i",
+    "shown_by": "bash <tmp>/n/rec-ci2/odd_values.sh scripts/test.sh a=b"
+   },
+   {
+    "blocks": false,
+    "what": "Carried over, not tried again: Test programs now also see CARGO_TERM_COLOR=never, which Cargo doesn't set, so \"folder, environment and arguments are Cargo's own\" is off by that one name (and SHLVL). No test in the repo reads it.",
+    "at": "scripts/test.sh:36",
+    "says": "CARGO_TERM_COLOR=never",
+    "shown_by": "bash <tmp>/n/rec-ci/env_diff.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "Carried over, not tried again: No case fails when this comparison is taken out. The other comparison catches what the cases try; a case with `-q` would test this one.",
+    "at": "scripts/test.sh:58",
+    "says": "[ \"$noted\" != \"$started\" ]",
+    "shown_by": "with the break \"programs Cargo named are not compared with those started\": bash scripts/test_test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "Carried over, not tried again: `mapfile` came with bash 4; the bash that macOS ships is 3.2, so the script can't start a program there without a newer bash. Read, not run; the PR says macOS wasn't tested.",
+    "at": "scripts/test.sh:27",
+    "says": "mapfile -d",
+    "shown_by": "bash <tmp>/n/rec-ci/env_diff.sh scripts/test.sh"
+   }
+  ],
+  "not_checked": [
+   "the code again, and the sabotage: the head is unchanged since the earlier records, which cover them",
+   "the processor-seconds, the 16 runs of the `measure` job, and what the text says was tried and dropped",
+   "that the test names before and after are identical: from the earlier records",
+   "scripts/test.sh on macOS and Windows"
+  ]
+ }
+}
