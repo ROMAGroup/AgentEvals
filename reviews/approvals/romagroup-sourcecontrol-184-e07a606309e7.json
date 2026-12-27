@@ -1,0 +1,1831 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 184,
+ "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+ "reviewer": "session_01DUMY7pr19PxT4TydA6ALrL",
+ "reviewed_at": "2026-12-27T11:32:48Z",
+ "result": "changes-requested",
+ "notes": "Separate session's review of SourceControl #184 at e07a6063. CHANGES REQUESTED: two parts of the change have no test that fails without them, though the description says so. The code itself did what it should wherever it was tried. Two small tests settle it; the author has them.\n\nNothing is lost. By name, from the logs, against main's runs 52095066087 (Linux) and 52095065750 (Windows): no test gone, none that ran and is left out now. New: five on Linux, three on Windows. The installers' checks are the same on all systems. A new test file always gets a share, a share on no machine or on two fails a test that runs on every PR, and a machine whose part ran no test fails. Both Windows runs of this head are green at the first try. The earlier red runs of this branch had causes that are fixed: `grep -q` in the installer's test, and a home folder that the second user could not enter.\n\nThe rewritten tests hold what the old ones held. The same bugs were planted in this head with main's tests of the host beside it: all that the old ones caught, the new ones caught, by the same tests. (Those runs are not in the evidence: that tree is no commit of this PR, and most were tried there once only.) Neither catches these: a runner that doesn't wait for its runs when it is asked to stop, one that doesn't wait to hear why the host refused, and a run that begins while its runner stops.\n\nSteady. On a machine with four processors and up to 60 busy programs and 24 that write and flush, 15 rewritten or new tests ran 4 to 100 times each, over 500 times together, and none failed; nor did main's beside them, which ran fewer times. That includes the three whose time got shorter: one second for a stranger's sign-in, two for a message, three for the host's answer.\n\nSecurity: no new permission, secret, action or package. The Windows workflow runs on no pull request, so none can put anything in what main's runs saved. The folders for tests are for the runner's account alone. A push is still answered from what the database says, whatever it hears; a connection whose answer nobody waited for is dropped.\n\nCost and time: standard machines of GitHub, free for a public repository. Whole Windows runs here: 461 and 420 s; earlier ones of this branch 401 and 424 s. #180's three took about 600 s, and main's run after it, with nothing saved, 1035 s. So the change is a bit under a third; the rest of the way from 17 minutes is what was saved from earlier runs. All machines together worked 3350 to 4000 s, against 4784 s. A Windows run starts 15 jobs instead of 8, and the organization has about 20 at once: with one under way, jobs of a Linux run waited up to 173 s for a machine (52 s before), and that run took 323 s instead of 255 s. Another took 264 s.\n\nRivet: the passport is of this head and names no collision. It lists the changed functions and the tests to run rightly. It says that it can't follow the workflows and scripts, which are half of this change; they were read by hand.\n\nSabotage, by `review_record.py sabotage`, in four goes. Those that look at the whole computer ran in a process list of their own, one at a time. \"A program that goes on keeps its first sign-in\" did not build the first time and is there again. Of those not caught, these cost only time, as the description says, or were so on main: a push that hears no end, any end or a wrong one; one place for all tests; a failed part in the workflow's own loop; doc tests, of which there are none.\n- the runner does not wait for why the host refused -> no test (NOT CAUGHT)\n- that a run's program is gone is waited for as before -> no test (NOT CAUGHT)\n- to end a run holds the list again, in the order of the host -> no test (NOT CAUGHT)\n- nobody is told that a program is gone -> t468_a_runner_acts_without_a_word_of_its_host\n- what is asked to stop waits for the host -> no end after 600 s\n- a run that begins while the runner stops is not ended -> no test (NOT CAUGHT)\n- the host answers at once that there is nothing -> t467_a_hostile_run_gets_nothing_of_its_runner\n- a run sees the runner's settings and others -> t467_a_hostile_run_gets_nothing_of_its_runner\n- nobody looks at the disk a run takes -> t468_a_run_that_does_not_end_by_itself_is_ended_by_force\n- what a run started is left when it is ended -> t468_a_run_that_does_not_end_by_itself_is_ended_by_force\n- a run whose right is gone is thrown away with its work -> t468_a_run_ends_with_all_that_it_started\n- work that was ended is kept nowhere -> t468_a_run_ends_with_all_that_it_started\n- one stopped is not waited for by the runner -> no test (NOT CAUGHT)\n- the list is held while a run is ended -> runner::tests::t468_who_ends_one_run_does_not_hold_up_the_others\n- a push hears the end of any job as its own -> no test (NOT CAUGHT)\n- a push never hears that its job ended -> no test (NOT CAUGHT)\n- a push that lost some words waits only for the looks -> no test (NOT CAUGHT)\n- a push takes the end of its job for its success -> no test (NOT CAUGHT)\n- a lander on a host never looks sooner again -> no test (NOT CAUGHT)\n- the pause while the host is away has no end -> no test (NOT CAUGHT)\n- the pause of an idle lander grows without end -> no test (NOT CAUGHT)\n- a share leaves out the file that takes longest -> tests::a_share_is_read_as_it_is_written, tests::the_parts_build_every_test_file\n- unit tests of a shared part are in no share -> tests::the_parts_build_every_test_file\n- doc tests are in no share -> no test (NOT CAUGHT)\n- a share is on no machine -> tests::the_windows_run_has_every_part_once\n- a share is twice -> tests::the_windows_run_has_every_part_once\n- a part has another number of shares -> tests::the_windows_run_has_every_part_once\n- a part is on no machine -> tests::the_windows_run_has_every_part_once\n- a part that fails does not fail its machine -> no test (NOT CAUGHT)\n- tests at the same time write in one place -> no test (NOT CAUGHT)\n- a machine with no tests passes -> tests::a_test_runs_by_itself_and_has_to_say_that_it_passed, tests::only_a_run_without_failures_passes\n- a program that goes on keeps its first sign-in -> it broke the build or the run, so no test judged it\n- a host that stops waits for whoever is signed in and silent -> no test (NOT CAUGHT)\n- who is switched off is let go only at the next question -> t398_who_is_switched_off_is_out_at_once_whatever_they_do\n- a stranger may stay as long as they ask -> t413_a_stranger_keeps_no_place_by_asking_again_and_again\n- what a message announces is given back at once -> t343_messages_of_all_connections_share_one_memory\n- whoever announces a message and sends none is not let go -> t342_slow_and_silent_clients_are_let_go, t343_messages_of_all_connections_share_one_memory\n- memory of a message is never given back -> t343_messages_of_all_connections_share_one_memory\n- no run ends for want of a runner -> t465_what_is_left_alone_ends\n- a silent runner is not noticed -> t465_what_is_left_alone_ends\n- a silent harness is not noticed -> t465_what_is_left_alone_ends\n- a run has no end of its time -> t465_what_is_left_alone_ends\n- one that does not end in time is let go on -> t465_what_is_left_alone_ends\n- a second runner is let in -> t461_a_copy_of_a_runners_sign_in_shows_itself\n- a second runner is written down every time -> t461_a_copy_of_a_runners_sign_in_shows_itself\n- a runner gets runs of repositories that are not its own -> t461_a_runner_works_only_where_it_is_let\n- a sign-in that somebody ended takes no run with it -> t463_a_run_ends_with_the_right_to_it\n- a renewed sign-in that is ended takes no run with it -> t463_a_run_ends_with_the_right_to_it\n- who is switched off keeps the runs of an agent -> t463_a_run_ends_with_the_right_to_it\n- the person of an agent may read only and its run goes on -> t463_a_run_ends_with_the_right_to_it\n- a run that was taken away is not said to its runner -> t463_a_run_ends_with_the_right_to_it\n- every break of a connection counts against the tries -> t349_a_large_file_gets_through_a_line_that_keeps_breaking\n- a connection that brought nothing counts as one that did -> t349_a_line_that_brings_nothing_forward_is_given_up\n- every break counts against the tries, records -> t390_records_go_on_where_a_broken_connection_left_them\n- a lander ends when its host is away -> t365_a_lander_outlasts_its_host, t365_nobody_is_blamed_for_a_host_that_was_away\n- a push of changed lists gives up at the third try -> t416_whoever_sends_lists_without_a_pause_is_taken_out_all_the_same\n- who is overtaken says it is done -> no end after 600 s\n- a program that goes on keeps its first sign-in -> t367_a_computer_keeps_one_sign_in_whatever_it_does\n- the pause while the host is away has no end, every test of a lander on a host -> no test (NOT CAUGHT)\n- the pause of an idle lander grows without end, every test of a lander on a host -> no test (NOT CAUGHT)\n- a lander on a host never looks sooner again, every test of a lander on a host -> no test (NOT CAUGHT)\n- to end a run holds the list again, in the order of the host, every test of runners -> no test (NOT CAUGHT)",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52101257195,
+    "conclusion": "success",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, host:2/3)": [
+      43,
+      0
+     ],
+     "test (windows-latest, unit)": [
+      576,
+      0
+     ],
+     "test (windows-latest, outside-found found:2/2)": [
+      312,
+      0
+     ],
+     "test (windows-latest, host:1/3)": [
+      147,
+      0
+     ],
+     "test (windows-latest, found:1/2)": [
+      353,
+      0
+     ],
+     "test (windows-latest, host:3/3 runs)": [
+      109,
+      0
+     ],
+     "test (windows-latest, outside)": [
+      178,
+      0
+     ],
+     "test (windows-latest, queue:2/2)": [
+      151,
+      0
+     ],
+     "test (windows-latest, queue:1/2)": [
+      94,
+      0
+     ],
+     "test (windows-latest, core:2/2)": [
+      165,
+      0
+     ],
+     "test (windows-latest, core:1/2)": [
+      219,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52100364483,
+    "conclusion": "success",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, outside)": [
+      178,
+      0
+     ],
+     "test (windows-latest, unit)": [
+      576,
+      0
+     ],
+     "test (windows-latest, queue:1/2)": [
+      94,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, outside-found found:2/2)": [
+      312,
+      0
+     ],
+     "test (windows-latest, core:1/2)": [
+      219,
+      0
+     ],
+     "test (windows-latest, core:2/2)": [
+      165,
+      0
+     ],
+     "test (windows-latest, host:2/3)": [
+      43,
+      0
+     ],
+     "test (windows-latest, host:1/3)": [
+      147,
+      0
+     ],
+     "test (windows-latest, host:3/3 runs)": [
+      109,
+      0
+     ],
+     "test (windows-latest, found:1/2)": [
+      353,
+      0
+     ],
+     "test (windows-latest, queue:2/2)": [
+      151,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52099427414,
+    "conclusion": "success",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "tests": {
+     "runs": [
+      41,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "unit": [
+      534,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "check (found)": [
+      711,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52095066087,
+    "conclusion": "failure",
+    "head_sha": "2040004f13ebdb357c982bedab623cfa172c7209",
+    "tests": {
+     "check (found)": [
+      711,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "unit": [
+      531,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ]
+    },
+    "why": "main's Linux run before this change, for the names of the tests; red only because one job took longer than its budget"
+   },
+   {
+    "id": 52095065750,
+    "conclusion": "success",
+    "head_sha": "2040004f13ebdb357c982bedab623cfa172c7209",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      851,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      751,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ]
+    },
+    "why": "main's Windows run before this change, for the names of the tests and the time"
+   }
+  ],
+  "commands": [
+   {
+    "run": "unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed"
+   },
+   {
+    "run": "unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner --test runs -- t46",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     21,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 12 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the runner does not wait for why the host refused\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"that a run's program is gone is waited for as before\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"to end a run holds the list again, in the order of the host\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"nobody is told that a program is gone\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"nobody is told that a program is gone\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what is asked to stop waits for the host\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 124,
+    "tests": null,
+    "said": "as been running for over 60 seconds\ntest t468_a_run_that_does_not_end_by_itself_is_ended_by_force has been running for over 60 seconds\ntest t468_a_runner_acts_without_a_word_of_its_host has been running for over 60 seconds\ntest t467_a_hostile_run_gets_nothing_of_its_runner ... ok\ntest t468_a_runner_beside_a_host_has_to_show_that_it_cannot_reach_it ... ok\ntest t468_a_runner_beside_the_host_it_works_for ... ok\ntest t468_what_no_list_names_ends_with_its_run_too ... ok\ntest t468_a_run_that_does_not_end_by_itself_is_ended_by_force ... ok\ntest t468_a_runner_acts_without_a_word_of_its_host ... FAILED",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what is asked to stop waits for the host\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 124,
+    "tests": null,
+    "said": "981ca5/out/runner-0eacaa0d1b981ca5)\nrunning 7 tests\ntest t467_a_hostile_run_gets_nothing_of_its_runner ... ok\ntest t468_a_runner_beside_a_host_has_to_show_that_it_cannot_reach_it ... ok\ntest t468_a_runner_beside_the_host_it_works_for ... ok\ntest t468_what_no_list_names_ends_with_its_run_too ... ok\ntest t468_a_run_that_does_not_end_by_itself_is_ended_by_force ... ok\ntest t468_a_run_ends_with_all_that_it_started has been running for over 60 seconds\ntest t468_a_runner_acts_without_a_word_of_its_host has been running for over 60 seconds\ntest t468_a_runner_acts_without_a_word_of_its_host ... FAILED",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run that begins while the runner stops is not ended\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the host answers at once that there is nothing\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner --test runs -- t46",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the host answers at once that there is nothing\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner --test runs -- t46",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run sees the runner's settings and others\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run sees the runner's settings and others\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"nobody looks at the disk a run takes\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"nobody looks at the disk a run takes\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a run started is left when it is ended\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a run started is left when it is ended\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run whose right is gone is thrown away with its work\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run whose right is gone is thrown away with its work\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"work that was ended is kept nowhere\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"work that was ended is kept nowhere\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one stopped is not waited for by the runner\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test --locked -p sc --lib runner::",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 17 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test push -- t3",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     40,
+     0
+    ],
+    "said": "test result: ok. 40 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test landing --test joining -- t36",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 8 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     29,
+     0
+    ],
+    "said": "test result: ok. 29 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test joining -- t367",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test server --test busy --",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     38,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 29 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test busy -- t398",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     9,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     6,
+     0
+    ],
+    "said": "test result: ok. 6 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test push -- t349_a_l",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test records -- t390",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 4 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test landing -- t365",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked --workspace --test private -- t416",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the list is held while a run is ended\": cargo test --locked -p sc --lib runner::",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     16,
+     1
+    ],
+    "said": "test result: FAILED. 16 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held while a run is ended\", again: cargo test --locked -p sc --lib runner::",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     16,
+     1
+    ],
+    "said": "test result: FAILED. 16 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a push hears the end of any job as its own\": cargo test --locked --workspace --test push -- t3",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     40,
+     0
+    ],
+    "said": "test result: ok. 40 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/transfer.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a push never hears that its job ended\": cargo test --locked --workspace --test push -- t3",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     40,
+     0
+    ],
+    "said": "test result: ok. 40 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/jobs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a push that lost some words waits only for the looks\": cargo test --locked --workspace --test push -- t3",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     40,
+     0
+    ],
+    "said": "test result: ok. 40 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/transfer.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a push takes the end of its job for its success\": cargo test --locked --workspace --test push -- t3",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     40,
+     0
+    ],
+    "said": "test result: ok. 40 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/transfer.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander on a host never looks sooner again\": cargo test --locked --workspace --test landing --test joining -- t36",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 8 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause while the host is away has no end\": cargo test --locked --workspace --test landing --test joining -- t36",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 8 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause of an idle lander grows without end\": cargo test --locked --workspace --test landing --test joining -- t36",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     17,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 8 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a share leaves out the file that takes longest\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     27,
+     2
+    ],
+    "said": "test result: FAILED. 27 passed; 2 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a share leaves out the file that takes longest\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     27,
+     2
+    ],
+    "said": "test result: FAILED. 27 passed; 2 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"unit tests of a shared part are in no share\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"unit tests of a shared part are in no share\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"doc tests are in no share\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     29,
+     0
+    ],
+    "said": "test result: ok. 29 passed; 0 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a share is on no machine\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a share is on no machine\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a share is twice\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a share is twice\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part has another number of shares\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part has another number of shares\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part is on no machine\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part is on no machine\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     28,
+     1
+    ],
+    "said": "test result: FAILED. 28 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part that fails does not fail its machine\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     29,
+     0
+    ],
+    "said": "test result: ok. 29 passed; 0 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"tests at the same time write in one place\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     29,
+     0
+    ],
+    "said": "test result: ok. 29 passed; 0 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a machine with no tests passes\": cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     27,
+     3
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed\ntest result: FAILED. 27 passed; 2 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a machine with no tests passes\", again: cargo test --locked -p xtask",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     27,
+     3
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed\ntest result: FAILED. 27 passed; 2 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a program that goes on keeps its first sign-in\": cargo test --locked --workspace --test joining -- t367",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": null,
+    "said": "to this function are incorrect\n    |\n    = note: expected struct `Known`\n               found struct `Box<Known>`\nnote: function defined here\n   --> crates/sc/src/remote.rs:215:10\n    |\n215 | async fn sign_in(name: &str, k: Known) -> Result<(Client, String)> {\n    |          ^^^^^^^             --------\nhelp: consider unboxing the value\n    |\n326 |                 let (mut c, token) = sign_in(name, *k).await?;\n    |                                                    +\nFor more information about this error, try `rustc --explain E0308`.\nerror: could not compile `sc` (lib) due to 1 previous error",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a host that stops waits for whoever is signed in and silent\": cargo test --locked --workspace --test server --test busy --",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     38,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed\ntest result: ok. 29 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who is switched off is let go only at the next question\": cargo test --locked --workspace --test busy -- t398",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who is switched off is let go only at the next question\", again: cargo test --locked --workspace --test busy -- t398",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a stranger may stay as long as they ask\": cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a stranger may stay as long as they ask\", again: cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a message announces is given back at once\": cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"what a message announces is given back at once\", again: cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"whoever announces a message and sends none is not let go\": cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     7,
+     2
+    ],
+    "said": "test result: FAILED. 7 passed; 2 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"whoever announces a message and sends none is not let go\", again: cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     7,
+     2
+    ],
+    "said": "test result: FAILED. 7 passed; 2 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"memory of a message is never given back\": cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"memory of a message is never given back\", again: cargo test --locked --workspace --test server -- t413 t343 t342 t335 t354",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     8,
+     1
+    ],
+    "said": "test result: FAILED. 8 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"no run ends for want of a runner\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"no run ends for want of a runner\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a silent runner is not noticed\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a silent runner is not noticed\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a silent harness is not noticed\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a silent harness is not noticed\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run has no end of its time\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run has no end of its time\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that does not end in time is let go on\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that does not end in time is let go on\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a second runner is let in\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a second runner is let in\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a second runner is written down every time\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a second runner is written down every time\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a runner gets runs of repositories that are not its own\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a runner gets runs of repositories that are not its own\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a sign-in that somebody ended takes no run with it\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a sign-in that somebody ended takes no run with it\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a renewed sign-in that is ended takes no run with it\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a renewed sign-in that is ended takes no run with it\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who is switched off keeps the runs of an agent\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who is switched off keeps the runs of an agent\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the person of an agent may read only and its run goes on\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the person of an agent may read only and its run goes on\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run that was taken away is not said to its runner\": cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run that was taken away is not said to its runner\", again: cargo test --locked --workspace --test runs -- t461 t463 t465",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/runs.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every break of a connection counts against the tries\": cargo test --locked --workspace --test push -- t349_a_l",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every break of a connection counts against the tries\", again: cargo test --locked --workspace --test push -- t349_a_l",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a connection that brought nothing counts as one that did\": cargo test --locked --workspace --test push -- t349_a_l",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a connection that brought nothing counts as one that did\", again: cargo test --locked --workspace --test push -- t349_a_l",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every break counts against the tries, records\": cargo test --locked --workspace --test records -- t390",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every break counts against the tries, records\", again: cargo test --locked --workspace --test records -- t390",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander ends when its host is away\": cargo test --locked --workspace --test landing -- t365",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     2
+    ],
+    "said": "test result: FAILED. 1 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander ends when its host is away\", again: cargo test --locked --workspace --test landing -- t365",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     1,
+     2
+    ],
+    "said": "test result: FAILED. 1 passed; 2 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a push of changed lists gives up at the third try\": cargo test --locked --workspace --test private -- t416",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a push of changed lists gives up at the third try\", again: cargo test --locked --workspace --test private -- t416",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who is overtaken says it is done\": cargo test --locked --workspace --test private -- t416",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 124,
+    "tests": null,
+    "said": "g v0.17.14\n   Compiling rustls v0.23.49\n   Compiling rustls-webpki v0.103.17\n   Compiling rcgen v0.14.12\n   Compiling tokio-rustls v0.26.6\n   Compiling ureq v3.6.0\n   Compiling sc v0.1.0 (<tmp>/sabotage-0l2dri7j/1/crates/sc)\n   Compiling sc-host v0.1.0 (<tmp>/sabotage-0l2dri7j/1/crates/sc-host)\n    Finished `test` profile [unoptimized] target(s) in 1m 11s\n     Running tests/private.rs (~/tgt/new/sabotage-1/debug/build/sc-host/e65d0149d2f573f0/out/private-e65d0149d2f573f0)\nrunning 1 test\ntest t416_whoever_sends_lists_without_a_pause_is_taken_out_all_the_same has been running for over 60 seconds",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"who is overtaken says it is done\", again: cargo test --locked --workspace --test private -- t416",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 124,
+    "tests": null,
+    "said": "g v0.17.14\n   Compiling rustls v0.23.49\n   Compiling rustls-webpki v0.103.17\n   Compiling rcgen v0.14.12\n   Compiling ureq v3.6.0\n   Compiling tokio-rustls v0.26.6\n   Compiling sc v0.1.0 (<tmp>/sabotage-0l2dri7j/1/crates/sc)\n   Compiling sc-host v0.1.0 (<tmp>/sabotage-0l2dri7j/1/crates/sc-host)\n    Finished `test` profile [unoptimized] target(s) in 1m 41s\n     Running tests/private.rs (~/tgt/new/sabotage-1/debug/build/sc-host/e65d0149d2f573f0/out/private-e65d0149d2f573f0)\nrunning 1 test\ntest t416_whoever_sends_lists_without_a_pause_is_taken_out_all_the_same has been running for over 60 seconds",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a program that goes on keeps its first sign-in\": cargo test --locked --workspace --test joining -- t367",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a program that goes on keeps its first sign-in\", again: cargo test --locked --workspace --test joining -- t367",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/remote.rs"
+    ]
+   },
+   {
+    "run": "cargo test --locked --workspace --test landing --test joining --test private",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     67,
+     0
+    ],
+    "said": "test result: ok. 22 passed; 0 failed\ntest result: ok. 14 passed; 0 failed\ntest result: ok. 31 passed; 0 failed"
+   },
+   {
+    "run": "unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     20,
+     0
+    ],
+    "said": "test result: ok. 20 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the pause while the host is away has no end, every test of a lander on a host\": cargo test --locked --workspace --test landing --test joining --test private",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     67,
+     0
+    ],
+    "said": "test result: ok. 22 passed; 0 failed\ntest result: ok. 14 passed; 0 failed\ntest result: ok. 31 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause of an idle lander grows without end, every test of a lander on a host\": cargo test --locked --workspace --test landing --test joining --test private",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     67,
+     0
+    ],
+    "said": "test result: ok. 22 passed; 0 failed\ntest result: ok. 14 passed; 0 failed\ntest result: ok. 31 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander on a host never looks sooner again, every test of a lander on a host\": cargo test --locked --workspace --test landing --test joining --test private",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     67,
+     0
+    ],
+    "said": "test result: ok. 22 passed; 0 failed\ntest result: ok. 14 passed; 0 failed\ntest result: ok. 31 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"to end a run holds the list again, in the order of the host, every test of runners\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     20,
+     0
+    ],
+    "said": "test result: ok. 20 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test --locked -p sc --lib -- t468_a_run_that_the_host longer_and_have",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs",
+     "crates/sc/src/runner.rs"
+    ],
+    "why": "the reviewer's two tests for the author, with the few lines they need"
+   },
+   {
+    "run": "cargo test --locked -p sc --lib t468_",
+    "head_sha": "e07a606309e71a6945bbc42af13c9e3fe9f318d1",
+    "exit": 101,
+    "tests": [
+     5,
+     1
+    ],
+    "said": "test result: FAILED. 5 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs",
+     "crates/sc/src/runner.rs"
+    ],
+    "why": "the same with main's way to end a run put back: the reviewer's test fails, the PR's passes"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "A missing test for a part of the change, and a sentence that says there is one. A lander on a host now makes its pauses longer up to a longest one; on main they were always the same. Without that longest one, an idle lander, or one whose host is away, soon looks once in hours, and what waits in line is not landed. No test fails when it is taken out in either place, nor when the pause never gets short again after something happened. The description says that what is new has tests of its own and lists what no test catches; this is in neither. Its sentence that the lander looks after 1 and 2 s first when its host went away is also not so for one that was idle: by reading, its pause is 4 s by then and nothing shortens it. A small test of the pauses is enough; the reviewer wrote one.",
+    "at": "crates/sc/src/cli_queue.rs:516",
+    "says": "",
+    "shown_by": "with the break \"the pause while the host is away has no end, every test of a lander on a host\": cargo test --locked --workspace --test landing --test joining --test private"
+   },
+   {
+    "blocks": true,
+    "what": "A missing test for the first bug that the description names. Put back as it was on main, where the runner takes the host's orders (the list of runs is held while one is ended), no test of runners fails. The new test fails only when the new helper itself holds the list; that the runner uses the helper is held by nothing. The table of the description says that this bug is caught. The reviewer's test ends a run that doesn't end by itself and looks whether the list is free meanwhile: it passes on this head with the two loops in a function of their own, and fails with main's way put back.",
+    "at": "crates/sc/src/runner.rs:1214",
+    "says": "",
+    "shown_by": "with the break \"to end a run holds the list again, in the order of the host, every test of runners\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner"
+   },
+   {
+    "blocks": false,
+    "what": "Low. That the runner no longer waits up to five seconds when a run's program is gone has no test: with the old wait back, all pass. Only the time is lost, and the description could list it with the other two of that kind.",
+    "at": "crates/sc/src/runner.rs:1323",
+    "says": "",
+    "shown_by": "with the break \"that a run's program is gone is waited for as before\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t467_a_h t468"
+   },
+   {
+    "blocks": false,
+    "what": "Low, on main as well. No test fails when a host that stops waits for somebody who is signed in and silent, until its 30 s are over; the test of a stop has only a stranger. The tests that ended a host with such a person there let them go first now, and did not catch it before either.",
+    "at": "crates/sc-host/tests/server.rs:1051",
+    "says": "",
+    "shown_by": "with the break \"a host that stops waits for whoever is signed in and silent\": cargo test --locked --workspace --test server --test busy --"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "Planted bugs and overload on Windows: all were tried on Linux",
+   "The Linux `audit` job with nothing saved: the description says that it has not run yet",
+   "The description's own measurements of 12 programs that flush on one and on 12 file systems, and of `grep -q` failing by chance",
+   "The tests of this head joined with #167, which joins without a conflict"
+  ]
+ }
+}
