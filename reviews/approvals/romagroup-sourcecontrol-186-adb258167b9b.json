@@ -1,0 +1,365 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 186,
+  "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+  "reviewer": "session_01DUMY7sQs8smPriULyjeNMW",
+  "reviewed_at": "2026-12-27T15:26:12Z",
+  "result": "changes-requested",
+  "notes": "Separate session's review of SourceControl #186 at adb25816. CHANGES REQUESTED: two findings block, both small.\n\nWhat ships now is right. Main's script and this one wrote the same bytes on Linux here, for Linux and for the list of Windows, and the sums are those of run 52127528617, which compared both on GitHub's Windows and Linux machines.\n\nWith packages added, removed, updated and used on Windows only, both scripts wrote the same. No licence file under another licence than MIT stops both. A package that cargo doesn't describe stops both. Two of one name and version stop this one only, where main wrote a muddled entry: better than before.\n\nThe time is as claimed: 56.9 s to 6.8 s on Windows for the script, in that run. From the app being built to the installer being packed, the head's Windows run took 13 s, and five runs of main 45 to 65 s.\n\nNo permission, secret, download or tool is new. Linux and Windows are green on the head, and it is up to date with main.\n\nRivet's passport is for this head. It is right that one file changed in packaging. It says itself that it can't read shell, so it missed that build.sh runs this script; that was followed by hand. It names no collision. Nothing in it needs an answer.\n\nAlready so on main, not this change's: a package taken straight from Git would be left out of the text without a word. deny.toml refuses such packages.\n\nWhat follows is about the test that the reviewer wrote, without its line break, since the head fails on that. The repo's own tests catch none of these, except the first, where a licence that isn't MIT stops the script.\n\nSabotage, by `review_record.py sabotage`:\n- licence and page change places -> every_author_is_named, it_ends_well, licence_and_page_stand_where_they_belong and 1 more\n- the authors are left out -> every_author_is_named\n- the authors' addresses stay in -> every_author_is_named\n- fields end at a tab, so an empty one shifts the rest -> every_author_is_named, nothing_is_said_of_a_missing_page\n- two of one name and version are let through -> two_of_one_name_and_version_stop_it\n- a package without metadata is skipped -> a_package_that_cargo_does_not_describe_stops_it\n- no licence text is let through -> no_licence_text_stops_it",
+  "evidence": {
+    "runs": [
+      {
+        "id": 52129152368,
+        "conclusion": "success",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "tests": {
+          "unit": [
+            534,
+            0
+          ],
+          "outside (outside-found)": [
+            293,
+            0
+          ],
+          "app": [
+            710,
+            0
+          ],
+          "audit": [
+            49,
+            0
+          ],
+          "check (core)": [
+            489,
+            0
+          ],
+          "runs": [
+            41,
+            0
+          ],
+          "queue": [
+            267,
+            0
+          ],
+          "host": [
+            298,
+            0
+          ],
+          "ui": [
+            63,
+            0
+          ],
+          "outside (outside)": [
+            195,
+            0
+          ],
+          "check (found)": [
+            711,
+            0
+          ]
+        }
+      },
+      {
+        "id": 52129147699,
+        "conclusion": "success",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "tests": {
+          "test (windows-latest, unit outside)": [
+            754,
+            0
+          ],
+          "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+            685,
+            0
+          ],
+          "test (windows-latest, core outside-found)": [
+            443,
+            0
+          ],
+          "test (windows-latest, found queue)": [
+            851,
+            0
+          ],
+          "test (windows-latest, host runs)": [
+            299,
+            0
+          ],
+          "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+            710,
+            0
+          ]
+        }
+      },
+      {
+        "id": 52127528617,
+        "conclusion": "success",
+        "head_sha": "7631c44e08856aec7a434d4522b0cf1ec9333b27",
+        "tests": {},
+        "why": "It ran main's script and this one on GitHub's Windows and Linux machines and compared them. notices.sh is the same file there as at the head"
+      }
+    ],
+    "commands": [
+      {
+        "run": "bash <tmp>/review/same-bytes.sh <tmp>/main .",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 0,
+        "tests": null,
+        "said": "3f4a1829b6ca04b9012869cc9975d854f0a3773cbbaa47309d240f74e273b1c2\n1130711\n111\n3f4a1829b6ca04b9012869cc9975d854f0a3773cbbaa47309d240f74e273b1c2\n1130711\n111\nsame"
+      },
+      {
+        "run": "bash <tmp>/review/same-bytes.sh <tmp>/main . x86_64-pc-windows-msvc",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 0,
+        "tests": null,
+        "said": "39a7282cf934f20f91df4f9b56eff76c028c80dc17d69754fab74a867c4ffdeb\n1119821\n125\n39a7282cf934f20f91df4f9b56eff76c028c80dc17d69754fab74a867c4ffdeb\n1119821\n125\nsame"
+      },
+      {
+        "run": "env ROOT=. bash <tmp>/review/notices-proposed-test.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed"
+      },
+      {
+        "run": "python3 -I <tmp>/review/unnoticed.py <tmp>/fx/plan.json",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 0,
+        "tests": null,
+        "said": "exit 1, text WRONG: licence and page change places\nexit 0, text WRONG: the authors are left out\nexit 0, text WRONG: the authors' addresses stay in\nexit 0, text same: fields end at a tab, so an empty one shifts the rest\nexit 0, text same: two of one name and version are let through\nexit 0, text same: a package without metadata is skipped\nexit 0, text same: no licence text is let through"
+      },
+      {
+        "run": "env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 0,
+        "tests": [
+          7,
+          0
+        ],
+        "said": "test result: ok. 7 passed; 0 failed"
+      },
+      {
+        "run": "with the break \"licence and page change places\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          3,
+          4
+        ],
+        "said": "test result: FAILED. 3 passed; 4 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"licence and page change places\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          3,
+          4
+        ],
+        "said": "test result: FAILED. 3 passed; 4 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors are left out\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors are left out\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors' addresses stay in\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors' addresses stay in\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"fields end at a tab, so an empty one shifts the rest\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          5,
+          2
+        ],
+        "said": "test result: FAILED. 5 passed; 2 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"fields end at a tab, so an empty one shifts the rest\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          5,
+          2
+        ],
+        "said": "test result: FAILED. 5 passed; 2 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"two of one name and version are let through\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"two of one name and version are let through\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"a package without metadata is skipped\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"a package without metadata is skipped\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"no licence text is let through\": env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"no licence text is let through\", again: env ROOT=. bash <tmp>/review/notices-test-one-line-authors.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 1,
+        "tests": [
+          6,
+          1
+        ],
+        "said": "test result: FAILED. 6 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "bash <tmp>/review/jq-ends-badly.sh",
+        "head_sha": "adb258167b9b46aa543bb391b3552b194f5489a1",
+        "exit": 0,
+        "tests": null,
+        "said": "fails after the last line: exit 0\ntext complete\ncut short: exit 1"
+      }
+    ],
+    "refs": [],
+    "findings": [
+      {
+        "blocks": true,
+        "what": "A missing test for the change itself. Nothing reads what notices.sh writes, as the description says. With the authors left out of the new list, the script still ends well, and the installer would ship MIT's text for tree-sitter-java and tree-sitter-typescript with nobody's name in it: both are compiled in, come without a licence file, and get their names from there. The same goes for the authors' e-mail addresses staying in, and for the two new stops, which can be taken out unseen. The reviewer wrote a test with a stand-in for cargo; it takes a tenth of a second and catches all seven breaks that were tried. It still has to be run by the installer's job, on both systems.",
+        "at": "packaging/notices.sh:34",
+        "says": "",
+        "shown_by": "python3 -I <tmp>/review/unnoticed.py <tmp>/fx/plan.json"
+      },
+      {
+        "blocks": true,
+        "what": "Authors go missing without an error. The new list holds one package to a line, so an author with a line break in it ends the line there: with the authors One, Two (line break) Three and Four, main's script names all of them and this one names One and Two, and ends well. Cargo takes such a manifest and packages it. It only shows for a package under MIT without a licence file, and none that is compiled in today has a line break there, so what ships now is right. A line break in the licence or the page stops the build, which is fine.",
+        "at": "packaging/notices.sh:34",
+        "says": "",
+        "shown_by": "env ROOT=. bash <tmp>/review/notices-proposed-test.sh"
+      },
+      {
+        "blocks": false,
+        "what": "How jq ended is no longer looked at, since it runs in a process substitution. A list that is cut short still stops the build, because the package that is asked for isn't in it; that was tried. Only an error after the last package goes by unseen, and then nothing is missing.",
+        "at": "packaging/notices.sh:33",
+        "says": "",
+        "shown_by": "bash <tmp>/review/jq-ends-badly.sh"
+      }
+    ],
+    "not_checked": [
+      "macOS (paused): there is no installer for it",
+      "The reviewer's test on Windows: it ran on Linux only",
+      "A whole installer built from a broken list: that nothing in packaging/test reads the licences comes from a search of it",
+      "shellcheck on the reviewer's test"
+    ]
+  }
+}
