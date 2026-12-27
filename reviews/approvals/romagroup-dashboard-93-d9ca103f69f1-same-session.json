@@ -1,0 +1,428 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 93,
+ "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+ "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+ "reviewed_at": "2026-12-27T04:47:56Z",
+ "result": "pass",
+ "notes": "Both blocking findings of the last round about scripts/test.sh are fixed. The repo has a test of it, scripts/test_test.sh, and CI runs it. A test program now finds CARGO_BIN_EXE_<name> with a hyphen in the name, and empty values, line ends, bytes that are no text and names with dots or spaces came through as under cargo test. BASH_FUNC_one%% is no longer added, and CARGO_TERM_COLOR=always no longer fails the script. With nothing to run, the script now says so before it fails.\n\nThe third is fixed too: scripts/guide-shots_test.sh puts stand-ins in place of the browsers and builds, and a failure of the first, the middle, two, a killed one, the web build or the server build fails the script. The new job `scripts` runs both tests in 19 s. `budget` needs it, no required job was renamed, and the filter still starts `server` for scripts/test.sh and `web` for scripts/.\n\nCI on the head is green. The 332 names of the server tests are those of 51840321089. The script took 72 s in guide-pictures (job: 103 s), and the tests 41 s in server (job: 74 s): inside the ranges in the PR's first lines.\n\nThe planted breaks that the PR's text lists each fail a test, as it says.\n\nTo correct in the PR's text before merging, no new commit needed: 52028526381 is called the run of the current head, but that was 53ee29c. The head's run is 52057685132, with the times above. Not held against the merge, because the run is named and the head's times say the same.\n\nSabotage, by `review_record.py sabotage`:\n- a browser's failure is ignored -> one_is_killed, the_first_fails, the_middle_one_fails_last and 1 more\n- the browsers are not waited for -> one_is_killed, the_first_fails, the_middle_one_fails_last and 1 more\n- the failed browsers are not named -> one_is_killed, the_first_fails, the_middle_one_fails_last and 1 more\n- the web build's failure is not looked at -> the_web_build_fails\n- the last browser is never started -> all_browsers, one_is_killed, the_first_fails and 2 more\n- the exit code of a program is not looked at -> a_failure_that_says_ok\n- names bash can't hold are lost, as with export -p -> folder_and_environment\n\nSabotage, by `review_record.py sabotage`:\n- programs Cargo named are not compared with those started -> no test (NOT CAUGHT)\n- a server without the fixed date is accepted -> no test (NOT CAUGHT)",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52057685132,
+    "conclusion": "success",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "tests": {
+     "crates (dashboard-report)": [
+      13,
+      0
+     ],
+     "scripts": [
+      18,
+      0
+     ],
+     "crates (health-report)": [
+      16,
+      0
+     ],
+     "web": [
+      120,
+      0
+     ],
+     "server": [
+      332,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51840321089,
+    "conclusion": "success",
+    "head_sha": "2c6d0d3a1e20617e8db9fbca2975e3d75da3f3d6",
+    "tests": {},
+    "why": "the run before the change: its test names"
+   },
+   {
+    "id": 52028526381,
+    "conclusion": "success",
+    "head_sha": "53ee29c58b3bff322c0536ce3f510c35edc1e10a",
+    "tests": {},
+    "why": "the PR's text calls it the run of the current head"
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     11,
+     0
+    ],
+    "said": "test result: ok. 11 passed; 0 failed"
+   },
+   {
+    "run": "bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci/env_diff.sh scripts/test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": null,
+    "said": "cargo test: exit 0\ntest.sh: exit 0\n> CARGO_TERM_COLOR\nbash hands such a name on: 1, export -p lists it: 0",
+    "why": "the environment of a test program"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci/odd.sh scripts/test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": null,
+    "said": "long output read slowly: 11 pieces for 2 programs\nCARGO_TERM_COLOR=always: exit 0: \n-q: exit 1: Cargo named 0 test programs, 1 were started. Not passed:\nnothing to run: exit 1: tail: cannot open '.../*.sh' for reading: No such file or directory",
+    "why": "colour, -q, long output, nothing to run"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci2/cmp_scripts.sh ../rivet ../dashboard",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": null,
+    "said": "test_test.sh: the same\ntest.sh: lines that differ: 0 besides comments and the list of programs that run alone",
+    "why": "the two repos' copies"
+   },
+   {
+    "run": "bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed"
+   },
+   {
+    "run": "bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     11,
+     0
+    ],
+    "said": "test result: ok. 11 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a browser's failure is ignored\": bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     3,
+     4
+    ],
+    "said": "test result: FAILED. 3 passed; 4 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a browser's failure is ignored\", again: bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     3,
+     4
+    ],
+    "said": "test result: FAILED. 3 passed; 4 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the browsers are not waited for\": bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     3,
+     4
+    ],
+    "said": "test result: FAILED. 3 passed; 4 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the browsers are not waited for\", again: bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     3,
+     4
+    ],
+    "said": "test result: FAILED. 3 passed; 4 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the failed browsers are not named\": bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     3,
+     4
+    ],
+    "said": "test result: FAILED. 3 passed; 4 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the failed browsers are not named\", again: bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     3,
+     4
+    ],
+    "said": "test result: FAILED. 3 passed; 4 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the web build's failure is not looked at\": bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the web build's failure is not looked at\", again: bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the last browser is never started\": bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     2,
+     5
+    ],
+    "said": "test result: FAILED. 2 passed; 5 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the last browser is never started\", again: bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     2,
+     5
+    ],
+    "said": "test result: FAILED. 2 passed; 5 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the exit code of a program is not looked at\": bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     13,
+     2
+    ],
+    "said": "test result: ok. 2 passed; 0 failed\ntest result: ok. 1 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed\ntest result: FAILED. 10 passed; 1 failed",
+    "changed": [
+     "scripts/test.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the exit code of a program is not looked at\", again: bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     13,
+     2
+    ],
+    "said": "test result: ok. 2 passed; 0 failed\ntest result: ok. 1 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed\ntest result: FAILED. 10 passed; 1 failed",
+    "changed": [
+     "scripts/test.sh"
+    ]
+   },
+   {
+    "run": "with the break \"names bash can't hold are lost, as with export -p\": bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     12,
+     2
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed\ntest result: ok. 2 passed; 0 failed\ntest result: FAILED. 10 passed; 1 failed",
+    "changed": [
+     "scripts/test.sh"
+    ]
+   },
+   {
+    "run": "with the break \"names bash can't hold are lost, as with export -p\", again: bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 1,
+    "tests": [
+     12,
+     2
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed\ntest result: ok. 2 passed; 0 failed\ntest result: FAILED. 10 passed; 1 failed",
+    "changed": [
+     "scripts/test.sh"
+    ]
+   },
+   {
+    "run": "bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     11,
+     0
+    ],
+    "said": "test result: ok. 11 passed; 0 failed"
+   },
+   {
+    "run": "bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"programs Cargo named are not compared with those started\": bash scripts/test_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     11,
+     0
+    ],
+    "said": "test result: ok. 11 passed; 0 failed",
+    "changed": [
+     "scripts/test.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a server without the fixed date is accepted\": bash scripts/guide-shots_test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed",
+    "changed": [
+     "scripts/guide-shots.sh"
+    ]
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci2/odd_values.sh scripts/test.sh",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "why": "empty values, line ends, bytes that are no text, dots and spaces in names"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci2/odd_values.sh scripts/test.sh a=b",
+    "head_sha": "d9ca103f69f10410f66e125c66fc457f16316303",
+    "exit": 0,
+    "tests": null,
+    "said": "cargo test: 0\ntest.sh: 1\ndiff: 2: No such file or directory\nCargo named 2 test programs, 2 were started. Not passed:\n  <tmp>/v\\ a=bgn0t/target/debug/build/my-bin/94e86745c7d97224/out/my_bin-94e86745c7d97224 --test-threads=1\n  <tmp>/v\\ a=bgn0t/target/debug/build/my-bin/58f35b92c4e8f1ef/out/envs-58f35b92c4e8f1ef --test-threads=1",
+    "why": "a checkout in a folder with = in its name"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Still open from the last round: with `-q` Cargo's Running lines aren't printed, and the script fails although each program passed.",
+    "at": "scripts/test.sh:53",
+    "says": "^ +Running ",
+    "shown_by": "bash <tmp>/n/rec-ci/odd.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "Still open from the last round: long output (about 1 MB a program) read slowly comes out in several pieces. The verdict is read from separate files.",
+    "at": "scripts/test.sh:38",
+    "says": "its output in one piece",
+    "shown_by": "bash <tmp>/n/rec-ci/odd.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "A program in a folder with `=` in its path isn't started: `env` takes the path for a variable, prints the environment and returns 0. The script then fails, so it is no false pass, but cargo test passes there. New with `env -i`.",
+    "at": "scripts/test.sh:27",
+    "says": "exec env -i",
+    "shown_by": "bash <tmp>/n/rec-ci2/odd_values.sh scripts/test.sh a=b"
+   },
+   {
+    "blocks": false,
+    "what": "Test programs now also see CARGO_TERM_COLOR=never, which Cargo doesn't set, so \"folder, environment and arguments are Cargo's own\" is off by that one name (and SHLVL). No test in the repo reads it.",
+    "at": "scripts/test.sh:36",
+    "says": "CARGO_TERM_COLOR=never",
+    "shown_by": "bash <tmp>/n/rec-ci/env_diff.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "No case fails when this comparison is taken out. The other comparison catches what the cases try; a case with `-q` would test this one.",
+    "at": "scripts/test.sh:58",
+    "says": "[ \"$noted\" != \"$started\" ]",
+    "shown_by": "with the break \"programs Cargo named are not compared with those started\": bash scripts/test_test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "`mapfile` came with bash 4; the bash that macOS ships is 3.2, so the script can't start a program there without a newer bash. Read, not run; the PR says macOS wasn't tested.",
+    "at": "scripts/test.sh:27",
+    "says": "mapfile -d",
+    "shown_by": "bash <tmp>/n/rec-ci/env_diff.sh scripts/test.sh"
+   },
+   {
+    "blocks": false,
+    "what": "No case notices when this check of the server's date no longer ends the script. It was untested before this PR too.",
+    "at": "scripts/guide-shots.sh:47",
+    "says": "The demo server didn't take the fixed date",
+    "shown_by": "with the break \"a server without the fixed date is accepted\": bash scripts/guide-shots_test.sh"
+   }
+  ],
+  "not_checked": [
+   "the real browsers and the pictures: only CI's result was read",
+   "GUIDE_DOCKER=1 with a stand-in for docker",
+   "scripts/test.sh on macOS and Windows",
+   "Guide screenshots on main with the new script",
+   "the runs named in the PR's text whose lines didn't change since the last round"
+  ]
+ }
+}
