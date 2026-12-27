@@ -1,0 +1,95 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 21,
+ "head_sha": "86e9773b95f8386814b1cedbf0b7592de24e541b",
+ "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+ "reviewed_at": "2026-12-27T04:58:45Z",
+ "result": "pass",
+ "notes": "The finding that blocked is fixed. .github/warmed.sh now says what is fine and refuses the rest: no output, one number, words, three numbers, 0 0, 9 2, 2 392, a failing command and a shell that never got its script all end with an error; only two small numbers, 2 2 and 8 8, are let through. The script as it was at 5f218f9 let no output, one number, words, three numbers and the shell without its script through. The nine cases of the last round, four of which failed then, pass.\n\nThe step can still pass in CI: the log of \"what the container costs\" shows 2 times by go vet and 2 by go test, for the image that `jm judge warm` had built in that job. CI on the head is green.\n\nThe comment in platforms.yml that said the job can't fail is corrected. The PR's text, that the check fails unless both find what they ask for, is true now. The difference to 5f218f9 is one condition with its comment in warmed.sh and that comment in platforms.yml.\n\nStill open, small: the check asks only for net/http and what it imports; no case in the repo tests warmed.sh itself, the nine cases are the reviewer's.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52059086155,
+    "conclusion": "success",
+    "head_sha": "86e9773b95f8386814b1cedbf0b7592de24e541b",
+    "tests": {
+     "judged code in a real container": [
+      4,
+      0
+     ],
+     "jm check with Lean": [
+      798,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash <tmp>/n/rv3/answers.sh .github/warmed.sh",
+    "head_sha": "86e9773b95f8386814b1cedbf0b7592de24e541b",
+    "exit": 0,
+    "tests": null,
+    "said": "no output: exit 1\none number: exit 1\nwords: exit 1\n0 0: exit 1\n2 2: exit 0\n8 8: exit 0\n9 2: exit 1\n2 392: exit 1\na failing command: exit 1\n2 2, then exit 3: exit 3\na shell without its script: exit 1\n2 2 2: exit 1\n-1 2: exit 1\nno command: exit 1"
+   },
+   {
+    "run": "bash <tmp>/n/rec-ci2/warmed_test.sh .github/warmed.sh",
+    "head_sha": "86e9773b95f8386814b1cedbf0b7592de24e541b",
+    "exit": 0,
+    "tests": [
+     9,
+     0
+    ],
+    "said": "test result: ok. 9 passed; 0 failed"
+   },
+   {
+    "run": "bash <tmp>/n/rv3/answers.sh <tmp>/n/rv3/old_warmed.sh",
+    "head_sha": "86e9773b95f8386814b1cedbf0b7592de24e541b",
+    "exit": 0,
+    "tests": null,
+    "said": "no output: exit 0\none number: exit 0\nwords: exit 0\n0 0: exit 1\n2 2: exit 0\n8 8: exit 0\n9 2: exit 1\n2 392: exit 1\na failing command: exit 1\n2 2, then exit 3: exit 3\na shell without its script: exit 0\n2 2 2: exit 0\n-1 2: exit 1\nno command: exit 0",
+    "why": "the same answers on the script as it was at 5f218f9"
+   },
+   {
+    "run": "git diff --stat 5f218f9 86e9773b",
+    "head_sha": "86e9773b95f8386814b1cedbf0b7592de24e541b",
+    "exit": 0,
+    "tests": null,
+    "said": " .github/warmed.sh               | 3 ++-\n .github/workflows/platforms.yml | 4 ++--\n 2 files changed, 4 insertions(+), 3 deletions(-)"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Carried over: only net/http and what it imports is asked for. A warm-up that vets no more than that would pass.",
+    "at": ".github/warmed.sh:10",
+    "says": "import \"net/http\"",
+    "shown_by": "bash <tmp>/n/rv3/answers.sh .github/warmed.sh"
+   },
+   {
+    "blocks": false,
+    "what": "Nothing in the repo tries warmed.sh with a bad answer, so putting the old condition back would stay green. The reviewer's cases do notice it.",
+    "at": ".github/warmed.sh:23",
+    "says": "if ! { [ \"$n\" -ge 1 ] && [ \"$n\" -le 8 ]; }; then",
+    "shown_by": "bash <tmp>/n/rv3/answers.sh <tmp>/n/rv3/old_warmed.sh"
+   },
+   {
+    "blocks": false,
+    "what": "PR text: \"33 to 35 s\" for the cross-compile jobs is one run, as its table says (52016077733). On this head they took 27, 38 and 29 s.",
+    "at": ".github/workflows/platforms.yml:84",
+    "says": "cross-compile",
+    "shown_by": 52059086155
+   }
+  ],
+  "not_checked": [
+   "the parts of the PR that didn't change since 5f218f9",
+   "the image with a part of the warm-up taken out: the reviewer has no container engine",
+   "jm check and its seal: the operator's",
+   "podman and Debian images",
+   "macOS (paused)"
+  ]
+ }
+}
