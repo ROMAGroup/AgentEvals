@@ -1,0 +1,122 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 180,
+ "head_sha": "4f3cd117141d2d31ea265588c0dc555aa32fd0b9",
+ "reviewer": "session_01DUMY7rTuBBoUM1FvqUybnk",
+ "reviewed_at": "2026-12-27T10:26:45Z",
+ "result": "pass",
+ "notes": "Separate session's confirmation of SourceControl #180 at 4f3cd117. PASS, no findings. The records of e8be60ab and ec9fa976 cover the rest.\n\nOne commit since ec9fa976, and it changes one test file: main's rp_10 is back, with its comment the same text as on main at ad4ea777 (compared by hash), and the test with the longer journal stands beside it under a name of its own, with nothing changed inside it. So the pause in the first push alone, which the record of ec9fa976 says was let through, is held by main's test again.\n\nLinux and Windows are green on this head at the first try. By name, against the runs of ec9fa976: one test more on each, none gone, none failed, and both rp_10 tests ran on both. The description now names these runs.\n\nNo bugs were planted and no overload was tried on this head: the code under test and both tests are those of the earlier rounds.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52093216445,
+    "conclusion": "success",
+    "head_sha": "4f3cd117141d2d31ea265588c0dc555aa32fd0b9",
+    "tests": {
+     "unit": [
+      531,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "check (found)": [
+      711,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52093211024,
+    "conclusion": "success",
+    "head_sha": "4f3cd117141d2d31ea265588c0dc555aa32fd0b9",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      851,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      751,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "git diff --stat ec9fa976cd279bea78696e892d235ad752332615 HEAD",
+    "head_sha": "4f3cd117141d2d31ea265588c0dc555aa32fd0b9",
+    "exit": 0,
+    "tests": null,
+    "said": " crates/sc/tests/redteam_t127.rs | 40 ++++++++++++++++++++++++++++++++++++++--\n 1 file changed, 38 insertions(+), 2 deletions(-)"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_t127",
+    "head_sha": "4f3cd117141d2d31ea265588c0dc555aa32fd0b9",
+    "exit": 0,
+    "tests": [
+     13,
+     0
+    ],
+    "said": "test result: ok. 13 passed; 0 failed"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused)",
+   "No breaks and no overload on this head: both tests are unchanged from the rounds that had them",
+   "The tests of this head joined with #167"
+  ]
+ }
+}
