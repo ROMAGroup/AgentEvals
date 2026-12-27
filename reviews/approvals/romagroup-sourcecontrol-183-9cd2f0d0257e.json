@@ -1,0 +1,264 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 183,
+ "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+ "reviewer": "session_01DUMY7odZG1aW5QTekKKWoH",
+ "reviewed_at": "2026-12-27T02:27:11Z",
+ "result": "pass",
+ "notes": "Separate session's review of SourceControl #183 at 9cd2f0d0. PASS, with one low finding.\n\nWhat holds, by trying it through a real host and runner, and looking for each value in the transcript and in the files of the host, the runner and the person's computer:\n- The 17 malformed saves of the second look at #179 leave nothing. Of my 21 others, only a secret given as a tool's whole name stays, as the threat model says.\n- The two lines at once, the low finding of the second look at #181, leave nothing now, in five forms.\n- 39 new mixes leave nothing: a plain line and a secret one, both ways round, three lines, parted by a line feed, a carriage return, a vertical tab, a NUL or U+0085, refused and done, with an entry to take out that is there or not, and values as `remove`, as a list, as an object and under other fields. Three of those that take out an entry are done although a second line follows, as the description says: the line is left out there.\n- Ordinary lines keep what was asked, word for word, refused ones and removals among them. What was tried with a tool that a run was not given stays on record. See the finding for tabs.\n\nThe new host test: with the times noted after the files are read it fails, and it passes on this head: 57 runs of the t346 tests that start with `t346_a_`, 32 of them eight at a time on four cores.\n\nThe threat model says what the code does, but for the tab: a line with one counts as several.\n\nWindows: run 52043055849 is of this head, first try, all jobs green; t612 in sc ran there. The new host test did not, as it is for Unix only.\n\nUp to date with main. #180 joins without a conflict, the joined code compiles with its tests, and t612 in sc passes there; #167 joins without a conflict.\n\nRivet: the passport is of this head, and the changed functions and tests that it names are right. It flags #180 over how rules files are read, which the description does not answer: no file is changed in both.\n\nSabotage, by `review_record.py sabotage`: 9 of 9 caught.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52043079695,
+    "conclusion": "success",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "tests": {
+     "queue": [
+      267,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "outside (outside)": [
+      194,
+      0
+     ],
+     "unit": [
+      527,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52043055849,
+    "conclusion": "success",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "tests": {
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      747,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv183 rv181_what rv181_a_secret",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 4 passed; 0 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"only the first line of several is looked at\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"several lines that were done are kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a `remove` that is text is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"only a line feed parts lines\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a secret that was set keeps its value\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a value that is no text is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a refused line for a secret is kept\": cargo test -q -p sc --lib -- agent::tests::t612",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test server -- t346",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 0,
+    "tests": [
+     4,
+     0
+    ],
+    "said": "test result: ok. 4 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the certificate's times are noted after it is read\": cargo test -q -p sc-host --test server -- t346",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     3,
+     1
+    ],
+    "said": "test result: FAILED. 3 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the certificate's times are noted once the host runs\": cargo test -q -p sc-host --test server -- t346",
+    "head_sha": "9cd2f0d0257ef6700912f6e0288b2c2f8483af26",
+    "exit": 101,
+    "tests": [
+     2,
+     2
+    ],
+    "said": "test result: FAILED. 2 passed; 2 failed",
+    "changed": [
+     "crates/sc-host/src/server.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low, new here. A tab counts as a control character too, and sc takes a line of .sc-env whose words stand apart by tabs. Such a line (`var`, a tab, `A=1`) is done, but the transcript says only that it was left out, where main keeps it; refused, it reads as one that may hold a secret. No value gets out by it. Letting tabs through keeps the record.",
+    "at": "crates/sc/src/agent.rs:2474",
+    "says": "",
+    "shown_by": "cargo test -q -p sc-host --test runner -- rv183 rv181_what rv181_a_secret"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The new host test on Windows: it is for Unix only, as the description says",
+   "The whole tests of this head joined with #180 or #167, but for t612 in sc joined with #180",
+   "The app was not run"
+  ]
+ }
+}
