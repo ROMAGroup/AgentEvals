@@ -1,0 +1,648 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 184,
+ "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+ "reviewer": "session_01DUMY7pr19PxT4TydA6ALrL",
+ "reviewed_at": "2026-12-27T14:41:48Z",
+ "result": "pass",
+ "notes": "Separate session's second look at SourceControl #184, at c4dc1669. PASS, no findings. Read: what changed since e07a6063, whose record covers the rest.\n\nBoth blocking findings are fixed. The lander's pauses have a test that goes through its own loop, and the bug of the runner's list of runs has one that goes through what the runner does with the host's orders, both ways a run ends. The wait of five seconds has a test as well. Each fails, twice, with its bug put back. The description now says rightly that an idle lander looks no sooner when its host goes away. The gap when a host stops is issue 185, as main has it too.\n\nWindows is back to main's four test jobs, with eight jobs in all; the shares and their table are gone. By name, from the logs of both Windows runs: no test is gone against main, three are new, and no test ran on two machines. A part on no machine, a part on two and a test file in no part each fail a test that runs on every PR. Linux: none gone, five new. The Linux run beside a Windows run waited 22 s at most for a machine.\n\nThe two changed tests that look at a clock or a lock ran 60 and 24 times on a machine with four processors and 56 busy programs: none failed.\n\nA correction to the last record, which says that the way from 17 minutes is what was saved from earlier runs. That is wrong, and the author is right: main's Windows runs of December 26 before #175 (51959602402, 51993796486, 52008276921) found their saved builds, all eight jobs, and took 1146, 999 and 1028 s. Only the run after #180 (52095065750, 1035 s) had none. So with builds saved in both: about 1060 s before the three PRs, 462 and 477 s on this head, 2.3 times as fast. Of that, this PR alone: main as it is now took 553 s with its builds saved (52123972482), beside this head's second run, and #180's three runs about 600 s.\n\nRivet: the passport is of this head, shows no collision, and names the changed functions and tests. It does not follow the workflows; they were read by hand.\n\nSabotage, by `review_record.py sabotage`:\n- the pauses have no longest one -> cli_queue::tests::a_lander_rests_longer_each_time_but_never_long\n- the pause while the host is away has no end -> cli_queue::tests::a_lander_rests_longer_each_time_but_never_long\n- the pause of an idle lander has no end -> cli_queue::tests::a_lander_rests_longer_each_time_but_never_long\n- the pauses never start anew -> cli_queue::tests::a_lander_rests_longer_each_time_but_never_long\n- a lander is idle for four seconds from the first -> cli_queue::tests::a_lander_rests_longer_each_time_but_never_long\n- the pauses do not grow -> cli_queue::tests::a_lander_rests_longer_each_time_but_never_long\n- the list is held while a run ends that is over -> runner::tests::t468_who_ends_one_run_does_not_hold_up_the_others\n- the list is held while a run is told to end -> runner::tests::t468_who_ends_one_run_does_not_hold_up_the_others\n- the list is held by what both use -> runner::tests::t468_who_ends_one_run_does_not_hold_up_the_others\n- a run whose program is gone waits its five seconds -> t468_a_runner_acts_without_a_word_of_its_host\n- the runner does nothing of what the host says -> no end after 420 s\n- a part is on no machine -> tests::the_windows_run_has_every_part_once\n- a part is on two machines -> tests::the_windows_run_has_every_part_once\n- a file is in no part -> tests::the_parts_build_every_test_file",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52123130447,
+    "conclusion": "success",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "tests": {
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      851,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      754,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52122143617,
+    "conclusion": "success",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "tests": {
+     "audit": [
+      49,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "unit": [
+      534,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "check (found)": [
+      711,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "runs": [
+      41,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52122143702,
+    "conclusion": "success",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "tests": {
+     "test (windows-latest, found queue)": [
+      851,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      754,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52095066087,
+    "conclusion": "failure",
+    "head_sha": "2040004f13ebdb357c982bedab623cfa172c7209",
+    "tests": {
+     "check (found)": [
+      711,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "unit": [
+      531,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ]
+    },
+    "why": "main's Linux run before this change, for the names of the tests; red only for a job over its time"
+   },
+   {
+    "id": 52095065750,
+    "conclusion": "success",
+    "head_sha": "2040004f13ebdb357c982bedab623cfa172c7209",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      851,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      751,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ]
+    },
+    "why": "main's Windows run with nothing saved, for the names of the tests and the time"
+   },
+   {
+    "id": 51959602402,
+    "conclusion": "success",
+    "head_sha": "e6768955202e1cb0f71c0bedc66795842775c16c",
+    "tests": {},
+    "why": "main on December 26, for the time before"
+   },
+   {
+    "id": 51993796486,
+    "conclusion": "success",
+    "head_sha": "fd62ba76c6908fc27ad607facfdb22f874a919fd",
+    "tests": {},
+    "why": "main on December 26, for the time before"
+   },
+   {
+    "id": 52008276921,
+    "conclusion": "success",
+    "head_sha": "2eb08aea1349605ea1c74c94356f7ca9efcd0079",
+    "tests": {},
+    "why": "main on December 26, for the time before"
+   },
+   {
+    "id": 52123972482,
+    "conclusion": "success",
+    "head_sha": "2040004f13ebdb357c982bedab623cfa172c7209",
+    "tests": {},
+    "why": "main beside this head's second Windows run, with the builds saved, for the time"
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t468_a_runner_acts t468_a_run_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 0,
+    "tests": [
+     28,
+     0
+    ],
+    "said": "test result: ok. 28 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the pauses have no longest one\": cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pauses have no longest one\", again: cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause while the host is away has no end\": cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause while the host is away has no end\", again: cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause of an idle lander has no end\": cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pause of an idle lander has no end\", again: cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pauses never start anew\": cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pauses never start anew\", again: cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander is idle for four seconds from the first\": cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a lander is idle for four seconds from the first\", again: cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pauses do not grow\": cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the pauses do not grow\", again: cargo test --locked -p sc --lib --bins -- a_lander_rests",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: ok. 0 passed; 0 failed\ntest result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_queue.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held while a run ends that is over\": cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held while a run ends that is over\", again: cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held while a run is told to end\": cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held while a run is told to end\", again: cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held by what both use\": cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the list is held by what both use\", again: cargo test --locked -p sc --lib -- t468_who_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run whose program is gone waits its five seconds\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t468_a_runner_acts t468_a_run_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a run whose program is gone waits its five seconds\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t468_a_runner_acts t468_a_run_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the runner does nothing of what the host says\": unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t468_a_runner_acts t468_a_run_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 124,
+    "tests": null,
+    "said": "g/build/sc-host/0eacaa0d1b981ca5/out/runner-0eacaa0d1b981ca5)\nrunning 2 tests\nwarning: methods `with` and `told` are never used\n   --> crates/sc/src/runner.rs:910:8\n    |\n899 | impl All {\n    | -------- methods in this implementation\n...\n910 |     fn with(&self, id: i64, f: impl FnOnce(&Live)) {\n    |        ^^^^\n...\n918 |     fn told(&self, o: &RunOrders) {\n    |        ^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\ntest t468_a_runner_acts_without_a_word_of_its_host ... ok\ntest t468_a_run_ends_with_all_that_it_started has been running for over 60 seconds",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the runner does nothing of what the host says\", again: unshare --pid --fork --mount-proc cargo test --locked --workspace --test runner -- t468_a_runner_acts t468_a_run_ends",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 124,
+    "tests": null,
+    "said": "g/build/sc-host/0eacaa0d1b981ca5/out/runner-0eacaa0d1b981ca5)\nrunning 2 tests\nwarning: methods `with` and `told` are never used\n   --> crates/sc/src/runner.rs:910:8\n    |\n899 | impl All {\n    | -------- methods in this implementation\n...\n910 |     fn with(&self, id: i64, f: impl FnOnce(&Live)) {\n    |        ^^^^\n...\n918 |     fn told(&self, o: &RunOrders) {\n    |        ^^^^\n    |\n    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\ntest t468_a_runner_acts_without_a_word_of_its_host ... ok\ntest t468_a_run_ends_with_all_that_it_started has been running for over 60 seconds",
+    "changed": [
+     "crates/sc/src/runner.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a part is on no machine\": cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     27,
+     1
+    ],
+    "said": "test result: FAILED. 27 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part is on no machine\", again: cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     27,
+     1
+    ],
+    "said": "test result: FAILED. 27 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part is on two machines\": cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     27,
+     1
+    ],
+    "said": "test result: FAILED. 27 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a part is on two machines\", again: cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     27,
+     1
+    ],
+    "said": "test result: FAILED. 27 passed; 1 failed",
+    "changed": [
+     ".github/workflows/platforms.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a file is in no part\": cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     27,
+     1
+    ],
+    "said": "test result: FAILED. 27 passed; 1 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a file is in no part\", again: cargo test --locked -p xtask",
+    "head_sha": "c4dc166919fcd4ea263c1e1452523745a3e502c6",
+    "exit": 101,
+    "tests": [
+     27,
+     1
+    ],
+    "said": "test result: FAILED. 27 passed; 1 failed",
+    "changed": [
+     "xtask/src/main.rs"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused)",
+   "The Linux `audit` job with nothing saved, and a Windows run of this head with nothing saved: neither has run",
+   "Planted bugs and overload on Windows: tried on Linux",
+   "The bugs that the last look planted in what did not change since",
+   "The tests of this head joined with #167"
+  ]
+ }
+}
