@@ -1,0 +1,176 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 179,
+ "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+ "reviewer": "session_01DUMY7odZG1aW5QTekKKWoH",
+ "reviewed_at": "2026-12-27T00:58:26Z",
+ "result": "pass",
+ "notes": "Separate session's second look at SourceControl #179, of what changed since 4fac448b. PASS on 17c0f648, with one low finding.\n\n- What blocked is fixed: a stop with a language server that never answers has a test. It passes here, and fails when the tool's wait is not ended.\n- The low finding is fixed as well: the value of an env_set that is refused is left out, and t612 fails without that. Of 17 malformed saves, 13 left nothing in the transcript: a kind that is misspelt, empty, null, a list, missing or under another name, a missing or bad name, and a value that is no text. The other four are the low finding.\n- The break marked NOT CAUGHT below is no gap: a secret that was set is known by then and hidden a second time, so its value is not shown with that part gone.\n- One commit since: two tests, that one condition, and a line of the audit that says what the first look tried with an older host, which is so.\n- Windows: the run is of this head, was started for it and is its first try. Its four test jobs ran from 7 to 9 minutes, and each part says PASS.\n- Up to date with main. #167 joined cleanly in the first look; #180, a draft that is new since, joins without a conflict, and that joined tree compiles.\n- Rivet: the passport is of this head, 26 files (the description still says 25), and names no open PR. It has nothing on the changed condition beyond the file's tests, which were run.\n\nThe first look's record has the rest of the change.\n\nSabotage, by `review_record.py sabotage`:\n- a language tool goes on waiting when the run ends -> t614_a_stop_does_not_wait_for_a_language_server\n- a refused env_set keeps its value -> t612_a_transcript_is_read_during_the_run_and_after_it\n- a secret that was set keeps its value -> no test (NOT CAUGHT)",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52033020296,
+    "conclusion": "success",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "tests": {
+     "app": [
+      710,
+      0
+     ],
+     "runs": [
+      37,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "outside (outside)": [
+      194,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "unit": [
+      526,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "host": [
+      296,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52033013823,
+    "conclusion": "success",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "tests": {
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      298,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      746,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -q -p sc-host --test runner -- t612 t614_a_stop",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a language tool goes on waiting when the run ends\": cargo test -q -p sc-host --test runner -- t612 t614_a_stop",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/cli_language.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a refused env_set keeps its value\": cargo test -q -p sc-host --test runner -- t612 t614_a_stop",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "exit": 101,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "test result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a secret that was set keeps its value\": cargo test -q -p sc-host --test runner -- t612 t614_a_stop",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "test result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/agent.rs"
+    ]
+   },
+   {
+    "run": "cargo test -q -p sc-host --test runner -- rv179b",
+    "head_sha": "17c0f648183300cedaeeba2b7cfad03ac5eabb8d",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc-host/tests/runner.rs"
+    ],
+    "why": "a test of the reviewer's, added to the file: shows the low finding"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low. A save that is malformed in another way than its kind can still leave its value in the transcript: the field named `Value`, the value written into the name (`W=...`), the arguments as a list, or the tool called `env-set`. sc can't know such a value for a secret, and the threat model says that it hides those it holds. Leaving out all arguments of an env_set that was refused would close the first three.",
+    "at": "crates/sc/src/agent.rs:2467",
+    "says": "",
+    "shown_by": "cargo test -q -p sc-host --test runner -- rv179b"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "What did not change since 4fac448b was not read or attacked again",
+   "The tests of this head joined with #167 or #180"
+  ]
+ }
+}
