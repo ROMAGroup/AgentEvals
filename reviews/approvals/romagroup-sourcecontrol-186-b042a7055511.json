@@ -1,0 +1,518 @@
+{
+  "schema": "roma.review-approval/1",
+  "repo": "ROMAGroup/SourceControl",
+  "pr": 186,
+  "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+  "reviewer": "session_01DUMY7sQs8smPriULyjeNMW",
+  "reviewed_at": "2026-12-27T15:42:52Z",
+  "result": "pass",
+  "notes": "Separate session's second look at SourceControl #186, at b042a705. PASS, two low findings. Read: what changed since adb25816, whose record covers the rest.\n\nBoth blocking findings are fixed. The list of licences has a test of its own, and an author after a line break is named again. The low one is fixed too: the script stops when jq fails, also after its last package.\n\nThe test runs where the description says. The logs of this head show its five tests passing in the Linux job check (lint), which every PR has, and in the installer's jobs on Windows and on Linux.\n\nOf fourteen mistakes planted here it caught all but one, which is about a line that this change doesn't touch: the first finding.\n\nThe text is still main's, byte for byte: compared here for Linux and for the list of Windows, and the sums of what went into both installers in run 52130786427 are the same two.\n\nLinux and Windows are green on this head, and it is up to date with main. No permission, secret, download or tool is new.\n\nRivet's passport is for this head and names no collision. It asks for the full test suite, since two workflows changed: that is what ran. It can't read shell, so it doesn't say that build.sh and the two workflows run these scripts; that was followed by hand.\n\nSabotage, by `review_record.py sabotage`:\n- the authors are left out -> names_and_licences_are_all_there\n- the authors' addresses stay in -> names_and_licences_are_all_there\n- licence and page change places -> names_and_licences_are_all_there, no_text_of_the_licence\n- a line break ends a package again, as at the first head -> names_and_licences_are_all_there\n- jq's failure at its end is not seen -> jq_fails_at_the_end\n- two of one name and version are let through -> two_packages_of_one_name\n- a package without metadata is skipped -> a_package_that_nothing_is_said_of\n- no licence text is let through -> no_text_of_the_licence\n- NOTICE files are left out -> names_and_licences_are_all_there\n- LICENSE files are left out -> names_and_licences_are_all_there\n- COPYING and COPYRIGHT files are left out -> no test (NOT CAUGHT)\n- the last package is left out -> a_package_that_nothing_is_said_of, names_and_licences_are_all_there, no_text_of_the_licence\n- only the first file of a package is written -> names_and_licences_are_all_there\n- Windows' paths are not read -> a_package_that_nothing_is_said_of, names_and_licences_are_all_there",
+  "evidence": {
+    "runs": [
+      {
+        "id": 52130789935,
+        "conclusion": "success",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "tests": {
+          "unit": [
+            534,
+            0
+          ],
+          "runs": [
+            41,
+            0
+          ],
+          "host": [
+            298,
+            0
+          ],
+          "check (found)": [
+            711,
+            0
+          ],
+          "app": [
+            710,
+            0
+          ],
+          "check (core)": [
+            489,
+            0
+          ],
+          "ui": [
+            63,
+            0
+          ],
+          "audit": [
+            49,
+            0
+          ],
+          "outside (outside-found)": [
+            293,
+            0
+          ],
+          "queue": [
+            267,
+            0
+          ],
+          "outside (outside)": [
+            195,
+            0
+          ]
+        }
+      },
+      {
+        "id": 52130786427,
+        "conclusion": "success",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "tests": {
+          "test (windows-latest, found queue)": [
+            851,
+            0
+          ],
+          "test (windows-latest, core outside-found)": [
+            443,
+            0
+          ],
+          "test (windows-latest, unit outside)": [
+            754,
+            0
+          ],
+          "test (windows-latest, host runs)": [
+            299,
+            0
+          ],
+          "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+            685,
+            0
+          ],
+          "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+            710,
+            0
+          ]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "run": "bash <tmp>/review/same-bytes.sh <tmp>/main .",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": null,
+        "said": "3f4a1829b6ca04b9012869cc9975d854f0a3773cbbaa47309d240f74e273b1c2\n1130711\n111\n3f4a1829b6ca04b9012869cc9975d854f0a3773cbbaa47309d240f74e273b1c2\n1130711\n111\nsame"
+      },
+      {
+        "run": "bash <tmp>/review/same-bytes.sh <tmp>/main . x86_64-pc-windows-msvc",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": null,
+        "said": "39a7282cf934f20f91df4f9b56eff76c028c80dc17d69754fab74a867c4ffdeb\n1119821\n125\n39a7282cf934f20f91df4f9b56eff76c028c80dc17d69754fab74a867c4ffdeb\n1119821\n125\nsame"
+      },
+      {
+        "run": "env ROOT=. bash <tmp>/review/notices-proposed-test.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": [
+          7,
+          0
+        ],
+        "said": "test result: ok. 7 passed; 0 failed"
+      },
+      {
+        "run": "bash <tmp>/review/jq-ends-badly.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": null,
+        "said": "fails after the last line: exit 1\ncmp: EOF on <tmp><tmp>.gpCEvmfI9a/a which is empty\ncut short: exit 1"
+      },
+      {
+        "run": "python3 -I <tmp>/fx/try.py",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": null,
+        "said": "   main=0 head=0 DIFFERENT  err: ''\n   MAIN b'SourceControl contains this work of others.\\n\\n==== aa 1.0.0 (MIT)\\n==== https://r/aa\\n\\nCopyright (c) One\\n\\nPermission is hereby granted, free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the \"Software\"), to deal\\nin'  \n   HEAD b'SourceControl contains this work of others.\\n\\n==== aa 1.0.0 (MIT)\\n==== https://r/aa\\n\\nCopyright (c) One\\n\\n\\nPermission is hereby granted, free of charge, to any person obtaining a copy\\nof this software and associated documentation files (the \"Software\"), to deal\\ni'"
+      },
+      {
+        "run": "bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": [
+          5,
+          0
+        ],
+        "said": "test result: ok. 5 passed; 0 failed"
+      },
+      {
+        "run": "with the break \"the authors are left out\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors are left out\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors' addresses stay in\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the authors' addresses stay in\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"licence and page change places\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          3,
+          2
+        ],
+        "said": "test result: FAILED. 3 passed; 2 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"licence and page change places\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          3,
+          2
+        ],
+        "said": "test result: FAILED. 3 passed; 2 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"a line break ends a package again, as at the first head\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"a line break ends a package again, as at the first head\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"jq's failure at its end is not seen\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"jq's failure at its end is not seen\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"two of one name and version are let through\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"two of one name and version are let through\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"a package without metadata is skipped\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"a package without metadata is skipped\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"no licence text is let through\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"no licence text is let through\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"NOTICE files are left out\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"NOTICE files are left out\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"LICENSE files are left out\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"LICENSE files are left out\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"COPYING and COPYRIGHT files are left out\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 0,
+        "tests": [
+          5,
+          0
+        ],
+        "said": "test result: ok. 5 passed; 0 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the last package is left out\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          2,
+          3
+        ],
+        "said": "test result: FAILED. 2 passed; 3 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"the last package is left out\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          2,
+          3
+        ],
+        "said": "test result: FAILED. 2 passed; 3 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"only the first file of a package is written\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"only the first file of a package is written\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          4,
+          1
+        ],
+        "said": "test result: FAILED. 4 passed; 1 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"Windows' paths are not read\": bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          3,
+          2
+        ],
+        "said": "test result: FAILED. 3 passed; 2 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      },
+      {
+        "run": "with the break \"Windows' paths are not read\", again: bash <tmp>/rev2/counted.sh",
+        "head_sha": "b042a70555113c3369b5c0d75dcc5e01fd857685",
+        "exit": 1,
+        "tests": [
+          3,
+          2
+        ],
+        "said": "test result: FAILED. 3 passed; 2 failed",
+        "changed": [
+          "packaging/notices.sh"
+        ]
+      }
+    ],
+    "refs": [],
+    "findings": [
+      {
+        "blocks": false,
+        "what": "The new test has no package whose licence stands in a COPYING or COPYRIGHT file, so it doesn't notice when those two stop being looked for. The line is main's, not this change's, and without such a file a licence other than MIT's stops the build.",
+        "at": "packaging/test/notices.sh:11",
+        "says": "",
+        "shown_by": "with the break \"COPYING and COPYRIGHT files are left out\": bash <tmp>/rev2/counted.sh"
+      },
+      {
+        "blocks": false,
+        "what": "Two oddities in how an author is written still come out unlike main's: the character 30 in a name ends the list of authors there, and a line break at the end of the last name leaves one empty line more. No package compiled in today has either; the first can only be put there on purpose.",
+        "at": "packaging/notices.sh:28",
+        "says": "",
+        "shown_by": "python3 -I <tmp>/fx/try.py"
+      }
+    ],
+    "not_checked": [
+      "macOS (paused): there is no installer for it",
+      "Planted mistakes on Windows: all were tried on Linux"
+    ]
+  }
+}
