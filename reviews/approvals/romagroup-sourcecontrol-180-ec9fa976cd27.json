@@ -1,0 +1,312 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 180,
+ "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+ "reviewer": "session_01DUMY7rTuBBoUM1FvqUybnk",
+ "reviewed_at": "2026-12-27T10:03:19Z",
+ "result": "pass",
+ "notes": "Separate session's second look at SourceControl #180, at ec9fa976. PASS, with two low findings. The first look (e8be60ab) covers the rest: since then only two tests changed, and no shipped code.\n\nTwo versions between them, 71484c01 and c2142c00, got no verdict: their rp_10 failed good code on an overloaded machine, 14 times of 60 (3 of 30 with the time of day as the clock) and 3 times of 180.\n\nThe cipher's new test. Its key, nonce, text and answer are those of the published example (draft-irtf-cfrg-xchacha-03, A.3.1), compared with the draft and with a computation of my own that shares no code with sc. With half of the key left out both ways it fails; the unit tests of main do not.\n\nrp_10. The shared growth check is the one of main again, byte for byte, so the other tests that use it are as they were. On a quiet machine a push takes 0.18 s, with every move looked for from the tip 36 s, with the journal read for every move 50 s; both fail it, 3 times of 3. With 24 busy loops and 16 programs that write to the disk on 4 processors:\n- good code failed it 0 times of 180, 60 of them with the time of day as the clock, as on Windows; main's rule (one push, 1,500 lines, 5 seconds), measured in turns with it, 0 of 180;\n- each of the two slowdowns failed it, tried once each, as a try takes over ten minutes there.\nWhat it gives up: a pause in the first push alone (finding 1).\n\nThe 15 breaks that no test caught at e8be60ab, each run again on this head with the tests of main and with the tests here. The walk from the tip is the one that the old tests did better on, and it is caught now. Half of the key is caught now too, by the new test only. \"A tree is always sound\" is caught by t42 with both; on main a unit test sees it as well. The other twelve are seen by neither, \"a setting for one address\" among them, which changes nothing (main has no unit test there; its GitHub tests pass). Each was run once with each set, with the tests its first run named, not with all tests.\nThe description says that a kept tree which is read again is no longer seen. With the kept trees switched off, five of the rewritten test files pass here, the old ones and the new ones alike.\n\nCI. Linux and Windows are green on this head at the first try. By name, against the runs of e8be60ab: one test more on each, none gone, none failed.\n\nUp to date with main at ad4ea777. #167 still joins without a conflict; the joined tree was not built.\n\nSabotage, by `review_record.py sabotage`:\n- the cipher uses 16 of the 32 bytes of the key, both ways -> crypto::tests::the_cipher_gives_the_published_answer\n- the cipher uses 16 of the 24 bytes of the nonce, both ways -> crypto::tests::the_cipher_gives_the_published_answer, crypto::tests::wrong_key_aad_or_byte_fails\n- every move is looked for from the tip -> rp_10_a_long_journal_does_not_stall_branch_creation\n- the journal is read for every move -> rp_10_a_long_journal_does_not_stall_branch_creation\n- every push that judges a long journal takes 5.5 seconds more -> rp_10_a_long_journal_does_not_stall_branch_creation\n- the first such push takes 5.5 seconds more, and no other -> no test (NOT CAUGHT)",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52082039330,
+    "conclusion": "success",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "tests": {
+     "test (windows-latest, unit outside)": [
+      751,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      850,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      299,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52082038448,
+    "conclusion": "success",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "tests": {
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "unit": [
+      531,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "check (found)": [
+      710,
+      0
+     ],
+     "host": [
+      298,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "runs": [
+      38,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 32 bytes of the key, both ways\": cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 32 bytes of the key, both ways\", again: cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     6,
+     1
+    ],
+    "said": "test result: FAILED. 6 passed; 1 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 24 bytes of the nonce, both ways\": cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     5,
+     2
+    ],
+    "said": "test result: FAILED. 5 passed; 2 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the cipher uses 16 of the 24 bytes of the nonce, both ways\", again: cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     5,
+     2
+    ],
+    "said": "test result: FAILED. 5 passed; 2 failed",
+    "changed": [
+     "crates/sc-seal/src/lib.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every move is looked for from the tip\": cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every move is looked for from the tip\", again: cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the journal is read for every move\": cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the journal is read for every move\", again: cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every push that judges a long journal takes 5.5 seconds more\": cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every push that judges a long journal takes 5.5 seconds more\", again: cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the first such push takes 5.5 seconds more, and no other\": cargo test --workspace --locked --test redteam_t127 -- rp_10",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed",
+    "changed": [
+     "crates/sc/src/repo.rs"
+    ]
+   },
+   {
+    "run": "cargo test --workspace --locked --lib -- crypto::tests",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 0,
+    "tests": [
+     7,
+     0
+    ],
+    "said": "test result: ok. 7 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --workspace --locked --test redteam_t127 --test growth_check",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 0,
+    "tests": [
+     20,
+     0
+    ],
+    "said": "test result: ok. 8 passed; 0 failed\ntest result: ok. 12 passed; 0 failed"
+   },
+   {
+    "run": "git diff --exit-code --stat ad4ea777a105d479270e755fc83868f4c30cc224 HEAD -- crates/sc/tests/growth crates/sc/tests/growth_check.rs",
+    "head_sha": "ec9fa976cd279bea78696e892d235ad752332615",
+    "exit": 0,
+    "tests": null,
+    "said": ""
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low. rp_10 pushes up to five times and one quick push is enough, so a pause in the first push alone passes: 5.5 seconds there fail main's test 2 times of 2 and pass here. Every real push is the first of its process. Nothing in this path does that today: the first push takes 0.18 s and the later ones 0.16 s, and with the walk from the tip 36 and 35 s. Opening the repository anew for each push would keep what one process remembers from hiding such a cost.",
+    "at": "crates/sc/tests/redteam_t127.rs:379",
+    "says": "",
+    "shown_by": "with the break \"the first such push takes 5.5 seconds more, and no other\": cargo test --workspace --locked --test redteam_t127 -- rp_10"
+   },
+   {
+    "blocks": false,
+    "what": "Low, wording. The description names runs 52070051187 and 52070045894 as green on this head; they ran on 71484c01. The runs of this head are 52082038448 and 52082039330, green too.",
+    "at": "crates/sc/tests/redteam_t127.rs:338",
+    "says": "",
+    "shown_by": 52082039330
+   }
+  ],
+  "not_checked": [
+   "macOS (paused)",
+   "The breaks and the overload were tried on Linux only; the clock of Windows was imitated, not its disk",
+   "The tests of this head joined with #167",
+   "The slowdowns under overload: one try each",
+   "All tests on this head by hand: CI ran them, by hand only those named here"
+  ]
+ }
+}
