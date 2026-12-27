@@ -1,0 +1,241 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/DevelopmentHandbook",
+ "pr": 114,
+ "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+ "reviewer": "session_01DUMY7siKNAPuiH3zK5rrjJ",
+ "reviewed_at": "2026-12-27T02:15:09Z",
+ "result": "pass",
+ "notes": "Round 6, of what changed since 0536ae5: two tests, and the PR's text. The first round found that the command could reach its keeper, that orphans weren't taken away while it ran, and that two different failures could count as the same test. The second and third found that a stop just as the command ended left a program running, and that telling tests apart by class and program went wrong for several kinds of output, so that part went out again. The fourth and fifth found that the text promised more than the tool does or named the wrong place for its limits, and that three conditions had no test.\n\nBoth points that blocked are met: a break whose output names no test is caught when it fails twice, and a test holds that; the PR's text no longer says that the page lists the limits. A stop while the command starts has a test now too. Two small findings stay, neither blocks. The script of the limits still fails for three of its four cases, as expected: two are in the tool's list, the third is a finding here.\n\nSabotage, by `review_record.py sabotage`:\n- one without a name is never caught -> test_one_whose_output_names_none_is_caught_when_it_fails_twice\n- a stop at the start is not heard -> test_a_stop_while_the_command_starts_is_heard\n- what caught it once is told -> test_a_break_that_is_caught_only_once_is_not_caught\n- names with spaces are not read -> test_the_names_of_tests_that_failed\n- a signal is a good end -> test_a_stop_while_the_command_starts_is_heard, test_the_command_can_do_nothing_to_its_keeper\n- what can't be ended is no matter -> test_what_can_not_be_ended_ends_it",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52042996729,
+    "conclusion": "success",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "tests": {
+     "check": [
+      310,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 0,
+    "tests": [
+     64,
+     0
+    ],
+    "said": "Ran 64 tests in 37.004s\n\nOK"
+   },
+   {
+    "run": "with the break \"one without a name is never caught\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     1
+    ],
+    "said": "Ran 64 tests in 37.737s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"one without a name is never caught\", again: python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     1
+    ],
+    "said": "Ran 64 tests in 35.542s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a stop at the start is not heard\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     1
+    ],
+    "said": "Ran 64 tests in 67.842s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a stop at the start is not heard\", again: python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     1
+    ],
+    "said": "Ran 64 tests in 65.671s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"what caught it once is told\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     1
+    ],
+    "said": "Ran 64 tests in 37.683s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"what caught it once is told\", again: python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     1
+    ],
+    "said": "Ran 64 tests in 35.758s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"names with spaces are not read\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     2
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed\nRan 64 tests in 37.833s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"names with spaces are not read\", again: python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     63,
+     2
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed\nRan 64 tests in 39.227s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a signal is a good end\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     61,
+     3
+    ],
+    "said": "Ran 64 tests in 37.658s\n\nFAILED (failures=3)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"a signal is a good end\", again: python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     61,
+     3
+    ],
+    "said": "Ran 64 tests in 39.217s\n\nFAILED (failures=3)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"what can't be ended is no matter\": python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     65,
+     1
+    ],
+    "said": "Ran 1 test in 0.000s\n\nOK\nRan 1 test in 0.000s\n\nOK\nRan 64 tests in 36.845s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "with the break \"what can't be ended is no matter\", again: python3 -m unittest -q tools.test_review_record",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     65,
+     1
+    ],
+    "said": "Ran 1 test in 0.000s\n\nOK\nRan 1 test in 0.000s\n\nOK\nRan 64 tests in 39.496s\n\nFAILED (failures=1)",
+    "changed": [
+     "tools/review_record.py"
+    ]
+   },
+   {
+    "run": "python3 tools/check.py",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 0,
+    "tests": null,
+    "said": "OK: 59 pages, 0 problems"
+   },
+   {
+    "run": "sh -c '(python3 tools/review_record.py --help; python3 tools/review_record.py sabotage --help) | grep -c \"by chance\"'",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": null,
+    "said": "0"
+   },
+   {
+    "run": "python3 <tmp>/n/rev114d/not_ruled_out.py",
+    "head_sha": "cd76373895912080e770a74dee56cecc7860f177",
+    "exit": 1,
+    "tests": [
+     1,
+     3
+    ],
+    "said": "Ran 4 tests in 6.237s\n\nFAILED (failures=3)"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "The list of limits leaves out one form of \"two of one name\": two tests that fail by chance, one each time, and both print the same line of a failed unittest test count as caught by the name they printed.",
+    "at": "tools/review_record.py:28",
+    "says": "of one name, or whose output names none, that do so in turn",
+    "shown_by": "python3 <tmp>/n/rev114d/not_ruled_out.py"
+   },
+   {
+    "blocks": false,
+    "what": "The PR's text says the tool's own help lists the limits. They are in the text at the top of the tool's file; `--help` prints only that text's first line, so somebody who runs it doesn't see them. Wording: the list exists and says what the PR says.",
+    "at": "tools/review_record.py:780",
+    "says": "description=__doc__.splitlines()[0]",
+    "shown_by": "sh -c '(python3 tools/review_record.py --help; python3 tools/review_record.py sabotage --help) | grep -c \"by chance\"'"
+   }
+  ],
+  "not_checked": [
+   "macOS and Windows",
+   "Output of flutter and vitest",
+   "The keeper by new attacks: only tests changed since the last round",
+   "The PR's numbers from earlier rounds and versions (28 breaks, the 1,000 stops)"
+  ]
+ }
+}
