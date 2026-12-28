@@ -1,0 +1,485 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/SourceControl",
+ "pr": 188,
+ "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+ "reviewer": "session_01DUMY7s9crTEsxrVeLu9zxc",
+ "reviewed_at": "2026-12-28T03:01:19Z",
+ "result": "pass",
+ "notes": "Round 2, by a fresh subagent of the author's session. The first round gave a pass on 18f38e8d4, with two low findings; since then only packaging/test/notices.sh changed. Both are closed: cleaning only the authors' names, and trimming one white space, each fail the test now.\n\nThe breaks of notices.sh of round 1 were tried again on this head, because their test changed, and each is still caught but the first COPYING name without an ending, which was not tried again. One new break is not caught, see the finding.\n\nRound 1's, not run again: six breaks of what a stop does for who is signed in (not told, told only if they asked before or only if they did not, closed without a word, 60 s to close, told 20 s late) each failed the new test of the host, while the older test of a stop passed. Neither that test nor server.rs changed.\n\nRivet's passport on this head: 3 files, 0 consumers, 1 validation target, the host's test file, which CI ran. The description answers its import it can't tie to a file and the two files it can't analyse; the rest is general (ownership, no CI result yet).\n\nCI on this head passed on Linux and Windows. The description says that both run again; it can now say that they passed.\n\nSabotage, by `review_record.py sabotage`:\n- only the names of authors are cleaned, not the other fields -> a_package_that_nothing_is_said_of, names_and_licences_are_all_there\n- only one white space is trimmed -> names_and_licences_are_all_there\n- the page alone is not cleaned -> a_package_that_nothing_is_said_of, names_and_licences_are_all_there\n- the licence alone is not cleaned -> no test (NOT CAUGHT)\n- the end of the names is not trimmed -> names_and_licences_are_all_there\n- character 30 stays in -> names_and_licences_are_all_there\n- character 31 stays in -> a_package_that_nothing_is_said_of, names_and_licences_are_all_there\n- the characters go without a space -> names_and_licences_are_all_there\n- no COPYING* -> names_and_licences_are_all_there\n- no COPYRIGHT* -> names_and_licences_are_all_there\n- no NOTICE* -> names_and_licences_are_all_there\n- no LICENCE* -> names_and_licences_are_all_there\n- no LICENSE* -> names_and_licences_are_all_there\n- facts as on main -> a_package_that_nothing_is_said_of, names_and_licences_are_all_there",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52213603292,
+    "conclusion": "success",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "tests": {
+     "test (windows-latest, core outside-found)": [
+      443,
+      0
+     ],
+     "test (windows-latest, unit outside)": [
+      754,
+      0
+     ],
+     "test (windows-latest, found queue)": [
+      851,
+      0
+     ],
+     "app (windows-latest, windows, windows/flutter_windows_3.50.3-stable.zip, 83e0f5179acbef95a2f01db6...": [
+      685,
+      0
+     ],
+     "app (ubuntu-latest, linux, linux/flutter_linux_3.50.3-stable.tar.xz, 2e33e549e2dc61593bad95296ca5...": [
+      710,
+      0
+     ],
+     "test (windows-latest, host runs)": [
+      300,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52213553107,
+    "conclusion": "success",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "tests": {
+     "runs": [
+      41,
+      0
+     ],
+     "queue": [
+      267,
+      0
+     ],
+     "app": [
+      710,
+      0
+     ],
+     "check (found)": [
+      711,
+      0
+     ],
+     "check (core)": [
+      489,
+      0
+     ],
+     "host": [
+      299,
+      0
+     ],
+     "ui": [
+      63,
+      0
+     ],
+     "outside (outside)": [
+      195,
+      0
+     ],
+     "audit": [
+      49,
+      0
+     ],
+     "outside (outside-found)": [
+      293,
+      0
+     ],
+     "unit": [
+      534,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "bash packaging/test/notices.sh",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 0,
+    "tests": null,
+    "said": "test names_and_licences_are_all_there ... ok\ntest a_package_that_nothing_is_said_of ... ok\ntest two_packages_of_one_name ... ok\ntest no_text_of_the_licence ... ok\ntest jq_fails_at_the_end ... ok"
+   },
+   {
+    "run": "bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"only the names of authors are cleaned, not the other fields\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"only the names of authors are cleaned, not the other fields\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"only one white space is trimmed\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"only one white space is trimmed\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the page alone is not cleaned\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the page alone is not cleaned\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the licence alone is not cleaned\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 0,
+    "tests": [
+     5,
+     0
+    ],
+    "said": "test result: ok. 5 passed; 0 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the end of the names is not trimmed\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the end of the names is not trimmed\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"character 30 stays in\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"character 30 stays in\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"character 31 stays in\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"character 31 stays in\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the characters go without a space\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"the characters go without a space\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no COPYING*\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no COPYING*\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no COPYRIGHT*\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no COPYRIGHT*\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no NOTICE*\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no NOTICE*\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no LICENCE*\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no LICENCE*\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no LICENSE*\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no LICENSE*\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     4,
+     1
+    ],
+    "said": "test result: FAILED. 4 passed; 1 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"facts as on main\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   },
+   {
+    "run": "with the break \"facts as on main\", again: bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'",
+    "head_sha": "846b325810c4da1875612e2ecc49ad210523d560",
+    "exit": 1,
+    "tests": [
+     3,
+     2
+    ],
+    "said": "test result: FAILED. 3 passed; 2 failed",
+    "changed": [
+     "packaging/notices.sh"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low, left over from round 1's first finding. The parting characters are now tested in authors' names and in the page, not in the licence: a script that cleans all fields but the licence passes. It takes a deliberate exception to get there, so nothing has to follow.",
+    "at": "packaging/notices.sh:32",
+    "says": "",
+    "shown_by": "with the break \"the licence alone is not cleaned\": bash -c 'out=$(bash packaging/test/notices.sh 2>&1); c=$?; echo \"$out\"; [ $c = 0 ] && r=ok || r=FAILED; echo \"test result: $r. $(grep -c \"^test .* ok$\" <<<\"$out\") passed; $(grep -c \"^test .*FAILED\" <<<\"$out\") failed; 0 ignored; 0 measured; 0 filtered out; finished in 0s\"; exit $c'"
+   }
+  ],
+  "not_checked": [
+   "macOS (paused).",
+   "The host's test and its six planted breaks were not run again in this round: neither crates/sc-host/tests/server.rs nor server.rs changed since round 1.",
+   "The same bytes for today's packages, and jq 1.6, 1.7.1 and 1.8.1: round 1's, notices.sh did not change. The changed test ran here with the jq of this machine only, and in CI.",
+   "`cargo xtask check` as a single command; CI ran its parts on this head.",
+   "Planted breaks on Windows: tried on Linux only.",
+   "The studio lead's request that the description quotes (2026-12-27)."
+  ]
+ }
+}
