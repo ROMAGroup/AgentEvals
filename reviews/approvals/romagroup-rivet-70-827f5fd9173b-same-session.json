@@ -1,0 +1,245 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 70,
+ "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+ "reviewer": "session_01DUMY7s9crTEsxrVeLu9zxc",
+ "reviewed_at": "2026-12-28T06:19:42Z",
+ "result": "pass",
+ "notes": "Round 2, of one commit that lowers the limit for more tries from half to a fifth of a processor, in the code and in the comment. Passes: nothing blocks.\n\nNumbers below without a command in this record come from runs of the head's test, some with one added line that prints what it measured.\n\nThe finding of round 1 is fixed. One delivery in three waits 600 ms, beside 8 busy loops on 4 processors: caught in 10 of 10 runs, each in the first try, with 0.27 to 0.39 of a processor found; the test of #69 caught 5 of 5. It is recorded here too, twice. With nothing planted it passes there, 3 of 3, in one try.\n\nGood code: beside 24 loops 6 of 6, one of them in two tries (the PR's table says one try, for its own 9 runs), 3 of 3 more in this record; beside 14, 18 and 20 loops 11 of 11; beside 256 loops 2 of 2 in one and two tries, 1 of 1 more in this record.\n\nWhat stays, and the PR says it: below a fifth a delay that comes and goes can be missed. The same planted bug was missed in 1 of 3 runs beside 14 loops and in 3 of 3 beside 18, where #69 caught 6 of 6. At 18 loops good code already needed a second try once (3.94 s, and 0.83 s alone), so #69's one try would have failed there.\n\nSmall, doesn't hold the merge: the PR says Rivet's passport has 2 unknowns; on this head it has 1, a general one (ownership and policy rules aren't read yet). The rest of its line is right: 1 changed file, +59 / -18, 0 consumers, 1 validation target, run here.\n\nCarried over from round 1 and not run again: with the comparison made to fail always, beside 24 loops, the test ended at try 5 after 28 s; a panic in the measured part failed it and didn't hang. Its small finding, that 0.50 to 0.82 of a processor is found beside the file's other tests, is now in the PR's text.\n\nCI on the head: check, deploy-script, start-script, repo-standard and ci-budget are green.\n\nSabotage, by `review_record.py sabotage`:\n- one delivery in three waits 600 ms while over 100 connections are here -> unfinished_requests_do_not_keep_signed_ones_out\n- each delivery waits 160 ms while over 100 connections are here -> unfinished_requests_do_not_keep_signed_ones_out\n- the health check waits 1 ms for each open connection -> unfinished_requests_do_not_keep_signed_ones_out\n- test: the shortest time of a round is never noted -> unfinished_requests_do_not_keep_signed_ones_out\n\nThe same, with 8 busy loops beside it:\n- one delivery in three waits 600 ms while over 100 connections are here -> unfinished_requests_do_not_keep_signed_ones_out",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52238000400,
+    "conclusion": "success",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "tests": {
+     "check": [
+      582,
+      0
+     ],
+     "deploy-script": [
+      11,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"one delivery in three waits 600 ms while over 100 connections are here\": cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one delivery in three waits 600 ms while over 100 connections are here\", again: cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"each delivery waits 160 ms while over 100 connections are here\": cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"each delivery waits 160 ms while over 100 connections are here\", again: cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the health check waits 1 ms for each open connection\": cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/serve.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the health check waits 1 ms for each open connection\", again: cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/serve.rs"
+    ]
+   },
+   {
+    "run": "with the break \"test: the shortest time of a round is never noted\": cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/tests/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"test: the shortest time of a round is never noted\", again: cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/tests/intake.rs"
+    ]
+   },
+   {
+    "run": "bash <tmp>/x/round2/beside.sh 8 cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "test result: ok. 1 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"one delivery in three waits 600 ms while over 100 connections are here\": bash <tmp>/x/round2/beside.sh 8 cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one delivery in three waits 600 ms while over 100 connections are here\", again: bash <tmp>/x/round2/beside.sh 8 cargo test -p rivet-cli --test intake unfinished_requests",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 101,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "test result: FAILED. 0 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "cargo test -p rivet-cli --test intake",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": [
+     19,
+     0
+    ],
+    "said": "test result: ok. 19 passed; 0 failed"
+   },
+   {
+    "run": "cargo fmt --check",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": null,
+    "said": ""
+   },
+   {
+    "run": "cargo clippy --all-targets -- -D warnings",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": null,
+    "said": "    Checking rivet-cli v0.1.0 (./crates/rivet-cli)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.14s"
+   },
+   {
+    "run": "scripts/test.sh",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": [
+     582,
+     0
+    ],
+    "said": "test result: ok. 582 passed; 0 failed (added up)"
+   },
+   {
+    "run": "bash <tmp>/x/round2/good_beside_loops.sh",
+    "head_sha": "827f5fd9173bb6c885daf0bf465cfed555f95e4c",
+    "exit": 0,
+    "tests": null,
+    "said": "beside 24 loops: passes\nbeside 24 loops: passes\nbeside 24 loops: passes\nbeside 256 loops: passes"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": []
+ },
+ "findings": [],
+ "not_checked": [
+  "Windows and macOS",
+  "The share that is found on GitHub's own runners: the test doesn't print it when it passes",
+  "The whole file beside heavy load: only this one test was run there",
+  "128 and 192 busy loops, and the test of #69 beside 24 or more, were not run again in this round",
+  "The planted lines 'one lock', 'counted for all clients together' were run once in this round, outside this record; 'behind the proxy nobody is told apart', 'a full server lets nobody make way', 'only half of the servers' and '240 ms of a processor' not at all",
+  "No recorded break of the limit itself (0.2): only the runs under load in the notes speak for it"
+ ]
+}
