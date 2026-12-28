@@ -1,0 +1,157 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 69,
+ "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+ "reviewer": "session_01DUMY7s9crTEsxrVeLu9zxc",
+ "reviewed_at": "2026-12-28T03:57:14Z",
+ "result": "pass",
+ "notes": "Round 3, by a fresh subagent of the author's session. Read: the last commit (one line and its comment), the PR's text, CI and Rivet's passport on this head. Rounds 1 and 2 asked for changes on 67c3ba046 and 8932f4f4b.\n\nRound 2's two blocking findings are gone.\n- The lock that this test missed at times with the whole file: planted again, whole file, 6 runs, this test fails in all 6 (rounds 5.3 to 14.2 s, own time 0.79 to 0.80 s) and is the only one that does.\n- The comment and the PR's table now hold for the whole file too: the lock's first form, which this test missed there in round 2, fails it now, 2 of 2, beside two or three others. The comment says why the shorter time counts.\nIts low finding, the PR's \"more room than before\", now says \"about the room it had before\".\n\nNothing planted, whole file, 4 processors. The times come from a copy that also prints them.\n- Quiet, 4 runs: counts 0 to 0.08 s of the 3 s. All pass.\n- 8 busy loops, 4 runs: counts 0.10 to 0.34 s. All pass.\n- 24 busy loops, 4 runs: counts 1.15 to 1.86 s; 3 more runs of the unchanged file. All pass.\n\nThe PR says that the shorter time can only count more than the longer one did, so its older rows still hold. That follows from the code; two of those rows were planted again here and fail.\n\nRivet's passport on this head: 1 file, 0 consumers, 1 validation target (this test file), run. Its one unknown is general: ownership and policy are not read yet. CI passed on this head: 582 tests in its check job.\n\nFrom round 2, on the version before, not run again: 24 busy loops with this test alone, by the printed times the shorter one would count up to 2.75 s of the 3 s; each flush 200 ms slower, counts 0.2 to 0.3 s; main's test failed 13 of 13 with the lock and the whole file. Its other breaks (bodies counted for all clients, the health check, a body's time) were caught there.\n\nSabotage, by `review_record.py sabotage`:\n- a full server lets nobody make way -> a_burst_gets_in_when_every_place_is_taken_by_another_address, a_server_full_of_proven_clients_still_answers, unfinished_requests_do_not_keep_signed_ones_out\n- a delivery waits 160 ms while over 100 connections are here -> unfinished_requests_do_not_keep_signed_ones_out\n- one lock for the whole process, taken for 5 ms by each read of a body and by each delivery -> no_memory_one_address_holds_costs_a_large_delivery, the_fly_header_is_not_believed_elsewhere, unfinished_requests_do_not_keep_signed_ones_out",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52219619910,
+    "conclusion": "success",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "tests": {
+     "check": [
+      582,
+      0
+     ],
+     "deploy-script": [
+      11,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -p rivet-cli --test intake",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 0,
+    "tests": [
+     19,
+     0
+    ],
+    "said": "test result: ok. 19 passed; 0 failed"
+   },
+   {
+    "run": "bash -c 'for i in 1 2 3 4 5 6; do echo \"lock planted, run $i: $(cargo test -p rivet-cli --test intake 2>&1 | grep -aE \"^(test .*FAILED|test result)|with nobody else there|^error(\\[|: could)\" | sed \"s/^test result/result/;s/; 0 ignored.*finished/, finished/\" | tr \"\\n\" \" \")\"; done'",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 0,
+    "tests": null,
+    "said": " in 25.64s \nlock planted, run 4: test unfinished_requests_do_not_keep_signed_ones_out ... FAILED 10.728019423s, and 789.127677ms with nobody else there result: FAILED. 18 passed; 1 failed, finished in 20.82s \nlock planted, run 5: test unfinished_requests_do_not_keep_signed_ones_out ... FAILED 10.63161008s, and 798.966134ms with nobody else there result: FAILED. 18 passed; 1 failed, finished in 24.82s \nlock planted, run 6: test unfinished_requests_do_not_keep_signed_ones_out ... FAILED 9.605875359s, and 789.817938ms with nobody else there result: FAILED. 18 passed; 1 failed, finished in 22.36s ",
+    "changed": [
+     "crates/rivet-cli/src/serve.rs"
+    ],
+    "why": "the narrow lock of round 2 is planted, to see whether the test finds it when the whole file runs"
+   },
+   {
+    "run": "cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 0,
+    "tests": [
+     19,
+     0
+    ],
+    "said": "test result: ok. 19 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a full server lets nobody make way\": cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 101,
+    "tests": [
+     16,
+     3
+    ],
+    "said": "test result: FAILED. 16 passed; 3 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a full server lets nobody make way\", again: cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 101,
+    "tests": [
+     16,
+     3
+    ],
+    "said": "test result: FAILED. 16 passed; 3 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a delivery waits 160 ms while over 100 connections are here\": cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a delivery waits 160 ms while over 100 connections are here\", again: cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 101,
+    "tests": [
+     18,
+     1
+    ],
+    "said": "test result: FAILED. 18 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one lock for the whole process, taken for 5 ms by each read of a body and by each delivery\": cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 101,
+    "tests": [
+     16,
+     3
+    ],
+    "said": "test result: FAILED. 16 passed; 3 failed",
+    "changed": [
+     "crates/rivet-cli/src/serve.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one lock for the whole process, taken for 5 ms by each read of a body and by each delivery\", again: cargo test -p rivet-cli --test intake --no-fail-fast",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 101,
+    "tests": [
+     15,
+     4
+    ],
+    "said": "test result: FAILED. 15 passed; 4 failed",
+    "changed": [
+     "crates/rivet-cli/src/serve.rs"
+    ]
+   },
+   {
+    "run": "bash -c 'for j in $(seq 24); do (while :; do :; done) & P=\"$P $!\"; done; for i in 1 2 3; do echo \"24 busy loops, nothing planted, run $i: $(cargo test -p rivet-cli --test intake 2>&1 | grep -aE \"^(test .*FAILED|test result)\" | sed \"s/^test result/result/;s/; 0 ignored.*finished/, finished/\" | tr \"\\n\" \" \")\"; done; kill $P'",
+    "head_sha": "e14c3e070e7626ac8dd6ec3b9a6ee06f4b5ed942",
+    "exit": 0,
+    "tests": null,
+    "said": "24 busy loops, nothing planted, run 1: result: ok. 19 passed; 0 failed, finished in 18.40s \n24 busy loops, nothing planted, run 2: result: ok. 19 passed; 0 failed, finished in 18.82s \n24 busy loops, nothing planted, run 3: result: ok. 19 passed; 0 failed, finished in 17.88s "
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "macOS and Windows.",
+   "A real slow machine: only busy loops here, and a slower flush in round 2.",
+   "The PR's own figures as a whole: three planted bugs and the busy loops were run again here, the slower flush and the other rows not since round 2.",
+   "Fewer than four processors with this version (round 1 tried one, on the first version).",
+   "That the studio lead asked for this change, as the PR says: nothing public here shows it."
+  ]
+ }
+}
