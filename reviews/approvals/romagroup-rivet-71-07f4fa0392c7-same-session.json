@@ -1,0 +1,446 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Rivet",
+ "pr": 71,
+ "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+ "reviewer": "session_01DUMY7s9crTEsxrVeLu9zxc",
+ "reviewed_at": "2026-12-28T17:19:47Z",
+ "result": "pass",
+ "notes": "Round 2, by a fresh subagent of the author's session, of what changed since the first record (head a8ab6743232f). The server code goes live on merge.\n\nBoth blocking findings of the first record are fixed:\n1. `is_answered` wakes the next. A delivery behind one slow body of its address (reading_per_client 1, body_grace 500 ms) is stored after 0.41 to 0.43 s, 3 runs. The first record: 0.40 to 0.45 s on main, 1.43 to 1.48 s on the first commit.\n2. The first in line looks again when the bad signature is forgotten. With 0.5 s left it goes after 0.50 s, 3 runs. The first record: 0.5 s on main, 3.0 s on the first commit.\n\nNo new blocking finding. Not blocking:\n- \"Whatever a connection does goes through `State::set` or `State::remove`\" in the PR, and the comment on `wake_next` (crates/rivet-cli/src/intake.rs:488), say too much: `sit` (line 311) sets Waiting by itself, and `is_from` (line 270) changes the client by itself. Neither can bring on a turn for another, so no wake-up is missing. \"Whatever can bring on a turn\" would be exact.\n- A turn also hangs on which clients are remembered. When the first in line's client is forgotten for want of room (4096 clients), nobody is woken, and it goes up to forget_after (3 s) later. By reading only.\n- `mul_f64` panics with forget_after Duration::MAX and one of the lowest values of bad_signatures (0 to 2 of 0, 1, 2, 20 and the largest were tried, each with reading_per_client 0, 1, 2). The program leaves forget_after at 3 s, so nobody can reach it. No panic with forget_after 0, 1 ns, 3 ms, 3 s or u64::MAX / 4 seconds, nor with bad_signatures 0.\n\nLost or late wake-ups: the first round's random test (36 threads for each of 8 gates), 7 runs of 15 to 20 s with seeds 4 to 10, six of them with other limits (reading_per_client 1 to 3, bad_signatures 0 to 3, forget_after 0 to 3 s, 1 to 50 clients remembered): whoever could have a turn slept 22 ms at most, no deadlock, no panic, 13,400 to 19,400 turns a run. By reading: each change of State is made under the one lock, and a wake-up comes before it is let go; whoever waits checks again under it, so none is lost in between. Who waits for memory is still woken by the same steps, but for one that takes its turn, which frees none.\n\nThe test in tests/intake.rs with its new limit of 2.5 s, by a copy that prints its numbers, 4 processors, one try each:\n- nothing else running: good code counts 0.02 s, 2 of 2 pass; 160 ms in each delivery 3.2 s, 600 ms in one of three 4.1 s, 4 s in one of twenty 4.1 s, all caught.\n- 24 busy loops: good code 0 to 0.11 s, 2 of 2 pass; the same three 3.8 to 4.4 s, caught.\n- 128: good code 0 to 0.46 s, 3 of 3 pass; the first two 3.7 and 5.0 s, caught.\nOn main the limit was 3 s.\n\nFrom the first record, not run again: the test beside 256 loops and beside loops that come and go passes good code; it catches a shared lock, a slow health check, bodies counted for all together, clients not told apart, and nobody making way; it misses 240 ms of a processor for each held byte, as the PR says. Good code counted up to 1.0 s beside 128 loops there, more than the PR's own runs (0.52 s), and within the limit.\n\nThe PR's text: its list of breaks that a test catches is what the sabotage below shows. Rivet's passport on this head: 2 files, +210 / -80, 8 consumers, 8 validation targets, 1 unknown (ownership and policy are not read yet), as the PR says. The targets were run here, main.rs's own tests aside. CI is green on this head; only the review gate waits.\n\nNot checked:\n- macOS (paused) and Windows.\n- The live server, or this under a real flood.\n- The PR's numbers beside 256 and 512 loops with this head, its rows for #70, and its 2.0 to 2.8 s before and 0.3 to 0.5 s after.\n- Fewer or more than four processors.\n- That the studio lead asked for this, as the PR says.\n\nSabotage, by `review_record.py sabotage`:\n- a change of stage wakes nobody -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- a connection taken out wakes nobody -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- the answer to one that gave up wakes nobody (the first record's finding) -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- one that takes its turn does not wake the next -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- one that leaves goes past State::remove -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- one closed for another goes past State::remove -> intake::tests::whoever_has_a_turn_is_woken_at_once\n\nSabotage, by `review_record.py sabotage`:\n- the closed one is not told -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- a good signature wakes nobody -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- the last in line is woken, not the first -> intake::tests::whoever_has_a_turn_is_woken_at_once\n- the next look comes a whole forget_after later (the first record's finding) -> intake::tests::a_turn_comes_when_a_bad_signature_is_forgotten\n- nobody looks whether a bad signature is forgotten -> intake::tests::a_turn_comes_when_a_bad_signature_is_forgotten\n\nSabotage, by `review_record.py sabotage`:\n- an answered one still counts the memory it held -> intake::tests::one_that_has_its_answer_makes_way_first\n- a delivery waits 160 ms while over 100 connections are here -> unfinished_requests_do_not_keep_signed_ones_out\n- one delivery of three waits 600 ms while over 100 connections are here -> unfinished_requests_do_not_keep_signed_ones_out",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52341201243,
+    "conclusion": "success",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "tests": {
+     "check": [
+      584,
+      0
+     ],
+     "deploy-script": [
+      11,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test -p rivet-cli --lib --test intake --test serve --test serve_hardening --test security_guards --test review_pr13_budget",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 0,
+    "tests": [
+     119,
+     0
+    ],
+    "said": "test result: ok. 73 passed; 0 failed\ntest result: ok. 19 passed; 0 failed\ntest result: ok. 2 passed; 0 failed\ntest result: ok. 11 passed; 0 failed\ntest result: ok. 7 passed; 0 failed\ntest result: ok. 7 passed; 0 failed"
+   },
+   {
+    "run": "cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a change of stage wakes nobody\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a change of stage wakes nobody\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a connection taken out wakes nobody\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a connection taken out wakes nobody\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the answer to one that gave up wakes nobody (the first record's finding)\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the answer to one that gave up wakes nobody (the first record's finding)\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that takes its turn does not wake the next\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that takes its turn does not wake the next\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that leaves goes past State::remove\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one that leaves goes past State::remove\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one closed for another goes past State::remove\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one closed for another goes past State::remove\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 0,
+    "tests": [
+     3,
+     0
+    ],
+    "said": "test result: ok. 3 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"the closed one is not told\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the closed one is not told\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a good signature wakes nobody\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a good signature wakes nobody\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the last in line is woken, not the first\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the last in line is woken, not the first\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the next look comes a whole forget_after later (the first record's finding)\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"the next look comes a whole forget_after later (the first record's finding)\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"nobody looks whether a bad signature is forgotten\": cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"nobody looks whether a bad signature is forgotten\", again: cargo test -p rivet-cli --lib turn",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     2,
+     1
+    ],
+    "said": "test result: FAILED. 2 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 0,
+    "tests": [
+     39,
+     0
+    ],
+    "said": "test result: ok. 37 passed; 0 failed\ntest result: ok. 2 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"an answered one still counts the memory it held\": cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     38,
+     1
+    ],
+    "said": "test result: FAILED. 36 passed; 1 failed\ntest result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"an answered one still counts the memory it held\", again: cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     38,
+     1
+    ],
+    "said": "test result: FAILED. 36 passed; 1 failed\ntest result: ok. 2 passed; 0 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a delivery waits 160 ms while over 100 connections are here\": cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     38,
+     1
+    ],
+    "said": "test result: ok. 37 passed; 0 failed\ntest result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a delivery waits 160 ms while over 100 connections are here\", again: cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     38,
+     1
+    ],
+    "said": "test result: ok. 37 passed; 0 failed\ntest result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one delivery of three waits 600 ms while over 100 connections are here\": cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     38,
+     1
+    ],
+    "said": "test result: ok. 37 passed; 0 failed\ntest result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one delivery of three waits 600 ms while over 100 connections are here\", again: cargo test -p rivet-cli --lib --test intake --no-fail-fast -- bodies unfinished intake::",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 101,
+    "tests": [
+     38,
+     1
+    ],
+    "said": "test result: ok. 37 passed; 0 failed\ntest result: FAILED. 1 passed; 1 failed",
+    "changed": [
+     "crates/rivet-cli/src/intake.rs"
+    ]
+   },
+   {
+    "run": "bash -c 'cargo fmt --check && cargo clippy --all-targets -- -D warnings 2>&1 | tail -1'",
+    "head_sha": "07f4fa0392c745f7e65fbb84c893d088959e94b1",
+    "exit": 0,
+    "tests": null,
+    "said": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.36s"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": []
+ }
+}
