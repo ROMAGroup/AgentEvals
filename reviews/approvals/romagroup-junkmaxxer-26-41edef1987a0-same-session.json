@@ -1,0 +1,60 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 26,
+ "head_sha": "41edef1987a0321085f1daba5569595067da212b",
+ "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+ "reviewed_at": "2026-12-30T07:37:12Z",
+ "result": "pass",
+ "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page. The same subagent read both heads.\n\ne294553: changes requested. The cleanup of TestOnce could leave its child running after a pass, shown with a child made slow to look; the tradeoff and the way back of the 16 readers were not written down. Not blocking: the test of the theorem list missed a theorem that is in neither list, no test noticed dropped read errors, two sentences said too much.\n41edef1: pass. All of it closed, the slow child tried again.\n\nSabotage by the reviewer on 41edef1: old theorem list, a theorem only stated, an indented audit line, a duplicate in place of a dropped theorem -> TestStatedAuditedAndRequiredAreTheSame; read errors dropped -> TestAFileThatCannotBeReadIsAnError; LeftChildren ignored -> TestOnce. Not caught: a theorem with an attribute on its own line's start, a form no proof file uses; one removed from all three places, which the seal shows; an audit line in a block comment, which the Lean step should report (read, not run).\n\nCI on e294553 failed once although every test passed: a test in internal/proc leaves its own binary running, and Windows then fails the go command. Its one re-run passed. The same happened to main after #24. The studio lead was asked whether that test may be changed. CI is green on this head without a re-run.\n\nThe author session ran the commands in the evidence on this head.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52703858735,
+    "conclusion": "success",
+    "head_sha": "41edef1987a0321085f1daba5569595067da212b",
+    "tests": {
+     "judged code in a real container": [
+      4,
+      0
+     ],
+     "jm check with Lean": [
+      889,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "go test -count=1 -run 'Stated|CannotBeRead' ./internal/gate ./internal/once",
+    "head_sha": "41edef1987a0321085f1daba5569595067da212b",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/gate\t1.366s\nok  \tjunkmaxxer/internal/once\t2.604s"
+   },
+   {
+    "run": "go test -count=1 -run '^TestOnce$' ./cmd/jm",
+    "head_sha": "41edef1987a0321085f1daba5569595067da212b",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/cmd/jm\t31.555s"
+   }
+  ],
+  "refs": [
+   {
+    "at": "internal/once/files.go:292",
+    "says": "readers = 16"
+   }
+  ],
+  "findings": [],
+  "not_checked": [
+   "the measurements in ONCE.md and the playbook",
+   "16 readers on a low-spec machine or a disk that spins",
+   "jm check locally",
+   "macOS (paused)",
+   "Rivet's passport (skipped on this PR)"
+  ]
+ }
+}
