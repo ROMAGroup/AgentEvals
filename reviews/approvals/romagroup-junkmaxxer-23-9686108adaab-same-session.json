@@ -1,0 +1,97 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 23,
+ "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+ "reviewer": "session_013WpwMRQnWZWZQsofdfHW2L",
+ "reviewed_at": "2026-12-30T06:07:37Z",
+ "result": "pass",
+ "notes": "Round 3, on what changed since b155f6d and the description.\n\nRound 2's blocking finding is fixed: with the break that keeps `fsync_by` out of the file, TestDiskLatencyIsFoundInStoredSamples now fails, and it passes on the head. No code changed in this commit, only that test, one comment and SERVICE.md.\n\nThe changed sentences hold. A write that takes a step more than syncSpan filled a group in 3000 of 3000 random cases. That a disk which turns slow in the first few new samples is not reported, and that the pause applies on every system, is what round 2 measured (the first five samples).\n\nRound 1 (24ea5c0): two blocking findings, no test of the change in Disk itself and a rule for groups that the code didn't follow as worded; also a false disk-latency finding after the update, a cost given as an upper limit, and seven untested pairs of clock readings. Round 2 (b155f6d): one blocking finding, the one above, and 19 breaks of the changed lines. All of these are fixed or said in the docs.\n\nBreaks tried earlier that no test catches, on lines that are the same as on main or only moved: the small write is not synced, the read rate counts from the start of the write, and `last` in detectMachine is the first of the three samples instead of the newest.\n\nSabotage, by hand on a copy of the head:\n- how a write was timed is not stored -> TestDiskLatencyIsFoundInStoredSamples\n- Disk ignores the error of the timings -> no test (NOT CAUGHT): the finding",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52691594806,
+    "conclusion": "success",
+    "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+    "tests": {
+     "judged code in a real container": [
+      4,
+      0
+     ],
+     "jm check with Lean": [
+      808,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "go test -count=1 ./internal/watch",
+    "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+    "exit": 1,
+    "tests": null,
+    "said": "--- FAIL: TestDiskLatencyIsFoundInStoredSamples (4.15s)\n    watch_test.go:133: sample 12: disk-latency false\nFAIL\nFAIL\tjunkmaxxer/internal/watch\t7.475s\nFAIL",
+    "changed": [
+     "internal/watch/watch.go"
+    ],
+    "why": "with round 2's break: FsyncBy tagged json:\"-\", so the file does not keep it"
+   },
+   {
+    "run": "go test -count=1 -v -run TestReview ./internal/probe",
+    "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+    "exit": 0,
+    "tests": null,
+    "said": "=== RUN   TestReviewOneLongWriteFillsAGroup\n--- PASS: TestReviewOneLongWriteFillsAGroup (0.00s)\nPASS\nok  \tjunkmaxxer/internal/probe\t2.708s",
+    "changed": [
+     "internal/probe/review23_test.go"
+    ],
+    "why": "with the reviewer's test of the changed comment added"
+   },
+   {
+    "run": "go vet ./internal/probe ./internal/watch",
+    "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+    "exit": 0,
+    "tests": null,
+    "said": ""
+   },
+   {
+    "run": "go test -count=1 -p 2 ./internal/probe ./internal/watch ./internal/hwtest ./internal/daemon",
+    "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/probe\t3.729s\nok  \tjunkmaxxer/internal/watch\t2.841s\nok  \tjunkmaxxer/internal/hwtest\t11.277s\nok  \tjunkmaxxer/internal/daemon\t30.536s"
+   },
+   {
+    "run": "go test -count=1 ./internal/probe",
+    "head_sha": "9686108adaab26182fabe5c96fcc4198f03e516c",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/probe\t4.372s",
+    "changed": [
+     "internal/probe/probe.go"
+    ],
+    "why": "with one break: Disk goes on after a failed small write"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Still open from the earlier rounds: no test notices when Disk ignores an error of the small writes. syncTimes' own errors are tested; what Disk does with them is not. The code is right.",
+    "at": "internal/probe/probe.go:398",
+    "says": "}, fsyncs)",
+    "shown_by": "go test -count=1 ./internal/probe"
+   }
+  ],
+  "not_checked": [
+   "Everything measured on the second computer, and that the tests of internal/probe and internal/watch passed there",
+   "The development PC's stored history: the 98 of 420 zeros and the replay with four findings (the installed service was left alone)",
+   "The author's own breaks and local test runs: only this review's breaks were tried",
+   "The installed service with this build, a real older build sharing its file (simulated in round 2), jm probe and jm hwtest as commands, jm check and its seal",
+   "macOS (paused), and any arm64 machine",
+   "Time and wear on a rotating disk or eMMC"
+  ]
+ }
+}
