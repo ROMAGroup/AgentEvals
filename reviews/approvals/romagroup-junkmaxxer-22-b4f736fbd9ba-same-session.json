@@ -1,0 +1,50 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 22,
+ "head_sha": "b4f736fbd9ba21d6e6245843ffa01cc05be938dd",
+ "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+ "reviewed_at": "2026-12-30T04:31:21Z",
+ "result": "pass",
+ "notes": "Same-session review of a change to documentation only: the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning. The same subagent read all three heads.\n\n55a8081: changes requested. NOTES.md said that an agent's shell cannot answer the prompt of `jm remote allow`; a test of the function with a yes in a pipe showed that it can. Also: no word that a Defender exclusion was in place while nothing was detected, a first install over Wi-Fi dropped from the untested list, and no hint in the guides that a scanner can be why a device stops answering.\n2edc082: changes requested. Those were fixed, but DEPLOY.md now said that installing again brings a removed JunkMaxxer back. A test showed that the service stays missing on a device that was set up before.\nb4f736f: pass. DEPLOY.md names the second step, `jm daemon install -apply`. The reviewer read that path in the code and did not run it.\n\nFor the studio lead, not a finding: the note records that an agent gave the remote permission on the second computer with -yes after the person there approved it, while AGENTS.md says that a person gives it.\n\nThe author session ran the commands in the evidence on this head. The reviewer ran the same two test packages with a cached result. CI was still running when this was written; the merge waits for it.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [],
+  "commands": [
+   {
+    "run": "go test -count=1 ./internal/directive ./cmd/jm",
+    "head_sha": "b4f736fbd9ba21d6e6245843ffa01cc05be938dd",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/directive\t0.775s\nok  \tjunkmaxxer/cmd/jm\t5.623s"
+   },
+   {
+    "run": "git diff dd169c8 b4f736f --check",
+    "head_sha": "b4f736fbd9ba21d6e6245843ffa01cc05be938dd",
+    "exit": 0,
+    "tests": null,
+    "said": ""
+   }
+  ],
+  "refs": [
+   {
+    "at": "DEPLOY.md:71",
+    "says": "install again and then run `jm daemon install -apply` there"
+   },
+   {
+    "at": "DEPLOY.md:104",
+    "says": "a first install over Wi-Fi"
+   }
+  ],
+  "findings": [],
+  "not_checked": [
+   "everything that happened on the second computer",
+   "the two recovery steps run for real (read in the code only)",
+   "a built jm.exe with a real pipe",
+   "sabotage (no code changed)",
+   "jm check locally",
+   "Rivet's passport (skipped on this PR)",
+   "macOS (paused)"
+  ]
+ }
+}
