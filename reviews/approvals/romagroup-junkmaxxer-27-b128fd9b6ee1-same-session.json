@@ -1,0 +1,53 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 27,
+ "head_sha": "b128fd9b6ee1b2f5b3646db3b536b03c5c290c3a",
+ "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+ "reviewed_at": "2026-12-30T17:16:13Z",
+ "result": "pass",
+ "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page. The same subagent read both heads. The studio lead agreed to editing these existing tests.\n\n7321eb4: changes requested. The new helper had no test of its own, and NOTES.md claimed more tests use it than do. Not blocking: a folder name that is also a pattern, a reused process number, wording.\nb128fd9: pass. Both closed. Left open, low, and taken into the next PR: a comment on what the helper's test shows on Unix, and the odd folder name when GOTMPDIR is set. Accepted: a reused process number can fail a run after a minute; leftover.go is not a sealed file.\n\nSabotage by the reviewer. The helper, on b128fd9: Stay returns at once -> the proc and meter tests; no stop file, no wait, nothing reported, a child that ignores both signals, no cleanup -> TestTheChildIsGoneWithItsTest. The product, on 7321eb4 and on main alike, 11 breaks of deadline, wall time, leftDelay, LeftChildren and TimedOut: the same tests failed on both, so the edited tests are as strict as before. Three of these were repeated on b128fd9.\n\nOn main each of the two packages alone ended with exit 1 on Windows, 2 of 2; on 7321eb4 with exit 0, 2 of 2.\n\nThe author session ran the command in the evidence on this head.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52794466505,
+    "conclusion": "success",
+    "head_sha": "b128fd9b6ee1b2f5b3646db3b536b03c5c290c3a",
+    "tests": {
+     "jm check with Lean": [
+      891,
+      0
+     ],
+     "judged code in a real container": [
+      4,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "go test -count=1 ./internal/leftover ./internal/proc ./internal/meter",
+    "head_sha": "b128fd9b6ee1b2f5b3646db3b536b03c5c290c3a",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/leftover\t5.893s\nok  \tjunkmaxxer/internal/proc\t9.378s\nok  \tjunkmaxxer/internal/meter\t12.783s"
+   }
+  ],
+  "refs": [
+   {
+    "at": "internal/leftover/leftover.go:66",
+    "says": "p.Wait()"
+   }
+  ],
+  "findings": [],
+  "not_checked": [
+   "the measurements in ONCE.md and the playbook",
+   "a reused process number in practice",
+   "jm check locally",
+   "macOS (paused)",
+   "Rivet's passport (skipped on this PR)"
+  ]
+ }
+}
