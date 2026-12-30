@@ -1,7 +1,7 @@
 {
   "schema": "roma.replay-case/1",
   "id": "agentevals-94",
-  "version": 1,
+  "version": 2,
   "repo": "ROMAGroup/AgentEvals",
   "findings": [
     "2026-12-17-agentevals-88-measure-reports-harness-size"
@@ -25,5 +25,6 @@
     "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_run_probes_pass_and_fail",
     "harness/tests/test_systems.py::harness.tests.test_systems.SystemsTest.test_slowdown_compared_with_last_run_on_this_host_not_the_last_run"
   ],
-  "retired": ""
+  "retired": "",
+  "one_cpu": true
 }

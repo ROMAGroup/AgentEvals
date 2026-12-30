@@ -203,10 +203,12 @@ fn made_up(text: &str) -> String {
 /// Runs the test file `rel` in `tree`, with one test added that must fail:
 /// unless it is reported as failed, no other result counts. `has` says what
 /// the real fix's tree holds: where tests start is not the agent's to change.
+/// `one_cpu` is the case's.
 pub fn target(
     tree: &Path,
     rel: &str,
     has: impl Fn(&str) -> bool,
+    one_cpu: bool,
     env: &Env,
 ) -> Result<Run, String> {
     let kind = kind(rel, has).ok_or_else(|| format!("{rel}: no runner for this test file"))?;
@@ -215,7 +217,7 @@ pub fn target(
     let name = made_up(&text);
     let write = |t: &str| fs::write(&path, t).map_err(|e| format!("{}: {e}", path.display()));
     write(&(text.clone() + &planted(&kind, &name)))?;
-    let run = run(tree, &kind, env);
+    let run = run(tree, &kind, one_cpu, env);
     write(&text)?;
     Ok(match run? {
         Run::Ran(mut tests) => {
@@ -242,19 +244,38 @@ fn is_named(test: &str, name: &str) -> bool {
     own == name || own.strip_prefix("test_") == Some(name)
 }
 
-fn run(tree: &Path, kind: &Kind, env: &Env) -> Result<Run, String> {
+/// The command that runs `program` on the first CPU this process may use, so
+/// that two things in it never happen at the same moment. Linux only; without
+/// it the run is an error, not a result.
+fn on_one_cpu(program: &str) -> Result<Command, String> {
+    let status = fs::read_to_string("/proc/self/status").unwrap_or_default();
+    let cpus = status
+        .lines()
+        .find_map(|l| l.strip_prefix("Cpus_allowed_list:"));
+    let first = cpus.and_then(|l| l.trim().split([',', '-']).next());
+    let first = first.ok_or("this case runs on one CPU, which needs Linux")?;
+    let mut c = Command::new("taskset");
+    c.args(["-c", first, program]);
+    Ok(c)
+}
+
+fn run(tree: &Path, kind: &Kind, one_cpu: bool, env: &Env) -> Result<Run, String> {
+    let start = |program: &str| match one_cpu {
+        true => on_one_cpu(program),
+        false => Ok(Command::new(program)),
+    };
     let mut secret = String::new();
     let home = env.cache.join("home");
     fs::create_dir_all(&home).map_err(|e| format!("{}: {e}", home.display()))?;
     let mut cmd = match kind {
         Kind::Rust { krate, name } => {
-            let mut c = Command::new("cargo");
+            let mut c = start("cargo")?;
             c.args(["test", "--no-fail-fast", "--test", name])
                 .current_dir(tree.join(krate));
             c
         }
         Kind::Python { top, dir, file } => {
-            let mut c = Command::new(crate::grade::python());
+            let mut c = start(&crate::grade::python())?;
             c.args(["-I", "-B", "-c", RUNNER])
                 .arg(tree.join(dir))
                 .arg(tree.join(top))
@@ -542,10 +563,34 @@ mod tests {
         };
         // No test of its own: only the planted one ran, and it failed.
         assert_eq!(
-            ran(target(&tree, "test_a.py", |_| false, &env).unwrap()),
+            ran(target(&tree, "test_a.py", |_| false, false, &env).unwrap()),
             vec![]
         );
         assert_eq!(fs::read_to_string(tree.join("test_a.py")).unwrap(), text);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_case_for_one_cpu_runs_on_one() {
+        let dir = super::super::Temp::new().unwrap();
+        let all = std::thread::available_parallelism().unwrap().get();
+        let text = format!(
+            "import os, unittest\n\n\nclass C(unittest.TestCase):\n    \
+             def test_one(self):\n        self.assertEqual(len(os.sched_getaffinity(0)), 1)\n\n    \
+             def test_all(self):\n        self.assertEqual(len(os.sched_getaffinity(0)), {all})\n"
+        );
+        fs::write(dir.0.join("test_a.py"), text).unwrap();
+        let env = Env {
+            cache: dir.0.clone(),
+            timeout: Duration::from_secs(60),
+        };
+        let passed = |one_cpu, name: &str| {
+            let r = ran(target(&dir.0, "test_a.py", |_| false, one_cpu, &env).unwrap());
+            r.iter()
+                .any(|(t, o)| is_named(t, name) && *o == Outcome::Pass)
+        };
+        assert!(passed(true, "one"));
+        assert!(passed(false, "all"));
     }
 
     fn ran(r: Run) -> Vec<(String, Outcome)> {

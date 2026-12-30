@@ -47,16 +47,23 @@ pub struct Case {
     /// Why the case is out of use, or empty. It stays, so `mine` doesn't
     /// make it again.
     pub retired: String,
+    /// Run the tests on one CPU: they turn on a race that the old code can
+    /// win when two things happen at once.
+    pub one_cpu: bool,
 }
 
 impl Case {
     pub fn to_json(&self) -> Value {
-        json!({
+        let mut v = json!({
             "schema": SCHEMA, "id": self.id, "version": self.version, "repo": self.repo,
             "findings": self.findings, "base": self.base, "fix": self.fix, "task": self.task,
             "targets": self.targets, "fixed": self.fixed, "kept": self.kept,
             "retired": self.retired,
-        })
+        });
+        if self.one_cpu {
+            v["one_cpu"] = true.into();
+        }
+        v
     }
 
     pub fn from_json(v: &Value) -> Result<Case, String> {
@@ -87,6 +94,11 @@ impl Case {
             retired: match &v["retired"] {
                 Value::String(s) => s.clone(),
                 _ => return Err("`retired` must be text, empty while in use".into()),
+            },
+            one_cpu: match &v["one_cpu"] {
+                Value::Null => false,
+                Value::Bool(b) => *b,
+                _ => return Err("`one_cpu` must be true or false".into()),
             },
         };
         let sha = |s: &str| s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit());
@@ -692,8 +704,8 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
         for f in &targets {
             let has = |p: &str| t.fix.contains_key(p);
             let pair = [
-                run::target(&dir.0, f, has, env)?,
-                run::target(&dir.0, f, has, env)?,
+                run::target(&dir.0, f, has, false, env)?,
+                run::target(&dir.0, f, has, false, env)?,
             ];
             runs.insert((f, side), pair);
         }
@@ -749,6 +761,7 @@ pub fn mine(c: &Candidate, clone: &Path, env: &Env) -> Result<Result<Case, Strin
         fixed,
         kept,
         retired: String::new(),
+        one_cpu: false,
     }))
 }
 
@@ -930,7 +943,7 @@ fn grade_files(
     for f in &c.targets {
         // Fresh each time: the code just tested could have changed its folder.
         let dir = assemble(&work, t)?;
-        let r = run::target(&dir.0, f, |p| t.fix.contains_key(p), env)?;
+        let r = run::target(&dir.0, f, |p| t.fix.contains_key(p), c.one_cpu, env)?;
         match &r {
             Run::Ran(_) => {}
             Run::NotBuilt(e) => g.failed.push(format!("{f} doesn't build:\n{e}")),
@@ -1118,12 +1131,19 @@ mod tests {
             fixed: vec!["tests/a.rs::x".into()],
             kept: vec![],
             retired: String::new(),
+            one_cpu: false,
         }
     }
 
     #[test]
     fn a_case_survives_its_file() {
-        assert_eq!(Case::from_json(&case().to_json()), Ok(case()));
+        let one_cpu = Case {
+            one_cpu: true,
+            ..case()
+        };
+        for c in [case(), one_cpu] {
+            assert_eq!(Case::from_json(&c.to_json()), Ok(c));
+        }
     }
 
     fn tree(files: &[(&str, &str)]) -> Files {

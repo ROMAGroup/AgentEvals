@@ -570,6 +570,11 @@ fn a_case_that_stopped_proving_anything_fails_verify() {
         ("\"f1\"", "\"f9\"", "no finding f9"),
         ("\"retired\": \"\"", "\"retired\": 1", "`retired` must be"),
         (
+            "\"retired\": \"\"",
+            "\"retired\": \"\", \"one_cpu\": \"yes\"",
+            "`one_cpu` must be",
+        ),
+        (
             "tests/toy.rs::halves",
             "halves",
             "must belong to one of `targets`",
@@ -617,6 +622,28 @@ fn grade_python(lab: &Lab, name: &str, code: &str) -> String {
         .env("SC_VAULT_DIR", "x")
         .output();
     String::from_utf8(o.unwrap().stdout).unwrap()
+}
+
+/// The hidden tests judge this answer by how many CPUs they were given: it is
+/// right on one, and wrong on more.
+#[cfg(target_os = "linux")]
+#[test]
+fn grading_gives_a_case_the_cpus_it_asks_for() {
+    if std::thread::available_parallelism().unwrap().get() == 1 {
+        return; // both would be right
+    }
+    let lab = python_case();
+    let answer =
+        "import os\n\n\ndef double(n):\n    return n * 2 // len(os.sched_getaffinity(0))\n";
+    let out = grade_python(&lab, "all", answer);
+    assert!(out.starts_with("not solved"), "{out}");
+    let path = lab.0.join("evals/replays/toy-1.json");
+    let case = fs::read_to_string(&path).unwrap();
+    let mut case: serde_json::Value = serde_json::from_str(&case).unwrap();
+    case["one_cpu"] = true.into();
+    fs::write(&path, case.to_string()).unwrap();
+    let out = grade_python(&lab, "one", answer);
+    assert!(out.starts_with("unread"), "{out}");
 }
 
 #[test]

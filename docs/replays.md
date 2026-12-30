@@ -43,7 +43,15 @@ passes both times after. It refuses:
 
 A case file (`replays/<repo>-<PR or commit>.json`) names commits, tests and
 the frozen task text. It holds no code: some of these repos are all rights
-reserved. Changing a case's task or tests bumps its `version`.
+reserved. Changing a case's task, its tests or how they run bumps its
+`version`.
+
+**A case about a race can set `"one_cpu": true`.** Its tests then run on one
+CPU (`taskset`, Linux only). `agentevals-94` needs it: its bug shows when a
+child exits before a thread first looks at it. With several CPUs the thread
+is often in time, and the old code passed 3 of 18 runs on an idle 4-CPU
+machine. `mine` tries the old code only twice, so it can let such a case in;
+the weekly `replays` run is what found this one.
 
 ## Grading
 Solved (1) means three things: every test the fix turned green passes, no
