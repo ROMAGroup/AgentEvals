@@ -1,0 +1,240 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 590,
+ "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+ "reviewer": "session_01DUMY7pQeevcgzF58DvAhkT",
+ "reviewed_at": "2026-12-30T22:19:33Z",
+ "result": "changes-requested",
+ "notes": "Separate session's review of AgentEvals #590 at 74c82ba5. CHANGES REQUESTED: one finding blocks, a missing test. The fix itself is right.\n\nBlocks: nothing tests that grading uses the case's setting. With `c.one_cpu` in grade_files changed to `false`, the whole fix is gone and `cargo test` still passes, 166 of 166. The new test calls `run::target` itself, and the case file test only reads and writes the field. The weekly run would catch that only when the race happens to go the wrong way, which is how this case got in. The test below fails on that break and passes on this head.\n\nLow: a `one_cpu` that isn't a boolean is refused, and no test says so. The last three lines of the test below cover it.\n\nWhat holds, measured here on 4 CPUs:\n- `replay verify agentevals-94`: main ok 15 of 16, and the miss said what the failed weekly run said (untouched code passes 1/1 fixed). This head ok 16 of 16, and 6 of 6 beside five busy loops.\n- The hidden test alone on the old code, on one CPU: wrong code passed 0 of 40.\n- It works when the harness itself may use only CPUs 2 and 3. Without `taskset` the case is reported as FAIL with the reason, not as a result.\n- Nothing is checked less: the case's task, commits, target, and its fixed and kept tests are as before, `verify` is unchanged, and other cases run without the pin. No recorded result is of version 1 of this case.\n- The replays run on this head, all six repos (52851133918): success.\n\n#482 also changes docs/replays.md. A trial merge has no conflict there; it has conflicts in four other files that this PR doesn't touch, the same four as with main.\n\nRivet's passport is for this head. Right: the four files, grade_files and target as changed, and #482 as related. It lists tests by file, so it could not see that none reaches the changed line in grade_files. The case file is JSON, which it says it doesn't trace.\n\nThe test, for crates/harness/tests/replay.rs, before graded_code_sees_no_tokens_and_cannot_fake_a_pass:\n```rust\n/// Grading runs a case's tests the way the case says: this answer is right\n/// only on one CPU.\n#[cfg(target_os = \"linux\")]\n#[test]\nfn a_case_for_one_cpu_is_graded_on_one() {\n    if std::thread::available_parallelism().unwrap().get() < 2 {\n        return;\n    }\n    let lab = python_case();\n    let code = \"import os\\n\\n\\ndef double(n):\\n    \\\n                return n * 2 if len(os.sched_getaffinity(0)) == 1 else 0\\n\";\n    let out = grade_python(&lab, \"all\", code);\n    assert!(out.starts_with(\"not solved\"), \"{out}\");\n    let path = lab.0.join(\"evals/replays/toy-1.json\");\n    let text = fs::read_to_string(&path).unwrap();\n    let retired = \"\\\"retired\\\": \\\"\\\"\";\n    let one = text.replace(retired, &format!(\"{retired}, \\\"one_cpu\\\": true\"));\n    fs::write(&path, one).unwrap();\n    let out = grade_python(&lab, \"one\", code);\n    assert!(out.starts_with(\"unread\"), \"{out}\");\n    let odd = text.replace(retired, &format!(\"{retired}, \\\"one_cpu\\\": 1\"));\n    fs::write(&path, odd).unwrap();\n    let (out, code) = lab.run(&[\"list\"]);\n    assert!(code == 1 && out.contains(\"`one_cpu` must be\"), \"{out}\");\n}\n```\n\nSabotage, by `review_record.py sabotage`:\n- grading ignores the case's one_cpu -> no test (NOT CAUGHT)\n- a one-CPU run isn't pinned -> it broke the build or the run, so no test judged it\n- every run is pinned -> replay::run::tests::a_case_for_one_cpu_runs_on_one\n- one_cpu is read as false -> replay::tests::a_case_survives_its_file\n- one_cpu is not written -> replay::tests::a_case_survives_its_file\n- one_cpu that is no boolean is let in -> no test (NOT CAUGHT)\n\nSabotage, by `review_record.py sabotage`:\n- a one-CPU run gets every CPU -> replay::run::tests::a_case_for_one_cpu_runs_on_one",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52851197313,
+    "conclusion": "success",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "tests": {
+     "rust-harness": [
+      166,
+      0
+     ],
+     "check": [
+      280,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52851197037,
+    "conclusion": "success",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "tests": {}
+   },
+   {
+    "id": 52851133918,
+    "conclusion": "success",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "tests": {}
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo test",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 0,
+    "tests": [
+     166,
+     0
+    ],
+    "said": "test result: ok. 53 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 113 passed; 0 failed\ntest result: ok. 0 passed; 0 failed"
+   },
+   {
+    "run": "cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 0,
+    "tests": [
+     42,
+     0
+    ],
+    "said": "test result: ok. 26 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"grading ignores the case's one_cpu\": cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 0,
+    "tests": [
+     42,
+     0
+    ],
+    "said": "test result: ok. 26 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/mod.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a one-CPU run isn't pinned\": cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": null,
+    "said": " Ok(Command::new(program)),\n    |                 ^^ cannot infer type of the type parameter `E` declared on the enum `Result`\n    |\nhelp: consider specifying the generic arguments\n    |\n264 |         true => Ok::<std::process::Command, E>(Command::new(program)),\n    |                   ++++++++++++++++++++++++++++\nFor more information about this error, try `rustc --explain E0282`.\nerror: could not compile `agentevals-harness` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `agentevals-harness` (lib test) due to 1 previous error",
+    "changed": [
+     "crates/harness/src/replay/run.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every run is pinned\": cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/run.rs"
+    ]
+   },
+   {
+    "run": "with the break \"every run is pinned\", again: cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/run.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one_cpu is read as false\": cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/mod.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one_cpu is read as false\", again: cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/mod.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one_cpu is not written\": cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/mod.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one_cpu is not written\", again: cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     41,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/mod.rs"
+    ]
+   },
+   {
+    "run": "with the break \"one_cpu that is no boolean is let in\": cargo test --no-fail-fast replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 0,
+    "tests": [
+     42,
+     0
+    ],
+    "said": "test result: ok. 26 passed; 0 failed\ntest result: ok. 0 passed; 0 failed\ntest result: ok. 16 passed; 0 failed",
+    "changed": [
+     "crates/harness/src/replay/mod.rs"
+    ]
+   },
+   {
+    "run": "cargo test --lib replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 0,
+    "tests": [
+     26,
+     0
+    ],
+    "said": "test result: ok. 26 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"a one-CPU run gets every CPU\": cargo test --lib replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     25,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed",
+    "changed": [
+     "crates/harness/src/replay/run.rs"
+    ]
+   },
+   {
+    "run": "with the break \"a one-CPU run gets every CPU\", again: cargo test --lib replay",
+    "head_sha": "74c82ba5f55d5c5f679eedbb271b5a3213445a61",
+    "exit": 101,
+    "tests": [
+     25,
+     1
+    ],
+    "said": "test result: FAILED. 25 passed; 1 failed",
+    "changed": [
+     "crates/harness/src/replay/run.rs"
+    ]
+   }
+  ],
+  "refs": [
+   {
+    "at": "crates/harness/src/replay/run.rs:257",
+    "says": "let mut c = Command::new(\"taskset\");"
+   }
+  ],
+  "findings": [
+   {
+    "blocks": true,
+    "what": "No test fails when grading ignores the case's one_cpu, the line that puts the fix to work",
+    "at": "crates/harness/src/replay/mod.rs:946",
+    "says": "let r = run::target(&dir.0, f, |p| t.fix.contains_key(p), c.one_cpu, env)?;",
+    "shown_by": "with the break \"grading ignores the case's one_cpu\": cargo test --no-fail-fast replay"
+   },
+   {
+    "blocks": false,
+    "what": "Low: no test fails when a one_cpu that isn't a boolean is let in",
+    "at": "crates/harness/src/replay/mod.rs:101",
+    "says": "_ => return Err(\"`one_cpu` must be true or false\".into()),",
+    "shown_by": "with the break \"one_cpu that is no boolean is let in\": cargo test --no-fail-fast replay"
+   }
+  ],
+  "not_checked": [
+   "a Rust case with one_cpu: none exists, and its build would be on one CPU too",
+   "python3 -m harness check here; CI ran it",
+   "macOS (paused) and Windows"
+  ]
+ }
+}
