@@ -1,0 +1,67 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 24,
+ "head_sha": "98003d40229d2d0837ef4aeae94cc74d0fc5d205",
+ "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+ "reviewed_at": "2026-12-30T07:05:17Z",
+ "result": "pass",
+ "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page, not the author's reasoning. The same subagent read every head named here. It was asked above all for a false NOT RUN: an answer from the record although a real run could now differ.\n\n58c8ee1: changes requested. Nine ways to a false NOT RUN: line endings, a clean filter, files that change during a wait, a -with that could not see a commit, a file in a modify/delete conflict, a race on Git's index, a folder name that is a file pattern, ignored files in a submodule, the case of a name. Also: trouble with the key kept a check from running, jm check could be answered through a shell, -timeout did not limit the wait, and ten breaks that no test noticed.\nf1aefb3: changes requested. The comparison was rewritten to read the disk. Those nine were closed but one; five new: an old size in a folder's listing on Windows after an edit through another hard link, a pass found during a wait, a link into a skipped folder, GIT_DIR in a subfolder, -with cut short by an earlier link.\n6ef8df3: changes requested. All closed; one new: an -ignore below one of two links to the same folder.\n7412d7a: changes requested. Closed; the fix for a leftover could keep a check from ever starting while files keep changing.\n98003d4: pass. No path leads from a wait to an answer or a run without a new look at the files.\n\nSabotage by the reviewer, on 98003d4: one look for each wait -> TestFilesThatKeepChangingAfterAWait; TimedOut or LeftChildren dropped -> TestOnce. On 6ef8df3, whose code there did not change: the token check in Finish, memorable, the line of a link, the kind of visit, Lstat, each of the two looks before an answer -> a test fails for each. By the author, on the working copy before 7412d7a: the visit of a second link -> TestAnIgnoreBelowOneOfTwoLinks; the cleared GIT_ variables -> TestAnotherIndex.\n\nLeft open, low: up to 10 s for a record's lock can pass between the last look and the answer; a failing child step in TestOnce leaves a process for up to a minute.\nFound on the way, not caused by this code but made more frequent by it: a test in internal/proc leaves a copy of its binary running, and Windows then fails the go command although every test passed. It happened on four earlier heads and not on this one. The studio lead was asked whether that test may be changed.\n\nThe author session ran the commands in the evidence on this head.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52698774037,
+    "conclusion": "success",
+    "head_sha": "98003d40229d2d0837ef4aeae94cc74d0fc5d205",
+    "tests": {
+     "jm check with Lean": [
+      887,
+      0
+     ],
+     "judged code in a real container": [
+      4,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "go test -count=1 -run 'Wait|Link|WhatGitHides|AnotherIndex|InsideAHook|Memorable|ManyAsk' ./internal/once",
+    "head_sha": "98003d40229d2d0837ef4aeae94cc74d0fc5d205",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/once\t17.152s"
+   },
+   {
+    "run": "go run ./tools/mutate -file once.go -j 2",
+    "head_sha": "98003d40229d2d0837ef4aeae94cc74d0fc5d205",
+    "exit": 0,
+    "tests": null,
+    "said": "4 mutants: 4 caught, 0 survived, 0 equivalent (reasons in the source), 0 did not compile"
+   }
+  ],
+  "refs": [
+   {
+    "at": "internal/once/files.go:183",
+    "says": "os.Lstat(full)"
+   },
+   {
+    "at": "internal/once/once.go:181",
+    "says": "stale = false"
+   }
+  ],
+  "findings": [],
+  "not_checked": [
+   "macOS (paused)",
+   "real LFS, pnpm and Yarn",
+   "network drives",
+   "a runner killed or suspended in the middle of a run",
+   "-clear or pruning racing with a writer",
+   "an idle and a low-spec machine",
+   "the measured times in ONCE.md",
+   "Rivet's passport (skipped on this PR)"
+  ]
+ }
+}
