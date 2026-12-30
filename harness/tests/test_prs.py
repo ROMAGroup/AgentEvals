@@ -1,9 +1,15 @@
 """Agent scoreboard scoring, on fake pull requests."""
+import argparse
+import contextlib
 import datetime as dt
+import io
 import json
+import os
 import pathlib
+import tempfile
 import unittest
 import urllib.error
+from unittest import mock
 
 from harness import prs
 
@@ -318,6 +324,126 @@ class TestPlaytestCollection(unittest.TestCase):
         board = prs.build("org", [dict(raw([pr(1)]), playtest_errors=1)], 90, NOW)
         self.assertEqual(board["playtest_lookup_errors"], 1)
         self.assertIn("Playtest lookups GitHub refused: 1", prs.table(board))
+
+
+class FakeOrg(prs.GitHub):
+    """One repo, o/g, with PRs that each have one commit and two files."""
+    def __init__(self, pulls, private=False):
+        super().__init__(token="")
+        self.pulls, self.private, self.asked = pulls, private, []
+
+    def get(self, path, per_page=100, page=1, **params):
+        self.asked.append(path)
+        path = path.removeprefix("repos/o/g")
+        n = path.split("/")[2] if path.startswith("/pulls/") else ""
+        rows = {"": {"full_name": "o/g", "private": self.private}, "/pulls": self.pulls,
+                "/actions/runs": {"workflow_runs": []}, "/commits": [],
+                f"/pulls/{n}": {"additions": 7000, "deletions": 5, "changed_files": 4000},
+                f"/pulls/{n}/commits": [{"sha": f"h{n}", "commit": {
+                    "message": OPUS, "author": {}, "committer": {"date": "2026-12-20T09:30:00Z"}}}],
+                f"/pulls/{n}/files": [{"filename": f"src/{i}.py", "additions": 3, "deletions": 1}
+                                      for i in range(2)],
+                "/commits/h1/check-runs": {}, "/commits/h2/check-runs": {}, "/commits/other/check-runs": {},
+                }[path]
+        return rows[(page - 1) * 100:page * 100] if isinstance(rows, list) else rows
+
+    def of(self, n):
+        """What was asked about PR n, playtests included."""
+        return [p for p in self.asked if f"/pulls/{n}" in p or f"/commits/h{n}/" in p]
+
+
+class TestCollect(unittest.TestCase):
+    SINCE = NOW - dt.timedelta(days=90)
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.file = os.path.join(self.dir.name, "cache.json")
+
+    def board(self, gh, now=NOW, saved=None):
+        """A run as `prs --cache` makes it."""
+        cache = prs.load_cache(self.file)
+        raws, _ = prs.collect(gh, "o", ["g"], self.SINCE, now, cache,
+                              saved or (lambda: prs.save_cache(self.file, cache)))
+        return prs.build("o", raws, 90, now)
+
+    def closed(self, n, at="2026-12-20T10:00:00Z", updated=None, **kw):
+        return pr(n, created="2026-12-20T09:00:00Z", merged=at, **kw) | {
+            "closed_at": at, "updated_at": updated or at or "2026-12-20T09:00:00Z"}
+
+    def test_what_is_read_of_a_pr(self):
+        # The totals are the PR's own, whatever its files add up to.
+        gh = FakeOrg([self.closed(1)])
+        p = self.board(gh)["prs"][0]
+        self.assertEqual((p["additions"], p["deletions"], p["changed_files"]), (7000, 5, 4000))
+        self.assertEqual((p["model"], p["kind"], p["rework_commits"]), ("Claude Opus 5.6", "code", 1))
+        self.assertEqual(len(gh.of(1)), 4)
+
+    def test_a_long_closed_pr_is_read_once(self):
+        first = self.board(FakeOrg([self.closed(1)]))
+        gh = FakeOrg([self.closed(1)])
+        self.assertEqual(self.board(gh), first)
+        self.assertEqual(gh.of(1), [])
+
+    def test_what_can_still_change_is_read_again(self):
+        # Open, closed within a day, and one whose playtest GitHub refused.
+        recent = "2026-12-30T00:00:01Z"
+        self.board(FakeOrg([self.closed(1, at=None), self.closed(2, at=recent)]))
+        gh = FakeOrg([self.closed(1, at=None), self.closed(2, at=recent)])
+        self.board(gh)
+        self.assertEqual([len(gh.of(1)), len(gh.of(2))], [4, 4])
+        self.board(gh, now=NOW + dt.timedelta(seconds=1))
+        self.board(gh, now=NOW + dt.timedelta(seconds=1))
+        self.assertEqual([len(gh.of(1)), len(gh.of(2))], [12, 8])
+
+    def test_a_refused_playtest_is_asked_for_again(self):
+        gh = FakeOrg([self.closed(1)])
+        with mock.patch.object(prs, "playtest_at", return_value="error"):
+            self.assertEqual(self.board(gh)["playtest_lookup_errors"], 1)
+        self.assertEqual(self.board(gh)["playtest_lookup_errors"], 0)
+        self.assertEqual(len(gh.of(1)), 7)
+
+    def test_a_changed_pr_is_read_again(self):
+        self.board(FakeOrg([self.closed(1), self.closed(2)]))
+        gh = FakeOrg([self.closed(1, updated="2026-12-25T00:00:00Z"), self.closed(2, head="other")])
+        self.board(gh)
+        self.assertEqual([len(gh.of(1)), len(gh.of(2))], [4, 3])  # 2's playtest is asked by its new head
+
+    def test_a_stopped_run_keeps_what_it_read(self):
+        cache = {}
+        with self.assertRaises(KeyError):  # the fake has no second repo
+            prs.collect(FakeOrg([self.closed(1)]), "o", ["g", "gone"], self.SINCE, NOW, cache,
+                        lambda: prs.save_cache(self.file, cache))
+        self.assertEqual(list(prs.load_cache(self.file)), ["o/g#1"])
+
+    def test_the_command_reads_and_writes_the_file(self):
+        args = argparse.Namespace(org="o", repos="g", days=90, out=None, upload=None, markdown=False)
+        asked = []
+        for args.cache in (None, self.file, self.file):
+            gh = FakeOrg([self.closed(1)])
+            with mock.patch.object(prs, "GitHub", lambda: gh), \
+                    mock.patch.object(prs.dt, "datetime", wraps=dt.datetime) as clock, \
+                    contextlib.redirect_stdout(io.StringIO()):
+                clock.now.return_value = NOW
+                prs.cmd_prs(args)
+            asked.append(len(gh.of(1)))
+        self.assertEqual(asked, [4, 4, 0])
+
+    def test_a_broken_file_is_ignored(self):
+        for text in ("", "[]", '{"schema": "other/1", "prs": {"o/g#1": {}}}',
+                     json.dumps({"schema": prs.CACHE_SCHEMA, "prs": None})):
+            pathlib.Path(self.file).write_text(text)
+            self.assertEqual(prs.load_cache(self.file), {}, text)
+
+    def test_prs_that_left_the_window_leave_the_file(self):
+        self.board(FakeOrg([self.closed(1), self.closed(2)]))
+        self.board(FakeOrg([self.closed(2)]))
+        self.assertEqual(list(prs.load_cache(self.file)), ["o/g#2"])
+
+    def test_a_private_repo_is_not_read(self):
+        gh = FakeOrg([self.closed(1)], private=True)
+        self.assertEqual(prs.collect(gh, "o", ["g"], self.SINCE, NOW), ([], ["g"]))
+        self.assertEqual(gh.asked, ["repos/o/g"])
 
 
 class TestAggregate(unittest.TestCase):

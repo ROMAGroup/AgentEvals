@@ -2,6 +2,7 @@
 
     python3 -m harness prs --org ROMAGroup [--days 90] [--out scoreboard.json]
     python3 -m harness prs ... --upload https://dashboard.example.com
+    python3 -m harness prs ... --cache prs-cache.json   # reads long-closed PRs once
 
 Answers "which agent and model ship work that holds up, and what did it cost?"
 from public GitHub data only. How each number is worked out, and what it
@@ -617,10 +618,52 @@ class GitHub:
         return out
 
 
-def collect(gh, org, repos, since):
+# What `--cache` keeps of a PR that was closed this long ago. By then its CI has
+# ended; anything later on the PR itself changes its `updated_at`.
+CACHE_SCHEMA = "roma.agent-scoreboard-cache/1"
+CACHE_AFTER = dt.timedelta(days=1)
+
+
+def load_cache(path):
+    """{"owner/repo#n": parts} from an earlier run, or {}: a missing or broken
+    file only costs time, because every PR is then read from GitHub again."""
+    try:
+        with open(path) as f:
+            c = json.load(f)
+        return dict(c["prs"]) if c["schema"] == CACHE_SCHEMA else {}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def save_cache(path, entries):
+    with open(path + ".new", "w") as f:
+        json.dump({"schema": CACHE_SCHEMA, "prs": entries}, f)
+    os.replace(path + ".new", path)
+
+
+def pr_parts(gh, full, pr):
+    """What the scoreboard reads of one PR beyond the list of PRs."""
+    n = pr["number"]
+    commits = gh.pages(f"repos/{full}/pulls/{n}/commits", limit=3)
+    files = gh.pages(f"repos/{full}/pulls/{n}/files", limit=3)
+    # Not the sum of its files: in a very large diff GitHub gives some files no lines.
+    detail = gh.get(f"repos/{full}/pulls/{n}")
+    return {
+        "commits": [{"sha": c["sha"], "commit": {
+            "message": c["commit"]["message"],
+            "committer": {"date": (c["commit"].get("committer") or {}).get("date")}}} for c in commits],
+        "files": [f["filename"] for f in files],
+        "detail": {k: detail.get(k) for k in ("additions", "deletions", "changed_files")},
+        "playtest": playtest_at(gh, full, (pr.get("head") or {}).get("sha")),
+    }
+
+
+def collect(gh, org, repos, since, now, cache=None, saved=lambda: None):
     """Fetch what score_repo needs for each public repo. Private repos are
-    skipped, never read: this runs in a public repo's CI."""
-    raws, skipped = [], []
+    skipped, never read: this runs in a public repo's CI. `cache` (load_cache)
+    spares the calls for PRs closed long ago, and gets the new ones; `saved` is
+    called after each repo, so a run that is stopped leaves the next one less."""
+    raws, skipped, cache, seen = [], [], {} if cache is None else cache, set()
     since_s = since.strftime("%Y-%m-%dT%H:%M:%SZ")
     for name in repos:
         meta = gh.get(f"repos/{org}/{name}")
@@ -631,29 +674,36 @@ def collect(gh, org, repos, since):
         old = lambda p: ts(p["created_at"]) < since
         pulls = gh.pages(f"repos/{full}/pulls", stop=old, state="all", sort="created",
                          direction="desc")
-        # Two calls per PR; run them side by side so a 100-PR repo takes seconds.
+
+        def parts(p):
+            key, stamp = f"{full}#{p['number']}", [p.get("updated_at"), (p.get("head") or {}).get("sha")]
+            seen.add(key)
+            if key in cache and cache[key].get("stamp") == stamp:
+                return cache[key]
+            got = pr_parts(gh, full, p) | {"stamp": stamp}
+            if p.get("closed_at") and now - ts(p["closed_at"]) >= CACHE_AFTER \
+                    and got["playtest"] != "error":
+                cache[key] = got
+            return got
+
+        # Several calls per PR; run them side by side so a 100-PR repo takes seconds.
         with ThreadPoolExecutor(max_workers=8) as pool:
-            got_commits = pool.map(lambda n: gh.pages(f"repos/{full}/pulls/{n}/commits", limit=3),
-                                   [p["number"] for p in pulls])
-            got_details = pool.map(lambda n: gh.get(f"repos/{full}/pulls/{n}"),
-                                   [p["number"] for p in pulls])
-            got_files = pool.map(lambda n: [f["filename"] for f in
-                                            gh.pages(f"repos/{full}/pulls/{n}/files", limit=3)],
-                                 [p["number"] for p in pulls])
-            commits = dict(zip([p["number"] for p in pulls], got_commits))
-            details = dict(zip([p["number"] for p in pulls], got_details))
-            files = dict(zip([p["number"] for p in pulls], got_files))
-        runs = gh.pages(f"repos/{full}/actions/runs", key="workflow_runs",
-                        created=f">={since.date().isoformat()}")
-        main = gh.pages(f"repos/{full}/commits", sha=meta.get("default_branch", "main"),
-                        since=since_s)
-        with ThreadPoolExecutor(max_workers=8) as pool:
-            got = pool.map(lambda p: playtest_at(gh, full, (p.get("head") or {}).get("sha")), pulls)
-            got = list(got)
-            playtests = {p["number"]: t for p, t in zip(pulls, got) if t and t != "error"}
-        raws.append({"repo": full, "pulls": pulls, "commits": commits, "details": details,
-                     "files": files, "runs": runs, "main_commits": main, "playtests": playtests,
-                     "playtest_errors": sum(t == "error" for t in got)})
+            runs = pool.submit(gh.pages, f"repos/{full}/actions/runs", key="workflow_runs",
+                               created=f">={since.date().isoformat()}")
+            main = pool.submit(gh.pages, f"repos/{full}/commits",
+                               sha=meta.get("default_branch", "main"), since=since_s)
+            got = dict(zip([p["number"] for p in pulls], pool.map(parts, pulls)))
+        saved()
+        raws.append({"repo": full, "pulls": pulls, "runs": runs.result(), "main_commits": main.result(),
+                     "commits": {n: g["commits"] for n, g in got.items()},
+                     "details": {n: g["detail"] for n, g in got.items()},
+                     "files": {n: g["files"] for n, g in got.items()},
+                     "playtests": {n: g["playtest"] for n, g in got.items()
+                                   if g["playtest"] and g["playtest"] != "error"},
+                     "playtest_errors": sum(g["playtest"] == "error" for g in got.values())})
+    for key in set(cache) - seen:  # too old for the window by now
+        del cache[key]
+    saved()
     return raws, skipped
 
 
@@ -715,7 +765,9 @@ def cmd_prs(a):
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     since = now - dt.timedelta(days=a.days)
     repos = a.repos.split(",") if a.repos else org_repos(gh, a.org)
-    raws, skipped = collect(gh, a.org, repos, since)
+    cache = load_cache(a.cache) if a.cache else {}
+    raws, skipped = collect(gh, a.org, repos, since, now, cache,
+                            lambda: save_cache(a.cache, cache) if a.cache else None)
     findings, batches, errs = reviews.load()
     if errs:
         raise SystemExit("Review ledger is invalid:\n" + "\n".join(errs))
