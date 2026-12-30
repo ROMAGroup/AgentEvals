@@ -622,16 +622,17 @@ class GitHub:
 # ended; anything later on the PR itself changes its `updated_at`.
 CACHE_SCHEMA = "roma.agent-scoreboard-cache/1"
 CACHE_AFTER = dt.timedelta(days=1)
+CACHED = {"commits", "files", "detail", "playtest", "stamp"}  # what `pr_parts` gives, and `stamp`
 
 
 def load_cache(path):
-    """{"owner/repo#n": parts} from an earlier run, or {}: a missing or broken
-    file only costs time, because every PR is then read from GitHub again."""
+    """{"owner/repo#n": parts} from an earlier run. A missing or broken file, or
+    a PR that lacks a part, only costs time: it is read from GitHub again."""
     try:
         with open(path) as f:
             c = json.load(f)
-        return dict(c["prs"]) if c["schema"] == CACHE_SCHEMA else {}
-    except (OSError, ValueError, KeyError, TypeError):
+        return {k: v for k, v in c["prs"].items() if set(v) == CACHED} if c["schema"] == CACHE_SCHEMA else {}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {}
 
 
@@ -678,7 +679,7 @@ def collect(gh, org, repos, since, now, cache=None, saved=lambda: None):
         def parts(p):
             key, stamp = f"{full}#{p['number']}", [p.get("updated_at"), (p.get("head") or {}).get("sha")]
             seen.add(key)
-            if key in cache and cache[key].get("stamp") == stamp:
+            if key in cache and cache[key]["stamp"] == stamp:
                 return cache[key]
             got = pr_parts(gh, full, p) | {"stamp": stamp}
             if p.get("closed_at") and now - ts(p["closed_at"]) >= CACHE_AFTER \
@@ -701,7 +702,7 @@ def collect(gh, org, repos, since, now, cache=None, saved=lambda: None):
                      "playtests": {n: g["playtest"] for n, g in got.items()
                                    if g["playtest"] and g["playtest"] != "error"},
                      "playtest_errors": sum(g["playtest"] == "error" for g in got.values())})
-    for key in set(cache) - seen:  # too old for the window by now
+    for key in set(cache) - seen:  # too old for the window by now, or in a repo not asked for
         del cache[key]
     saved()
     return raws, skipped
