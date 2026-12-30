@@ -1,0 +1,55 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/JunkMaxxer",
+ "pr": 28,
+ "head_sha": "541c283840754d93461dc067c84124be946a7238",
+ "reviewer": "session_013WpwMRnPmx1p12rfsZ2Qmj",
+ "reviewed_at": "2026-12-30T18:11:55Z",
+ "result": "pass",
+ "notes": "Same-session review: the author session ran it with a fresh subagent, given the PR and the review page. The same subagent read all heads.\n\nf6b9e4f: changes requested. A command that ends just at its limit could have its process number given to another program while taskkill starts, and that program was ended: shown by the reviewer with real reuse. Two callers could go back unnoticed, the stopping time had no test, a tool that wrongly says it succeeded was believed, and texts said too much.\n09e8995: not judged; it did not build for plan9, because of a line that the reviewer had suggested.\n541c283: pass. The process is held before the look whether it had been let go, and until the tool is done. Real reuse again, 3 of 3: the other program lived. 60 real commands that ended near their limit: no hang.\n\nSabotage by the reviewer on 541c283: gate or remote back to exec.CommandContext, stopping time counted, LeftChildren at a timeout, the look blind to a process that was let go, only the command ended, taskkill without /T -> a test in internal/proc fails for each. Not caught: the hold released at once, and no Kill after the tool succeeded. On f6b9e4f: meter, agent or grade back, TimedOut wrong, descendants without its own check -> caught.\n\nLeft open, low: for a command already let go whose number cannot be found, the error can be EINVAL instead of ErrProcessDone, as before this PR; the test of the stopping time can fail wrongly after a stall of about 1 s before the command starts. Limits are in NOTES.md.\n\nThe reviewer read the Unix path and did not run it; CI ran its test on Ubuntu. The author session ran the command in the evidence on this head.",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52805008394,
+    "conclusion": "success",
+    "head_sha": "541c283840754d93461dc067c84124be946a7238",
+    "tests": {
+     "judged code in a real container": [
+      4,
+      0
+     ],
+     "jm check with Lean": [
+      896,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "go test -count=1 ./internal/proc ./internal/meter ./internal/agent",
+    "head_sha": "541c283840754d93461dc067c84124be946a7238",
+    "exit": 0,
+    "tests": null,
+    "said": "ok  \tjunkmaxxer/internal/proc\t13.133s\nok  \tjunkmaxxer/internal/meter\t7.517s\nok  \tjunkmaxxer/internal/agent\t4.303s"
+   }
+  ],
+  "refs": [
+   {
+    "at": "internal/proc/tree.go:38",
+    "says": "held, err := os.FindProcess(p.Pid)"
+   }
+  ],
+  "findings": [],
+  "not_checked": [
+   "the 442 MB measurement",
+   "BusyBox ps",
+   "a real agent CLI and a real remote connection",
+   "the race detector",
+   "jm check locally",
+   "macOS (paused)",
+   "Rivet's passport (skipped on this PR)"
+  ]
+ }
+}
