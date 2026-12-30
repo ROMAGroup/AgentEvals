@@ -462,7 +462,11 @@ class TestCollect(unittest.TestCase):
         self.assertEqual(pathlib.Path(self.file).read_text(), old)
 
     def test_a_broken_file_is_ignored(self):
-        for text in ("", "[]", '{"schema": "other/1", "prs": {"o/g#1": {}}}',
+        # The third is a good file but for its schema: an older version's.
+        self.board(FakeOrg([self.closed(1)]))
+        good = pathlib.Path(self.file).read_text()
+        self.assertEqual(list(prs.load_cache(self.file)), ["o/g#1"])
+        for text in ("", "[]", good.replace(prs.CACHE_SCHEMA, "roma.agent-scoreboard-cache/0"),
                      json.dumps({"schema": prs.CACHE_SCHEMA, "prs": None})):
             pathlib.Path(self.file).write_text(text)
             self.assertEqual(prs.load_cache(self.file), {}, text)
