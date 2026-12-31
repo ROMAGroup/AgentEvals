@@ -1,0 +1,970 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 594,
+ "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+ "reviewer": "session_01DUMY7rMCb9HWraEYKZshy5",
+ "reviewed_at": "2026-12-31T00:02:25Z",
+ "result": "pass",
+ "notes": "Third round, by the same separate session: AgentEvals #594 at 009cb178, only what changed since 20f79e5a. PASS.\n\nOnly one test changed, and main was merged in. test_a_broken_file_is_ignored now gives a good file with another schema, and fails when the schema check is taken out. The 35 breaks of the three rounds were planted again on this head: each fails a test.\n\nThe code is that of 20f79e5a, where the scoreboard equalled a full recount byte for byte, 1,063 PRs in 10 repos, without a cache and with one.\n\nParity failed on this head's first run (run 52865183617, attempt 1) and passed on its one re-run. It isn't this change: main at 5d7ec703, which has none of it, failed the same way and passed on its re-run. Both times only `check --base HEAD` by the Rust harness differed: \"check FAILED\" where Python's said \"check passed\", with the ledger ok and no changed evals, so a unit test failed. Which one isn't known: parity.sh sends stderr to /dev/null, where its name and error go. Not seen here in 4 whole parity runs, 5 more pairs of `check` beside four busy loops, nor in five of the unit test files, many copies at once. It needs a fix of its own, first of all one that shows that output.\n\nLow, from the first round and still so: a repo that needs over 4 minutes alone would never fill the cache.\n\nThe first run on main has no cache. It took 219 s of the 240 allowed on the branch, so start one by hand after the merge.\n\nRivet's passport is for this head: the same six files, consumers and targets.\n\nSabotage, by `review_record.py sabotage`:\n- stamp ignores updated_at -> test_a_changed_pr_is_read_again\n- stamp ignores the head -> test_a_changed_pr_is_read_again\n- a cached PR is used whatever its stamp -> test_a_changed_pr_is_read_again\n- PRs closed within a day are cached -> test_what_can_still_change_is_read_again\n- open PRs are cached -> test_what_can_still_change_is_read_again\n- a refused playtest is cached -> test_a_refused_playtest_is_asked_for_again\n- no save after each repo -> test_a_stopped_run_keeps_what_it_read\n- no save at the end -> test_prs_that_left_the_window_leave_the_file\n- old entries are never dropped -> test_prs_that_left_the_window_leave_the_file\n- another schema is accepted -> test_a_broken_file_is_ignored\n- a broken file raises -> test_a_broken_file_is_ignored\n- the cache is written in place, not swapped in -> test_a_save_that_is_cut_off_leaves_the_old_file\n- committer dates are lost -> test_what_is_read_of_a_pr\n- commit messages are lost -> test_what_is_read_of_a_pr\n- files are lost -> test_what_is_read_of_a_pr\n- PR totals are lost -> test_what_is_read_of_a_pr\n- playtests are never asked for -> test_a_changed_pr_is_read_again, test_a_pr_that_lacks_a_part_is_read_again, test_a_refused_playtest_is_asked_for_again and 4 more\n- a found playtest never reaches the board -> test_everything_read_reaches_the_board\n- workflow runs never reach the board -> test_everything_read_reaches_the_board\n- main commits never reach the board -> test_everything_read_reaches_the_board\n- runs and main commits are swapped -> test_everything_read_reaches_the_board\n- refused playtests are not counted -> test_a_refused_playtest_is_asked_for_again\n- private repos are read -> test_a_private_repo_is_not_read\n- the command never loads the cache -> test_the_command_reads_and_writes_the_file\n- the command never saves the cache -> test_the_command_reads_and_writes_the_file\n- no --cache option -> test_the_command_reads_and_writes_the_file\n- cache not saved after a stopped run -> test_the_scoreboard_keeps_its_cache_even_when_stopped\n- no step time limit -> test_the_scoreboard_keeps_its_cache_even_when_stopped\n- restore looks for another name -> test_the_scoreboard_keeps_its_cache_even_when_stopped\n- the command gets another file -> test_the_scoreboard_keeps_its_cache_even_when_stopped\n- save under a fixed key -> test_the_scoreboard_keeps_its_cache_even_when_stopped\n- a PR that lacks a part is trusted -> test_a_pr_that_lacks_a_part_is_read_again\n- CACHED forgets a part -> test_a_broken_file_is_ignored, test_a_long_closed_pr_is_read_once, test_a_pr_that_lacks_a_part_is_read_again and 5 more\n- a file whose PRs are no table raises -> test_a_broken_file_is_ignored\n- a repo's own runs are asked for under another path -> test_a_broken_file_is_ignored, test_a_changed_pr_is_read_again, test_a_long_closed_pr_is_read_once and 8 more",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52865183637,
+    "conclusion": "success",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "tests": {
+     "windows": [
+      1,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52865183617,
+    "conclusion": "success",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "tests": {
+     "check": [
+      294,
+      0
+     ],
+     "rust-harness": [
+      167,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 0,
+    "tests": [
+     61,
+     0
+    ],
+    "said": "Ran 61 tests in 0.170s\n\nOK"
+   },
+   {
+    "run": "with the break \"stamp ignores updated_at\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.186s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"stamp ignores updated_at\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.153s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"stamp ignores the head\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.169s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"stamp ignores the head\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.158s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a cached PR is used whatever its stamp\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.172s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a cached PR is used whatever its stamp\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.158s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"PRs closed within a day are cached\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.170s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"PRs closed within a day are cached\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.179s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"open PRs are cached\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.166s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"open PRs are cached\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.164s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a refused playtest is cached\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.174s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a refused playtest is cached\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.167s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"no save after each repo\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.181s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"no save after each repo\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.168s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"no save at the end\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.180s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"no save at the end\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.180s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"old entries are never dropped\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.155s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"old entries are never dropped\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.161s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"another schema is accepted\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.157s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"another schema is accepted\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.164s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a broken file raises\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.153s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a broken file raises\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.190s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"the cache is written in place, not swapped in\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.197s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"the cache is written in place, not swapped in\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.169s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"committer dates are lost\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.164s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"committer dates are lost\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.186s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"commit messages are lost\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.156s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"commit messages are lost\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.200s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"files are lost\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.160s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"files are lost\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.169s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"PR totals are lost\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.188s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"PR totals are lost\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.172s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"playtests are never asked for\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     54,
+     7
+    ],
+    "said": "Ran 61 tests in 0.152s\n\nFAILED (failures=7)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"playtests are never asked for\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     54,
+     7
+    ],
+    "said": "Ran 61 tests in 0.145s\n\nFAILED (failures=7)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a found playtest never reaches the board\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.163s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a found playtest never reaches the board\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.154s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"workflow runs never reach the board\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.165s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"workflow runs never reach the board\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.192s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"main commits never reach the board\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.153s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"main commits never reach the board\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.180s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"runs and main commits are swapped\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.149s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"runs and main commits are swapped\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.193s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"refused playtests are not counted\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.150s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"refused playtests are not counted\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.192s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"private repos are read\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.157s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"private repos are read\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.190s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"the command never loads the cache\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.158s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"the command never loads the cache\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.195s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"the command never saves the cache\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.164s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"the command never saves the cache\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.177s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"no --cache option\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.073s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/__main__.py"
+    ]
+   },
+   {
+    "run": "with the break \"no --cache option\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.061s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/__main__.py"
+    ]
+   },
+   {
+    "run": "with the break \"cache not saved after a stopped run\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.168s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"cache not saved after a stopped run\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.166s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"no step time limit\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.162s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"no step time limit\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.156s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"restore looks for another name\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.173s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"restore looks for another name\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.163s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"the command gets another file\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.180s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"the command gets another file\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.185s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"save under a fixed key\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.168s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"save under a fixed key\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.172s\n\nFAILED (failures=1)",
+    "changed": [
+     ".github/workflows/scoreboard.yml"
+    ]
+   },
+   {
+    "run": "with the break \"a PR that lacks a part is trusted\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.165s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a PR that lacks a part is trusted\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.169s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"CACHED forgets a part\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     53,
+     8
+    ],
+    "said": "Ran 61 tests in 0.146s\n\nFAILED (failures=7, errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"CACHED forgets a part\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     53,
+     8
+    ],
+    "said": "Ran 61 tests in 0.167s\n\nFAILED (failures=7, errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a file whose PRs are no table raises\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.154s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a file whose PRs are no table raises\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     60,
+     1
+    ],
+    "said": "Ran 61 tests in 0.177s\n\nFAILED (errors=1)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a repo's own runs are asked for under another path\": python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     50,
+     11
+    ],
+    "said": "Ran 61 tests in 0.038s\n\nFAILED (errors=11)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   },
+   {
+    "run": "with the break \"a repo's own runs are asked for under another path\", again: python3 -m unittest harness.tests.test_prs harness.tests.test_workflows",
+    "head_sha": "009cb17833f3b72a2f7e101228a998fb409d5faa",
+    "exit": 1,
+    "tests": [
+     50,
+     11
+    ],
+    "said": "Ran 61 tests in 0.044s\n\nFAILED (errors=11)",
+    "changed": [
+     "harness/prs.py"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "Which unit test failed in the two parity runs, and why.",
+   "The .github repo in the recount: this session can't read it.",
+   "The upload to the Dashboard: it runs only on main.",
+   "A run of this head's scoreboard on GitHub."
+  ]
+ }
+}
