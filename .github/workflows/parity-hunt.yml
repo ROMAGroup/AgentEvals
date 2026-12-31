@@ -1,0 +1,52 @@
+# Temporary, never merged: repeats the parity job's steps until one run fails.
+name: parity-hunt
+on:
+  push:
+    branches: [claude/project-thread-ja08qd]
+permissions:
+  contents: read
+concurrency:
+  group: parity-hunt
+  cancel-in-progress: true
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tree: [a8a4b230, aa49d94c]
+        copy: [1, 2, 3, 4, 5, 6]
+    defaults:
+      run:
+        working-directory: crates/harness
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: |
+          git checkout -q -B main ${{ matrix.tree }}~0
+          git checkout -q aa49d94c -- parity.sh   # says which test failed
+          git status --short
+      - run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
+      - env:
+          CARGO_PROFILE_RELEASE_LTO: "false"
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+        run: cargo build --locked --release
+      - run: |
+          set +e
+          n=0 bad=0 end=$((SECONDS + 1200))
+          while [ $SECONDS -lt $end ]; do
+            n=$((n + 1)); from=$SECONDS
+            # Every other run starts as cold as the first.
+            if [ $((n % 2)) = 1 ]; then sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null; fi
+            ./parity.sh > "$RUNNER_TEMP/out" 2>&1; code=$?
+            echo "HUNT ${{ matrix.tree }} run $n exit $code in $((SECONDS - from)) s, load $(cut -d' ' -f1 /proc/loadavg)"
+            if [ $code != 0 ]; then bad=$((bad + 1)); grep -v '^same ' "$RUNNER_TEMP/out"; fi
+          done
+          echo "HUNT TOTAL ${{ matrix.tree }} runs $n failed $bad"
+          [ $bad = 0 ]
