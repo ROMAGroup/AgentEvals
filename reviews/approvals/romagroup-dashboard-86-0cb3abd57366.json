@@ -1,0 +1,79 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 86,
+ "head_sha": "0cb3abd57366b6962c68f0da72415126eba6e66d",
+ "reviewer": "session_01DUMY7qF8CUzsxo7hGvXe4t",
+ "reviewed_at": "2026-12-31T00:51:50Z",
+ "result": "pass",
+ "notes": "Independent review of a Dependabot pull request: one commit by dependabot[bot], signed (GitHub says verified), and it holds only the update. Updates quick-xml 0.42.0 -> 0.43.0 in crates/dashboard-report (Cargo.toml and Cargo.lock): the uploader that reads JUnit and Cobertura files in CI. It isn't in the server or the web app.\nGENUINE. The checksum equals the crates.io index and the downloaded file. Published by Mingun, a listed owner of the crate (0.42.0 came from another listed owner). Not yanked; MIT, no new dependencies.\nRELEASE NOTES (its Changelog). The breaking changes are in the writer, serde and `normalize_attribute_value()`; we use Reader, attributes and `Attribute::normalized_value`, so nothing here had to change. Useful for us: an attribute can no longer grow past 10 MB through nested entities.\nOLD AGAINST NEW. The uploader from main and from this head read the same 720 JUnit files (20 written for edge cases, 700 random damages of one file). They agree on which are refused and at which byte, and on every report but two, both of malformed XML: a message with the forbidden character U+FFFE is dropped, and one attribute of a damaged tag is lost.\nOne small finding, listed and not blocking: the message for broken XML says less than before (below).\nSABOTAGE. One digit of the checksum changed -> cargo refuses the lock file.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52059673346,
+    "conclusion": "success",
+    "head_sha": "0cb3abd57366b6962c68f0da72415126eba6e66d",
+    "tests": {
+     "crates (dashboard-report)": [
+      13,
+      0
+     ],
+     "scripts": [
+      18,
+      0
+     ],
+     "crates (health-report)": [
+      16,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo clippy --locked --all-targets -- -D warnings",
+    "head_sha": "0cb3abd57366b6962c68f0da72415126eba6e66d",
+    "exit": 0,
+    "tests": null,
+    "said": "1.4\n    Checking itoa v1.0.19\n    Checking subtle v2.6.1\n    Checking log v0.4.35\n    Checking idna_adapter v1.2.2\n    Checking rustls-native-certs v0.7.3\n    Checking idna v1.1.0\n    Checking webpki-roots v0.26.11\n    Checking flate2 v1.1.11\n    Checking regex v1.13.2\n    Checking url v2.5.9\n    Checking base64 v0.22.1\n    Checking health-report v0.1.0 (./crates/health-report)\n    Checking quick-xml v0.43.0\n    Checking glob v0.3.4\n    Checking ureq v2.12.1\n    Checking dashboard-report v0.1.0 (./crates/dashboard-report)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.76s"
+   },
+   {
+    "run": "cargo test --locked",
+    "head_sha": "0cb3abd57366b6962c68f0da72415126eba6e66d",
+    "exit": 0,
+    "tests": [
+     13,
+     0
+    ],
+    "said": "test result: ok. 13 passed; 0 failed"
+   },
+   {
+    "run": "target/debug/dashboard-report --server http://studio.example --project p --run-id 1 --sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --dry-run --junit <tmp>/mismatch.xml",
+    "head_sha": "0cb3abd57366b6962c68f0da72415126eba6e66d",
+    "exit": 1,
+    "tests": null,
+    "said": "dashboard-report: couldn't find the branch; pass --branch"
+   },
+   {
+    "run": "target/debug/dashboard-report --server http://studio.example --project p --run-id 1 --sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --branch main --dry-run --junit <tmp>/mismatch.xml",
+    "head_sha": "0cb3abd57366b6962c68f0da72415126eba6e66d",
+    "exit": 1,
+    "tests": null,
+    "said": "dashboard-report: <tmp>/mismatch.xml: invalid XML at byte 212: ill-formed XML"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "For broken XML the uploader now says only 'ill-formed XML' and the byte; with 0.42 it also said what was wrong (expected `</failure>`, but `</fail>` was found). quick-xml moved that text to the error's source(), which this line doesn't print. Same for coverage XML.",
+    "at": "crates/dashboard-report/src/parse.rs:86",
+    "says": ".map_err(|e| format!(\"invalid XML at byte {}: {e}\", reader.buffer_position()))?;",
+    "shown_by": "target/debug/dashboard-report --server http://studio.example --project p --run-id 1 --sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --branch main --dry-run --junit <tmp>/mismatch.xml"
+   }
+  ],
+  "not_checked": [
+   "The real upload to a Dashboard: only --dry-run"
+  ]
+ }
+}

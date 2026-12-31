@@ -1,0 +1,89 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 91,
+ "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+ "reviewer": "session_01DUMY7qF8CUzsxo7hGvXe4t",
+ "reviewed_at": "2026-12-31T00:51:57Z",
+ "result": "pass",
+ "notes": "Independent review of a Dependabot pull request: one commit by dependabot[bot], signed (GitHub says verified), and it holds only the update. Six updates in web/. In the app people load: lucide-react 1.92.0 -> 1.95.0 and react-router-dom 7.18.7 -> 7.18.8 (with react-router). Build and test tools only: typescript 7.0.2 -> 7.1.2, vite 8.4.4 -> 8.4.5 (with rolldown 1.5.1 and @oxc-project/types), @vitejs/plugin-react 6.3.1 -> 6.4.0, playwright 1.66.0 -> 1.66.1.\nGENUINE. For each changed lock entry, address and integrity hash equal the npm registry's, and the publisher is the one of the old version. Those published from GitHub Actions still carry provenance attestations; TypeScript has none, before or now. No install scripts, no package marked deprecated, licences unchanged (MIT, ISC, Apache-2.0). The one new entry is TypeScript's own optional build for Android.\nRELEASE NOTES. react-router 7.18.8 tightens security: it refuses redirect and navigation targets that begin with three or more slashes. lucide only adds icons in these versions, and its package lost no file. No breaking change is named for vite, plugin-react or playwright. TypeScript 7.1 is a minor version; its check passes on our code.\nRUN. npm run check, npm test and npm run build pass at this head; npm audit finds 0 vulnerabilities. The built files are within 2% of the size on main, and the server hands them out (checked with curl, not in a browser). CI's guide-pictures job opened the guide's pages in Chromium, Firefox and WebKit with the new Playwright without a page error.\nSABOTAGE. One character of react-router's integrity hash changed -> npm refuses it (EINTEGRITY).",
+ "evidence": {
+  "runs": [
+   {
+    "id": 51807985468,
+    "conclusion": "success",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "tests": {
+     "crates (dashboard-report)": [
+      13,
+      0
+     ],
+     "crates (health-report)": [
+      16,
+      0
+     ],
+     "web": [
+      120,
+      0
+     ]
+    }
+   },
+   {
+    "id": 51807983274,
+    "conclusion": "cancelled",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "tests": {}
+   },
+   {
+    "id": 51807983462,
+    "conclusion": "cancelled",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "tests": {}
+   },
+   {
+    "id": 51807983706,
+    "conclusion": "cancelled",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "tests": {}
+   },
+   {
+    "id": 51807984264,
+    "conclusion": "cancelled",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "tests": {}
+   }
+  ],
+  "commands": [
+   {
+    "run": "npm run check",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "exit": 0,
+    "tests": null,
+    "said": "> roma-dashboard-web@0.1.0 check\n> tsc --noEmit"
+   },
+   {
+    "run": "npm test",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "exit": 0,
+    "tests": [
+     120,
+     0
+    ],
+    "said": "      Tests  120 passed"
+   },
+   {
+    "run": "npm run build",
+    "head_sha": "6c9990b9afb1615c75447139e38c3e5b8066d5b3",
+    "exit": 0,
+    "tests": null,
+    "said": "ist/assets/geist-latin-wght-normal-BgDaEnEv.woff2          29.40 kB\ndist/assets/index-CXGGvglC.css                              63.86 kB │ gzip: 13.02 kB\ndist/assets/rolldown-runtime-BLXQ4ufn.js                     0.77 kB │ gzip:  0.44 kB\ndist/assets/icons-5hGIj67F.js                               19.62 kB │ gzip:  6.77 kB\ndist/assets/markdown-CBvGNm9v.js                           162.49 kB │ gzip: 48.05 kB\ndist/assets/index-CtLjVqHG.js                              244.15 kB │ gzip: 69.34 kB\ndist/assets/react-jruAdn6D.js                              257.17 kB │ gzip: 81.52 kB\n✓ built in 1.07s"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "The provenance signatures themselves: npm audit signatures could not reach its key server from here",
+   "The pictures by eye"
+  ]
+ }
+}
