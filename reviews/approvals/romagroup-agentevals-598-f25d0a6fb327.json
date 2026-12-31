@@ -1,0 +1,328 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 598,
+ "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+ "reviewer": "session_01DUMY7sTsCzWo3Y2a1qLLHw",
+ "reviewed_at": "2026-12-31T00:26:31Z",
+ "result": "pass",
+ "notes": "Review by a separate session: AgentEvals #598 at f25d0a6f. PASS, with one small finding.\n\nWhat holds:\n- parity.sh names the failing test. A unit test planted to fail only under the Rust harness gave `DIFF  repo: check --base HEAD`, `FAIL: test_planted_under_rust_only` and a failed run.\n- It still passes when the two agree: 95 runs. No comparison was taken away; only where stderr goes changed.\n- The logs of the two failed runs named in the description say what it says: once Python's check failed, once Rust's, and neither names a test.\n- Secrets: parity.sh runs in steps that are given no token, this repo's workflows use no stored secret, and the same tests' stderr is already printed by the `check` job.\n- The time limit in test_research.py: 11 s of CPU for a page fails it, so counting CPU time still catches slow code.\n- The new tests copy harness/ while other tests run. 195 copies made during a run without compiled files all worked.\n- Rivet's passport is for this head: 3 files, no consumers, 2 validation targets, both run here. It lists 2 unknowns; the description says 3.\n\nLow, doesn't hold the merge: a failure whose message is longer than about 70 lines pushes its own name out of the 80 lines shown. Planted with 90 lines, no test was named. The new test in test_parity.py can do that itself: it hands the whole output, 484 lines here, to assertEqual. The next longest message measured in the suite has 21 lines. Printing the lines that start with FAIL: or ERROR: before the tail would settle it.\n\nThe cause of the on-and-off failure was not seen here either.\n\nSabotage, by `review_record.py sabotage`:\n- no reason at a difference -> test_a_difference_comes_with_what_each_said_on_stderr\n- no reason when a harness was killed -> test_one_that_was_killed_comes_with_it_too\n- Python's stderr thrown away -> test_a_difference_comes_with_what_each_said_on_stderr, test_one_that_was_killed_comes_with_it_too\n- Rust's stderr thrown away -> test_a_difference_comes_with_what_each_said_on_stderr, test_one_that_was_killed_comes_with_it_too\n- a difference counts as the same -> test_a_difference_comes_with_what_each_said_on_stderr\n- a killed harness counts as an ending -> test_one_that_was_killed_comes_with_it_too\n- a failed parity exits 0 -> test_a_difference_comes_with_what_each_said_on_stderr, test_one_that_was_killed_comes_with_it_too\n- only the first line of stderr -> test_a_difference_comes_with_what_each_said_on_stderr\n- reading a page takes 11 s of CPU -> test_a_page_of_open_tags_is_read_in_bounded_time",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52869361434,
+    "conclusion": "success",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "tests": {
+     "check": [
+      296,
+      0
+     ],
+     "rust-harness": [
+      167,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 0,
+    "tests": [
+     2,
+     0
+    ],
+    "said": "Ran 2 tests in 1.462s\n\nOK"
+   },
+   {
+    "run": "python3 -m unittest harness.tests.test_research.TestSourceHardening.test_a_page_of_open_tags_is_read_in_bounded_time",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 0,
+    "tests": [
+     1,
+     0
+    ],
+    "said": "Ran 1 test in 0.753s\n\nOK"
+   },
+   {
+    "run": "with the break \"no reason at a difference\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.442s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no reason at a difference\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.347s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no reason when a harness was killed\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.431s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"no reason when a harness was killed\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.333s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"Python's stderr thrown away\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "Ran 2 tests in 1.454s\n\nFAILED (failures=2)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"Python's stderr thrown away\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "Ran 2 tests in 1.342s\n\nFAILED (failures=2)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"Rust's stderr thrown away\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "Ran 2 tests in 1.433s\n\nFAILED (failures=2)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"Rust's stderr thrown away\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "Ran 2 tests in 1.349s\n\nFAILED (failures=2)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a difference counts as the same\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.497s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a difference counts as the same\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.501s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a killed harness counts as an ending\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.444s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a killed harness counts as an ending\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.454s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a failed parity exits 0\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "Ran 2 tests in 1.345s\n\nFAILED (failures=2)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"a failed parity exits 0\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     2
+    ],
+    "said": "Ran 2 tests in 1.389s\n\nFAILED (failures=2)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"only the first line of stderr\": python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.356s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"only the first line of stderr\", again: python3 -m unittest harness.tests.test_parity",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     1,
+     1
+    ],
+    "said": "Ran 2 tests in 1.389s\n\nFAILED (failures=1)",
+    "changed": [
+     "crates/harness/parity.sh"
+    ]
+   },
+   {
+    "run": "with the break \"reading a page takes 11 s of CPU\": python3 -m unittest harness.tests.test_research.TestSourceHardening.test_a_page_of_open_tags_is_read_in_bounded_time",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "Ran 1 test in 11.199s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/sources.py"
+    ]
+   },
+   {
+    "run": "with the break \"reading a page takes 11 s of CPU\", again: python3 -m unittest harness.tests.test_research.TestSourceHardening.test_a_page_of_open_tags_is_read_in_bounded_time",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": [
+     0,
+     1
+    ],
+    "said": "Ran 1 test in 11.256s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/sources.py"
+    ]
+   },
+   {
+    "run": "crates/harness/parity.sh",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 0,
+    "tests": null,
+    "said": ")\nsame  ck: check -- (exit 2)\nsame  ck: check --all -- (exit 2)\nsame  ck: check -- --all (exit 2)\nsame  ck: check --jobs 2 -- x (exit 2)\nsame  ck-tests-fail: check (exit 1)\nsame  ck-no-tests: check (exit 0)\nsame  ck-no-folder: check (exit 1)\nsame  approvals-good: check (exit 0)\nsame  approvals-bad: check (exit 1)\nsame  ck-graders: check --all (exit 1)\nsame  ck-graders-ok: check --all (exit 1)\nsame  ck-graders-ok: check (exit 1)\nsame  ck-graders-ok: check --all --jobs 0 (exit 1)\nsame  ck-broken-eval: check --all (exit 1)\nparity passed: 95 runs with Python 3.13.18, stdout and exit code identical"
+   },
+   {
+    "run": "bash -o pipefail -c 'crates/harness/parity.sh | grep -E \"^DIFF|FAIL: |^parity|stderr:\"'",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": null,
+    "said": "same  stderr: list (exit 0)\nsame  stderr: report (exit 0)\nsame  stderr: report --regressions (exit 0)\nsame  stderr: report --reg (exit 0)\nDIFF  repo: check --base HEAD\n      what the Python harness said on stderr:\n      what the Rust harness said on stderr:\n      | FAIL: test_planted_under_rust_only (harness.tests.test_planted.TestPlanted.test_planted_under_rust_only)\nparity FAILED",
+    "changed": [
+     "harness/tests/test_planted.py"
+    ]
+   },
+   {
+    "run": "bash -o pipefail -c 'crates/harness/parity.sh | grep -E \"^DIFF|FAIL: |^parity|stderr:\"'",
+    "head_sha": "f25d0a6fb327441b1649cc1913d1971a3386c534",
+    "exit": 1,
+    "tests": null,
+    "said": "same  stderr: list (exit 0)\nsame  stderr: report (exit 0)\nsame  stderr: report --regressions (exit 0)\nsame  stderr: report --reg (exit 0)\nDIFF  repo: check --base HEAD\n      what the Python harness said on stderr:\n      what the Rust harness said on stderr:\nparity FAILED",
+    "changed": [
+     "harness/tests/test_planted.py"
+    ]
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "A failed test whose message is over about 70 lines isn't named: its name comes before the 80 lines shown. With a planted message of 90 lines the output has no FAIL line.",
+    "at": "crates/harness/parity.sh:46",
+    "says": "tail -n 80 \"$1.${half% *}.err\" | cut -c1-400",
+    "shown_by": "bash -o pipefail -c 'crates/harness/parity.sh | grep -E \"^DIFF|FAIL: |^parity|stderr:\"'"
+   }
+  ],
+  "not_checked": [
+   "Why check --base HEAD fails on and off on GitHub.",
+   "The old slow page reader against the new CPU limit: only a delay put in by hand was tried.",
+   "Python 3.12, other than in GitHub's own run.",
+   "macOS (paused) and Windows: parity.sh runs on Linux only in CI."
+  ]
+ }
+}
