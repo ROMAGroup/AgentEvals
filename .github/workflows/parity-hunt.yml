@@ -15,47 +15,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        load: [6, 12, 20]
-        copy: [1, 2, 3]
+        load: [12, 20]
+        copy: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: |
-          cat > m2.py <<'END'
-          import os,sys,time,subprocess,platform
+          cat > m5.py <<'END'
+          import os,sys,time,platform
           sys.path.insert(0,'.')
-          from harness import systems as s
-          def stat(p):
-              try: f=open(f'/proc/{p}/stat').read(); f=f[f.rindex(')')+2:].split(); return f[0],f[25]
-              except OSError as e: return (type(e).__name__,)
-          me=stat(os.getpid())
-          log=[]
-          def sm(p):
-              t=time.perf_counter(); a=stat(p)
-              try: txt=open(f'/proc/{p}/status').read()
-              except OSError: txt=''
-              z=stat(p); d=dict(l.split(':\t',1) for l in txt.splitlines() if ':\t' in l)
-              v=int(d.get('VmHWM','0').split()[0])
-              log.append((round((t-t0)*1e6),a,v,d.get('Name'),d.get('State'),d.get('VmSize'),d.get('Threads'),d.get('PPid'),z)); return v
-          s._proc_hwm_kb=sm
-          rp=subprocess.Popen
-          def P(*a,**k):
-              global t0
-              p=rp(*a,**k); t0=time.perf_counter(); return p
-          s.subprocess.Popen=P
+          from harness import systems as new, old_systems as old
           b=bytearray(300<<20); b[::4096]=b'1'*len(b[::4096])
-          N=int(sys.argv[1]); bad=first=0
-          print('own stack',me,'comm',open('/proc/self/comm').read().strip(), 'vfork',subprocess._USE_VFORK)
-          for i in range(N):
-              log.clear(); mb=s.run_measured(['true'],'/tmp',dict(os.environ),30)[2]
-              if mb and mb>=100:
-                  bad+=1; first+=log[0][2]>100000
-                  if bad<=12: print('BAD',mb,log)
-          print(platform.release(),'cpus: runs',N,'wrong',bad,'in the first sample',first)
+          N=int(sys.argv[1]); C={'old':[0,0,0],'new':[0,0,0]}; env=dict(os.environ); end=time.time()+600; n=0
+          while n<N and time.time()<end:
+              n+=1
+              for k,m in (('old',old),('new',new)):
+                  mb=m.run_measured(['true'],'/tmp',env,30)[2]
+                  C[k][0 if mb is None else 1 if mb<100 else 2]+=1
+          print(platform.release(),'each measured',n,'times; unknown / own size / OUR size: old',C['old'],'new',C['new'])
           END
-          for i in $(seq ${{ matrix.load }}); do timeout 400 python3 -c 'while 1: x=[0]*100000' & done
-          python3 m2.py 20000
+          for i in $(seq ${{ matrix.load }}); do timeout 650 python3 -c 'while 1: x=[0]*100000' & done
+          git show aa49d949ec63672ea633ecc93447466f43894d79:harness/systems.py > harness/old_systems.py
+          python3 m5.py 20000

@@ -105,6 +105,16 @@ def _proc_hwm_kb(pid):
     return 0
 
 
+def _stack_start(pid):
+    """Linux: where the process's stack starts, or None. A copy of us has it
+    where we do; a program that was loaded has its own."""
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return int(f.read().rpartition(")")[2].split()[25])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def _windows_peak_mb(handle):
     import ctypes
     from ctypes import wintypes
@@ -133,6 +143,8 @@ def run_measured(argv, cwd, env, timeout):
     loads). So when that figure is not above our own size, the child was
     smaller than us: on Linux the child's own peak, sampled from /proc while
     it runs, is used instead (it can miss a spike in its last millisecond).
+    Popen can return while the child is still that copy (seen on Linux 7.0), so
+    samples count only once its stack is not where ours is.
     If no sample was taken (the child exited within a few ms, or macOS),
     its own peak is unknown and is returned as None, never as our size.
     On Windows the figure comes from the process handle and is exact.
@@ -151,9 +163,15 @@ def run_measured(argv, cwd, env, timeout):
         timer = threading.Timer(timeout, kill)
         timer.start()
         if sys.platform.startswith("linux"):
+            ours = _stack_start(os.getpid())
+
             def sample():
+                loaded = False
                 while not done.is_set():
-                    sampled[0] = max(sampled[0], _proc_hwm_kb(p.pid))
+                    # In this order: the size read next is then the program's too.
+                    loaded = loaded or _stack_start(p.pid) not in (ours, None)
+                    if loaded:
+                        sampled[0] = max(sampled[0], _proc_hwm_kb(p.pid))
                     done.wait(0.002)
             threading.Thread(target=sample, daemon=True).start()
         try:
