@@ -35,6 +35,21 @@ class TestWorkflows(unittest.TestCase):
         for step in asks:
             self.assertRegex(step, r"\n\s+if: github\.event_name == 'pull_request'\n")
 
+    def test_the_scoreboard_keeps_its_cache_even_when_stopped(self):
+        every = steps((WORKFLOWS / "scoreboard.yml").read_text())
+        restore, = [s for s in every if "actions/cache/restore@" in s]
+        save, = [s for s in every if "actions/cache/save@" in s]
+        score, = [s for s in every if "harness prs" in s]
+        file = re.search(r"--cache (\S+?)\"", score).group(1)
+        for step in (restore, save):
+            self.assertRegex(step, rf"\n\s+path: {re.escape(file)}\n")
+        key = lambda step: re.search(r"\n\s+key: (.*)", step).group(1)
+        self.assertEqual(key(restore), key(save))
+        prefix = re.search(r"\n\s+restore-keys: (\S+)", restore).group(1)
+        self.assertTrue(key(save).startswith(prefix))
+        self.assertRegex(save, r"\n\s+if: always\(\)\n")
+        self.assertRegex(score, r"\n\s+timeout-minutes: 4\n")  # under the job's 5: time to save
+
 
 if __name__ == "__main__":
     unittest.main()

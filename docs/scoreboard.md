@@ -8,10 +8,17 @@ measures them on the studio's real work.
 ```sh
 python3 -m harness prs --org ROMAGroup --days 90 --out scoreboard.json
 ```
-`.github/workflows/scoreboard.yml` runs it daily (about 20 s for 72 PRs,
-about 200 API calls, plus one per PR to look for a game playtest), keeps the JSON as a 30-day artifact, and sends it to the
+`.github/workflows/scoreboard.yml` runs it daily, keeps the JSON as a 30-day artifact, and sends it to the
 Dashboard's **Agents** page when the repository variable `DASHBOARD_URL` is
 set. Nothing is committed: the scoreboard is live data.
+
+**What it reads.** Four calls per PR (its totals, commits, files and playtest
+job) and the lists of PRs, runs and commits. `--cache FILE` keeps the four for PRs closed
+over a day ago and reads them again only when the PR's head or `updated_at`
+changes, so a daily run costs about as much as the last day's work. CI that
+is run again on a PR closed over a day ago doesn't change `updated_at`: a new
+playtest result there goes unseen. The workflow keeps the file in GitHub's
+Actions cache, also when a run is stopped; without it everything is read anew.
 
 ## What each PR gets
 | Field | How |
@@ -68,7 +75,8 @@ PRs whose last playtest failed.
 ## Rules
 - Public data only. A repo that isn't public is skipped and listed in
   `skipped_repos`, never read: this runs in a public repo's CI.
-- No PR bodies, logins or names are kept; titles are cut to 200 characters.
+- The scoreboard keeps no PR bodies, logins or names; titles are cut to 200
+  characters. The cache file holds commit messages, and is never published.
 - Groups under 10 merged PRs are too small to rank. Say so next to any
   comparison, as for eval results.
 - Scoring is pure (`score_repo`, `aggregate`) and tested on fake PRs in

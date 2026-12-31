@@ -288,6 +288,7 @@ def main():
     pr.add_argument("--days", type=int, default=90)
     pr.add_argument("--out", help="write the scoreboard JSON here")
     pr.add_argument("--upload", help="Dashboard origin to send it to (GitHub Actions only)")
+    pr.add_argument("--cache", help="keep what was read of long-closed PRs here, for the next run")
     pr.add_argument("--markdown", action="store_true", help="print tables as Markdown")
     de = sub.add_parser("defects", help="defect rate per agent from the review ledger (docs/reviews.md)")
     de.add_argument("--json", action="store_true")
