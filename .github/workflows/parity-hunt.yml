@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tree: [a8a4b230, aa49d94c]
+        tree: [a8a4b23bf18fdfa77e5eee260c3e0b1d61da1822, aa49d949ec63672ea633ecc93447466f43894d79]
         copy: [1, 2, 3, 4, 5, 6]
     defaults:
       run:
@@ -29,8 +29,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: |
-          git checkout -q -B main ${{ matrix.tree }}~0
-          git checkout -q aa49d94c -- parity.sh   # says which test failed
+          git checkout -q -B main ${{ matrix.tree }}
+          git checkout -q aa49d949ec63672ea633ecc93447466f43894d79 -- parity.sh   # says which test failed
           git status --short
       - run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - env:
