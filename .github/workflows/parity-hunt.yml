@@ -1,4 +1,4 @@
-# Temporary, never merged: the parity job's own steps, in many fresh machines.
+# Temporary, never merged: how near each test comes to its time limit in the parity job.
 name: parity-hunt
 on:
   push:
@@ -11,12 +11,12 @@ concurrency:
 jobs:
   parity:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 14
       matrix:
-        copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]
+        copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     defaults:
       run:
         working-directory: crates/harness
@@ -29,6 +29,21 @@ jobs:
         with:
           python-version: "3.12"
       - run: git show aa49d949ec63672ea633ecc93447466f43894d79:crates/harness/parity.sh > parity.sh
+      - working-directory: .
+        shell: python
+        run: |
+          import re,sys
+          p='harness/unittests.py'; s=open(p).read()
+          s=s.replace("            unittest.TestSuite(GROUPS[n]).run(result)\n","            _b = time.monotonic()\n            unittest.TestSuite(GROUPS[n]).run(result)\n            open(os.environ['HUNT_LOG'], 'a').write(f'TEST {time.monotonic() - _b:.2f} {GROUPS[n][0].id()} {len(result.failures)+len(result.errors)}\\n') if 'HUNT_LOG' in os.environ else None\n")
+          assert '_b = ' in s; open(p,'w').write(s)
+          p='harness/tests/test_research.py'; s=open(p).read()
+          a="            self.assertLess(time.monotonic() - began, 10, part)\n"
+          assert a in s
+          s=s.replace(a,"            open(os.environ['HUNT_LOG'], 'a').write(f'PART {time.monotonic() - began:.2f} {time.process_time() - _c:.2f} {part}\\n') if 'HUNT_LOG' in os.environ else None\n"+a)
+          i=s.rindex("            began = time.monotonic()\n",0,s.index('HUNT_LOG'))
+          s=s[:i]+"            _c = time.process_time()\n"+s[i:]
+          open(p,'w').write(s)
+      - run: git -c user.name=t -c user.email=t@t commit -qam hunt
       - run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
       - uses: Swatinem/rust-cache@v2
         with:
@@ -41,11 +56,15 @@ jobs:
         run: cargo build --locked --release
       - run: |
           set +e
-          bad=0
-          for n in 1 2; do
-            from=$SECONDS
+          bad=0 end=$((SECONDS + 900)) n=0
+          export HUNT_LOG=$RUNNER_TEMP/tests.log
+          grep -m1 'model name' /proc/cpuinfo
+          while [ $SECONDS -lt $end ]; do
+            n=$((n + 1)) from=$SECONDS
             ./parity.sh > "$RUNNER_TEMP/out" 2>&1; code=$?
             echo "HUNT run $n exit $code in $((SECONDS - from)) s, load $(cut -d' ' -f1 /proc/loadavg)"
             [ $code = 0 ] || { bad=1; grep -v '^same ' "$RUNNER_TEMP/out"; }
           done
+          echo "LONGEST"; sort -k2,2 -rn "$HUNT_LOG" | awk '{k=$1" "($1=="PART"?$4:$3)} !(k in m){m[k]=$2; print}' | head -60
+          grep '^PART' "$HUNT_LOG"
           exit $bad
