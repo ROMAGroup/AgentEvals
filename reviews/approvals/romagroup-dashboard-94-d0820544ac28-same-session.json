@@ -1,0 +1,235 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 94,
+ "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+ "reviewer": "session_01DUMY7qF8CUzsxo7hGvXe4t",
+ "reviewed_at": "2026-12-31T01:14:13Z",
+ "result": "pass",
+ "notes": "The author's session ran this review with two fresh subagents, one a round.\nROUND ONE, at ab0798926: the detail is back as asked, but the comment and the description said it never holds a text or an attribute's value. False: quick-xml quotes everything between `</` and the next `>` of a wrong end tag. The author now passes the detail through `clean`, puts it on one line and corrected both texts.\nROUND TWO, at this head: pass. Formatting, clippy and the crate's tests pass. Round one's inputs still name the wrong end tag. The uploader from before #86 (quick-xml 0.42) and this one read the same 720 files: error messages differ only in the kind's wording and, in two, a line break shown as a space; two files give a different report, which came with #86. Three small findings are listed; none blocks.\n\nSabotage, by `review_record.py sabotage`:\n- reason() drops the detail (the error's source) -> parse::tests::broken_xml_says_what_is_wrong_and_no_more\n- reason() doesn't pass the detail through clean() -> parse::tests::broken_xml_says_what_is_wrong_and_no_more\n- reason() keeps line breaks and tabs -> parse::tests::broken_xml_says_what_is_wrong_and_no_more\n- reason() keeps tabs only -> no test (NOT CAUGHT)\n- junit() prints the bare error, not reason() -> parse::tests::broken_xml_says_what_is_wrong_and_no_more\n- coverage() prints the bare error, not reason() -> parse::tests::broken_xml_says_what_is_wrong_and_no_more",
+ "review_kind": "same-session",
+ "evidence": {
+  "runs": [],
+  "commands": [
+   {
+    "run": "cargo fmt --check",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 0,
+    "tests": null,
+    "said": ""
+   },
+   {
+    "run": "cargo clippy --locked --all-targets -- -D warnings",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 0,
+    "tests": null,
+    "said": "    Checking dashboard-report v0.1.0 (./crates/dashboard-report)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s"
+   },
+   {
+    "run": "cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 0,
+    "tests": [
+     14,
+     0
+    ],
+    "said": "test result: ok. 14 passed; 0 failed"
+   },
+   {
+    "run": "cargo run --locked -q -- --dry-run --server https://studio.example --project demo --check test --run-id 1 --sha d0820544ac283135c4929222c89e1bc8eba09049 --branch x --junit <tmp>/rev94/attr.xml",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 1,
+    "tests": null,
+    "said": "dashboard-report: <tmp>/rev94/attr.xml: invalid XML at byte 92: ill-formed XML: expected `</failure>`, but `</failure c=\"made-up-value\">` was found"
+   },
+   {
+    "run": "cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 0,
+    "tests": [
+     14,
+     0
+    ],
+    "said": "test result: ok. 14 passed; 0 failed"
+   },
+   {
+    "run": "with the break \"reason() drops the detail (the error's source)\": cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"reason() drops the detail (the error's source)\", again: cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"reason() doesn't pass the detail through clean()\": cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"reason() doesn't pass the detail through clean()\", again: cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"reason() keeps line breaks and tabs\": cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"reason() keeps line breaks and tabs\", again: cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"reason() keeps tabs only\": cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 0,
+    "tests": [
+     14,
+     0
+    ],
+    "said": "test result: ok. 14 passed; 0 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"junit() prints the bare error, not reason()\": cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"junit() prints the bare error, not reason()\", again: cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"coverage() prints the bare error, not reason()\": cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "with the break \"coverage() prints the bare error, not reason()\", again: cargo test --locked",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 101,
+    "tests": [
+     13,
+     1
+    ],
+    "said": "test result: FAILED. 13 passed; 1 failed",
+    "changed": [
+     "crates/dashboard-report/src/parse.rs"
+    ]
+   },
+   {
+    "run": "cargo run --locked -q -- --dry-run --server https://studio.example --project demo --check test --run-id 1 --sha d0820544ac283135c4929222c89e1bc8eba09049 --branch x --junit <tmp>/rev94b/in/secret_ns.xml",
+    "head_sha": "d0820544ac283135c4929222c89e1bc8eba09049",
+    "exit": 1,
+    "tests": null,
+    "said": "dashboard-report: <tmp>/rev94b/in/secret_ns.xml: invalid XML at byte 26: ill-formed XML: expected `</token:[REDACTED], but `</token:[REDACTED] was found"
+   }
+  ],
+  "refs": [],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "No test covers the tab replacement: keeping tabs fails nothing.",
+    "at": "crates/dashboard-report/src/parse.rs:33",
+    "says": "detail.replace(['\\n', '\\t'], \" \")",
+    "shown_by": "with the break \"reason() keeps tabs only\": cargo test --locked"
+   },
+   {
+    "blocks": false,
+    "what": "The comment says \"redacted\"; only what looks like a credential is. Other quoted values still show, as with quick-xml 0.42.",
+    "at": "crates/dashboard-report/src/parse.rs:28",
+    "says": "so it is redacted, short and one line.",
+    "shown_by": "cargo run --locked -q -- --dry-run --server https://studio.example --project demo --check test --run-id 1 --sha d0820544ac283135c4929222c89e1bc8eba09049 --branch x --junit <tmp>/rev94/attr.xml"
+   },
+   {
+    "blocks": false,
+    "what": "A tag prefix that looks like a credential's name (`<token:suite>`) is redacted too, which hides the useful part. The byte still shows.",
+    "at": "crates/dashboard-report/src/parse.rs:32",
+    "says": "let detail = clean(&detail.to_string(), limits::NAME_CHARS);",
+    "shown_by": "cargo run --locked -q -- --dry-run --server https://studio.example --project demo --check test --run-id 1 --sha d0820544ac283135c4929222c89e1bc8eba09049 --branch x --junit <tmp>/rev94b/in/secret_ns.xml"
+   }
+  ],
+  "not_checked": [
+   "Windows, macOS (paused) and a real upload",
+   "How log viewers show Unicode line separators such as U+2028, which stay in the message"
+  ]
+ }
+}
