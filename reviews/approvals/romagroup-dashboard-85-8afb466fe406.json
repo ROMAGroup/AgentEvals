@@ -1,0 +1,62 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/Dashboard",
+ "pr": 85,
+ "head_sha": "8afb466fe4062eda691395e3ccc571fb9b368d75",
+ "reviewer": "session_01DUMY7qF8CUzsxo7hGvXe4t",
+ "reviewed_at": "2026-12-31T00:51:46Z",
+ "result": "pass",
+ "notes": "Independent review of a Dependabot pull request: one commit by dependabot[bot], signed (GitHub says verified), and it holds only the update. Updates tokio 1.54.2 -> 1.55.0 in server/Cargo.lock. It runs in the live server. The lock also gains windows-link 0.101.0, which tokio now uses in place of windows-sys, on Windows only; the other lock lines only name which windows-link they mean.\nGENUINE. Both checksums equal the crates.io index, and the tokio file downloaded from crates.io has the same SHA-256. Published by the same maintainer as 1.54.2; not yanked. Licence MIT (windows-link: MIT OR Apache-2.0), as before.\nRELEASE NOTES (the crate's CHANGELOG). One breaking line: `full` no longer turns on parking_lot. The server doesn't use `full`; it names rt-multi-thread, macros, signal, time, net and sync. The rest are additions and fixes; no security advisory is named. Minimum Rust 1.85, we build with 1.101.\nRUN. Clippy and the server's whole suite pass at this head. The server started on the demo data, answered 400 page loads, 40 at a time, with 200, and ended with exit 0 on SIGTERM.\nSABOTAGE. One digit of tokio's checksum changed -> cargo refuses the lock file. No test pins a version, so going back to 1.54.2 fails nothing, as expected.",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52059694402,
+    "conclusion": "success",
+    "head_sha": "8afb466fe4062eda691395e3ccc571fb9b368d75",
+    "tests": {
+     "crates (dashboard-report)": [
+      13,
+      0
+     ],
+     "scripts": [
+      18,
+      0
+     ],
+     "crates (health-report)": [
+      16,
+      0
+     ],
+     "server": [
+      332,
+      0
+     ]
+    }
+   }
+  ],
+  "commands": [
+   {
+    "run": "cargo clippy --locked --all-targets -- -D warnings",
+    "head_sha": "8afb466fe4062eda691395e3ccc571fb9b368d75",
+    "exit": 0,
+    "tests": null,
+    "said": "ecking http-range-header v0.4.2\n    Checking base64 v0.22.1\n    Checking matchit v0.8.4\n    Checking jsonwebtoken v12.0.0\n    Checking reqwest v0.12.28\n    Checking axum v0.8.9\n    Checking tower-http v0.7.1\n    Checking tracing-subscriber v0.3.24\n    Checking chrono v0.4.46\n    Checking argon2 v0.6.0\n    Checking chacha20poly1305 v0.11.0\n    Checking health-report v0.1.0 (./crates/health-report)\n    Checking hex v0.4.3\n    Checking rand v0.10.5\n    Checking rusqlite v0.44.0\n    Checking dashboard-server v0.1.0 (./server)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 43s"
+   },
+   {
+    "run": "../scripts/test.sh --locked",
+    "head_sha": "8afb466fe4062eda691395e3ccc571fb9b368d75",
+    "exit": 0,
+    "tests": [
+     332,
+     0
+    ],
+    "said": "test result: ok. 332 passed; 0 failed (added up)"
+   }
+  ],
+  "refs": [],
+  "findings": [],
+  "not_checked": [
+   "Windows and macOS builds",
+   "cargo audit"
+  ]
+ }
+}
