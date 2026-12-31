@@ -1,4 +1,4 @@
-# Temporary, never merged: how near each test comes to its time limit in the parity job.
+# Temporary, never merged: how often `measure` gives our own size for a quick child's.
 name: parity-hunt
 on:
   push:
@@ -9,62 +9,48 @@ concurrency:
   group: parity-hunt
   cancel-in-progress: true
 jobs:
-  parity:
+  measure:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 14
       matrix:
-        copy: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
-    defaults:
-      run:
-        working-directory: crates/harness
+        load: [0, 6, 20]
+        copy: [1, 2]
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-          ref: a8a4b23bf18fdfa77e5eee260c3e0b1d61da1822
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: git show aa49d949ec63672ea633ecc93447466f43894d79:crates/harness/parity.sh > parity.sh
-      - working-directory: .
-        shell: python
-        run: |
-          import re,sys
-          p='harness/unittests.py'; s=open(p).read()
-          s=s.replace("            unittest.TestSuite(GROUPS[n]).run(result)\n","            _b = time.monotonic()\n            unittest.TestSuite(GROUPS[n]).run(result)\n            open(os.environ['HUNT_LOG'], 'a').write(f'TEST {time.monotonic() - _b:.2f} {GROUPS[n][0].id()} {len(result.failures)+len(result.errors)}\\n') if 'HUNT_LOG' in os.environ else None\n")
-          assert '_b = ' in s; open(p,'w').write(s)
-          p='harness/tests/test_research.py'; s=open(p).read()
-          a="            self.assertLess(time.monotonic() - began, 10, part)\n"
-          assert a in s
-          s=s.replace(a,"            open(os.environ['HUNT_LOG'], 'a').write(f'PART {time.monotonic() - began:.2f} {time.process_time() - _c:.2f} {part}\\n') if 'HUNT_LOG' in os.environ else None\n"+a)
-          i=s.rindex("            began = time.monotonic()\n",0,s.index('HUNT_LOG'))
-          s=s[:i]+"            _c = time.process_time()\n"+s[i:]
-          open(p,'w').write(s)
-      - run: git -c user.name=t -c user.email=t@t commit -qam hunt
-      - run: rustup toolchain install --no-self-update && rustup default "$(rustup show active-toolchain | cut -d' ' -f1)"
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: crates/harness
-          key: release
-          save-if: false
-      - env:
-          CARGO_PROFILE_RELEASE_LTO: "false"
-          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
-        run: cargo build --locked --release
       - run: |
-          set +e
-          bad=0 end=$((SECONDS + 900)) n=0
-          export HUNT_LOG=$RUNNER_TEMP/tests.log
-          grep -m1 'model name' /proc/cpuinfo
-          while [ $SECONDS -lt $end ]; do
-            n=$((n + 1)) from=$SECONDS
-            ./parity.sh > "$RUNNER_TEMP/out" 2>&1; code=$?
-            echo "HUNT run $n exit $code in $((SECONDS - from)) s, load $(cut -d' ' -f1 /proc/loadavg)"
-            [ $code = 0 ] || { bad=1; grep -v '^same ' "$RUNNER_TEMP/out"; }
-          done
-          echo "LONGEST"; sort -k2,2 -rn "$HUNT_LOG" | awk '{k=$1" "($1=="PART"?$4:$3)} !(k in m){m[k]=$2; print}' | head -60
-          grep '^PART' "$HUNT_LOG"
-          exit $bad
+          cat > m2.py <<'END'
+          import os,sys,time,subprocess,resource,platform
+          sys.path.insert(0,'.')
+          from harness import systems as s
+          real4,realf,reals=os.wait4,s._self_peak_kb,s._proc_hwm_kb
+          last={}
+          def w4(*a):
+              r=real4(*a); last['child']=r[2].ru_maxrss; return r
+          def fl():
+              last['floor']=realf(); return last['floor']
+          def sm(p):
+              v=reals(p); last['sample']=max(last.get('sample',0),v); return v
+          os.wait4,s._self_peak_kb,s._proc_hwm_kb=w4,fl,sm
+          b=bytearray(300<<20); b[::4096]=b'1'*len(b[::4096])
+          N=int(sys.argv[1]); bad=above=sampled=0; ds=[]; t=time.time()
+          for i in range(N):
+              last.clear(); before=realf()
+              mb=s.run_measured(['true'],'/tmp',dict(os.environ),30)[2]
+              d=last['child']-last['floor']; ds.append(d)
+              if d>0: above+=1
+              if last.get('sample',0)>100000: sampled+=1
+              if mb and mb>=100:
+                  bad+=1
+                  if bad<=15: print('BAD',mb,dict(last),'before',before,'child-floor',d,'child-before',last['child']-before)
+          ds.sort()
+          print(platform.release(),os.cpu_count(),'cpus: runs',N,'wrong',bad,'| child above floor',above,'| sampled our size',sampled,'| child-floor kB min/median/max',ds[0],ds[N//2],ds[-1],'%.0fs'%(time.time()-t))
+          END
+          for i in $(seq ${{ matrix.load }}); do timeout 400 python3 -c 'while 1: x=[0]*100000' & done
+          python3 m2.py 20000
