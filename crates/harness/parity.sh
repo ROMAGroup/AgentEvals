@@ -38,30 +38,40 @@ jmask() { sed -E 's/^(bad[^:]*\.json): .*/\1: <unreadable>/; s/\([0-9a-f]{9} to 
 # grader logs quote that path and test timings.
 norm() { sed -E 's/agentevals-[a-z0-9_]{8}/agentevals-XXXXXXXX/g; s/in [0-9]+\.[0-9]+s/in N.NNNs/g; s/\([0-9]+\) panicked/(N) panicked/g'; }
 
+# why <file>: the end of what each harness said on stderr.
+why() {
+  local half
+  for half in "py Python" "rs Rust"; do
+    echo "      what the ${half#* } harness said on stderr:"
+    tail -n 80 "$1.${half% *}.err" | cut -c1-400 | sed 's/^/      | /'
+  done
+}
+
 # one <file> <mask> <label> <root> <command>: Python runs from <root> (its
 # harness/ copy finds the root by its own location); Rust gets AGENTEVALS_ROOT,
 # except for `compare` on this repo, where it finds the root from the working
 # directory. Says in <file> whether both said the same; no word there means
-# that it broke off.
+# that it broke off. What they print on stderr isn't compared, but where they
+# differ it says why: a failed unit test is named only there.
 one() {
   local file=$1 mask=$2 label=$3 root=$4 c=$5 end half
   cd "$root"
   [ "$root" != "$repo" ] || export PYTHONPYCACHEPREFIX=$tmp/pyc
-  { "$python" -m harness $c 2>/dev/null &&
+  { "$python" -m harness $c 2>"$file.py.err" &&
     echo "exit 0" || echo "exit $?"; } | $mask > "$file.py" &
   half=$!
-  { if [ "$mask $root" = "plain $repo" ]; then "$bin" $c 2>/dev/null; else AGENTEVALS_ROOT=$root "$bin" $c 2>/dev/null; fi &&
+  { if [ "$mask $root" = "plain $repo" ]; then "$bin" $c; else AGENTEVALS_ROOT=$root "$bin" $c; fi 2>"$file.rs.err" &&
     echo "exit 0" || echo "exit $?"; } | $mask > "$file.rs"
   wait $half
   for half in "$file.py" "$file.rs"; do
     end=$(tail -1 "$half")
     # Over 125 the shell couldn't run it, or something killed it.
-    [[ $end =~ ^exit\ [0-9]+$ ]] && [ "${end#exit }" -lt 126 ] || { echo "$half ended with '$end'" > "$file.why"; return 1; }
+    [[ $end =~ ^exit\ [0-9]+$ ]] && [ "${end#exit }" -lt 126 ] || { { echo "$half ended with '$end'"; why "$file"; } > "$file.why"; return 1; }
   done
   if cmp -s "$file.py" "$file.rs"; then
     echo "same  $label: $c ($end)" > "$file.part"
   else
-    { echo "DIFF  $label: $c"; diff "$file.py" "$file.rs" | sed 's/^/      /' || true; } > "$file.part"
+    { echo "DIFF  $label: $c"; diff "$file.py" "$file.rs" | sed 's/^/      /' || true; why "$file"; } > "$file.part"
   fi
   mv "$file.part" "$file"
 }

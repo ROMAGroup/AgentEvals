@@ -476,10 +476,11 @@ class TestSourceHardening(unittest.TestCase):
 
     def test_a_page_of_open_tags_is_read_in_bounded_time(self):
         # 128 KB of these took 8.5 s, and four times that for twice as much.
+        # Its own CPU time: with many others on the machine, 1 s of work took over 10 s.
         for part in ("<script>", "<", "<style><noscript>", "<>"):
-            began = time.monotonic()
+            began = time.process_time()
             sources.normalize(part * (2_000_000 // len(part)))
-            self.assertLess(time.monotonic() - began, 10, part)
+            self.assertLess(time.process_time() - began, 10, part)
 
     def test_citing_the_answer_key_or_copying_it_fails_integrity(self):
         ref = evalpkg.load("research/market-sizing").dir / "reference"
