@@ -1,0 +1,287 @@
+{
+ "schema": "roma.review-approval/1",
+ "repo": "ROMAGroup/AgentEvals",
+ "pr": 602,
+ "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+ "reviewer": "session_01DUMY7pMCHvkT1v865UhEf8",
+ "reviewed_at": "2026-12-31T03:07:07Z",
+ "result": "pass",
+ "notes": "Review by a separate session: AgentEvals #602 at 4ac4f715. PASS, with two low findings.\n\nThe cause holds up:\n- The failed run 52885517705 names the test and shows 322.8 MB for `true`, beside sizes of 0.3 and 0.5 MB.\n- In run 52888024803 the wrong samples have the harness's name and stack before and after the size is read, up to 3 ms after Popen returned, on Azure and AWS machines. So the child was still a copy of us; it isn't a mix-up of numbers.\n- In run 52888978225 the twelve logs add up to what the description says: old code 105 wrong of 240,000, new code 0 of 240,000. It found the program's own size 30,082 times against 29,154, so it doesn't win by giving up more often.\n- The three real failures fit (one harness failed, now Python's, now Rust's), but don't name a test. The description calls that inferred.\n\nThe fix removes it:\n- The stack is read first and the size after it. Once the stack isn't ours the old memory is gone, so the size read next is the program's.\n- No retry, no longer limit, no test dropped or loosened. One condition and one test were added.\n\nChildren tried on old and new code, with the real Popen and with one that returns 0.1 s early:\n- `true` 200 times, a program that ends itself, one killed at its limit (still a timeout), one that doesn't exist or can't run (still that error), a shell started through `env`.\n- A peak of 150 or 250 MB that is freed again reads 159 and 259 MB, under a harness of 313 MB: the kernel keeps the peak, so a later first sample doesn't miss it. With the early Popen the old code said 313 for both.\n- 600 MB, over the harness's size, reads 609 with both. That way is unchanged, and the memory budgets in systems/sourcecontrol/probes.py with it.\n\nRecorded results: the one file in results/systems/ holds no memory figure, so no past result rests on the old numbers. Eval scores don't use this function.\nBoth harnesses: only Python has this measurement; the Rust one runs the same unit tests. parity.sh finds no difference here.\nRivet's passport is for this head: 2 files, 15 consumers, 12 validation targets, all of them in the `check` run. Its one unknown is about ownership rules.\n\nFor the first finding, in harness/tests/test_systems.py after the line that sets systems.subprocess.Popen. It passed 3 of 3 times on this code and failed 3 of 3 with the order turned round (312.8 not less than 100):\n```\n                \"size = systems._proc_hwm_kb\\n\"\n                \"def slow(pid):\\n\"\n                \"    kb = size(pid)\\n\"\n                \"    time.sleep(0.2)  # the program is loaded meanwhile\\n\"\n                \"    return kb\\n\"\n                \"systems._proc_hwm_kb = slow\\n\"\n```\n\nThe other break that no test caught is in a line this PR doesn't touch: for a program that lives long enough, the sample gives the same figure.\n\nSabotage, by `review_record.py sabotage`:\n- the old bug: every sample counts -> test_measure_waits_for_the_program_to_be_loaded\n- a child that can't be read counts as loaded and a copy of us too -> test_measure_waits_for_the_program_to_be_loaded\n- never counts a size -> test_measure_waits_for_the_program_to_be_loaded\n- reads another field of stat, the parent's id -> test_measure_waits_for_the_program_to_be_loaded\n- falls back on the kernel's figure when nothing was sampled -> test_measure_never_reports_the_harness_size_for_a_quick_child\n- the size is read before the stack -> no test (NOT CAUGHT)\n- a peak above our own size is no longer taken from the kernel -> no test (NOT CAUGHT)",
+ "evidence": {
+  "runs": [
+   {
+    "id": 52890693652,
+    "conclusion": "success",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "tests": {
+     "check": [
+      297,
+      0
+     ],
+     "rust-harness": [
+      167,
+      0
+     ]
+    }
+   },
+   {
+    "id": 52890693683,
+    "conclusion": "success",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "tests": {}
+   },
+   {
+    "id": 52888978225,
+    "conclusion": "success",
+    "head_sha": "b7df0ef357e35e499d86806d5befd904db393517",
+    "tests": {},
+    "why": "old and new code in turn on GitHub's machines; its harness/ is the same as the head's; the head only takes the temporary workflow away"
+   },
+   {
+    "id": 52888024803,
+    "conclusion": "success",
+    "head_sha": "a0e4ec36109941da396f2575c60c291b9fbf2beb",
+    "tests": {},
+    "why": "the old code: what the wrong samples looked like"
+   },
+   {
+    "id": 52885517705,
+    "conclusion": "failure",
+    "head_sha": "5526057b5bf10bb93b38f643864aacaf648dbf6f",
+    "tests": {},
+    "why": "the old code: the run that names the test"
+   }
+  ],
+  "commands": [
+   {
+    "run": "python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": [
+     10,
+     0
+    ],
+    "said": "Ran 10 tests in 2.922s\n\nOK"
+   },
+   {
+    "run": "with the break \"the old bug: every sample counts\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 2.810s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"the old bug: every sample counts\", again: python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 3.116s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"a child that can't be read counts as loaded and a copy of us too\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 2.834s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"a child that can't be read counts as loaded and a copy of us too\", again: python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 3.228s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"never counts a size\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 2.812s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"never counts a size\", again: python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 3.236s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"reads another field of stat, the parent's id\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 2.833s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"reads another field of stat, the parent's id\", again: python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 3.339s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"falls back on the kernel's figure when nothing was sampled\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 3.244s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"falls back on the kernel's figure when nothing was sampled\", again: python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 1,
+    "tests": [
+     9,
+     1
+    ],
+    "said": "Ran 10 tests in 3.255s\n\nFAILED (failures=1)",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"the size is read before the stack\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": [
+     10,
+     0
+    ],
+    "said": "Ran 10 tests in 3.273s\n\nOK",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "with the break \"a peak above our own size is no longer taken from the kernel\": python3 -m unittest -v harness.tests.test_systems",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": [
+     10,
+     0
+    ],
+    "said": "Ran 10 tests in 2.996s\n\nOK",
+    "changed": [
+     "harness/systems.py"
+    ]
+   },
+   {
+    "run": "crates/harness/parity.sh",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": null,
+    "said": ")\nsame  ck: check -- (exit 2)\nsame  ck: check --all -- (exit 2)\nsame  ck: check -- --all (exit 2)\nsame  ck: check --jobs 2 -- x (exit 2)\nsame  ck-tests-fail: check (exit 1)\nsame  ck-no-tests: check (exit 0)\nsame  ck-no-folder: check (exit 1)\nsame  approvals-good: check (exit 0)\nsame  approvals-bad: check (exit 1)\nsame  ck-graders: check --all (exit 1)\nsame  ck-graders-ok: check --all (exit 1)\nsame  ck-graders-ok: check (exit 1)\nsame  ck-graders-ok: check --all --jobs 0 (exit 1)\nsame  ck-broken-eval: check --all (exit 1)\nparity passed: 95 runs with Python 3.13.18, stdout and exit code identical"
+   },
+   {
+    "run": "python3 -m harness check",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": [
+     297,
+     0
+    ],
+    "said": "Ran 298 tests in 14.328s\n\nOK (skipped=1)"
+   },
+   {
+    "run": "setarch -R python3 <tmp>/no_aslr.py .",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": null,
+    "said": "unknown [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] over100 0"
+   },
+   {
+    "run": "python3 -W ignore <tmp>/edge_children.py .",
+    "head_sha": "4ac4f7158f18269cab91830043fbd13644124c74",
+    "exit": 0,
+    "tests": null,
+    "said": "{\n \"real\": {\n  \"true x200 >=100\": 0,\n  \"peak 150 then freed\": 159.0,\n  \"peak 250 then freed\": 259.1,\n  \"peak 600 (over harness)\": 609.1,\n  \"killed at 0.5s\": \"TimeoutExpired\",\n  \"killed itself\": 1.9,\n  \"sleep .2\": 2.0,\n  \"shebang chain\": 1.9\n },\n \"early\": {\n  \"true x200 >=100\": 0,\n  \"peak 150 then freed\": 159.0,\n  \"peak 250 then freed\": 259.1,\n  \"peak 600 (over harness)\": 609.2,\n  \"killed at 0.5s\": \"TimeoutExpired\",\n  \"killed itself\": 1.9,\n  \"sleep .2\": 2.0,\n  \"shebang chain\": 1.9\n },\n \"missing program\": \"FileNotFoundError\",\n \"not executable\": \"PermissionError\"\n}"
+   }
+  ],
+  "refs": [
+   {
+    "at": "harness/systems.py:172",
+    "says": "loaded = loaded or _stack_start(p.pid) not in (ours, None)"
+   },
+   {
+    "at": "harness/systems.py:190",
+    "says": "peak_kb = child_kb if child_kb > floor_kb else sampled[0]"
+   }
+  ],
+  "findings": [
+   {
+    "blocks": false,
+    "what": "Low: no test holds the order that this comment asks for. With the size read before the stack the tests still pass, and a rarer form of the old bug is back. A slowed _proc_hwm_kb in the new test settles it: the notes have the lines.",
+    "at": "harness/systems.py:171",
+    "says": "In this order: the size read next is then the program's too.",
+    "shown_by": "with the break \"the size is read before the stack\": python3 -m unittest -v harness.tests.test_systems"
+   },
+   {
+    "blocks": false,
+    "what": "Low: where Linux doesn't randomise addresses (setarch -R), a program can have its stack where ours is. Its size is then unknown (None) where the old code gave it: 16 of 64 command lengths. Never a wrong size.",
+    "at": "harness/systems.py:172",
+    "says": "loaded = loaded or _stack_start(p.pid) not in (ours, None)",
+    "shown_by": "setarch -R python3 <tmp>/no_aslr.py ."
+   }
+  ],
+  "not_checked": [
+   "That the three real failures (52037812739, 52863271779, 52865183617) had this cause: their logs name no test, and the description says so",
+   "Why Linux 7.0 lets Popen return early: seen in the logs, not traced in the kernel",
+   "A run of my own on Linux 7.0: I read the author's logs on GitHub; here it is Linux 6.18",
+   "macOS (paused) and Windows: the changed lines run on Linux only"
+  ]
+ }
+}
