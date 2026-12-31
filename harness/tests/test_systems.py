@@ -151,6 +151,31 @@ class SystemsTest(unittest.TestCase):
         # Unknown (None) is honest; the harness's 300 MB is not the child's.
         self.assertEqual([mb for mb in peaks if mb is not None and mb >= 100], [], peaks)
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "sizes are sampled from /proc")
+    def test_measure_waits_for_the_program_to_be_loaded(self):
+        # On Linux 7.0 Popen could return while the child was still a copy of
+        # the harness, whose size was then given as the program's. Here it is
+        # one for 0.1 s each time.
+        code = ("import json, os, sys, time, types; sys.path.insert(0, sys.argv[1]); from harness import systems\n"
+                "def early(argv, **_):\n"
+                "    pid = os.fork()\n"
+                "    if pid == 0:\n"
+                "        time.sleep(0.1)\n"
+                "        os.execvp(argv[0], argv)\n"
+                "    return types.SimpleNamespace(pid=pid, returncode=None, kill=lambda: None)\n"
+                "systems.subprocess.Popen = early\n"
+                "b = bytearray(300 << 20); b[::4096] = b'1' * len(b[::4096])\n"
+                "print(json.dumps([systems.run_measured(['sleep', s], sys.argv[2], dict(os.environ), 30)[2] "
+                "for s in ('0', '1')]))")
+        root = Path(systems.__file__).resolve().parent.parent
+        r = subprocess.run([sys.executable, "-c", code, str(root), str(self.d)],
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        quick, slow = json.loads(r.stdout)
+        self.assertLess(quick or 0, 100)
+        self.assertIsNotNone(slow, "a program that runs for a second has a size")
+        self.assertLess(slow, 100)
+
     def test_real_systems_load(self):
         for name in systems.systems():
             cfg, probes = systems.load(name)
